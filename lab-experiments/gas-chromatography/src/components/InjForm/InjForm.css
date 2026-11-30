@@ -7,6 +7,8 @@
         0 6px 20px 0 rgba(0,0,0,.19);
     padding: 1em ;
     text-align: left;
+    min-width: 0;
+    container-type: inline-size;
 }
 
 h5 {
