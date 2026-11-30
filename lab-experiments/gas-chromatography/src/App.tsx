@@ -8,14 +8,25 @@ import { AboutText, DirectionsText } from './components/Modal/modals';
 import { SVGCanvas } from './components/SVGCanvas/SVGCanvas';
 import Defs from './components/Defs';
 import { AnimationTimer, EasedAnimation, easeInOutQuad, injectDuration, resetSignal } from './globals';
-import { createMemo, createSignal } from 'solid-js';
+import { createMemo, createSignal, createStore } from 'solid-js';
 import { GCFront } from './components/GCFront/GCFront';
 import { InjForm, type InjectionData } from './components/InjForm/InjForm';
-import { ResultsList } from './components/ResultsList/ResultsList';
+import { ResultsList, type ResultEntry, type ResultStatus } from './components/ResultsList/ResultsList';
 import { Syringe } from './components/Syringe/Syringe';
 
 function App() {
-  const [results, setResults] = createSignal<Array<RunInProgress>>([]);
+  const [results, setResults] = createStore<{ entries: ResultEntry[] }>({ entries: [] });
+  let nextResultId = 0;
+  const toggleResult = (id: number) => setResults(s => {
+    const entry = s.entries.find(e => e.id === id);
+    if (entry) entry.expanded = !entry.expanded;
+  });
+  const setResultStatus = (id: number, status: ResultStatus) => setResults(s => {
+    const entry = s.entries.find(e => e.id === id);
+    if (entry) entry.status = status;
+  });
+  const stopResult = (id: number) => results.entries.find(e => e.id === id)?.run.stop();
+  const runActive = createMemo(() => results.entries.some(e => e.status === "running"));
 
   const [injReady, setInjReady] = createSignal(false);
   const [syringeFill, setSyringeFill] = createSignal(0); 
@@ -26,6 +37,11 @@ function App() {
 
   const [injecting, setInjecting] = createSignal(false);
   const inject = () => {
+    const latest = results.entries.at(-1);
+    if (latest) {
+      setResultStatus(latest.id, "running");
+      latest.run.timer.play();
+    }
     setInjecting(true);
     injectionTimer.play();
     setInjReady(false);
@@ -36,7 +52,17 @@ function App() {
   const [prepProgress, setPrepProgress] = createSignal(0);
   const prepping = createMemo(() => prepTimer() !== null);
   const endPrepping = (inj: InjectionData) => {
-    setResults(res=>[...res, new RunInProgress(inj)]);
+    const id = nextResultId++;
+    const run = new RunInProgress(inj);
+    // When the run finishes (or is stopped), record it and let the user prepare the next sample
+    run.onEnd(reason => {
+      setResultStatus(id, reason);
+      setPrepProgress(0);
+    });
+    setResults(s => {
+      s.entries.forEach(e => { e.expanded = false; });
+      s.entries.push({ id, run, expanded: true, status: "ready" });
+    });
     setPrepTimer(null);
     setInjReady(true);
     setSyringeFill(1);
@@ -86,8 +112,8 @@ function App() {
         <GCFront injReady={injReady} onInject={inject} injTimer={injectionTimer} />
         <Syringe fill={syringeFill} />
       </SVGCanvas>
-      <InjForm prepBtnDisabled={() => prepping() || injecting()} startPrepping={startPrepping} prepProgress={prepProgress} resetInjection={resetInjection} />
-      <ResultsList results={results} />
+      <InjForm prepBtnDisabled={() => prepping() || injecting() || runActive()} startPrepping={startPrepping} prepProgress={prepProgress} resetInjection={resetInjection} />
+      <ResultsList entries={results.entries} onToggle={toggleResult} onStop={stopResult} />
     </div>
 
   </div>

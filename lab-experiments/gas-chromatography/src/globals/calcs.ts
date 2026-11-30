@@ -1,3 +1,4 @@
+import { createSignal, markRaw, type Accessor } from "solid-js";
 
 import { AnimationTimer } from "./animate";
 import { deadTime, injectionErr, N_GC } from "./config";
@@ -95,9 +96,16 @@ export type RunResults = {
     response: (time: number) => { fid: number, tcd: number }
 }
 
+export type RunEndReason = "complete" | "stopped";
+
 export class RunInProgress {
     private results: RunResults;
     private time: number;
+    private ended = false;
+    private setElapsed: (t: number) => void;
+    /** Reactive run time (s); updates every iteration so UI can derive from the results. */
+    public readonly elapsed: Accessor<number>;
+    private endCallbacks: Array<(reason: RunEndReason) => void> = [];
 
     private response: (time: number) => { fid: number, tcd: number }
     public readonly duration = 70;
@@ -128,6 +136,9 @@ export class RunInProgress {
         this.response = createResponseFunction(components, ovenTemp);
 
         this.time = 0;
+        const [elapsed, setElapsed] = createSignal(0);
+        this.elapsed = elapsed;
+        this.setElapsed = setElapsed;
         this.results = {
             timeArr: [],
             fidArr: [],
@@ -139,18 +150,19 @@ export class RunInProgress {
         this.timer.subscribe(dt => {
             const remainingTime = this.duration - this.time;
             if (remainingTime <= 0) {
-                this.timer.pause();
+                this.end("complete");
                 return;
             }
 
             this.iterate(Math.min(dt, remainingTime));
-            if (this.time >= this.duration) this.timer.pause();
+            if (this.time >= this.duration) this.end("complete");
         });
     }
 
     public iterate(dt: number) {
         iterateRun(this.results, this.time + dt);
         this.time += dt;
+        this.setElapsed(this.time);
     }
 
     public getTime() {
@@ -160,7 +172,26 @@ export class RunInProgress {
     public getResults() {
         return this.results;
     }
+
+    /** Halt the run early. Data collected so far is kept. */
+    public stop() {
+        this.end("stopped");
+    }
+
+    /** Register a callback fired once when the run completes or is stopped. */
+    public onEnd(callback: (reason: RunEndReason) => void) {
+        this.endCallbacks.push(callback);
+    }
+
+    private end(reason: RunEndReason) {
+        if (this.ended) return;
+        this.ended = true;
+        this.timer.pause();
+        this.endCallbacks.forEach(callback => callback(reason));
+    }
 }
+// Store RunInProgress instances by reference (unproxied) when placed in a Solid store
+markRaw(RunInProgress);
 
 /**
  * Calculate a full GC run given specific concentrations and oven temperature. Useful for testing.

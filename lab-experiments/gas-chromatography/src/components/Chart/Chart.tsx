@@ -1,27 +1,30 @@
-import { CompactGraph, type SeriesType } from 'compact-graph/solid';
-import { type Component } from "solid-js";
-import type { AnimationTimer, RunResults } from "../../globals";
+import { CompactGraph } from 'compact-graph/solid';
+import { createMemo, type Component } from "solid-js";
+import type { RunInProgress } from "../../globals";
 import "./Chart.css";
 
 type ChartProps = {
-    results: RunResults;
-    timer: AnimationTimer;
-    duration: number;
+    run: RunInProgress;
 };
 
 export const Chart: Component<ChartProps> = (props) => {
-    
+    // Re-derive the series whenever the run advances (elapsed is the run's reactive progress signal)
+    const series = createMemo(() => {
+        props.run.elapsed();
+        const r = props.run.getResults();
+        return [
+            { name: "FID", data: r.timeArr.map((time, i) => [time, r.fidArr[i] ?? null] as const) },
+            { name: "TCD", data: r.timeArr.map((time, i) => [time, r.tcdArr[i] ?? null] as const) },
+        ];
+    });
 
     return (<>
         <CompactGraph
-            // height={220}
-            // labels={months}
-            // series={series()}
-            // type={type()}
-            // smooth={smooth()}
-            // legend={legend()}
-            // theme={theme()}
-            // onHover={(info) => setHover(info ? `${info.label} · ${info.values.map((v) => v.value).join(' / ')}` : '')}
+            height={220}
+            series={series()}
+            xMin={0}
+            xMax={props.run.duration}
+            formatX={(time) => `${time.toFixed(1)}`}
         />
     </>);
 };
