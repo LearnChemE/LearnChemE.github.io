@@ -2,7 +2,7 @@ import { createEffect, onCleanup, untrack, type Component } from 'solid-js';
 import { Graph } from './graph.js';
 import type { GraphOptions } from './types.js';
 
-export type { AnimateSpeeds, Datum, GraphOptions, GraphTheme, HoverInfo, Series, SeriesType } from './types.js';
+export type { AnimateSpeeds, AxisTitle, Datum, GraphOptions, GraphTheme, HoverInfo, Series, SeriesType, TwinAxis } from './types.js';
 
 export interface CompactGraphProps extends GraphOptions {
   class?: string | undefined;
@@ -16,7 +16,7 @@ export interface CompactGraphProps extends GraphOptions {
 // Every option the core accepts. Reading each one inside the effect is what
 // makes the wrapper track it.
 const KEYS = [
-  'series', 'labels', 'type', 'min', 'max', 'xMin', 'xMax', 'xType', 'formatX', 'animate',
+  'series', 'labels', 'type', 'min', 'max', 'twinx', 'xTitle', 'yTitle', 'y2Title', 'xMin', 'xMax', 'xType', 'formatX', 'formatXHover', 'animate',
   'ticks', 'smooth', 'dots', 'grid', 'axes', 'legend', 'tooltip', 'padding', 'width', 'height',
   'pixelRatio', 'theme', 'format', 'onHover',
 ] as const satisfies readonly (keyof GraphOptions)[];

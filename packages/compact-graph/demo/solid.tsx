@@ -17,6 +17,8 @@ function App() {
   const [type, setType] = createSignal<SeriesType>('line');
   const [smooth, setSmooth] = createSignal(false);
   const [legend, setLegend] = createSignal(true);
+  const [twinx, setTwinx] = createSignal(false);
+  const [titles, setTitles] = createSignal(false);
   const [count, setCount] = createSignal(2);
   const [data, setData] = createSignal(randomSet());
   const [theme, setTheme] = createSignal(currentTheme());
@@ -45,6 +47,12 @@ function App() {
           <input type="checkbox" checked={legend()} onChange={(e) => setLegend(e.currentTarget.checked)} /> legend
         </label>
         <label>
+          <input type="checkbox" checked={twinx()} onChange={(e) => setTwinx(e.currentTarget.checked)} /> twinx
+        </label>
+        <label>
+          <input type="checkbox" checked={titles()} onChange={(e) => setTitles(e.currentTarget.checked)} /> titles
+        </label>
+        <label>
           series{' '}
           <input type="range" min="1" max="3" value={count()} onInput={(e) => setCount(+e.currentTarget.value)} />
         </label>
@@ -59,6 +67,10 @@ function App() {
         type={type()}
         smooth={smooth()}
         legend={legend()}
+        twinx={twinx()}
+        xTitle={titles() ? 'Month' : undefined}
+        yTitle={titles() ? 'Units sold' : undefined}
+        y2Title={titles() ? 'Product B units' : undefined}
         theme={theme()}
         onHover={(info) => setHover(info ? `${info.label} · ${info.values.map((v) => v.value).join(' / ')}` : '')}
       />

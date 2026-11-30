@@ -50,6 +50,30 @@ export interface AnimateSpeeds {
   y?: number | undefined;
 }
 
+/** An axis title with layout options. A plain string uses the defaults. */
+export interface AxisTitle {
+  text: string;
+  /**
+   * Position along the axis: 'center' (default), 'start' (the left end of
+   * the x-axis, the bottom of a y-axis) or 'end' (right / top).
+   */
+  align?: 'start' | 'center' | 'end' | undefined;
+  /** Font size in CSS px. Default: the theme's font size + 1. */
+  fontSize?: number | undefined;
+  /** Bold title. Default false. */
+  bold?: boolean | undefined;
+  /** Space in CSS px between the title and the tick labels. Default 4. */
+  gap?: number | undefined;
+  /** Any canvas color. Default: the theme's text color, or the series color with `twinx`. */
+  color?: string | undefined;
+}
+
+/** Fixed bounds for the right-hand y-axis. Unset bounds follow the data range. */
+export interface TwinAxis {
+  min?: number | undefined;
+  max?: number | undefined;
+}
+
 export interface GraphOptions {
   series?: readonly Series[] | undefined;
   /** X-axis labels, one per index. Ignored when series use `[x, y]` pairs. */
@@ -59,13 +83,35 @@ export interface GraphOptions {
   /** Fixed y-axis bounds. Unset bounds follow the data range. */
   min?: number | undefined;
   max?: number | undefined;
+  /**
+   * Plot the second series (`series[1]`) against its own y-axis on the right,
+   * like matplotlib's `twinx()`. All other series stay on the left axis. Pass
+   * `{ min, max }` to fix the right axis's bounds (unset bounds follow its
+   * data). Each axis's labels take its series' color. Default false.
+   */
+  twinx?: boolean | TwinAxis | undefined;
+  /** Title below the x-axis. */
+  xTitle?: string | AxisTitle | undefined;
+  /** Title beside the left y-axis, reading bottom to top. */
+  yTitle?: string | AxisTitle | undefined;
+  /** Title beside the right y-axis. Shown only with `twinx`. */
+  y2Title?: string | AxisTitle | undefined;
   /** Fixed x-axis bounds. Unset bounds follow the data range. */
   xMin?: number | undefined;
   xMax?: number | undefined;
   /** How `[x, y]` x values are read: plain numbers, or ms timestamps. Default 'number'. */
   xType?: 'number' | 'time' | undefined;
-  /** Formats x values on the axis and in the tooltip (numeric/time x only). */
+  /**
+   * Formats x tick labels on the axis (numeric/time x only). Also used for
+   * the hover label unless `formatXHover` is set.
+   */
   formatX?: ((x: number) => string) | undefined;
+  /**
+   * Formats the hovered x in the tooltip header and `onHover`'s `label`,
+   * separately from the axis. Receives the x value (the index for category
+   * data) and the label it would otherwise show. Default: `formatX`.
+   */
+  formatXHover?: ((x: number, label: string) => string) | undefined;
   /**
    * How quickly the axes follow changes in the data's range: the time in ms
    * to settle (about 95% of the way). A number sets both axes; `{ x, y }`

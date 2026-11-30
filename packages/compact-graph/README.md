@@ -67,10 +67,13 @@ values in place is not tracked.
 | `labels` | – | X-axis labels, one per index. Ignored when series use `[x, y]` pairs. |
 | `type` | `'line'` | `'line' \| 'area' \| 'bar'`; series can override. Mixed types share the axis. |
 | `min` / `max` | follow the data | Fixed y bounds. Bars and areas always include 0. |
+| `twinx` | `false` | Plot `series[1]` against its own y-axis on the right (other series stay on the left). `{ min, max }` fixes the right axis's bounds. Each axis's labels take its series' color; gridlines follow the left axis. |
 | `xMin` / `xMax` | follow the data | Fixed x bounds (for `[x, y]` data; index units otherwise). |
 | `xType` | `'number'` | `'time'` reads `[x, y]` x values as ms timestamps, with ticks on whole seconds/minutes/hours/days. |
-| `formatX` | `1.2k` / `hh:mm:ss` | `(x) => string` for x tick labels and the tooltip header. |
+| `formatX` | `1.2k` / `hh:mm:ss` | `(x) => string` for x tick labels (numeric/time x), and the hover label unless `formatXHover` is set. |
+| `formatXHover` | `formatX` | `(x, label) => string` for the hovered x in the tooltip header and `onHover`'s `label`, independent of the axis. `x` is the index for category data; `label` is what would show otherwise. |
 | `animate` | `300` | How fast the axes follow range changes: settle time in ms (~95% of the way). A number sets both axes; `{ x, y }` sets each (0 = follow instantly). `false` jumps. Off when the user prefers reduced motion. |
+| `xTitle` / `yTitle` / `y2Title` | – | Axis titles: below the x-axis, beside the left y-axis, and beside the right y-axis (`y2Title` shows only with `twinx`). Y titles read bottom to top. A string, or `{ text, align?, fontSize?, bold?, gap?, color? }`: `align` is `'center'` (default), `'start'` (left / bottom) or `'end'` (right / top); `fontSize` defaults to the theme size + 1; `gap` is the px space to the tick labels (default 4); `color` defaults to the theme text color, or each axis's series color with `twinx`. |
 | `ticks` | `4` | Approximate number of y intervals. |
 | `smooth` | `false` | Monotone spline (never overshoots the data). |
 | `dots` | `false` | Markers on every point (they always show on hover). |

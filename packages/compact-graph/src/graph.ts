@@ -1,5 +1,5 @@
 import { formatCompact, formatTime, linearTicks, monotoneTangents, timeTicks } from './scale.js';
-import type { GraphOptions, GraphTheme, HoverInfo, Series, SeriesType } from './types.js';
+import type { AxisTitle, GraphOptions, GraphTheme, HoverInfo, Series, SeriesType } from './types.js';
 
 const FONT = 'system-ui, -apple-system, "Segoe UI", Roboto, sans-serif';
 
@@ -33,12 +33,17 @@ export const darkTheme: GraphTheme = {
   fontSize: 11,
 };
 
-/** The visible data ranges. `unit` is the x distance one bar slot spans. */
+/**
+ * The visible data ranges. `unit` is the x distance one bar slot spans.
+ * `v0`/`v1` is the right-hand y range with `twinx` (otherwise equal to y).
+ */
 interface Domain {
   x0: number;
   x1: number;
   y0: number;
   y1: number;
+  v0: number;
+  v1: number;
   unit: number;
 }
 
@@ -53,6 +58,8 @@ interface Resolved {
   color: string;
   type: SeriesType;
   name: string;
+  /** Plotted against the right-hand y-axis (`twinx`). */
+  right: boolean;
 }
 
 /** What pointer handling needs from the last draw. */
@@ -65,6 +72,16 @@ interface Layout {
 }
 
 const DEFAULT_DURATION = 300;
+
+/** An axis title with every option filled in. */
+interface Title {
+  text: string;
+  align: 'start' | 'center' | 'end';
+  fontSize: number;
+  bold: boolean;
+  gap: number;
+  color: string;
+}
 
 /**
  * A small canvas graph: line, area and bar series on shared, continuously
@@ -100,7 +117,8 @@ export class Graph {
   /** This frame's step fractions toward the target, per axis. */
   private stepX = 1;
   private stepY = 1;
-  private gutterShown = -1;
+  /** Eased y-label gutter widths, [left, right]; -1 = not shown yet. */
+  private gutterShown = [-1, -1];
   private gutterMoving = false;
 
   /**
@@ -222,24 +240,47 @@ export class Graph {
       this.drawLegend(series, pl, pt + fs / 2, w - pl - pr, theme);
       top += fs + 10;
     }
+    const twin = series.find((s) => s.right);
+    const leftColor = twin ? (series.find((s) => !s.right)?.color ?? theme.text) : theme.text;
+    const xTitle = this.title(opts.xTitle, theme, theme.text);
+    const yTitle = this.title(opts.yTitle, theme, leftColor);
+    const y2Title = twin ? this.title(opts.y2Title, theme, twin.color) : null;
+    // Room a title takes up beside its axis: its line height plus the gap.
+    const room = (t: Title | null) => (t ? t.fontSize + t.gap : 0);
     const yTicks = linearTicks(view.y0, view.y1, opts.ticks ?? 4).ticks;
+    const vTicks = twin ? linearTicks(view.v0, view.v1, opts.ticks ?? 4).ticks : [];
     let gutter = 0;
+    let gutterR = 0;
+    this.gutterMoving = false;
     if (showAxes) {
       for (const t of yTicks) gutter = Math.max(gutter, ctx.measureText(fmt(t)).width);
-      gutter = this.easeGutter(gutter + 8);
+      gutter = this.easeGutter(gutter + 8, 0);
       top += fs / 2;
     }
+    if (showAxes && twin) {
+      for (const t of vTicks) gutterR = Math.max(gutterR, ctx.measureText(fmt(t)).width);
+      gutterR = this.easeGutter(gutterR + 8, 1);
+    } else {
+      this.gutterShown[1] = -1;
+    }
     const hasXLabels = showAxes && (numeric || labels.length > 0);
-    // The plot's left and bottom edges are snapped to the device pixel grid,
-    // so the axis lines and the data scale share exactly the same origin.
-    const left = this.snap(pl + gutter);
-    const right = w - pr;
-    const bottom = this.snap(h - pb - (hasXLabels ? fs + 10 : 0));
+    // The plot's left and bottom edges (and the right edge, when it carries
+    // an axis) are snapped to the device pixel grid, so the axis lines and
+    // the data scale share exactly the same origin.
+    const left = this.snap(pl + room(yTitle) + gutter);
+    const right = showAxes && twin ? this.snap(w - pr - room(y2Title) - gutterR) : w - pr - room(y2Title);
+    const bottom = this.snap(h - pb - (hasXLabels ? fs + 10 : 0) - room(xTitle));
     if (right - left < 4 || bottom - top < 4) return;
     const xAt = (x: number) => left + ((x - view.x0) / (view.x1 - view.x0)) * (right - left);
     const yAt = (y: number) => bottom - ((y - view.y0) / (view.y1 - view.y0)) * (bottom - top);
+    const vAt = (v: number) => bottom - ((v - view.v0) / (view.v1 - view.v0)) * (bottom - top);
     const baseline = yAt(Math.min(Math.max(0, view.y0), view.y1));
+    const baselineR = vAt(Math.min(Math.max(0, view.v0), view.v1));
+    // Each series' own y scale and zero line.
+    const yOf = (s: Resolved) => (s.right ? vAt : yAt);
+    const baseOf = (s: Resolved) => (s.right ? baselineR : baseline);
     this.layout = { left, right, domain: view, xs };
+    // Hover labels at full precision: the axis may round to its tick step.
     const fmtX = opts.formatX ?? (time ? (x: number) => formatTime(x, 1000) : formatCompact);
 
     // Hover follows the pointer even while data scrolls underneath it.
@@ -267,12 +308,22 @@ export class Graph {
       ctx.stroke();
     }
     if (showAxes) {
-      ctx.fillStyle = theme.mutedText;
+      // With twinx, each axis's labels take its series' color to show which is which.
+      ctx.fillStyle = twin ? (series.find((s) => !s.right)?.color ?? theme.mutedText) : theme.mutedText;
       ctx.textAlign = 'right';
       ctx.textBaseline = 'middle';
       for (const t of yTicks) ctx.fillText(fmt(t), left - 8, yAt(t));
+      if (twin) {
+        ctx.fillStyle = twin.color;
+        ctx.textAlign = 'left';
+        for (const t of vTicks) ctx.fillText(fmt(t), right + 8, vAt(t));
+      }
       this.drawXLabels(xTicks, xAt, left, right, bottom + 7, theme);
     }
+    if (xTitle) this.drawTitle(xTitle, left, right, h - pb - xTitle.fontSize / 2, false);
+    if (yTitle) this.drawTitle(yTitle, bottom, top, pl + yTitle.fontSize / 2, true);
+    if (y2Title) this.drawTitle(y2Title, bottom, top, w - pr - y2Title.fontSize / 2, true);
+    ctx.font = font;
 
     // Marks are clipped to the plot so nothing crosses the axes, including
     // mid-transition and when min/max cut the data off.
@@ -288,6 +339,8 @@ export class Graph {
       const group = view.unit * pxPerX * 0.72;
       const bw = Math.max(1, (group - gap * (bars.length - 1)) / bars.length);
       bars.forEach((s, k) => {
+        const yAt = yOf(s);
+        const baseline = baseOf(s);
         ctx.fillStyle = s.color;
         for (const p of s.points) {
           if (p.y == null || !Number.isFinite(p.y) || !Number.isFinite(p.x)) continue;
@@ -309,6 +362,8 @@ export class Graph {
     const linear = series.filter((s) => s.type !== 'bar');
     const dots: [number, number, string][] = [];
     for (const s of linear) {
+      const yAt = yOf(s);
+      const baseline = baseOf(s);
       for (const run of runs(s.points)) {
         const px = run.map((p) => xAt(p.x));
         const py = run.map((p) => yAt(p.y!));
@@ -353,6 +408,15 @@ export class Graph {
         ctx.moveTo(left - 4, y);
         ctx.lineTo(left, y);
       }
+      if (twin) {
+        ctx.moveTo(right, top);
+        ctx.lineTo(right, bottom);
+        for (const t of vTicks) {
+          const y = vAt(t);
+          ctx.moveTo(right, y);
+          ctx.lineTo(right + 4, y);
+        }
+      }
       for (const t of xTicks) {
         const x = xAt(t.x);
         ctx.moveTo(x, bottom);
@@ -377,7 +441,8 @@ export class Graph {
         ctx.stroke();
         for (const s of linear) {
           const v = valueAt(s, this.hoverX, numeric);
-          if (v != null && Number.isFinite(v) && inside(x, yAt(v))) this.dot(x, yAt(v), s.color, theme.background, 4);
+          const y = v == null ? NaN : yOf(s)(v);
+          if (Number.isFinite(y) && inside(x, y)) this.dot(x, y, s.color, theme.background, 4);
         }
         this.drawTooltip(this.hoverInfo(this.hover, series, labels, fmtX), x, top, theme, fmt);
       }
@@ -387,13 +452,16 @@ export class Graph {
   }
 
   /**
-   * Eases the y-label gutter toward its new width at the y-axis speed, so the
-   * plot's left edge slides instead of jumping when tick labels change length.
+   * Eases a y-label gutter (0 = left, 1 = right) toward its new width at the
+   * y-axis speed, so the plot's edge slides instead of jumping when tick
+   * labels change length.
    */
-  private easeGutter(target: number): number {
-    const next = this.gutterShown + (target - this.gutterShown) * this.stepY;
-    this.gutterMoving = this.gutterShown >= 0 && Math.abs(target - next) >= 0.5;
-    return (this.gutterShown = this.gutterMoving ? next : target);
+  private easeGutter(target: number, side: 0 | 1): number {
+    const shown = this.gutterShown[side]!;
+    const next = shown + (target - shown) * this.stepY;
+    const moving = shown >= 0 && Math.abs(target - next) >= 0.5;
+    if (moving) this.gutterMoving = true;
+    return (this.gutterShown[side] = moving ? next : target);
   }
 
   /** The data's x/y ranges, or the fixed bounds from the options. */
@@ -418,41 +486,14 @@ export class Graph {
       x1 += pad;
     }
 
-    let y0 = Infinity;
-    let y1 = -Infinity;
-    for (const s of series) {
-      for (const p of s.points) {
-        if (p.y == null || !Number.isFinite(p.y)) continue;
-        y0 = Math.min(y0, p.y);
-        y1 = Math.max(y1, p.y);
-      }
-      // Bars and areas are measured from zero, so zero stays in view.
-      if (s.type !== 'line' && s.points.length) {
-        y0 = Math.min(y0, 0);
-        y1 = Math.max(y1, 0);
-      }
-    }
-    if (!Number.isFinite(y0)) {
-      y0 = 0;
-      y1 = 1;
-    }
-    if (y0 === y1) {
-      const p = Math.abs(y0) * 0.1 || 1;
-      if (y0 !== 0) y0 -= p;
-      y1 += p;
-    }
-    // A little headroom so peaks don't touch the edge, except at a zero baseline.
-    const headroom = (y1 - y0) * 0.06;
-    if (y0 !== 0) y0 -= headroom;
-    if (y1 !== 0) y1 += headroom;
-
-    y0 = opts.min ?? y0;
-    y1 = opts.max ?? y1;
+    const twin = series.some((s) => s.right);
+    const [y0, y1] = yRange(twin ? series.filter((s) => !s.right) : series, opts.min, opts.max);
+    const bounds = typeof opts.twinx === 'object' ? opts.twinx : {};
+    const [v0, v1] = twin ? yRange(series.filter((s) => s.right), bounds.min, bounds.max) : [y0, y1];
     x0 = opts.xMin ?? x0;
     x1 = opts.xMax ?? x1;
-    if (!(y1 > y0)) y1 = y0 + 1;
     if (!(x1 > x0)) x1 = x0 + 1;
-    return { x0, x1, y0, y1, unit };
+    return { x0, x1, y0, y1, v0, v1, unit };
   }
 
   /**
@@ -480,6 +521,7 @@ export class Graph {
     // Snap once within a fifth of a pixel, so settling doesn't drag on invisibly.
     const ex = ((target.x1 - target.x0) * 0.2) / Math.max(1, this.w);
     const ey = ((target.y1 - target.y0) * 0.2) / Math.max(1, this.h);
+    const ev = ((target.v1 - target.v0) * 0.2) / Math.max(1, this.h);
     const step = (a: number, b: number, k: number, eps: number) => {
       const v = a + (b - a) * k;
       return Math.abs(b - v) <= eps ? b : v;
@@ -489,6 +531,8 @@ export class Graph {
       x1: step(from.x1, target.x1, this.stepX, ex),
       y0: step(from.y0, target.y0, this.stepY, ey),
       y1: step(from.y1, target.y1, this.stepY, ey),
+      v0: step(from.v0, target.v0, this.stepY, ev),
+      v1: step(from.v1, target.v1, this.stepY, ev),
       unit: step(from.unit, target.unit, this.stepX, ex),
     };
     this.moving = !sameDomain(this.shown, target);
@@ -596,7 +640,9 @@ export class Graph {
 
   private resolveSeries(theme: GraphTheme): Resolved[] {
     const fallback = this.opts.type ?? 'line';
-    return (this.opts.series ?? []).map((series, i) => ({
+    const list = this.opts.series ?? [];
+    const twin = !!this.opts.twinx && list.length > 1;
+    return list.map((series, i) => ({
       series,
       points: series.data.map((d, j) =>
         typeof d === 'object' && d !== null ? { x: d[0], y: d[1] } : { x: j, y: d },
@@ -604,6 +650,7 @@ export class Graph {
       color: series.color ?? theme.palette[i % theme.palette.length] ?? '#888',
       type: series.type ?? fallback,
       name: series.name ?? `Series ${i + 1}`,
+      right: twin && i === 1,
     }));
   }
 
@@ -661,6 +708,45 @@ export class Graph {
     }
   }
 
+  /** Fills in an axis title's defaults; null when there is no text. */
+  private title(t: string | AxisTitle | undefined, theme: GraphTheme, color: string): Title | null {
+    const o = typeof t === 'string' ? { text: t } : t;
+    if (!o?.text) return null;
+    return {
+      text: o.text,
+      align: o.align ?? 'center',
+      fontSize: o.fontSize ?? theme.fontSize + 1,
+      bold: o.bold ?? false,
+      gap: o.gap ?? 4,
+      color: o.color ?? color,
+    };
+  }
+
+  /**
+   * Draws a title centered on `across`, placed between `start` and `end`
+   * along its axis (left→right for x, bottom→top for a rotated y title).
+   */
+  private drawTitle(t: Title, start: number, end: number, across: number, vertical: boolean): void {
+    const { ctx } = this;
+    const theme = this.theme();
+    ctx.save();
+    ctx.font = `${t.bold ? '600 ' : ''}${t.fontSize}px ${theme.fontFamily}`;
+    ctx.fillStyle = t.color;
+    ctx.textBaseline = 'middle';
+    ctx.textAlign = t.align === 'start' ? 'left' : t.align === 'end' ? 'right' : 'center';
+    const along = t.align === 'start' ? start : t.align === 'end' ? end : (start + end) / 2;
+    if (vertical) {
+      // Rotated a quarter turn counterclockwise, so text reads bottom to top
+      // and 'left' alignment starts it at the bottom of the axis.
+      ctx.translate(across, along);
+      ctx.rotate(-Math.PI / 2);
+      ctx.fillText(t.text, 0, 0);
+    } else {
+      ctx.fillText(t.text, along, across);
+    }
+    ctx.restore();
+  }
+
   private drawXLabels(
     ticks: { x: number; text: string }[],
     xAt: (x: number) => number,
@@ -694,10 +780,11 @@ export class Graph {
   ): HoverInfo {
     const x = this.layout?.xs[index] ?? index;
     const numeric = labels.length === 0 && series.some((s) => s.series.data.some((d) => typeof d === 'object' && d !== null));
+    const label = numeric ? fmtX(x) : (labels[x] ?? String(x));
     return {
       index,
       x,
-      label: numeric ? fmtX(x) : (labels[x] ?? String(x)),
+      label: this.opts.formatXHover ? this.opts.formatXHover(x, label) : label,
       values: series.map((s) => ({ name: s.name, color: s.color, value: valueAt(s, x, numeric) })),
     };
   }
@@ -778,13 +865,53 @@ export class Graph {
 function sameDomain(a: Domain, b: Domain): boolean {
   const ex = (b.x1 - b.x0) * 1e-9;
   const ey = (b.y1 - b.y0) * 1e-9;
+  const ev = (b.v1 - b.v0) * 1e-9;
   return (
     Math.abs(a.x0 - b.x0) <= ex &&
     Math.abs(a.x1 - b.x1) <= ex &&
     Math.abs(a.y0 - b.y0) <= ey &&
     Math.abs(a.y1 - b.y1) <= ey &&
+    Math.abs(a.v0 - b.v0) <= ev &&
+    Math.abs(a.v1 - b.v1) <= ev &&
     Math.abs(a.unit - b.unit) <= ex
   );
+}
+
+/**
+ * The y range of `series` with a little headroom, or the fixed bounds. Bars
+ * and areas are measured from zero, so zero stays in view for them.
+ */
+function yRange(series: Resolved[], min: number | undefined, max: number | undefined): [number, number] {
+  let y0 = Infinity;
+  let y1 = -Infinity;
+  for (const s of series) {
+    for (const p of s.points) {
+      if (p.y == null || !Number.isFinite(p.y)) continue;
+      y0 = Math.min(y0, p.y);
+      y1 = Math.max(y1, p.y);
+    }
+    if (s.type !== 'line' && s.points.length) {
+      y0 = Math.min(y0, 0);
+      y1 = Math.max(y1, 0);
+    }
+  }
+  if (!Number.isFinite(y0)) {
+    y0 = 0;
+    y1 = 1;
+  }
+  if (y0 === y1) {
+    const p = Math.abs(y0) * 0.1 || 1;
+    if (y0 !== 0) y0 -= p;
+    y1 += p;
+  }
+  // A little headroom so peaks don't touch the edge, except at a zero baseline.
+  const headroom = (y1 - y0) * 0.06;
+  if (y0 !== 0) y0 -= headroom;
+  if (y1 !== 0) y1 += headroom;
+  y0 = min ?? y0;
+  y1 = max ?? y1;
+  if (!(y1 > y0)) y1 = y0 + 1;
+  return [y0, y1];
 }
 
 /** Sorted distinct finite x values across all series. */

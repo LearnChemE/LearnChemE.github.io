@@ -28,8 +28,23 @@ const graphs: Graph[] = [
       { name: '2026', data: [47_800, 58_100, 61_000, 72_400] },
     ],
     format: (v) => `$${Math.round(v / 1000)}k`,
+    yTitle: { text: 'Revenue', bold: true },
     theme: currentTheme(),
     grid: false
+  }),
+  // Two series with very different scales, each on its own y-axis.
+  new Graph('#twin', {
+    series: [
+      { name: 'Temperature (K)', data: Array.from({ length: 21 }, (_, i) => [i * 3, 300 + 80 * (1 - Math.exp(-i / 5))] as [number, number]) },
+      { name: 'Conversion', data: Array.from({ length: 21 }, (_, i) => [i * 3, 1 - Math.exp(-i / 7)] as [number, number]) },
+    ],
+    twinx: { min: 0, max: 1 },
+    xTitle: 'Time (min)',
+    formatXHover: (x) => `t = ${x.toFixed(1)} min`,
+    yTitle: 'Temperature (K)',
+    y2Title: { text: 'Conversion', align: 'end', fontSize: 11 },
+    theme: currentTheme(),
+    grid: false,
   }),
 ];
 
