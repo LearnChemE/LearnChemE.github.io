@@ -1,0 +1,139 @@
+# compact-graph
+
+A tiny canvas graph (line, area, bar, sparkline) with **no runtime dependencies**.
+Use it from vanilla JS/TS, from a `<script>` tag, or through a thin Solid wrapper.
+
+~4.5 kB gzipped as a standalone script.
+
+## Install
+
+```sh
+npm install compact-graph          # or a local path: npm install ../compact-graph
+```
+
+### Vanilla (ESM)
+
+```ts
+import { Graph } from 'compact-graph';
+
+const graph = new Graph('#chart', {        // a canvas, a selector, or a container element
+  labels: ['Mon', 'Tue', 'Wed'],
+  series: [{ name: 'Visits', data: [120, 180, 150] }],
+});
+
+// Numeric or time x: pass [x, y] pairs.
+new Graph('#live', { xType: 'time', series: [{ data: [[Date.now() - 1000, 4], [Date.now(), 7]] }] });
+
+graph.update({ type: 'bar', theme: 'dark' }); // merge options and redraw
+graph.setData([{ name: 'Visits', data: [90, 200, 170] }]);
+graph.destroy();                              // remove listeners/observers
+```
+
+### Script tag
+
+```html
+<div id="chart"></div>
+<script src="compact-graph.min.js"></script>
+<script>
+  CompactGraph.createGraph('#chart', {
+    height: 200,
+    series: [{ data: [3, 5, 4, 8] }],
+  });
+</script>
+```
+
+The file is `dist/compact-graph.min.js` (also exported as `compact-graph/min` and
+set as the `unpkg`/`jsdelivr` entry). It exposes `window.CompactGraph` with
+everything the ESM entry exports.
+
+### Solid (2.x)
+
+```tsx
+import { CompactGraph } from 'compact-graph/solid';
+
+<CompactGraph height={220} labels={months} series={series()} type={type()} ref={(g) => …} />
+```
+
+The wrapper only creates the canvas, forwards props to `graph.update()`, and
+calls `destroy()` on cleanup. `solid-js` is an optional peer dependency and is
+never bundled into the core. Pass new arrays to redraw; mutating nested store
+values in place is not tracked.
+
+## Options
+
+| Option | Default | |
+|---|---|---|
+| `series` | `[]` | `{ data, name?, color?, type? }[]`. `data` is y values (x = index) or `[x, y]` pairs sorted by x. A `null` y leaves a gap. |
+| `labels` | – | X-axis labels, one per index. Ignored when series use `[x, y]` pairs. |
+| `type` | `'line'` | `'line' \| 'area' \| 'bar'`; series can override. Mixed types share the axis. |
+| `min` / `max` | follow the data | Fixed y bounds. Bars and areas always include 0. |
+| `xMin` / `xMax` | follow the data | Fixed x bounds (for `[x, y]` data; index units otherwise). |
+| `xType` | `'number'` | `'time'` reads `[x, y]` x values as ms timestamps, with ticks on whole seconds/minutes/hours/days. |
+| `formatX` | `1.2k` / `hh:mm:ss` | `(x) => string` for x tick labels and the tooltip header. |
+| `animate` | `300` | How fast the axes follow range changes: settle time in ms (~95% of the way). A number sets both axes; `{ x, y }` sets each (0 = follow instantly). `false` jumps. Off when the user prefers reduced motion. |
+| `ticks` | `4` | Approximate number of y intervals. |
+| `smooth` | `false` | Monotone spline (never overshoots the data). |
+| `dots` | `false` | Markers on every point (they always show on hover). |
+| `grid` | `true` | Horizontal gridlines at the y ticks. |
+| `axes` | `true` | 1px x and y axis lines with tick marks and labels (black in the light theme). Turn off with `grid` for a sparkline. |
+| `legend` | 2+ named series | |
+| `tooltip` | `true` | Crosshair and tooltip on hover/touch. |
+| `padding` | `8` (`2` without axes) | Number or `[top, right, bottom, left]`. |
+| `width` / `height` | – | Fixed CSS px size. |
+| `pixelRatio` | `devicePixelRatio` | |
+| `theme` | `'light'` | `'light' \| 'dark' \| 'auto'` or a partial `GraphTheme` override. |
+| `format` | `1.2k` style | `(value) => string` for axis and tooltip values. |
+| `onHover` | – | `(info: { index, label, values } \| null) => void` |
+
+**Axes:** unless `min`/`max`/`xMin`/`xMax` are set, the axes follow the data's
+actual range (with a little y headroom), rather than snapping outward to round
+numbers. Tick marks sit at round values inside that range, at exactly the same
+positions the data uses, and everything plotted is clipped to the area inside
+the axes. When the ranges change (new data, a different magnitude, a scrolling
+time window), the axes ease to the new ranges.
+
+The easing chases its target rather than replaying a fixed tween, so it stays
+smooth however often data arrives and at any frame rate. For streaming data,
+let x follow instantly and ease only y:
+
+```ts
+// One point per animation frame, last 10 s visible.
+const graph = new Graph('#live', { xType: 'time', animate: { x: 0, y: 500 }, series: [{ data }] });
+function frame() {
+  data.push([Date.now(), read()]);
+  while (data[0][0] < Date.now() - 10_000) data.shift();
+  graph.setData([{ data }]);
+  requestAnimationFrame(frame);
+}
+requestAnimationFrame(frame);
+```
+
+**Sizing:** without `width`, the canvas fills its parent's width. Without
+`height`, it keeps the aspect ratio of its `width`/`height` attributes (default
+300×150), so `<canvas height="28">` gives a sparkline strip, or you can set a
+CSS height. It redraws on resize through `ResizeObserver`.
+
+## Development
+
+```sh
+npm run dev         # demo at http://localhost:5173/demo/ (vanilla + Solid, HMR from src/)
+npm test            # vitest
+npm run typecheck
+npm run build       # dist/: ESM + .d.ts (tsc) and compact-graph.min.js (vite)
+npm run build:demo  # static demo in dist-demo/
+```
+
+`demo/cdn.html` loads the built `dist/compact-graph.min.js` through a plain
+script tag; run `npm run build:min` before opening it.
+
+### Layout
+
+```
+src/
+  graph.ts   Graph class: layout, rendering, hover, resize, themes
+  scale.ts   nice ticks, number formatting, monotone spline tangents
+  types.ts   public option types
+  index.ts   core entry (also the minified build's entry)
+  solid.ts   Solid wrapper (no JSX, compiled by plain tsc)
+demo/        Vite dev demo
+```

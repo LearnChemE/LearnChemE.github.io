@@ -1,14 +1,15 @@
 
-import type { Accessor } from "solid-js";
+import { AnimationTimer } from "./animate";
 import { deadTime, injectionErr, N_GC } from "./config";
 import { transpose } from "./helpers";
+import type { InjectionData } from "../components/InjForm/InjForm";
 
-export type GCResult = {
-    t: Array<number>,
-    fid: Array<number>,
-    tcd: Array<number>,
-    progress: Accessor<number>,
-};
+// export type GCResult = {
+//     t: Array<number>,
+//     fid: Array<number>,
+//     tcd: Array<number>,
+//     progress: Accessor<number>,
+// };
 
 export type GCRunSettings = {
     temp: number;
@@ -94,6 +95,80 @@ export type RunResults = {
     response: (time: number) => { fid: number, tcd: number }
 }
 
+export class RunInProgress {
+    private results: RunResults;
+    private time: number;
+
+    private response: (time: number) => { fid: number, tcd: number }
+    public readonly duration = 70;
+    public readonly timer: AnimationTimer;
+
+    constructor(inj: InjectionData) {
+        const ovenTemp = 350;
+        const injVol = actualInjectionVolume(inj.vol);
+
+        const components = [
+            {
+                data: ComponentData["Ethanol"],
+                amount: injVol * inj.etOH
+            },
+            {
+                data: ComponentData["AceticAcid"],
+                amount: injVol * inj.achoo
+            },
+            {
+                data: ComponentData["EthylAcetate"],
+                amount: injVol * inj.ethAc
+            },
+            {
+                data: ComponentData["InStd"],
+                amount: injVol * inj.inert
+            },
+        ];
+        this.response = createResponseFunction(components, ovenTemp);
+
+        this.time = 0;
+        this.results = {
+            timeArr: [],
+            fidArr: [],
+            tcdArr: [],
+            response: this.response,
+        }
+
+        this.timer = new AnimationTimer();
+        this.timer.subscribe(dt => {
+            const remainingTime = this.duration - this.time;
+            if (remainingTime <= 0) {
+                this.timer.pause();
+                return;
+            }
+
+            this.iterate(Math.min(dt, remainingTime));
+            if (this.time >= this.duration) this.timer.pause();
+        });
+    }
+
+    public iterate(dt: number) {
+        iterateRun(this.results, this.time + dt);
+        this.time += dt;
+    }
+
+    public getTime() {
+        return this.time;
+    }
+
+    public getResults() {
+        return this.results;
+    }
+}
+
+/**
+ * Calculate a full GC run given specific concentrations and oven temperature. Useful for testing.
+ * @param concentrations 
+ * @param ovenTemp 
+ * @param injectionVolume 
+ * @returns RunResults object
+ */
 export function calculateRun(concentrations: Record<ComponentName, number>, ovenTemp: number, injectionVolume: number) {
     const injVol = actualInjectionVolume(injectionVolume);
     

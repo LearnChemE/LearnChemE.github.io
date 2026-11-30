@@ -1,4 +1,4 @@
-import { onMount, type Accessor, type Component } from "solid-js";
+import { onSettled, type Accessor, type Component } from "solid-js";
 import "./SVGCanvas.css";
 import { initSvgDrag, initSvgZoom, resolveProperty } from "../../globals/";
 
@@ -16,7 +16,7 @@ export const SVGCanvas: Component<SVGCanvasProps> = (props) => {
     const defaultWidth = width();
     const defaultHeight = height();
 
-    onMount(() => {
+    onSettled(() => {
         // Initialize SVG zooming
         initSvgZoom();
         // Initialize SVG dragging with exempt element IDs

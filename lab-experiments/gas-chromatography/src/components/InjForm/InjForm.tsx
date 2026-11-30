@@ -1,53 +1,81 @@
-import { createSignal, type Accessor, type Component } from "solid-js";
+import { createSignal, Show, type Accessor, type Component } from "solid-js";
 import { Slider } from "../Slider/Slider";
 import "./InjForm.css";
-import { injConcStep, maxInjConc, minInjConc } from "../../globals";
+import { injConcStep, maxInjConc, maxInjection, minInjConc, minInjection } from "../../globals";
+
+export type InjectionData = {
+  vol: number;
+  etOH: number;
+  achoo: number;
+  ethAc: number;
+  inert: number;
+};
 
 type InjFormProps = {
     prepBtnDisabled: Accessor<boolean>;
-    startPrepping: () => void;
+    startPrepping: (info: InjectionData) => void;
     prepProgress: Accessor<number>;
+    resetInjection: () => void;
 };
 
 export const InjForm: Component<InjFormProps> = (props) => {
-    const [etOH, setEtOH] = createSignal(1);
-    const [acOH, setAcOH] = createSignal(2);
-    const [eaOH, setEaOH] = createSignal(1);
-    const [wOH, setWOH] = createSignal(2);
+    const [injVol, setInjVol] = createSignal(1);
+    const [etOH,  setEtOH]  = createSignal(1);
+    const [achoo, setAchoo] = createSignal(2);
+    const [ethAc, setEthAc] = createSignal(1);
+    const [inert, setInert] = createSignal(0);
+
+    // const components = Object.keys(ComponentData).map(key => ({ key, label: key }));
+    // const [selectedComponent, setSelectedComponent] = createSignal(components.find(c => c.key === "Water")!);
+
+    const prepare = () => {
+      props.startPrepping({
+        vol: injVol(),
+        etOH: etOH(),
+        achoo: achoo(),
+        ethAc: ethAc(),
+        inert: inert()
+      });
+    }
+
+    const reset = () => {
+      props.resetInjection();
+    }
 
     return (<>
       <div class="inj-form">
         <h5>sample settings</h5> 
-        <select></select>
+        {/* <SelectList key="component" label="Component" selected={selectedComponent} setSelected={setSelectedComponent} /> */}
 
-
-        <Slider value={etOH} setValue={setEtOH} min={minInjConc} max={maxInjConc} step={injConcStep} unit='M' label='ethanol concentration' />
-        <Slider value={acOH} setValue={setAcOH} min={minInjConc} max={maxInjConc} step={injConcStep} unit='M' label='acetic acid concentration' />
-        <Slider value={eaOH} setValue={setEaOH} min={minInjConc} max={maxInjConc} step={injConcStep} unit='M' label='ethyl acetate concentration' />
-        <Slider value={wOH}  setValue={setWOH}  min={minInjConc} max={maxInjConc} step={injConcStep} unit='M' label='water concentration' />
+        <Slider value={injVol} setValue={setInjVol} min={minInjection} max={maxInjection} step={0.1}         unit='uL' label='target injection volume' />
+        <Slider value={etOH}   setValue={setEtOH}   min={minInjConc}   max={maxInjConc}   step={injConcStep} unit='M'  label='ethanol concentration' />
+        <Slider value={achoo}   setValue={setAchoo}   min={minInjConc}   max={maxInjConc}   step={injConcStep} unit='M'  label='acetic acid concentration' />
+        <Slider value={ethAc}   setValue={setEthAc}   min={minInjConc}   max={maxInjConc}   step={injConcStep} unit='M'  label='ethyl acetate concentration' />
+        <Slider value={inert}  setValue={setInert}  min={minInjConc}   max={maxInjConc}   step={injConcStep} unit='M'  label='inert standard concentration' />
         
-
-        <button
-          class="prep-btn"
-          classList={{
-            "prep-btn-complete": props.prepProgress() === 1,
-          }}
-          disabled={props.prepBtnDisabled() || props.prepProgress() === 1}
-          onclick={props.startPrepping}
-        >
-          <span
-            class="prep-progress-fill"
-            aria-hidden="true"
-            style={{ width: `${props.prepProgress() * 100}%` }}
-          />
-          <span class="prep-btn-label">
-            {props.prepProgress() === 1
-              ? "sample ready to inject"
-              : props.prepProgress() > 0
-                ? "prepping..."
-                : "prepare sample"}
-          </span>
-        </button>
+        <div class="inj-form-btns">
+          <button
+            class={`prep-btn${props.prepProgress() === 1 ? " prep-btn-complete" : props.prepProgress() === 0 ? " prep-btn-double" : ""}`}
+            disabled={props.prepBtnDisabled() || props.prepProgress() === 1}
+            onClick={prepare}
+          >
+            <span
+              class="prep-progress-fill"
+              aria-hidden="true"
+              style={{ width: `${props.prepProgress() * 100}%` }}
+            />
+            <span class="prep-btn-label">
+              {props.prepProgress() === 1
+                ? "ready to inject"
+                : props.prepProgress() > 0
+                  ? "prepping..."
+                  : "prepare sample"}
+            </span>
+          </button>
+          <Show when={props.prepProgress() > 0}>
+            <button class="reset-btn" onClick={reset}>reset</button>
+          </Show>
+        </div>
       </div>
     </>);
 }

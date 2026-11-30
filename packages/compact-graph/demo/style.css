@@ -1,0 +1,113 @@
+:root {
+  color-scheme: light;
+  --bg: #f4f4f2;
+  --card: #fcfcfb;
+  --border: #e2e1dc;
+  --text: #0b0b0b;
+  --muted: #52514e;
+  --accent: #2a78d6;
+}
+/* Light by default; the "Toggle theme" button sets data-theme="dark". */
+:root[data-theme='dark'] {
+  color-scheme: dark;
+  --bg: #111110;
+  --card: #1a1a19;
+  --border: #2e2e2b;
+  --text: #f0efec;
+  --muted: #c3c2b7;
+  --accent: #3987e5;
+}
+
+* {
+  box-sizing: border-box;
+}
+body {
+  margin: 0;
+  background: var(--bg);
+  color: var(--text);
+  font: 14px/1.5 system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif;
+}
+main {
+  max-width: 1040px;
+  margin: 0 auto;
+  padding: 24px 16px 48px;
+}
+header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+header h1 {
+  margin: 0;
+  font-size: 22px;
+}
+nav {
+  display: flex;
+  gap: 12px;
+  align-items: center;
+}
+a {
+  color: var(--accent);
+}
+h2 {
+  margin: 32px 0 12px;
+  font-size: 16px;
+}
+h3 {
+  margin: 0 0 10px;
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--muted);
+}
+button {
+  font: inherit;
+  padding: 4px 12px;
+  border-radius: 6px;
+  border: 1px solid var(--border);
+  background: var(--card);
+  color: var(--text);
+  cursor: pointer;
+}
+.grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+  gap: 16px;
+}
+.card {
+  background: var(--card);
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  padding: 14px;
+  min-width: 0;
+}
+.hint {
+  margin: 8px 0 0;
+  color: var(--muted);
+  font-size: 12px;
+}
+.spark {
+  display: grid;
+  grid-template-columns: 64px 1fr;
+  align-items: center;
+  gap: 8px;
+  margin-bottom: 10px;
+  color: var(--muted);
+  font-size: 12px;
+}
+.spark canvas {
+  min-width: 0;
+}
+.controls {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px 16px;
+  align-items: center;
+  margin-bottom: 12px;
+}
+.controls label {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+}

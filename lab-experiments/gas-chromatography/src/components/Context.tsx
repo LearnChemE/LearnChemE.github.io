@@ -1,4 +1,4 @@
-import { createContext, onMount } from "solid-js";
+import { createContext, onSettled } from "solid-js";
 import { resetSignal } from "../globals";
 
 export type ContextDescriptor = {
@@ -18,7 +18,7 @@ export const AppContextProvider = (props: { children: any, descriptor: ContextDe
         
      };
 
-    onMount(() => {
+    onSettled(() => {
         resetSignal.subscribe(() => {
             // On reset here
             
@@ -26,9 +26,9 @@ export const AppContextProvider = (props: { children: any, descriptor: ContextDe
     });
 
     return (
-    <AppContext.Provider value={store}>
+    <AppContext value={store}>
         {props.children}
-    </AppContext.Provider>
+    </AppContext>
     );
 }
 

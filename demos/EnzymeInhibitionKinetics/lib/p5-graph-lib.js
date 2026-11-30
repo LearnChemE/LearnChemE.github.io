@@ -114,7 +114,7 @@ class P5_Graph {
         }
         push();
         noStroke(); textSize(18);
-        text(xLabels[5], rx - 10, by + 15);
+        text(xLabels[5].toFixed(this.options.xLabelPrecision), rx - 10, by + 15);
         pop();
 
         ticks = 5;

@@ -16,6 +16,10 @@ export abstract class AnimatorBase {
 
     public subscribe(callback: AnimationCallback) {
         this.callbacks.push(callback);
+        return () => {
+            const callbackIndex = this.callbacks.indexOf(callback);
+            if (callbackIndex !== -1) this.callbacks.splice(callbackIndex, 1);
+        };
     }
 
     public play() {
@@ -209,4 +213,3 @@ export const delayDuration = (t: number, delayAmt: number, duration: number) => 
     const normalized = delayed / duration;
     return Math.min(normalized, 1);
 }
-

@@ -1,4 +1,4 @@
-import { createEffect, onMount, type Component, type Signal } from "solid-js";
+import { createEffect, type Component, type Signal } from "solid-js";
 import "./Modal.css"
 
 interface ModalProps {
@@ -20,25 +20,22 @@ export const Modal: Component<ModalProps> = ({ key, title, BodyHTML, show }) => 
 
     let ref!: HTMLDivElement;
     // Hide when clicked 
-    // On mount to make sure ref is defined
-    onMount(() => {
-        // Create effect to make sure show is subscribed
-        createEffect(() => {    
+    // Create effect to make sure show is subscribed
+    createEffect(() => getShow(), 
+        (showing) => {    
             // If showing, attach an event listener to leave
-            var showing = getShow();
             if (showing) {
                 document.addEventListener("click", hideIfClickedOut);
             }
             else {
                 document.removeEventListener("click", hideIfClickedOut);
             }
-        });
     });
 
     return (
     <div id={`${key}-modal`} class="modal" style={`display: ${getShow() ? "block" : "none"};`}>
         <div ref={ref} class="modal-content">
-            <span class="close-btn" onclick={() => setShow(false)}>&times;</span>
+            <span class="close-btn" onClick={() => setShow(false)}>&times;</span>
             <div class="modal-header">
                 <h2> { title } </h2>
             </div>
