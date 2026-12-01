@@ -25,6 +25,12 @@ export const Chart: Component<ChartProps> = (props) => {
             xMin={0}
             xMax={props.run.duration}
             formatX={(time) => `${time.toFixed(1)}`}
+            twinx
+            xTitle={"Time (s)"}
+            yTitle={"FID Response"}
+            y2Title={"TCD Response"}
+            smooth
+            grid={false}
         />
     </>);
 };

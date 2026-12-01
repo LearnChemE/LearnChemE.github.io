@@ -2,7 +2,7 @@ import { createSignal, markRaw, type Accessor } from "solid-js";
 
 import { AnimationTimer } from "./animate";
 import { deadTime, injectionErr, N_GC } from "./config";
-import { transpose } from "./helpers";
+import { gaussNoise, transpose } from "./helpers";
 import type { InjectionData } from "../components/InjForm/InjForm";
 
 // export type GCResult = {
@@ -44,8 +44,11 @@ function createRuntimeComponent(component: GCInputComponent, temperature: number
     const k = data.alpha * Math.exp(data.beta / temperature);
     const tr = deadTime * (1 + k);
     const sigma = tr / Math.sqrt(N_GC);
+
+    console.log(`creating time-dep: k=${k} tr=${tr} sig=${sigma}`)
     const timeDependant = (t: number) => 
         Math.exp(- ((t - tr) ** 2) / 2 * sigma ** 2) / (sigma * Math.sqrt(2 * Math.PI));
+    
 
     return {
         amountFID,
@@ -55,11 +58,11 @@ function createRuntimeComponent(component: GCInputComponent, temperature: number
 }
 
 export const ComponentData: Record<ComponentName, GCComponentData> = {
-    Ethanol      : { alpha: 1, beta: 1, fidRF: 1, tcdRF: 1 },
-    AceticAcid   : { alpha: 2, beta: 2, fidRF: 2, tcdRF: 2 },
-    EthylAcetate : { alpha: 3, beta: 3, fidRF: 3, tcdRF: 3 },
-    Water        : { alpha: 4, beta: 4, fidRF: 4, tcdRF: 4 },
-    InStd        : { alpha: 0, beta: 0, fidRF: 0, tcdRF: 0 },
+    EthylAcetate : { alpha: 1.331e-5 * 60, beta: 4104, fidRF: 1000, tcdRF: 4 },
+    Ethanol      : { alpha: 9.724e-6 * 60, beta: 4304, fidRF: 2000, tcdRF: 3 },
+    Water        : { alpha: 7.791e-6 * 60, beta: 4553, fidRF: 3000, tcdRF: 2 },
+    AceticAcid   : { alpha: 3.338e-6 * 60, beta: 4998, fidRF: 4000, tcdRF: 3 },
+    InStd        : { alpha: 2.300e-5 * 60, beta: 3700, fidRF: 1, tcdRF: 1 },
 };
 
 function createResponseFunction(components: Array<GCInputComponent>, ovenTemp: number) {
@@ -67,9 +70,12 @@ function createResponseFunction(components: Array<GCInputComponent>, ovenTemp: n
 
     return (time: number) => {
         return runtimeComponents.reduce((acc, component) => {
+            const fid = acc.fid + component.amountFID * component.timeDependant(time);
+            const tcd = acc.tcd + component.amountTCD * component.timeDependant(time);
+            console.log(time)
             return {
-                fid: acc.fid + component.amountFID * component.timeDependant(time),
-                tcd: acc.tcd + component.amountTCD * component.timeDependant(time)
+                fid,
+                tcd
             }
         }, { fid: 0, tcd: 0 });
     };
@@ -98,6 +104,12 @@ export type RunResults = {
 
 export type RunEndReason = "complete" | "stopped";
 
+type NoiseProfile = {
+    value: number;
+    sigma: number;
+    tau: number;
+};
+
 export class RunInProgress {
     private results: RunResults;
     private time: number;
@@ -106,13 +118,15 @@ export class RunInProgress {
     /** Reactive run time (s); updates every iteration so UI can derive from the results. */
     public readonly elapsed: Accessor<number>;
     private endCallbacks: Array<(reason: RunEndReason) => void> = [];
+    private readonly fidNoise: NoiseProfile = { value: 0, sigma: 0.002, tau: 0.5 };
+    private readonly tcdNoise: NoiseProfile = { value: 0, sigma: 0.005, tau: 0.5 };
 
     private response: (time: number) => { fid: number, tcd: number }
     public readonly duration = 70;
     public readonly timer: AnimationTimer;
 
     constructor(inj: InjectionData) {
-        const ovenTemp = 350;
+        const ovenTemp = 373;
         const injVol = actualInjectionVolume(inj.vol);
 
         const components = [
@@ -160,9 +174,24 @@ export class RunInProgress {
     }
 
     public iterate(dt: number) {
-        iterateRun(this.results, this.time + dt);
+        this.iterateRun(this.time + dt, dt);
         this.time += dt;
         this.setElapsed(this.time);
+    }
+
+    private iterateRun(time: number, dt: number) {
+        const { fid, tcd } = this.results.response(time);
+        this.results.timeArr.push(time);
+        this.results.fidArr.push(fid + this.advanceNoise(this.fidNoise, dt));
+        this.results.tcdArr.push(tcd + this.advanceNoise(this.tcdNoise, dt));
+    }
+
+    private advanceNoise(profile: NoiseProfile, dt: number) {
+        const decay = Math.exp(-dt / profile.tau);
+        profile.value =
+            profile.value * decay +
+            profile.sigma * Math.sqrt(1 - decay ** 2) * gaussNoise(0, 1);
+        return profile.value;
     }
 
     public getTime() {
@@ -214,11 +243,4 @@ export function calculateRun(concentrations: Record<ComponentName, number>, oven
         tcdArr: [],
         response: responseFunction
     }
-}
-
-export function iterateRun(runResults: RunResults, time: number) {
-    const { fid, tcd } = runResults.response(time);
-    runResults.timeArr.push(time);
-    runResults.fidArr.push(fid);
-    runResults.tcdArr.push(tcd);
 }
