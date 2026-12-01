@@ -37,3 +37,6 @@ export const N_GC = 10000;
 export const minInjConc = 0.0; // M
 export const maxInjConc = 1.0; // M
 export const injConcStep = 0.05; // M
+
+export const minTemp = 50;
+export const maxTemp = 200;

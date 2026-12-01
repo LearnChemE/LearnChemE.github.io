@@ -126,7 +126,7 @@ export class RunInProgress {
     public readonly timer: AnimationTimer;
 
     constructor(inj: InjectionData) {
-        const ovenTemp = 373;
+        const ovenTemp = inj.ovenTemp + 273;
         const injVol = actualInjectionVolume(inj.vol);
 
         const components = [

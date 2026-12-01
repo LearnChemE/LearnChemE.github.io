@@ -1,7 +1,7 @@
 import { createSignal, Show, type Accessor, type Component } from "solid-js";
 import { Slider } from "../Slider/Slider";
 import "./InjForm.css";
-import { injConcStep, maxInjConc, maxInjection, minInjConc, minInjection } from "../../globals";
+import { injConcStep, maxInjConc, maxInjection, maxTemp, minInjConc, minInjection, minTemp } from "../../globals";
 
 export type InjectionData = {
   vol: number;
@@ -9,6 +9,7 @@ export type InjectionData = {
   achoo: number;
   ethAc: number;
   inert: number;
+  ovenTemp: number;
 };
 
 type InjFormProps = {
@@ -24,6 +25,7 @@ export const InjForm: Component<InjFormProps> = (props) => {
     const [achoo, setAchoo] = createSignal(2);
     const [ethAc, setEthAc] = createSignal(1);
     const [inert, setInert] = createSignal(0);
+    const [temp, setTemp] = createSignal(100);
 
     // const components = Object.keys(ComponentData).map(key => ({ key, label: key }));
     // const [selectedComponent, setSelectedComponent] = createSignal(components.find(c => c.key === "Water")!);
@@ -34,7 +36,8 @@ export const InjForm: Component<InjFormProps> = (props) => {
         etOH: etOH(),
         achoo: achoo(),
         ethAc: ethAc(),
-        inert: inert()
+        inert: inert(),
+        ovenTemp: temp()
       });
     }
 
@@ -52,7 +55,9 @@ export const InjForm: Component<InjFormProps> = (props) => {
         <Slider value={achoo}   setValue={setAchoo}   min={minInjConc}   max={maxInjConc}   step={injConcStep} unit='M'  label='acetic acid concentration' />
         <Slider value={ethAc}   setValue={setEthAc}   min={minInjConc}   max={maxInjConc}   step={injConcStep} unit='M'  label='ethyl acetate concentration' />
         <Slider value={inert}  setValue={setInert}  min={minInjConc}   max={maxInjConc}   step={injConcStep} unit='M'  label='inert standard concentration' />
-        
+        {/* Temperature */}
+        <Slider value={temp}  setValue={setTemp}  min={minTemp}   max={maxTemp}   step={injConcStep} unit='&nbsp;°C'  label='oven temperature' fixed={0} />
+
         <div class="inj-form-btns">
           <button
             class={`prep-btn${props.prepProgress() === 1 ? " prep-btn-complete" : props.prepProgress() === 0 ? " prep-btn-double" : ""}`}
