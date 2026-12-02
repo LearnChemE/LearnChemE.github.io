@@ -13,6 +13,7 @@ import { GCFront } from './components/GCFront/GCFront';
 import { InjForm, type InjectionData } from './components/InjForm/InjForm';
 import { ResultsList, type ResultEntry, type ResultStatus } from './components/ResultsList/ResultsList';
 import { Syringe } from './components/Syringe/Syringe';
+import { ReactionGraphic } from './components/ReactionGraphic/ReactionGraphic';
 
 function App() {
   const [results, setResults] = createStore<{ entries: ResultEntry[] }>({ entries: [] });
@@ -111,6 +112,10 @@ function App() {
       <SVGCanvas width={203} height={186} defs={Defs}>
         <GCFront injReady={injReady} onInject={inject} injTimer={injectionTimer} />
         <Syringe fill={syringeFill} />
+        
+        <g opacity={prepProgress() < 1 ? 1 : 0} style={{ transition: "opacity 0.5s" }}>
+          <ReactionGraphic />
+        </g>
       </SVGCanvas>
       <InjForm prepBtnDisabled={() => prepping() || injecting() || runActive()} startPrepping={startPrepping} prepProgress={prepProgress} resetInjection={resetInjection} />
       <ResultsList entries={results.entries} onToggle={toggleResult} onStop={stopResult} />

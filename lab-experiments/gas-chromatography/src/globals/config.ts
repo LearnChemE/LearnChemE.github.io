@@ -20,6 +20,9 @@ export const prepDesc: Partial<AnimationSegmentDescriptor> = {
 
 export const injectDuration = 2;
 
+/** Initial chart x-axis window (s); the axis grows past this as a run continues. */
+export const chartMinTimeWindow = 60;
+
 export const InjectionState = {
     Idle: 0,
     Prepping: 1,

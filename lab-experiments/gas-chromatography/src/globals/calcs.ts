@@ -113,7 +113,9 @@ type NoiseProfile = {
 export class RunInProgress {
     private results: RunResults;
     private time: number;
-    private ended = false;
+    private setEndReason: (reason: RunEndReason | null) => void;
+    /** Reactive end state: null while the run is pending or in progress. */
+    public readonly endReason: Accessor<RunEndReason | null>;
     private setElapsed: (t: number) => void;
     /** Reactive run time (s); updates every iteration so UI can derive from the results. */
     public readonly elapsed: Accessor<number>;
@@ -122,7 +124,7 @@ export class RunInProgress {
     private readonly tcdNoise: NoiseProfile = { value: 0, sigma: 0.005, tau: 0.5 };
 
     private response: (time: number) => { fid: number, tcd: number }
-    public readonly duration = 70;
+    public readonly duration = 60 * 20;
     public readonly timer: AnimationTimer;
 
     constructor(inj: InjectionData) {
@@ -153,6 +155,9 @@ export class RunInProgress {
         const [elapsed, setElapsed] = createSignal(0);
         this.elapsed = elapsed;
         this.setElapsed = setElapsed;
+        const [endReason, setEndReason] = createSignal<RunEndReason | null>(null);
+        this.endReason = endReason;
+        this.setEndReason = setEndReason;
         this.results = {
             timeArr: [],
             fidArr: [],
@@ -213,8 +218,8 @@ export class RunInProgress {
     }
 
     private end(reason: RunEndReason) {
-        if (this.ended) return;
-        this.ended = true;
+        if (this.endReason() !== null) return;
+        this.setEndReason(reason);
         this.timer.pause();
         this.endCallbacks.forEach(callback => callback(reason));
     }
