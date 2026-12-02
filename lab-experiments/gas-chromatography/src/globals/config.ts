@@ -18,18 +18,11 @@ export const prepDesc: Partial<AnimationSegmentDescriptor> = {
     easing: easeOutQuad
 };
 
-export const injectDuration = 2;
+export const prepDuration = 1; // s
+export const injectDuration = 2; // s
 
 /** Initial chart x-axis window (s); the axis grows past this as a run continues. */
 export const chartMinTimeWindow = 60;
-
-export const InjectionState = {
-    Idle: 0,
-    Prepping: 1,
-    InjReady: 2,
-    Injecting: 3,
-    Finished: 4
-} as const;
 
 export const minInjection = 0.5; // uL
 export const maxInjection = 2.0; // uL

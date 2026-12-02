@@ -3,7 +3,17 @@ import { createSignal, markRaw, type Accessor } from "solid-js";
 import { AnimationTimer } from "./animate";
 import { deadTime, injectionErr, N_GC } from "./config";
 import { gaussNoise, transpose } from "./helpers";
-import type { InjectionData } from "../components/InjForm/InjForm";
+
+/** A prepared sample: the form inputs at the time of preparation. */
+export type InjectionData = {
+    vol: number; // uL
+    etOH: number; // M
+    achoo: number; // M
+    ethAc: number; // M
+    inert: number; // M
+    rxnTime: number; // s
+    ovenTemp: number; // °C
+};
 
 // export type GCResult = {
 //     t: Array<number>,
