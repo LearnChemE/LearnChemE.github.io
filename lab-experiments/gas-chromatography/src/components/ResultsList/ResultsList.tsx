@@ -1,46 +1,47 @@
-import { createSignal, For, type Accessor, type Component } from "solid-js";
+import { For, Show, type Component } from "solid-js";
 import "./ResultsList.css";
-import type { GCResult } from "../../globals";
+import { Chart } from "../Chart/Chart";
+import { useResults } from "../../state";
 
-type ResultsListProps = {
-    results: Accessor<Array<GCResult>>
-};
+export const ResultsList: Component = () => {
+    const results = useResults();
 
-
-export const ResultsList: Component<ResultsListProps> = (props) => {
     return (<div id="results-wrapper">
-        <For each={props.results()} fallback={<div class="empty-results"><span>No results available.</span></div>}>
-            {(res, index) => {
-            const [expanded, setExpanded] = createSignal(true);
-            const panelId = `result-panel-${index()}`;
+        <For each={results.entries}fallback={<div class="empty-results"><span>No results available.</span></div>}>
+            {(entry, index) => {
+            const panelId = () => `result-panel-${entry.id}`;
 
             return (<div class="result-box">
                 <div class="result-card-header">
-                    <h2>Result {index() + 1}</h2>
+                    <h2>
+                        Result {index() + 1}
+                            <span class="result-status">&nbsp;{`(${entry.status})`}</span>
+                    </h2>
+                    <Show when={entry.status === "running"}>
+                        <button
+                            class="result-stop"
+                            type="button"
+                            aria-label={`Stop result ${index() + 1}`}
+                            onClick={() => results.stop(entry.id)}
+                        >
+                            stop
+                        </button>
+                    </Show>
                     <button
                         class="result-toggle"
                         type="button"
-                        aria-label={`${expanded() ? "Collapse" : "Expand"} result ${index() + 1}`}
-                        aria-expanded={expanded()}
-                        aria-controls={panelId}
-                        onClick={() => setExpanded(!expanded())}
+                        aria-label={`${entry.expanded ? "Collapse" : "Expand"} result ${index() + 1}`}
+                        aria-expanded={entry.expanded ? "true" : "false"}
+                        aria-controls={panelId()}
+                        onClick={() => results.toggle(entry.id)}
                     >
                         <span class="result-toggle-icon" aria-hidden="true" />
                     </button>
                 </div>
-                <div id={panelId} class="result-content" hidden={!expanded()}>
-                    <div
-                        class="result-chart"
-                        role="img"
-                        aria-label={`Placeholder chromatogram with ${res.t.length} samples`}
-                    >
-                        <svg viewBox="0 0 320 150" aria-hidden="true">
-                            <path class="result-chart-axis" d="M32 12V124H308" />
-                            <path class="result-chart-line" d="M33 112C72 112 77 103 104 104S136 109 155 94 174 35 193 38 209 108 231 102 262 82 307 82" />
-                        </svg>
-                    </div>
+                <div id={panelId()} class="result-content" hidden={!entry.expanded}>
+                    <Chart run={entry.run} />
                     <p class="result-description">
-                        A brief summary of this result will appear here.
+                        Detector responses are plotted against run time. The chromatogram updates as samples are collected.
                     </p>
                 </div>
             </div>);

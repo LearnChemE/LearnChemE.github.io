@@ -4,9 +4,9 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <meta name="keywords" content="LearnChemE, chemical engineering, engineering, simulation, PFR">
+    <meta name="keywords" content="LearnChemE, chemical engineering, engineering, simulation, enzyme kinetics, inhibition">
     <meta name="author" content="Drew Smith">
-    <meta name="application-name" content="LearnChemE Reversible Adiabatic PFR">
+    <meta name="application-name" content="LearnChemE Enzyme Inhibition Kinetics">
     <!-- Libs -->
     <script src="lib/p5.js"></script>
     <script src="lib/p5-graph-lib.js"></script>
@@ -48,7 +48,7 @@
 
             <div class="buttons-container" id="plot-input-wrapper">
                 <div id="btn-toggle-label">plot:</div>
-                <button type="button" id="lin-btn" class="btn btn-success btn-sm">Lineweaver-Burke</button>
+                <button type="button" id="lin-btn" class="btn btn-success btn-sm">Lineweaver-Burk</button>
                 <button type="button" id="mic-btn" class="btn btn-outline-success btn-sm">Michaelis-Menten</button>
             </div>
 
@@ -82,9 +82,7 @@
             <div class="modal-content">
                 <div class="modal-header">
                     <h5 class="modal-title" id="directionsModalLabel">Directions</h5>
-                    <button type="button" class="close" data-bs-dismiss="modal" aria-label="Close">
-                        <span aria-hidden="true">&times;</span>
-                    </button>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
                 </div>
                 <div class="modal-body">
                     <p>
@@ -97,7 +95,7 @@
                     </p>
                     <p>
                         Select "Michaelis-Menten" to plot the rate of substrate consumption versus substrate
-                        concentration. Select "Lineweaver-Burke" to plot -1/rate versus 1/(substrate
+                        concentration. Select "Lineweaver-Burk" to plot -1/rate versus 1/(substrate
                         concentration) so as to obtain a straight line (except for the self-inhibited case). The slope
                         and intercept of this line are related to \(K_M\), \(K_I\), and \(V_\text{max}\). Use the slider
                         to change the inhibitor concentration, which changes the slope and/or the y
@@ -118,9 +116,7 @@
             <div class="modal-content">
                 <div class="modal-header">
                     <h5 class="modal-title" id="detailsModalLabel">Details</h5>
-                    <button type="button" class="close" data-bs-dismiss="modal" aria-label="Close">
-                        <span aria-hidden="true">&times;</span>
-                    </button>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
                 </div>
                 <div class="modal-body">
                     <h6><b>Reaction Pathways</b></h6>
@@ -136,7 +132,7 @@
                         $$V_\text{max}=k_3 [E_t] ,$$
                         $$K_M=\frac{k_2+k_3}{k_1} ,$$
                         $$K_I = \frac{k_5}{k_4} ,$$
-                        The Lineweaver-Burke method in a method of linearizing experimental data. The slope and y
+                        The Lineweaver-Burk method is a method of linearizing experimental data. The slope and y
                         intercept from experimental data can be used to determine \(V_\text{max}\),
                         \(K_M\), and \(K_I\) from plotted data.
                     </p>
@@ -157,7 +153,7 @@
                         $$-\frac{1}{r_s}=\frac{1}{[S]}\frac{K_M}{V_\text{max}}(1+\frac{[I]}{K_I})+\frac{1}{V_\text{max}},$$
                         $$m=\frac{K_M}{V_\text{max}}(1+\frac{[I]}{K_I}) ,$$
                         $$b=\frac{1}{V_\text{max}},$$
-                        $$c=\frac{1}{K_M(1+\frac{[I]}{K_I})}.$$
+                        $$c=-\frac{1}{K_M(1+\frac{[I]}{K_I})}.$$
                     </p>
                     <h6><b>Uncompetitive (Anti-Competitive) Inhibition:</b></h6>
                     <p>The inhibitor binds to the enzyme-substrate complex forming an inhibitor-enzyme-substrate
@@ -171,7 +167,7 @@
                         $$-\frac{1}{r_s}=\frac{1}{[S]}\frac{K_M}{V_\text{max}}+\frac{1}{V_\text{max}}(1+\frac{[I]}{K_I}),$$
                         $$m=\frac{K_M}{V_\text{max}} ,$$
                         $$b=\frac{1}{V_\text{max}}(1+\frac{[I]}{K_I}),$$
-                        $$c=\frac{1}{K_M}(1+\frac{[I]}{K_I}).$$
+                        $$c=-\frac{1}{K_M}(1+\frac{[I]}{K_I}).$$
                     </p>
                     <h6><b>Noncompetitive Inhibition (Mixed Inhibition):</b></h6>
                     <p>
@@ -187,12 +183,12 @@
                         $$-\frac{1}{r_s}=\frac{1}{[S]}\frac{K_M}{V_\text{max}}(1+\frac{[I]}{K_I})+\frac{1}{V_\text{max}}(1+\frac{[I]}{K_I}),$$
                         $$m=\frac{K_M}{V_\text{max}}(1+\frac{[I]}{K_I}) ,$$
                         $$b=\frac{1}{V_\text{max}}(1+\frac{[I]}{K_I}),$$
-                        $$c=K_M.$$
+                        $$c=-\frac{1}{K_M}.$$
                     </p>
                     <h6><b>Substrate (self) inhibition:</b></h6>
                     <p>
-                        In the case of uncompetitive inhibition, the inhibitor ties up the enzyme-substrate complex to
-                        form an inactive substrate-enzyme-substrate complex.
+                        In the case of substrate (self) inhibition, the substrate itself acts as the inhibitor, tying up the
+                        enzyme-substrate complex to form an inactive substrate-enzyme-substrate complex.
                         $$(1) E+S \rightarrow E \cdot S$$
                         $$(2) E \cdot S \rightarrow E + S$$
                         $$(3) E \cdot S \rightarrow P + E$$
@@ -222,9 +218,7 @@
             <div class="modal-content">
                 <div class="modal-header">
                     <h5 class="modal-title" id="aboutModalLabel">About</h5>
-                    <button type="button" class="close" data-bs-dismiss="modal" aria-label="Close">
-                        <span aria-hidden="true">&times;</span>
-                    </button>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
                 </div>
                 <div class="modal-body">
                     <p>

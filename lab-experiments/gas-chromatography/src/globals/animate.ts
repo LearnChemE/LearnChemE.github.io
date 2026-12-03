@@ -1,4 +1,4 @@
-import { createSignal } from "solid-js";
+import { createSignal, markRaw } from "solid-js";
 import { animate } from "./helpers";
 
 export type AnimationCallback = (dt: number, t: number) => void;
@@ -16,6 +16,10 @@ export abstract class AnimatorBase {
 
     public subscribe(callback: AnimationCallback) {
         this.callbacks.push(callback);
+        return () => {
+            const callbackIndex = this.callbacks.indexOf(callback);
+            if (callbackIndex !== -1) this.callbacks.splice(callbackIndex, 1);
+        };
     }
 
     public play() {
@@ -52,6 +56,8 @@ export class AnimationTimer extends AnimatorBase {
 
     public readonly duration: number | undefined;
 }
+// Keep timers (and subclasses) out of store proxies so they stay mutable when held in a store
+markRaw(AnimationTimer);
 
 export class EasedAnimation extends AnimationTimer {
     private delay: number;
@@ -209,4 +215,3 @@ export const delayDuration = (t: number, delayAmt: number, duration: number) => 
     const normalized = delayed / duration;
     return Math.min(normalized, 1);
 }
-

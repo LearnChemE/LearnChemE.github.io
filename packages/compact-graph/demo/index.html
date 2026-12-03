@@ -1,0 +1,52 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>compact-graph demo</title>
+    <link rel="stylesheet" href="./style.css" />
+  </head>
+  <body>
+    <main>
+      <header>
+        <h1>compact-graph</h1>
+        <nav>
+          <a href="./cdn.html">Script-tag demo</a>
+          <button id="theme" type="button">Toggle theme</button>
+        </nav>
+      </header>
+
+      <h2>Vanilla</h2>
+      <div class="grid">
+        <section class="card">
+          <h3>Weekly visitors</h3>
+          <canvas id="line" height="140"></canvas>
+          <p class="hint" id="hover-out">Hover the graph</p>
+        </section>
+        <section class="card">
+          <h3>Revenue by quarter</h3>
+          <canvas id="bar" height="140"></canvas>
+        </section>
+        <section class="card">
+          <h3>Reactor (twinx)</h3>
+          <canvas id="twin" height="170"></canvas>
+        </section>
+        <section class="card">
+          <h3>Live (60 fps, last 10 s)</h3>
+          <canvas id="live" height="140"></canvas>
+        </section>
+        <section class="card">
+          <h3>Sparklines</h3>
+          <div class="spark"><span>CPU</span><canvas id="spark1" height="28"></canvas></div>
+          <div class="spark"><span>Memory</span><canvas id="spark2" height="28"></canvas></div>
+          <div class="spark"><span>Gaps</span><canvas id="spark3" height="28"></canvas></div>
+        </section>
+      </div>
+
+      <h2>Solid</h2>
+      <div id="solid-root"></div>
+    </main>
+    <script type="module" src="./vanilla.ts"></script>
+    <script type="module" src="./solid.tsx"></script>
+  </body>
+</html>

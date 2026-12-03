@@ -1,0 +1,19 @@
+{
+  // Publishable ESM build: emits JS + declarations to dist/. No JSX in src,
+  // so the Solid wrapper compiles with plain tsc.
+  "extends": "./tsconfig.json",
+  "compilerOptions": {
+    "types": [],
+    "module": "NodeNext",
+    "moduleResolution": "NodeNext",
+    "paths": {},
+    "noEmit": false,
+    "rootDir": "./src",
+    "outDir": "./dist",
+    "declaration": true,
+    "declarationMap": true,
+    "sourceMap": true
+  },
+  "include": ["src"],
+  "exclude": ["src/**/*.test.ts"]
+}

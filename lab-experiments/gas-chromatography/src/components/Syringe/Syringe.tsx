@@ -1,11 +1,7 @@
-import type { Accessor } from "solid-js";
+import { useSim } from "../../state";
 
-
-type SyringeProps = {
-    fill: Accessor<number>;
-};
-
-export const Syringe = (props: SyringeProps) => {
+export const Syringe = () => {
+    const sim = useSim();
     const pHeight = 20;
 
     return (
@@ -39,12 +35,12 @@ export const Syringe = (props: SyringeProps) => {
 
 {/* Fill */}
 <g id="fill" transform="translate(0, 23)">
-    <rect y="6" width="12" height={Math.max(pHeight * props.fill() - 4, 0)} fill="#2F5574" fill-opacity="0.6"/>
+    <rect y="6" width="12" height={Math.max(pHeight * sim.syringeFill() - 4, 0)} fill="#2F5574" fill-opacity="0.6"/>
     <path d="M6 0C9.31371 0 12 1.34315 12 3V6H0V3C0 1.34315 2.68629 0 6 0Z" fill="#2F5574" fill-opacity="0.6"/>
 </g>
 
 {/* Plunger */}
-<g id="plunger" transform={`translate(0, ${23 + pHeight * props.fill()})`}>
+<g id="plunger" transform={`translate(0, ${23 + pHeight * sim.syringeFill()})`}>
     <path d="M12 3C12 4.65685 9.31371 6 6 6C2.68629 6 0 4.65685 0 3C0 1.34315 2.68629 0 6 0C9.31371 0 12 1.34315 12 3Z" fill="#D9D9D9"/>
     <mask id="stroke0_236_204" fill="white">
     <path d="M12 3C12 4.65685 9.31371 6 6 6C2.68629 6 0 4.65685 0 3C0 1.34315 2.68629 0 6 0C9.31371 0 12 1.34315 12 3Z"/>

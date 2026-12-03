@@ -7,6 +7,8 @@
         0 6px 20px 0 rgba(0,0,0,.19);
     padding: 1em ;
     text-align: left;
+    min-width: 0;
+    container-type: inline-size;
 }
 
 h5 {
@@ -17,10 +19,21 @@ h5 {
 
 .prep-btn {
     position: relative;
+    display: grid;
     isolation: isolate;
     overflow: hidden;
     margin-top: 1em;
     background-color: rgb(35, 118, 35);
+}
+
+.prep-btn-double {
+    grid-column: span 2;
+}
+
+.reset-btn {
+    position: relative;
+    overflow: hidden;
+    margin-top: 1em;
 }
 
 .prep-progress-fill {
@@ -44,3 +57,11 @@ h5 {
 .prep-btn-complete .prep-progress-fill {
     background-color: #475569;
 }
+
+.inj-form-btns {
+    display: grid;
+    grid-template-columns: 2fr 1fr;
+    gap: 1em;
+    width: 100%;
+}
+

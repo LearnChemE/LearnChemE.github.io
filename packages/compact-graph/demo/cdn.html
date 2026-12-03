@@ -1,0 +1,43 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>compact-graph script tag</title>
+    <link rel="stylesheet" href="./style.css" />
+  </head>
+  <body>
+    <main>
+      <header>
+        <h1>Script-tag build</h1>
+        <nav><a href="./">Back to demo</a></nav>
+      </header>
+      <p class="hint">
+        Loads <code>/dist/compact-graph.min.js</code> with a classic script tag. Run
+        <code>npm run build:min</code> first.
+      </p>
+      <section class="card">
+        <h3>Signups</h3>
+        <div id="chart"></div>
+      </section>
+    </main>
+
+    <script src="/dist/compact-graph.min.js"></script>
+    <script>
+      if (!window.CompactGraph) {
+        document.getElementById('chart').textContent =
+          'dist/compact-graph.min.js not found — run `npm run build:min`.';
+      } else {
+        // Passing a container (not a canvas) makes the graph append its own canvas.
+        CompactGraph.createGraph('#chart', {
+          height: 200,
+          type: 'area',
+          smooth: true,
+          theme: 'light',
+          labels: ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun'],
+          series: [{ name: 'Signups', data: [120, 180, 150, 260, 310, 290] }],
+        });
+      }
+    </script>
+  </body>
+</html>

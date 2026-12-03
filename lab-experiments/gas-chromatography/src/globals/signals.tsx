@@ -1,4 +1,4 @@
-import { createEffect, createMemo, createSignal, onMount, type Accessor, type Setter } from "solid-js";
+import { createEffect, createMemo, createSignal, type Accessor, type Setter } from "solid-js";
 import { animate, expDecay, resolveProperty } from "./helpers";
 
 export type Signal<T> = { get: Accessor<T>, set: Setter<T> };
@@ -44,19 +44,18 @@ export function expMemo(f: () => number, tau: number | (() => number) = 0.5, thr
         animate(frame);
     }
 
-    createEffect(() => {
-        target();
-        start();
-    });
- 
+    createEffect(() => target(), () => start());
     return actual;
 }
 
 class ResetSignal {
     private signal: [Accessor<boolean>, Setter<boolean>] | null = null;
+    private callbacks: (() => void)[] = [];
 
     init() {
         this.signal = createSignal(false);
+        createEffect(() => this.signal![0](), () => this.callbacks.forEach(callback => callback()));
+
     }
 
     emit() {
@@ -70,19 +69,7 @@ class ResetSignal {
     }
 
     subscribe(callback: () => void) {
-        if (this.signal === null) {
-            onMount(() => {
-                if (this.subscribe(callback) === false) throw new Error("uninitialized ResetSignal")
-            });
-            return false;
-        }
-
-        const get = this.signal[0];
-        createEffect(() => {
-            get(); 
-            callback();
-        });
-
+        this.callbacks.push(callback);
         return true;
     }
 }
@@ -129,16 +116,16 @@ export function foptdMemo(f: () => number, tau: number | (() => number) = 0.5, t
         });
     }
 
-    createEffect(() => {
-        const newVal = immediate();
-        const payload = { value: newVal, tau: tau() };
-        
-        // Create a new call
-        const callTime = Date.now();
-        const id = window.setTimeout(() => execute(id, callTime, payload), theta());
+    createEffect(() => [immediate(), tau(), theta()],
+        ([value, tau, theta]) => {;
+            const payload = { value, tau };
+            
+            // Create a new call
+            const callTime = Date.now();
+            const id = window.setTimeout(() => execute(id, callTime, payload), theta);
 
-        // Add the pending timeout to the array
-        pending.push({ id, callTime });
+            // Add the pending timeout to the array
+            pending.push({ id, callTime });
     });
     
     return expMemo(delayed, tauDelayed, threshold);

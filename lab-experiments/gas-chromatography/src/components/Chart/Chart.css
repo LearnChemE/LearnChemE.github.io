@@ -1,0 +1,58 @@
+.chromatogram {
+    overflow: hidden;
+    border: 1px solid #e2e8f0;
+    border-radius: 0.375rem;
+    background: #f8fafc;
+}
+
+.chromatogram svg {
+    display: block;
+    width: 100%;
+    height: auto;
+}
+
+.chromatogram-axis {
+    fill: none;
+    stroke: #94a3b8;
+    stroke-width: 1.5;
+}
+
+.chromatogram-grid {
+    stroke: #e2e8f0;
+    stroke-width: 1;
+}
+
+.chromatogram-fid,
+.chromatogram-tcd {
+    fill: none;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+    stroke-width: 2.5;
+}
+
+.chromatogram-fid {
+    stroke: #2563eb;
+}
+
+.chromatogram-tcd {
+    stroke: #ea580c;
+}
+
+.chromatogram-legend,
+.chromatogram-label {
+    fill: #475569;
+    font: 11px sans-serif;
+}
+
+.chromatogram-legend-line {
+    stroke-width: 2.5;
+}
+
+.chromatogram-details {
+    display: flex;
+    justify-content: space-between;
+    gap: 0.75rem;
+    padding: 0.5rem 0.75rem;
+    color: #475569;
+    font-size: 0.8rem;
+}

@@ -1,0 +1,27 @@
+{
+  // Editor / typecheck config covering the library, tests, demo, and tooling.
+  // The publishable build uses tsconfig.build.json.
+  "compilerOptions": {
+    "target": "ES2022",
+    "lib": ["ES2022", "DOM", "DOM.Iterable"],
+    "module": "ESNext",
+    "moduleResolution": "Bundler",
+    "types": ["node", "vite/client"],
+    "jsx": "preserve",
+    "jsxImportSource": "@solidjs/web",
+    "strict": true,
+    "noUncheckedIndexedAccess": true,
+    "noImplicitOverride": true,
+    "exactOptionalPropertyTypes": true,
+    "isolatedModules": true,
+    "verbatimModuleSyntax": true,
+    "skipLibCheck": true,
+    "noEmit": true,
+    // Lets the demo import the library by its package name, resolved to source.
+    "paths": {
+      "compact-graph": ["./src/index.ts"],
+      "compact-graph/solid": ["./src/solid.ts"]
+    }
+  },
+  "include": ["src", "demo", "vite.config.ts", "vite.min.config.ts"]
+}

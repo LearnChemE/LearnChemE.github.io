@@ -19,6 +19,21 @@
     brightness(0.8);
 }
 
+/* GC start button: slow green/white pulse while an injection is ready */
+.start-ready {
+  animation: start-ready-pulse 2.4s ease-in-out infinite;
+}
+@keyframes start-ready-pulse {
+  0%, 100% { fill: #ffffff; }
+  50% { fill: #2fb344; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .start-ready {
+    animation: none;
+    fill: #2fb344;
+  }
+}
+
 .draggable {
   cursor: grab;
   transition: filter 200ms;

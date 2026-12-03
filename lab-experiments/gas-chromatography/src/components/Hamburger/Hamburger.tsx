@@ -1,5 +1,5 @@
 import type { Component } from "solid-js";
-import { createSignal, onMount } from "solid-js";
+import { createSignal, onSettled } from "solid-js";
 import "./Hamburger.css";
 import { Modal } from "../Modal/Modal";
 
@@ -21,7 +21,7 @@ export const HamburgerMenu: Component<WorksheetProps> = (props) => {
     let ref!: HTMLDivElement;
 
     // Add a listener for when the user clicks outside
-    onMount(() => {
+    onSettled(() => {
         document.addEventListener("click", (e) => {
             if (!ref.contains(e.target as Node)) {
                 setShowMenu(false);
@@ -34,7 +34,7 @@ export const HamburgerMenu: Component<WorksheetProps> = (props) => {
 
     return (<>
         <div class="hamburger-menu" ref={ref} style={{ "left": left, "top": top }}>
-            <div class="menu-btn" onclick={() => setShowMenu(!showMenu())}>
+            <div class="menu-btn" onClick={() => setShowMenu(!showMenu())}>
                 <i class="fas fa-bars"></i>
             </div>
             <div class={`menu-content ${showMenu() ? "show" : ""}`}>
