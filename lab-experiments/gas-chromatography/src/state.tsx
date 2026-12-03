@@ -4,6 +4,7 @@ import {
     easeInOutQuad,
     injectDuration,
     linear,
+    minSpeed,
     prepDuration,
     RunInProgress,
     type InjectionData,
@@ -62,6 +63,9 @@ export class ResultsState {
     private readonly store = createStore<{ entries: ResultEntry[] }>({ entries: [] });
     private nextId = 0;
 
+    /** Speed at which runs collect data, as a multiple of real time. */
+    public readonly speed = createField(minSpeed);
+
     public get entries() {
         return this.store[0].entries;
     }
@@ -69,7 +73,7 @@ export class ResultsState {
     /** Convert a prepared sample to a result. Returns the id of the new entry. */
     public create = (sample: InjectionData, onEnd?: (reason: RunEndReason) => void): number => {
         const id = this.nextId++;
-        const run = new RunInProgress(sample);
+        const run = new RunInProgress(sample, this.speed.get);
         run.onEnd(reason => {
             this.update(id, entry => { entry.status = reason; });
             onEnd?.(reason);

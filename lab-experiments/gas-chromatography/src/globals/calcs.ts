@@ -1,7 +1,7 @@
 import { createSignal, markRaw, type Accessor } from "solid-js";
 
 import { AnimationTimer } from "./animate";
-import { deadTime, injectionErr, N_GC } from "./config";
+import { deadTime, injectionErr, maxSampleInterval, N_GC } from "./config";
 import { gaussNoise, transpose } from "./helpers";
 
 /** A prepared sample: the form inputs at the time of preparation. */
@@ -82,7 +82,7 @@ function createResponseFunction(components: Array<GCInputComponent>, ovenTemp: n
         return runtimeComponents.reduce((acc, component) => {
             const fid = acc.fid + component.amountFID * component.timeDependant(time);
             const tcd = acc.tcd + component.amountTCD * component.timeDependant(time);
-            console.log(time)
+            
             return {
                 fid,
                 tcd
@@ -137,7 +137,11 @@ export class RunInProgress {
     public readonly duration = 60 * 20;
     public readonly timer: AnimationTimer;
 
-    constructor(inj: InjectionData) {
+    /**
+     * @param inj prepared sample
+     * @param speed run speed as a multiple of real time. Read every frame, so it can change during the run.
+     */
+    constructor(inj: InjectionData, speed: () => number = () => 1) {
         const ovenTemp = inj.ovenTemp + 273;
         const injVol = actualInjectionVolume(inj.vol);
 
@@ -183,14 +187,21 @@ export class RunInProgress {
                 return;
             }
 
-            this.iterate(Math.min(dt, remainingTime));
+            this.iterate(Math.min(dt * speed(), remainingTime));
             if (this.time >= this.duration) this.end("complete");
         });
     }
 
     public iterate(dt: number) {
-        this.iterateRun(this.time + dt, dt);
-        this.time += dt;
+        if (dt <= 0) return;
+        // Split long steps so narrow peaks aren't skipped at high speeds
+        const start = this.time;
+        const steps = Math.ceil(dt / maxSampleInterval);
+        const stepDt = dt / steps;
+        for (let i = 1; i <= steps; i++) {
+            this.iterateRun(start + i * stepDt, stepDt);
+        }
+        this.time = start + dt;
         this.setElapsed(this.time);
     }
 

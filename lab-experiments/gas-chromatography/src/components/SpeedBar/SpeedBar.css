@@ -1,0 +1,16 @@
+.speed-bar {
+    box-sizing: border-box;
+    width: 100%;
+    /* Leave room for the hamburger menu in the top left corner */
+    min-height: 50px;
+    padding-left: 60px;
+    margin-bottom: 1em;
+    display: grid;
+    align-items: center;
+}
+
+/* Let the slider fill the width, rather than using the form's column layout */
+.speed-bar .slider {
+    grid-template-columns: max-content minmax(0, 1fr);
+    margin-top: 0;
+}

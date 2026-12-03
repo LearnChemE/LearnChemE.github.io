@@ -10,6 +10,7 @@ import { resetSignal } from './globals';
 import { GCFront } from './components/GCFront/GCFront';
 import { InjForm } from './components/InjForm/InjForm';
 import { ResultsList } from './components/ResultsList/ResultsList';
+import { SpeedBar } from './components/SpeedBar/SpeedBar';
 import { Syringe } from './components/Syringe/Syringe';
 import { ReactionGraphic } from './components/ReactionGraphic/ReactionGraphic';
 
@@ -24,6 +25,8 @@ function App() {
   <div class="canvas-container">
     {/* Hamburger */}
     <HamburgerMenu left={0} top={0} path={worksheet} downloadName="gcWorksheet.pdf" Directions={DirectionsText} About={AboutText} />
+
+    <SpeedBar />
 
     <div class="sim-wrapper">
       {/* Graphics canvas */}

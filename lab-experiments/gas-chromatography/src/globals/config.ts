@@ -21,6 +21,13 @@ export const prepDesc: Partial<AnimationSegmentDescriptor> = {
 export const prepDuration = 1; // s
 export const injectDuration = 2; // s
 
+// Run speed modifier (multiple of real time)
+export const minSpeed = 1;
+export const maxSpeed = 20;
+export const speedStep = 1;
+/** Largest time between run data points (s). Keeps the sampling resolution independent of run speed. */
+export const maxSampleInterval = 1 / 60;
+
 /** Initial chart x-axis window (s); the axis grows past this as a run continues. */
 export const chartMinTimeWindow = 60;
 
