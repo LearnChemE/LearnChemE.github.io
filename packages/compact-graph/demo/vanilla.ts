@@ -73,6 +73,8 @@ function frame(t: number) {
     level = 20 + Math.random() * 180;
     nextShift = t + 2500 + Math.random() * 2500;
   }
+  // Add uniform per-frame noise in [-2, 2] to a 2% step toward the current
+  // level, then clamp at zero so the simulated request rate stays nonnegative.
   value = Math.max(0, value + (level - value) * 0.02 + (Math.random() - 0.5) * 4);
   live.push([now, value]);
   while (live.length && live[0]![0] < now - WINDOW) live.shift();
