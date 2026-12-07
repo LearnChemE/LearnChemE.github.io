@@ -36,7 +36,7 @@
 /* alters the text after sliders (0 and units)*/
 .input-row {
   display: grid;
-  grid-template-columns: 100px 120px 3ch 3.5ch;
+  grid-template-columns: auto 120px 3ch 3.5ch;
   gap: 2px;
   align-items: end;
   justify-items: center;
