@@ -9,23 +9,36 @@
   #app{
     font-family:Helvetica,Arial,sans-serif;
     color:#000;
-    width:680px;
+    width:100%;
+    max-width:680px;
+    box-sizing:border-box;
     margin:14px auto;
     padding:0 6px;
     -webkit-font-smoothing:antialiased;
   }
-  #title{font-size:20px;font-weight:bold;text-align:center;margin:2px 0 10px;}
   .ctrl{display:flex;align-items:center;margin:3px 0;font-size:15px;}
   .ctrl .lab{width:330px;text-align:right;padding-right:10px;white-space:nowrap;}
   .ctrl input[type=range]{flex:0 0 170px;margin:0 8px;}
   /* slider */
   input[type="range"]{--accent:#98000D;--grey:#999;--fill:50%;-webkit-appearance:none;appearance:none;width:100%;height:5px;border-radius:3px;outline:none;opacity:.95;margin-bottom:.5rem;-webkit-transition:.2s;transition:opacity .2s;background:var(--grey)}input[type="range"]::-webkit-slider-thumb{-webkit-appearance:none;appearance:none;width:15px;height:15px;border:2px solid #fff;border-radius:50%;background:var(--accent);cursor:pointer;box-shadow:0 1px 2px rgba(0,0,0,.35)}input[type="range"]::-moz-range-thumb{width:15px;height:15px;border:2px solid #fff;border-radius:50%;background:var(--accent);cursor:pointer;box-shadow:0 1px 2px rgba(0,0,0,.35)}
-  
-  .ctrl .val{width:42px;text-align:left;font-variant-numeric:tabular-nums;}
+
+  .nudge{
+    width:24px;height:22px;padding:0;margin-left:4px;font-size:11px;line-height:20px;
+    color:#8b1a1a;background:#fff;border:1px solid #8b1a1a;border-radius:3px;cursor:pointer;
+    touch-action:manipulation;-webkit-user-select:none;user-select:none;
+  }
+  .nudge:hover{background:#f6e8e8;}
+  .nudge:active{background:#8b1a1a;color:#fff;}
+  #sTo.fine{--accent:rgb(0,153,0);}
+  .ctrl .val{width:50px;text-align:left;font-variant-numeric:tabular-nums;}
   .instr{font-size:15px;font-weight:bold;text-align:center;margin:7px 0 4px;}
-  #plots{display:flex;justify-content:center;align-items:flex-start;margin-top:4px;}
-  canvas{display:block;}
-  #btnwrap{position:relative;margin:14px 0 6px;}
+  .toggle{display:flex;justify-content:center;gap:18px;font-size:15px;margin:6px 0 2px;}
+  .toggle label{cursor:pointer;}
+  .toggle input{accent-color:#98000D;}
+  #plots{display:flex;flex-wrap:wrap;justify-content:center;align-items:flex-start;margin-top:4px;}
+  #resid{display:flex;justify-content:center;margin-top:6px;}
+  canvas{display:block;max-width:100%;height:auto;}
+  #btnwrap{position:relative;margin:2px 0 12px;}
   #btns{display:flex;justify-content:center;gap:10px;}
   .lcbtn{
     font-family:Helvetica,Arial,sans-serif;font-size:17.25px;
@@ -35,14 +48,16 @@
   .lcbtn:hover{background:#a02020;}
   .lcbtn.on{background:#5e1010;}
   .panel{
-    display:none;position:absolute;left:2px;right:2px;bottom:100%;
-    margin-bottom:8px;border:1px solid #999;background:#fafafa;
+    display:none;position:absolute;left:2px;right:2px;top:100%;z-index:10;
+    margin-top:8px;border:1px solid #999;background:#fafafa;
     padding:12px 40px 12px 16px;font-size:16.7px;line-height:1.5;
     text-align:left;box-sizing:border-box;
   }
   .panel.show{display:block;}
   .panel p{margin:0 0 9px;}
-  .panel .eq{margin:3px 0;font-style:italic;}
+  .panel .phead{font-weight:bold;margin:0 0 6px;}
+  .panel .eq{margin:3px 0 3px 3ch;font-style:italic;}
+  .panel .eq sub{font-style:normal;padding-right:0.12em;}
   .panel a{color:#8b1a1a;}
   .panelClose{
     position:absolute;top:8px;right:10px;width:22px;height:22px;
@@ -51,36 +66,21 @@
     border:1px solid #999;border-radius:3px;cursor:pointer;padding:0;
   }
   .panelClose:hover{background:#eee;}
-  #pDet{max-height:340px;overflow-y:auto;}
+  #pDir,#pDet{max-height:420px;overflow-y:auto;}
   sub{font-size:0.78em;}
   .deflist div{margin:1px 0;}
   i{font-style:italic;}
+  @media (max-width:600px){
+    .ctrl{flex-wrap:wrap;}
+    .ctrl .lab{width:100%;text-align:left;padding:0;white-space:normal;}
+    .ctrl input[type=range]{flex:1 1 0;width:auto;min-width:0;margin:0 8px 0 0;}
+    .lcbtn{padding:6px 12px;font-size:15px;}
+    .panel{padding:10px 34px 10px 12px;font-size:15px;}
+  }
 </style>
 </head>
 <body>
 <div id="app">
-  <div class="ctrl">
-    <span class="lab">recycle ratio</span>
-    <input id="sR" type="range" min="1" max="25" step="1" value="13">
-    <span class="val" id="vR">13</span>
-  </div>
-  <div class="ctrl">
-    <span class="lab">fresh feed temperature <i>T</i><sub>f</sub> (K)</span>
-    <input id="sTf" type="range" min="250" max="350" step="1" value="300">
-    <span class="val" id="vTf">300</span>
-  </div>
-  <div class="instr">guess <i>T</i><sub>0</sub> until the correct value of <i>T</i><sub>f</sub> is calculated below</div>
-  <div class="ctrl">
-    <span class="lab">PFR feed temperature <i>T</i><sub>0</sub> (K)</span>
-    <input id="sTo" type="range" min="250" max="450" step="1" value="411">
-    <span class="val" id="vTo">411</span>
-  </div>
-
-  <div id="plots">
-    <canvas id="cL" width="200" height="380"></canvas>
-    <canvas id="cR" width="455" height="380"></canvas>
-  </div>
-
   <div id="btnwrap">
   <div id="btns">
     <button class="lcbtn" data-p="pDir">Directions</button>
@@ -90,38 +90,58 @@
 
   <div class="panel" id="pDir">
     <button class="panelClose" data-close="pDir" aria-label="Close">&times;</button>
+    <div class="phead">Directions</div>
     <p>A first-order reaction is carried out in an adiabatic plug flow reactor (PFR) with
     recycle. The fresh feed concentration is known. Select the fresh feed temperature
     <i>T</i><sub>f</sub> and the recycle ratio with sliders. The correct exit temperature
     <i>T</i><sub>e</sub> is obtained iteratively. The PFR feed temperature <i>T</i><sub>0</sub>
     is guessed with the slider (and the feed concentration to the PFR calculated using the
     adiabatic relation between temperature and concentration), the PFR mass and energy
-    balances are solved to determine <i>T</i><sub>f</sub> and <i>C</i><sub>A,f</sub>, and an
+    balances are solved to determine <i>T</i><sub>e</sub> and <i>C</i><sub>A,e</sub>, and an
     energy balance around the mixing point before the PFR is then solved to determine the
     calculated <i>T</i><sub>f</sub>. Next, change the <i>T</i><sub>0</sub> guess until the
     calculated <i>T</i><sub>f</sub> (black arrow on the left) equals the <i>T</i><sub>f</sub>
     value that was set with the fresh feed temperature slider (the center of the green
-    circle). The graph shows the temperature in the PFR as a function of distance down the
-    reactor using the guessed value for <i>T</i><sub>0</sub>. Multiple solutions are obtained
-    under some conditions, and the solution observed depends on how the reactor starts up.
-    High recycle ratios approach continuous stirred-tank reactor (CSTR) behavior.</p>
+    circle). When they agree, the arrow turns green if the solution is a stable steady state
+    and red if it is unstable. Because the mixed stream cannot be colder
+    than the fresh feed or hotter than complete adiabatic conversion allows, <i>T</i><sub>0</sub>
+    is limited to the range <i>T</i><sub>f</sub> to <i>T</i><sub>f</sub> + 420 K. After
+    For fine control, hold down the Shift or Alt (Option) key while dragging the
+    <i>T</i><sub>0</sub> slider; it then moves 20 times more slowly. After clicking the slider,
+    the arrow keys also move it in 0.1 K steps. The &#9664; and &#9654; buttons next to the
+    slider change <i>T</i><sub>0</sub> by 0.5 K per click; hold a button down to keep stepping.</p>
+    <p>The upper graph shows the temperature (or the conversion, selected with the buttons
+    above it) in the PFR as a function of distance down the reactor using the guessed value
+    for <i>T</i><sub>0</sub>. The lower graph shows the difference between the calculated
+    and set values of <i>T</i><sub>f</sub> for every possible <i>T</i><sub>0</sub>; each place
+    the curve crosses zero is a steady-state solution, and the blue dot marks the current
+    guess. Multiple solutions are obtained under some conditions; when there are three, the
+    middle one is unstable and cannot be maintained in practice, and the stable solution observed
+    depends on how the reactor starts up. A recycle ratio of zero is a PFR without recycle,
+    and high recycle ratios approach continuous stirred-tank reactor (CSTR) behavior.</p>
   </div>
 
   <div class="panel" id="pDet">
     <button class="panelClose" data-close="pDet" aria-label="Close">&times;</button>
-    <p>Mass and energy balance:</p>
-    <div class="eq">d<i>T</i>/d<i>z</i> = &minus;<i>k</i> <i>C</i><sub>A</sub> &Delta;<i>H</i> / (<i>u</i><sub>0</sub> <i>C</i><sub>A,0</sub> <i>C</i><sub>p</sub>) ,</div>
+    <div class="phead">Details</div>
+    <p>Mass and energy balances on the PFR:</p>
+    <div class="eq">d<i>T</i>/d<i>z</i> = &minus;<i>k</i> <i>C</i><sub>A</sub> &Delta;<i>H</i> / (<i>u</i><sub>0</sub> <i>C</i><sub>p</sub>) ,</div>
     <div class="eq">d<i>C</i><sub>A</sub>/d<i>z</i> = &minus;<i>k</i> <i>C</i><sub>A</sub> / <i>u</i><sub>0</sub> ,</div>
-    <div class="eq"><i>k</i> = <i>k</i><sub>o</sub> <i>e</i><sup>&minus;<i>E</i><sub>a</sub>/(<i>R</i> <i>T</i>)</sup> ,</div>
+    <div class="eq"><i>k</i> = <i>k</i><sub>o</sub> <i>e</i><sup>&minus;<i>E</i><sub>a</sub>/(<i>R</i> <i>T</i>)</sup> .</div>
+    <p style="margin-top:10px">Adiabatic relation for the PFR feed concentration:</p>
+    <div class="eq"><i>C</i><sub>A,0</sub> = <i>C</i><sub>A,f</sub> + <i>C</i><sub>p</sub> (<i>T</i><sub>0</sub> &minus; <i>T</i><sub>f</sub>) / &Delta;<i>H</i> .</div>
+    <p style="margin-top:10px">Energy balance on the mixing point, flow rates, and conversion:</p>
     <div class="eq"><i>T</i><sub>f</sub> = (1 + &xi;) <i>T</i><sub>0</sub> &minus; &xi; <i>T</i><sub>e</sub> ,</div>
-    <div class="eq"><i>u</i><sub>0</sub> = <i>u</i><sub>f</sub> (1 + &xi;) ,</div>
+    <div class="eq"><i>u</i><sub>0</sub> = <i>u</i><sub>f</sub> (1 + &xi;) ,&nbsp;&nbsp; &tau; = <i>L</i> / <i>u</i><sub>0</sub> ,</div>
+    <div class="eq"><i>X</i> = 1 &minus; <i>C</i><sub>A</sub> / <i>C</i><sub>A,f</sub> ,</div>
     <p style="margin-top:10px">where</p>
     <div class="deflist">
       <div><i>T</i> = temperature (K)</div>
       <div><i>z</i> = length down the reactor (m)</div>
-      <div><i>u</i><sub>0</sub> = velocity of the stream exiting the reactor (m/s)</div>
+      <div><i>u</i><sub>0</sub> = velocity of the stream in the reactor (m/s)</div>
       <div><i>C</i><sub>A,0</sub> = concentration of <i>A</i> entering the reactor (mol/m<sup>3</sup>)</div>
-      <div><i>C</i><sub>p</sub> = heat capacity (J/[m<sup>3</sup> K])</div>
+      <div><i>C</i><sub>A,f</sub> = concentration of <i>A</i> in the fresh feed (mol/m<sup>3</sup>)</div>
+      <div><i>C</i><sub>p</sub> = volumetric heat capacity (J/[m<sup>3</sup> K])</div>
       <div>&Delta;<i>H</i> = heat of reaction (J/mol)</div>
       <div><i>k</i> = rate constant (1/s)</div>
       <div><i>C</i><sub>A</sub> = concentration of reactant <i>A</i> (mol/m<sup>3</sup>)</div>
@@ -132,11 +152,22 @@
       <div><i>R</i> = ideal gas constant (J/[mol K])</div>
       <div>&xi; = recycle ratio</div>
       <div><i>u</i><sub>f</sub> = velocity of the fresh feed (m/s)</div>
+      <div><i>L</i> = reactor length (m)</div>
+      <div>&tau; = residence time in the reactor (s)</div>
+      <div><i>X</i> = conversion of <i>A</i>, based on the fresh feed</div>
+    </div>
+    <p style="margin-top:10px">Parameter values:</p>
+    <div class="deflist">
+      <div><i>L</i> = 20 m, <i>u</i><sub>f</sub> = 5 m/s</div>
+      <div><i>k</i><sub>o</sub> = 100 s<sup>&minus;1</sup>, <i>E</i><sub>a</sub> = 25,000 J/mol, <i>R</i> = 8.314 J/(mol K)</div>
+      <div>&Delta;<i>H</i> = &minus;42,000 J/mol, <i>C</i><sub>p</sub> = 100 J/(m<sup>3</sup> K), <i>C</i><sub>A,f</sub> = 1 mol/m<sup>3</sup></div>
+      <div>adiabatic temperature rise for complete conversion = &minus;&Delta;<i>H</i> <i>C</i><sub>A,f</sub> / <i>C</i><sub>p</sub> = 420 K</div>
     </div>
   </div>
 
   <div class="panel" id="pAbo">
     <button class="panelClose" data-close="pAbo" aria-label="Close">&times;</button>
+    <div class="phead">About</div>
     <p>This simulation was created in the
     <a href="https://www.colorado.edu/chbe" target="_blank">Department of Chemical and Biological Engineering</a>
     at University of Colorado Boulder for
@@ -148,40 +179,81 @@
     <a href="mailto:LearnChemE@gmail.com">LearnChemE@gmail.com</a>.</p>
   </div>
   </div>
+
+  <div class="ctrl">
+    <span class="lab">recycle ratio</span>
+    <input id="sR" type="range" min="0" max="34" step="1" value="22">
+    <span class="val" id="vR">13</span>
+  </div>
+  <div class="ctrl">
+    <span class="lab">fresh feed temperature <i>T</i><sub>f</sub> (K)</span>
+    <input id="sTf" type="range" min="250" max="350" step="1" value="300">
+    <span class="val" id="vTf">300</span>
+  </div>
+  <div class="instr">guess <i>T</i><sub>0</sub> until the correct value of <i>T</i><sub>f</sub> is calculated below</div>
+  <div class="ctrl">
+    <span class="lab">PFR feed temperature <i>T</i><sub>0</sub> (K)</span>
+    <input id="sTo" type="range" min="300" max="720" step="0.1" value="400">
+    <span class="val" id="vTo">400</span>
+    <button class="nudge" id="bDn" aria-label="decrease T0 by 0.5 K">&#9664;</button>
+    <button class="nudge" id="bUp" aria-label="increase T0 by 0.5 K">&#9654;</button>
+  </div>
+
+  <div class="toggle">
+    <label><input type="radio" name="yv" value="T" checked> temperature</label>
+    <label><input type="radio" name="yv" value="X"> conversion</label>
+  </div>
+
+  <div id="plots">
+    <canvas id="cL" width="200" height="380"></canvas>
+    <canvas id="cR" width="455" height="380"></canvas>
+  </div>
+  <div id="resid">
+    <canvas id="cZ" width="655" height="230"></canvas>
+  </div>
 </div>
 
 <script>
 "use strict";
 // ---- fixed parameters ----
 const L=20, uf=5, ko=100, Ea=25000, Rgas=8.314, Cp=100, dH=-42000, Caf=1;
+const dTad=-dH*Caf/Cp;               // adiabatic temperature rise, 420 K
+const TICK=15, AXIS=17;              // shared font sizes for all plots
+const FONT='Helvetica, Arial, sans-serif';
+const GREEN='rgb(0,153,0)', RED='rgb(215,0,0)', ACCENT='#98000D';
 
 // ---- DOM ----
 const sR=document.getElementById('sR'), sTf=document.getElementById('sTf'), sTo=document.getElementById('sTo');
 const vR=document.getElementById('vR'), vTf=document.getElementById('vTf'), vTo=document.getElementById('vTo');
-const cL=document.getElementById('cL'), cR=document.getElementById('cR');
+const cL=document.getElementById('cL'), cR=document.getElementById('cR'), cZ=document.getElementById('cZ');
 
-// hi-DPI setup
+// recycle-ratio slider: 0, 0.1, ..., 1.0, then 2, 3, ..., 25
+const Rval=i=>i<=10?i/10:i-9;
+const fmtR=r=>r<1?r.toFixed(1):String(r);
+const fmtT=t=>Number.isInteger(t)?String(t):t.toFixed(1);
+
+// hi-DPI setup (CSS width can shrink on narrow screens; aspect ratio is kept)
 function hidpi(cv){
   const dpr=window.devicePixelRatio||1;
   const w=cv.width, h=cv.height;
-  cv.style.width=w+'px'; cv.style.height=h+'px';
+  cv.style.width=w+'px';
   cv.width=Math.round(w*dpr); cv.height=Math.round(h*dpr);
   const ctx=cv.getContext('2d'); ctx.scale(dpr,dpr);
   cv._w=w; cv._h=h; return ctx;
 }
-const gL=hidpi(cL), gR=hidpi(cR);
+const gL=hidpi(cL), gR=hidpi(cR), gZ=hidpi(cZ);
 
 // ---- solver: RK4 ----
-function solve(Tf,To,R){
+function solve(Tf,To,R,n,keep){
   const uo=uf*(1+R);
-  const Cao=Caf-(Cp/dH)*(Tf-To);
-  const n=2000, h=L/n;
+  const Cao=Caf-(Cp/dH)*(Tf-To);     // adiabatic relation
+  const h=L/n;
   let T=To, Ca=Cao;
-  const zs=new Float64Array(n+1), Ts=new Float64Array(n+1);
-  zs[0]=0; Ts[0]=T;
+  const zs=keep?new Float64Array(n+1):null, Ts=keep?new Float64Array(n+1):null, Cs=keep?new Float64Array(n+1):null;
+  if(keep){zs[0]=0; Ts[0]=T; Cs[0]=Ca;}
   const f=(T,Ca)=>{
     const k=ko*Math.exp(-Ea/(Rgas*T));
-    return [ (dH/(uo*Cao*Cp))*(-k*Ca), -k*Ca/uo ];
+    return [ -dH*k*Ca/(uo*Cp), -k*Ca/uo ];
   };
   for(let i=0;i<n;i++){
     const a=f(T,Ca);
@@ -190,195 +262,324 @@ function solve(Tf,To,R){
     const d=f(T+h*c[0], Ca+h*c[1]);
     T+=h/6*(a[0]+2*b[0]+2*c[0]+d[0]);
     Ca+=h/6*(a[1]+2*b[1]+2*c[1]+d[1]);
-    zs[i+1]=(i+1)*h; Ts[i+1]=T;
+    if(keep){zs[i+1]=(i+1)*h; Ts[i+1]=T; Cs[i+1]=Ca;}
   }
-  const Te=T;
+  const Te=T, Ce=Ca;
   const Tfeed=(1+R)*To-R*Te;   // calculated Tf
-  return {Te,Tfeed,Cao,zs,Ts};
+  return {Te,Ce,Tfeed,Cao,zs,Ts,Cs};
 }
 
-// ---- text helper: draw a rich label with subscripts ----
-// segments: array of {t:text, sub:bool}. align: 'left'|'center'|'right' about (x,y); baseline middle.
+// ---- text helper: rich label with italic and subscript segments ----
+// segs: [{t, sub?, it?}]; align 'left'|'center'|'right' about (x,y); baseline middle
 function richText(ctx,x,y,segs,size,align){
-  const base=size+'px Helvetica, Arial, sans-serif';
-  const subF=Math.round(size*0.72)+'px Helvetica, Arial, sans-serif';
-  // measure
+  const fnt=s=>(s.it?'italic ':'')+(s.sub?Math.round(size*0.72):size)+'px '+FONT;
   let total=0;
-  for(const s of segs){ ctx.font=s.sub?subF:base; total+=ctx.measureText(s.t).width; }
+  for(const s of segs){ ctx.font=fnt(s); total+=ctx.measureText(s.t).width; }
   let cx=x;
   if(align==='center') cx=x-total/2;
   else if(align==='right') cx=x-total;
   ctx.textBaseline='middle'; ctx.textAlign='left';
   for(const s of segs){
-    ctx.font=s.sub?subF:base;
-    const yy=s.sub?y+size*0.22:y;
-    ctx.fillText(s.t,cx,yy);
+    ctx.font=fnt(s);
+    ctx.fillText(s.t,cx,s.sub?y+size*0.22:y);
     cx+=ctx.measureText(s.t).width;
   }
 }
-function arrowHead(ctx,x,y,dir,size){ // dir in radians; filled triangle
+const Tsym=(sub)=>[{t:'T',it:true},{t:sub,sub:true}];
+function arrowHead(ctx,x,y,dir,size){
   ctx.save(); ctx.translate(x,y); ctx.rotate(dir);
   ctx.beginPath(); ctx.moveTo(0,0); ctx.lineTo(-size,size*0.45); ctx.lineTo(-size,-size*0.45);
   ctx.closePath(); ctx.fill(); ctx.restore();
 }
+// Y-axis labels: browsers render rotated canvas text with different hinting and
+// anti-aliasing, so it looks thinner than horizontal text. Instead, draw the label
+// horizontally (exactly like the x-axis labels) on an offscreen canvas, then copy that
+// bitmap onto the plot rotated 90 degrees, aligned to whole device pixels (lossless).
+function yLabel(ctx,x,y,segs){
+  const dpr=window.devicePixelRatio||1;
+  const m=document.createElement('canvas').getContext('2d');
+  let w=0;
+  for(const sg of segs){
+    m.font=(sg.it?'italic ':'')+(sg.sub?Math.round(AXIS*0.72):AXIS)+'px '+FONT;
+    w+=m.measureText(sg.t).width;
+  }
+  const cw=Math.ceil(w)+6, ch=Math.ceil(AXIS*1.6);
+  const off=document.createElement('canvas');
+  off.width=Math.round(cw*dpr); off.height=Math.round(ch*dpr);
+  const o=off.getContext('2d'); o.scale(dpr,dpr); o.fillStyle='#000';
+  richText(o,cw/2,ch/2,segs,AXIS,'center');
+  ctx.save();
+  ctx.setTransform(1,0,0,1,0,0);                       // work in device pixels
+  ctx.imageSmoothingEnabled=false;
+  const px=Math.round(x*dpr), py=Math.round(y*dpr);
+  ctx.translate(px,py); ctx.rotate(-Math.PI/2);
+  ctx.drawImage(off,-Math.round(off.width/2),-Math.round(off.height/2));
+  ctx.restore();
+}
+function niceTicks(lo,hi,nt){
+  const span=hi-lo, raw=span/nt, p=Math.pow(10,Math.floor(Math.log10(raw)));
+  const step=[1,2,2.5,5,10].map(m=>m*p).find(v=>v>=raw)||10*p;
+  const out=[]; for(let t=Math.ceil(lo/step-1e-9)*step;t<=hi+1e-9;t+=step) out.push(+t.toFixed(10));
+  return {ticks:out,step};
+}
+const decFor=step=>Math.max(0,-Math.floor(Math.log10(step)+1e-9));
 
-// ---- draw left panel (feed temperature) ----
-function drawLeft(st,Tf){
+// ---- convergence and stability test ----
+// returns 0 = not a solution, 1 = stable steady state, -1 = unstable steady state.
+// A guess counts as a solution if |residual| < 1 K, or if it is the closest slider position
+// to a root. Stability follows the slope of the residual g(T0) = calc. Tf - Tf at the root:
+// stable steady states have dg/dT0 > 0 (the outer roots), unstable ones dg/dT0 < 0 (the middle root).
+function steadyState(st,Tf,To,R){
+  const res=st.Tfeed-Tf;
+  const g=t=>solve(Tf,Math.min(+sTo.max,Math.max(+sTo.min,t)),R,300,false).Tfeed-Tf;
+  const step=+sTo.step;
+  const near=Math.abs(res)<1 || Math.abs(res)<=0.6*Math.abs(g(To+step)-res);
+  if(!near) return 0;
+  const lo=Math.max(+sTo.min,To-0.5), hi=Math.min(+sTo.max,To+0.5);
+  const slope=(g(hi)-g(lo))/(hi-lo);
+  return slope<0?-1:1;
+}
+
+// ---- left panel (feed temperature) ----
+function drawLeft(st,Tf,conv){
   const ctx=gL, W=cL._w, H=cL._h;
   ctx.clearRect(0,0,W,H);
-  const mL=52, mR=14, mT=22, mB=42;
+  const mL=56, mR=12, mT=14, mB=58;
   const x0=mL, x1=W-mR, y0=H-mB, y1=mT;
   const ymin=230, ymax=370;
-  const X=v=>x0+(x1-x0)*(v/60);       // v in 0..60 internal
+  const X=v=>x0+(x1-x0)*(v/60);
   const Y=t=>y0+(y1-y0)*((t-ymin)/(ymax-ymin));
-  // frame
   ctx.strokeStyle='#000'; ctx.lineWidth=1;
   ctx.strokeRect(x0,y1,x1-x0,y0-y1);
-  // y ticks
-  ctx.fillStyle='#000'; ctx.font='13px Helvetica, Arial, sans-serif';
+  ctx.fillStyle='#000'; ctx.font=TICK+'px '+FONT;
   ctx.textAlign='right'; ctx.textBaseline='middle';
   for(let t=240;t<=360;t+=20){
     const yy=Y(t);
     ctx.beginPath(); ctx.moveTo(x0,yy); ctx.lineTo(x0+5,yy); ctx.stroke();
     ctx.fillText(t,x0-4,yy);
   }
-  // y axis label
-  ctx.save(); ctx.translate(13,(y0+y1)/2); ctx.rotate(-Math.PI/2);
-  ctx.textAlign='center'; ctx.textBaseline='middle';
-  ctx.font='15px Helvetica, Arial, sans-serif';
-  ctx.fillText('feed temperature (K)',0,0); ctx.restore();
-  // plot label: Tf = N K
-  richText(ctx,(x0+x1)/2,y1-10,[{t:'T'},{t:'f',sub:true},{t:' = '+Math.round(Tf)+' K'}],15,'center');
+  yLabel(ctx,14,(y0+y1)/2,[{t:'feed temperature (K)'}]);
   // green circle (target Tf)
-  const cxv=12;            // internal x for circle
-  const gx=X(cxv), gy=Y(Tf);
-  ctx.strokeStyle='rgb(0,153,0)'; ctx.lineWidth=3.2;
-  ctx.beginPath(); ctx.ellipse(gx,gy,6,7,0,0,2*Math.PI); ctx.stroke();
-  ctx.fillStyle='rgb(0,153,0)';
+  const gx=X(12), gy=Y(Tf);
+  ctx.strokeStyle=GREEN; ctx.lineWidth=3;
+  ctx.beginPath(); ctx.arc(gx,gy,7,0,2*Math.PI); ctx.stroke();
+  ctx.fillStyle=GREEN;
   ctx.beginPath(); ctx.arc(gx,gy,4,0,2*Math.PI); ctx.fill();
-  // black arrow at calculated Tf (clamp into view for drawing)
-  let tf=st.Tfeed;
+  // arrow at calculated Tf (held at the edge when off scale)
+  const tf=st.Tfeed;
+  const off=tf<ymin?-1:(tf>ymax?1:0);
   const tfc=Math.max(ymin+2,Math.min(ymax-2,tf));
-  const ay=Y(tfc), axTail=X(50), axTip=gx+9;
-  ctx.strokeStyle='#000'; ctx.fillStyle='#000'; ctx.lineWidth=2;
+  const ay=Y(tfc), axTail=X(54), axTip=gx+10;
+  const col=conv>0?GREEN:(conv<0?RED:'#000');
+  ctx.strokeStyle=col; ctx.fillStyle=col; ctx.lineWidth=2;
   ctx.beginPath(); ctx.moveTo(axTail,ay); ctx.lineTo(axTip,ay); ctx.stroke();
-  arrowHead(ctx,axTip,ay,Math.PI,8);   // pointing left
-  // "calculated Tf" label, centered over the shaft and ABOVE the arrow,
-  // nudged one space right so it clears the green circle; no decimal.
+  arrowHead(ctx,axTip,ay,Math.PI,8);
+  // label above the arrow, or below it when near the top of the frame
   const lblX=(axTip+axTail)/2+6;
-  ctx.fillStyle='#000';
-  richText(ctx,lblX,ay-23,[{t:'calculated '},{t:'T'},{t:'f',sub:true}],13,'center');
-  ctx.font='13px Helvetica, Arial, sans-serif'; ctx.textAlign='center'; ctx.textBaseline='middle';
-  ctx.fillText(Math.round(tf)+' K',lblX,ay-8);
+  const lines=[ [{t:'calculated '},...Tsym('f')], [{t:Math.round(tf)+' K'}] ];
+  if(off) lines.push([{t:off>0?'▲ off scale':'▼ off scale'}]);
+  if(conv<0) lines.push([{t:'unstable'}]);
+  const below=ay-16*lines.length<y1+4;
+  lines.forEach((segs,i)=>{
+    const yy=below? ay+14+15*i : ay-8-15*(lines.length-1-i);
+    richText(ctx,lblX,yy,segs,TICK-2,'center');
+  });
 }
 
-// ---- draw the reactor schematic (top-center of main plot) ----
-function drawSchematic(ctx,ox,oy,s,Tf,Te){
-  const lw=1.6*s;
-  ctx.lineWidth=lw; ctx.strokeStyle='#000'; ctx.fillStyle='#000';
+// ---- reactor schematic (top-center of main plot) ----
+function drawSchematic(ctx,ox,oy,s,Tf,To,Te,Xe){
+  ctx.lineWidth=1.6*s; ctx.strokeStyle='#000'; ctx.fillStyle='#000';
   const P=(x,y)=>[ox+x*s,oy+y*s];
-  // geometry (local units)
   const feedY=20, recY=56, boxL=80,boxR=114,boxT=12,boxB=28,boxMid=20;
   const mix=52, exitTap=132, exitEnd=158, feedStart=10;
-  // fresh feed arrow ->
   let a=P(feedStart,feedY), b=P(mix,feedY);
   ctx.beginPath(); ctx.moveTo(a[0],a[1]); ctx.lineTo(b[0]-7,b[1]); ctx.stroke();
   arrowHead(ctx,b[0],b[1],0,7);
-  // mixing -> box entrance (with arrowhead into the PFR)
   let c=P(mix,feedY), d=P(boxL,boxMid);
   ctx.beginPath(); ctx.moveTo(c[0],c[1]); ctx.lineTo(d[0]-7,d[1]); ctx.stroke();
   arrowHead(ctx,d[0],d[1],0,7);
-  // PFR box
   let bl=P(boxL,boxT), br=P(boxR,boxB);
   ctx.strokeRect(bl[0],bl[1],br[0]-bl[0],br[1]-bl[1]);
-  // exit line -> Te
   let e=P(boxR,boxMid), g=P(exitEnd,boxMid);
   ctx.beginPath(); ctx.moveTo(e[0],e[1]); ctx.lineTo(g[0]-7,g[1]); ctx.stroke();
   arrowHead(ctx,g[0],g[1],0,7);
-  // recycle loop: tap exit -> down -> left -> up to entrance (arrowhead UP near entrance)
   let r1=P(exitTap,boxMid), r2=P(exitTap,recY), r3=P(mix,recY), r4=P(mix,feedY);
   ctx.beginPath();
   ctx.moveTo(r1[0],r1[1]); ctx.lineTo(r2[0],r2[1]);
   ctx.lineTo(r3[0],r3[1]); ctx.lineTo(r4[0],r4[1]+7);
   ctx.stroke();
-  arrowHead(ctx,r4[0],r4[1],-Math.PI/2,7);   // pointing up into entrance
-  // labels
-  richText(ctx,...P(95,boxMid),[{t:'PFR'}],15,'center');
-  // Tf at far left, below feed line
+  arrowHead(ctx,r4[0],r4[1],-Math.PI/2,7);
+  const fs=TICK;
+  richText(ctx,...P(97,boxMid),[{t:'PFR'}],fs,'center');
   let tfp=P(feedStart+10,feedY);
-  richText(ctx,tfp[0],tfp[1]+13*s,[{t:'T'},{t:'f',sub:true},{t:' = '+Math.round(Tf)+' K'}],15,'center');
-  // T0 above the line entering the PFR
-  let t0p=P((mix+boxL)/2,boxMid);
-  richText(ctx,t0p[0],t0p[1]-13*s,[{t:'T'},{t:'0',sub:true}],15,'center');
-  // Te above exit line
-  let tep=P(exitEnd-14,boxMid);
-  richText(ctx,tep[0],tep[1]-13*s,[{t:'T'},{t:'e',sub:true},{t:' = '+Math.round(Te)+' K'}],15,'center');
-  // TR on recycle line, below it
+  richText(ctx,tfp[0],tfp[1]+13*s,[...Tsym('f'),{t:' = '+Math.round(Tf)+' K'}],fs,'center');
+  let t0p=P((mix+boxL)/2-4,boxMid);
+  richText(ctx,t0p[0],t0p[1]-16*s,[...Tsym('0'),{t:' = '+Math.round(To)+' K'}],fs,'center');
+  let tep=P(exitEnd-12,boxMid);
+  richText(ctx,tep[0],tep[1]-16*s,[...Tsym('e'),{t:' = '+Math.round(Te)+' K'}],fs,'center');
+  let xp=P(exitTap+22,boxMid);
+  richText(ctx,xp[0],xp[1]+11*s,[{t:'X',it:true},{t:' = '+Xe.toFixed(2)}],fs,'center');
   let trp=P((mix+exitTap)/2,recY);
-  richText(ctx,trp[0],trp[1]+14*s,[{t:'T'},{t:'R',sub:true},{t:' = '+Math.round(Te)+' K'}],15,'center');
+  richText(ctx,trp[0],trp[1]+11*s,[...Tsym('R'),{t:' = '+Math.round(Te)+' K'}],fs,'center');
 }
 
-// ---- draw main panel (T vs z) ----
-function drawRight(st,To){
+// ---- main panel (T or X vs z) ----
+function drawRight(st,Tf,To,mode){
   const ctx=gR, W=cR._w, H=cR._h;
   ctx.clearRect(0,0,W,H);
-  const mL=80, mR=12, mT=14, mB=58;
+  const mL=72, mR=12, mT=14, mB=58;
   const x0=mL,x1=W-mR,y0=H-mB,y1=mT;
-  const ymin=To-5, ymax=st.Te+10;
+  const n=st.zs.length;
+  let ys, ymin, ymax;
+  // Axis limits snap to round values and have a wide minimum span, so the scale
+  // stays put while T0 is adjusted and only jumps when the curve leaves the window.
+  if(mode==='X'){
+    ys=Array.from(st.Cs,c=>1-c/Caf);
+    const lo=ys[0], hi=ys[n-1];
+    // 0.1 boundaries, at least 0.2 wide; the curve stays in the lower 60% (below the schematic)
+    ymin=Math.max(0,Math.floor((lo-0.01)*10)/10);
+    ymax=ymin+Math.max(0.2,Math.ceil(((hi-ymin)/0.6)*10-1e-9)/10);
+    // above X = 1 the plot is only headroom for the schematic; no ticks are drawn there
+  }else{
+    ys=st.Ts;
+    // 50 K boundaries, at least 100 K wide; the curve stays in the lower 60% (below the schematic)
+    ymin=Math.floor((To-5)/50)*50;
+    ymax=ymin+Math.max(100,Math.ceil(((st.Te-ymin)/0.6)/50-1e-9)*50);
+  }
   const X=z=>x0+(x1-x0)*(z/L);
-  const Y=t=>y0+(y1-y0)*((t-ymin)/(ymax-ymin));
-  // frame
+  const Y=v=>y0+(y1-y0)*((v-ymin)/(ymax-ymin));
   ctx.strokeStyle='#000'; ctx.lineWidth=1;
   ctx.strokeRect(x0,y1,x1-x0,y0-y1);
-  // x ticks
-  ctx.fillStyle='#000'; ctx.font='18px Helvetica, Arial, sans-serif';
+  ctx.fillStyle='#000'; ctx.font=TICK+'px '+FONT;
   ctx.textAlign='center'; ctx.textBaseline='top';
   for(let z=0;z<=20;z+=5){
     const xx=X(z);
     ctx.beginPath(); ctx.moveTo(xx,y0); ctx.lineTo(xx,y0-5); ctx.stroke();
     ctx.fillText(z,xx,y0+5);
   }
-  // y ticks (nice ~6 steps)
-  function ticks(lo,hi){
-    const span=hi-lo, raw=span/6, p=Math.pow(10,Math.floor(Math.log10(raw)));
-    const c=[1,2,2.5,5,10].map(m=>m*p), step=c.find(v=>v>=raw)||10*p;
-    const out=[]; for(let t=Math.ceil(lo/step)*step;t<=hi+1e-6;t+=step) out.push(t);
-    return out;
-  }
+  const {ticks,step}=niceTicks(ymin,ymax,6), dp=mode==='X'?decFor(step):0;
   ctx.textAlign='right'; ctx.textBaseline='middle';
-  for(const t of ticks(ymin,ymax)){
+  for(const t of ticks){
+    if(mode==='X' && t>1+1e-9) continue;
     const yy=Y(t);
     ctx.beginPath(); ctx.moveTo(x0,yy); ctx.lineTo(x0+5,yy); ctx.stroke();
-    ctx.fillText(Math.round(t),x0-5,yy);
+    ctx.fillText(t.toFixed(dp),x0-5,yy);
   }
-  // axis labels
   ctx.textAlign='center'; ctx.textBaseline='bottom';
-  ctx.font='21px Helvetica, Arial, sans-serif';
-  ctx.fillText('distance down the reactor (m)',(x0+x1)/2,H-8);
-  ctx.save(); ctx.translate(20,(y0+y1)/2); ctx.rotate(-Math.PI/2);
-  ctx.textAlign='center'; ctx.textBaseline='middle';
-  ctx.fillText('final temperature (K)',0,0); ctx.restore();
-  // blue curve
+  ctx.font=AXIS+'px '+FONT;
+  ctx.fillText('distance down the reactor (m)',(x0+x1)/2,H-14);
+  yLabel(ctx,16,(y0+y1)/2,[{t:mode==='X'?'conversion':'temperature (K)'}]);
   ctx.strokeStyle='#0000ff'; ctx.lineWidth=2.4; ctx.beginPath();
-  for(let i=0;i<st.zs.length;i++){
-    const xx=X(st.zs[i]), yy=Y(st.Ts[i]);
+  for(let i=0;i<n;i++){
+    const xx=X(st.zs[i]), yy=Y(ys[i]);
     if(i===0) ctx.moveTo(xx,yy); else ctx.lineTo(xx,yy);
   }
   ctx.stroke();
-  // schematic, top-center (30% larger)
-  const sc=1.716, schW=158*sc, sox=(x0+x1)/2-schW/2, soy=y1+14;
-  drawSchematic(ctx,sox,soy,sc,/*Tf*/+sTf.value,st.Te);
+  const sc=1.6, schW=158*sc, sox=(x0+x1)/2-schW/2, soy=y1+12;
+  drawSchematic(ctx,sox,soy,sc,Tf,To,st.Te,1-st.Ce/Caf);
+}
+
+// ---- residual sweep (cached per R, Tf) ----
+let sweepKey='', sweep=null;
+function getSweep(Tf,R){
+  const key=R+'|'+Tf;
+  if(key!==sweepKey){
+    const xs=[], rs=[];
+    for(let To=Tf;To<=Tf+dTad+1e-9;To+=1){
+      xs.push(To); rs.push(solve(Tf,To,R,300,false).Tfeed-Tf);
+    }
+    sweep={xs,rs}; sweepKey=key;
+  }
+  return sweep;
+}
+
+// ---- residual plot ----
+function drawResid(st,Tf,To,R,conv){
+  const ctx=gZ, W=cZ._w, H=cZ._h;
+  ctx.clearRect(0,0,W,H);
+  const mL=78, mR=12, mT=12, mB=54;
+  const x0=mL,x1=W-mR,y0=H-mB,y1=mT;
+  const {xs,rs}=getSweep(Tf,R);
+  const xmin=Tf, xmax=Tf+dTad;
+  // y limits: symmetric about zero, sized to the curve below 80% of the range
+  let m=0;
+  for(let i=0;i<xs.length;i++) if(xs[i]<=Tf+0.8*dTad) m=Math.max(m,Math.abs(rs[i]));
+  const lim=Math.max(20,Math.min(250,1.25*m));
+  const ymin=-lim, ymax=lim;
+  const X=t=>x0+(x1-x0)*((t-xmin)/(xmax-xmin));
+  const Y=v=>y0+(y1-y0)*((v-ymin)/(ymax-ymin));
+  ctx.strokeStyle='#000'; ctx.lineWidth=1;
+  ctx.strokeRect(x0,y1,x1-x0,y0-y1);
+  ctx.fillStyle='#000'; ctx.font=TICK+'px '+FONT;
+  ctx.textAlign='center'; ctx.textBaseline='top';
+  for(let t=Math.ceil(xmin/50)*50;t<=xmax;t+=50){
+    const xx=X(t);
+    ctx.beginPath(); ctx.moveTo(xx,y0); ctx.lineTo(xx,y0-5); ctx.stroke();
+    ctx.fillText(t,xx,y0+5);
+  }
+  ctx.textAlign='right'; ctx.textBaseline='middle';
+  let tw=0;
+  for(const t of niceTicks(ymin,ymax,4).ticks){
+    const yy=Y(t);
+    ctx.beginPath(); ctx.moveTo(x0,yy); ctx.lineTo(x0+5,yy); ctx.stroke();
+    ctx.fillText(Math.round(t),x0-5,yy);
+    tw=Math.max(tw,ctx.measureText(String(Math.round(t))).width);
+  }
+  // axis labels
+  richText(ctx,(x0+x1)/2,H-14,[{t:'PFR feed temperature '},...Tsym('0'),{t:' (K)'}],AXIS,'center');
+  yLabel(ctx,x0-5-tw-6-AXIS/2,(y0+y1)/2,[{t:'calc. '},...Tsym('f'),{t:' − '},...Tsym('f'),{t:' (K)'}]);
+  // zero line
+  ctx.save(); ctx.setLineDash([5,4]); ctx.strokeStyle='#888'; ctx.lineWidth=1;
+  ctx.beginPath(); ctx.moveTo(x0,Y(0)); ctx.lineTo(x1,Y(0)); ctx.stroke(); ctx.restore();
+  // curve, clipped to the frame
+  ctx.save(); ctx.beginPath(); ctx.rect(x0,y1,x1-x0,y0-y1); ctx.clip();
+  ctx.strokeStyle='#000'; ctx.lineWidth=2; ctx.beginPath();
+  for(let i=0;i<xs.length;i++){
+    const xx=X(xs[i]), yy=Y(Math.max(ymin-50,Math.min(ymax+50,rs[i])));
+    if(i===0) ctx.moveTo(xx,yy); else ctx.lineTo(xx,yy);
+  }
+  ctx.stroke(); ctx.restore();
+  // current guess
+  const res=st.Tfeed-Tf;
+  const py=Y(Math.max(ymin,Math.min(ymax,res)));
+  ctx.fillStyle=conv>0?GREEN:(conv<0?RED:'#0000ff'); ctx.strokeStyle='#fff'; ctx.lineWidth=1.5;
+  ctx.beginPath(); ctx.arc(X(To),py,6,0,2*Math.PI); ctx.fill(); ctx.stroke();
+  if(conv<0){
+    ctx.fillStyle=RED;
+    const txt=[{t:'unstable steady state'}];
+    const right=X(To)<(x0+x1)/2;
+    ctx.font='bold '+TICK+'px '+FONT;
+    ctx.textAlign=right?'left':'right'; ctx.textBaseline='middle';
+    ctx.fillText('unstable steady state',X(To)+(right?12:-12),py-16);
+  }
 }
 
 // ---- update ----
-function update(){
-  const R=+sR.value, Tf=+sTf.value, To=+sTo.value;
-  vR.textContent=R; vTf.textContent=Tf; vTo.textContent=To;
-  const st=solve(Tf,To,R);
-  drawLeft(st,Tf);
-  drawRight(st,To);
+function plotMode(){ return document.querySelector('input[name=yv]:checked').value; }
+function syncToRange(){
+  const Tf=+sTf.value;
+  const old=+sTo.value;
+  sTo.min=Tf; sTo.max=Tf+dTad;
+  sTo.value=Math.min(Tf+dTad,Math.max(Tf,old));
 }
-[sR,sTf,sTo].forEach(s=>s.addEventListener('input',update));
+let pending=false;
+function update(){
+  if(pending) return; pending=true;
+  requestAnimationFrame(()=>{
+    pending=false;
+    const R=Rval(+sR.value), Tf=+sTf.value, To=+sTo.value;
+    vR.textContent=fmtR(R); vTf.textContent=Tf; vTo.textContent=fmtT(To);
+    const st=solve(Tf,To,R,2000,true);
+    const conv=steadyState(st,Tf,To,R);
+    drawLeft(st,Tf,conv);
+    drawRight(st,Tf,To,plotMode());
+    drawResid(st,Tf,To,R,conv);
+  });
+}
+sR.addEventListener('input',update);
+sTo.addEventListener('input',update);
+sTf.addEventListener('input',()=>{syncToRange(); update();});
+document.querySelectorAll('input[name=yv]').forEach(r=>r.addEventListener('change',update));
 
 // ---- panel buttons ----
 document.querySelectorAll('.lcbtn').forEach(btn=>{
@@ -390,8 +591,6 @@ document.querySelectorAll('.lcbtn').forEach(btn=>{
     if(!open){ panel.classList.add('show'); btn.classList.add('on'); }
   });
 });
-
-// ---- panel close buttons ----
 document.querySelectorAll('.panelClose').forEach(btn=>{
   btn.addEventListener('click',(e)=>{
     e.stopPropagation();
@@ -401,6 +600,60 @@ document.querySelectorAll('.panelClose').forEach(btn=>{
   });
 });
 
+// ---- close panels on outside click or Escape ----
+function closePanels(){
+  document.querySelectorAll('.panel').forEach(p=>p.classList.remove('show'));
+  document.querySelectorAll('.lcbtn').forEach(b=>b.classList.remove('on'));
+}
+document.addEventListener('click',e=>{
+  if(!e.target.closest('.panel') && !e.target.closest('.lcbtn')) closePanels();
+});
+document.addEventListener('keydown',e=>{ if(e.key==='Escape') closePanels(); });
+
+// ---- fine control: hold Shift or Alt (Option) while dragging the T0 slider ----
+const FINE=20;   // slow-down factor
+let fineDrag=null;
+sTo.addEventListener('pointerdown',e=>{
+  if(!(e.shiftKey||e.altKey)) return;
+  e.preventDefault();                       // stop the thumb jumping to the click point
+  sTo.setPointerCapture(e.pointerId);
+  fineDrag={x:e.clientX, v:+sTo.value, id:e.pointerId};
+  sTo.classList.add('fine'); sTo.focus();
+});
+sTo.addEventListener('pointermove',e=>{
+  if(!fineDrag||e.pointerId!==fineDrag.id) return;
+  const w=sTo.getBoundingClientRect().width;
+  const span=+sTo.max-+sTo.min;
+  let v=fineDrag.v+(e.clientX-fineDrag.x)*span/w/FINE;
+  v=Math.min(+sTo.max,Math.max(+sTo.min,v));
+  sTo.value=v.toFixed(1);
+  update();
+});
+function endFine(e){
+  if(!fineDrag||e.pointerId!==fineDrag.id) return;
+  fineDrag=null; sTo.classList.remove('fine');
+}
+sTo.addEventListener('pointerup',endFine);
+sTo.addEventListener('pointercancel',endFine);
+
+// ---- step buttons: 0.5 K per click, repeat while held ----
+function nudge(d){
+  const v=Math.min(+sTo.max,Math.max(+sTo.min,+sTo.value+d));
+  sTo.value=v.toFixed(1); update();
+}
+[['bDn',-0.5],['bUp',0.5]].forEach(([id,d])=>{
+  const b=document.getElementById(id);
+  let t1=null,t2=null;
+  const stop=()=>{clearTimeout(t1);clearInterval(t2);t1=t2=null;};
+  b.addEventListener('pointerdown',e=>{
+    e.preventDefault(); stop(); nudge(d);
+    t1=setTimeout(()=>{t2=setInterval(()=>nudge(d),60);},400);
+  });
+  ['pointerup','pointerleave','pointercancel'].forEach(ev=>b.addEventListener(ev,stop));
+  b.addEventListener('keydown',e=>{ if(e.key==='Enter'||e.key===' '){e.preventDefault();nudge(d);} });
+});
+
+syncToRange();
 update();
 </script>
 </body>

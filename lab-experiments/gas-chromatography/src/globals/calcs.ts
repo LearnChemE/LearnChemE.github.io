@@ -72,7 +72,7 @@ export const ComponentData: Record<ComponentName, GCComponentData> = {
     Ethanol      : { alpha: 9.724e-6 * 60, beta: 4304, fidRF: 2000, tcdRF: 3 },
     Water        : { alpha: 7.791e-6 * 60, beta: 4553, fidRF: 3000, tcdRF: 2 },
     AceticAcid   : { alpha: 3.338e-6 * 60, beta: 4998, fidRF: 4000, tcdRF: 3 },
-    InStd        : { alpha: 2.300e-5 * 60, beta: 3700, fidRF: 1, tcdRF: 1 },
+    InStd        : { alpha: 2.300e-5 * 60, beta: 3900, fidRF: 1, tcdRF: 1 },
 };
 
 function createResponseFunction(components: Array<GCInputComponent>, ovenTemp: number) {

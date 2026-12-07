@@ -60,7 +60,7 @@ h1{font-size:20px;font-weight:600;margin:0 0 10px;text-wrap:balance}
 select{font:inherit;font-size:16px;padding:4px 6px;border:1px solid var(--line);border-radius:4px;background:var(--bg);color:var(--fg);width:100%}
 .ctl.sl>label{justify-content:flex-start;gap:12px;white-space:nowrap}
 .ctl.sl>input{width:80%}
-input[type="range"]{--accent:#98000D;--grey:#999;--fill:50%;-webkit-appearance:none;appearance:none;width:100%;height:5px;border-radius:3px;outline:none;opacity:.95;margin-bottom:.5rem;-webkit-transition:.2s;transition:opacity .2s;background:var(--grey)}input[type="range"]::-webkit-slider-thumb{-webkit-appearance:none;appearance:none;width:15px;height:15px;border:2px solid #fff;border-radius:50%;background:var(--accent);cursor:pointer;box-shadow:0 1px 2px rgba(0,0,0,.35)}input[type="range"]::-moz-range-thumb{width:15px;height:15px;border:2px solid #fff;border-radius:50%;background:var(--accent);cursor:pointer;box-shadow:0 1px 2px rgba(0,0,0,.35)}
+input[type="range"]{--accent:#98000D;--grey:#999;--fill:50%;-webkit-appearance:none;appearance:none;width:100%;height:5px;border-radius:3px;outline:none;opacity:.95;margin-bottom:.5rem;-webkit-transition:.2s;transition:opacity .2s;background:linear-gradient(to right,var(--accent) 0 var(--fill),var(--grey) var(--fill) 100%)}input[type="range"]::-webkit-slider-thumb{-webkit-appearance:none;appearance:none;width:15px;height:15px;border:2px solid #fff;border-radius:50%;background:var(--accent);cursor:pointer;box-shadow:0 1px 2px rgba(0,0,0,.35)}input[type="range"]::-moz-range-thumb{width:15px;height:15px;border:2px solid #fff;border-radius:50%;background:var(--accent);cursor:pointer;box-shadow:0 1px 2px rgba(0,0,0,.35)}
 .checks{display:flex;flex-direction:column;gap:6px;font-size:17px}
 .ctl.checks>label{display:flex;justify-content:flex-start;gap:6px;align-items:center;cursor:pointer;color:var(--fg);font-size:17px}
 input[type=checkbox]{accent-color:var(--accent);width:16px;height:16px}
@@ -82,7 +82,10 @@ canvas{width:100%;display:block;border:1px solid var(--line);border-radius:6px;b
 .results table{border-collapse:collapse;width:100%;font-size:16px;font-variant-numeric:tabular-nums}
 .results td{padding:4px 8px 4px 0;vertical-align:top;border-bottom:1px solid var(--line)}
 .results tr:last-child td{border-bottom:0}
-.results td:first-child{color:var(--muted);white-space:nowrap;width:1%}
+.results td:first-child{color:var(--muted);white-space:nowrap;width:1%;text-align:right;padding-right:12px}
+.sq{display:inline-block;white-space:nowrap;line-height:1.05;border-top:1.3px solid currentColor;padding:.04em 2px 0 1px;margin-left:-.06em}
+.ov{text-decoration:overline}
+.note{color:var(--muted);font-size:15px}
 .results .big{font-weight:600;color:var(--fg)}
 .var{font-family:"Times New Roman",Times,serif;font-style:italic;font-size:1.08em}
 .pill{display:inline-block;padding:2px 9px;border-radius:999px;font-size:15px;font-weight:600}
@@ -117,8 +120,9 @@ canvas{width:100%;display:block;border:1px solid var(--line);border-radius:6px;b
       <button class="close" aria-label="Close">×</button>
       <div class="inner">
         <h3>Directions</h3>
-        <p>Select <b>Density &amp; APF</b> or <b>Interstitial sites</b> with the buttons at the top right. Drag in the 3D view to rotate the unit cell; press <b>Reset view</b> to return to the starting orientation.</p>
-        <p><b>Density &amp; APF:</b> choose a crystal structure and an element, or move the atomic radius and atomic weight sliders to make a custom element. Atoms are colored by where they sit in the unit cell, which sets the fraction of each atom that belongs to the cell. The right panel shows the plane in which the atoms touch; the table below it calculates the lattice parameter, cell volume, atomic packing factor, and density, and compares the density with the measured value.</p>
+        <p>This simulation uses the hard-sphere model of metal crystal structures (simple cubic, BCC, FCC, and HCP) to calculate the number of atoms per unit cell, the lattice parameter, the atomic packing factor, and the density, and compares the density with measured values. It also shows the octahedral and tetrahedral interstitial sites in FCC and BCC metals and calculates the largest atom that fits in each site.</p>
+        <p>Select <b>Density &amp; APF</b> or <b>Interstitial sites</b> with the buttons at the top right. Drag in the 3D view (or click it and use the arrow keys) to rotate the unit cell; press <b>Reset view</b> to return to the starting orientation.</p>
+        <p><b>Density &amp; APF:</b> choose a crystal structure and an element, or move the atomic radius and atomic weight sliders to make a custom element. Atoms are colored by where they sit in the unit cell, which sets the fraction of each atom that belongs to the cell. The <b>atom display</b> menu shows the atoms cut at the cell boundaries (only the part of each atom inside the cell), as full hard spheres, or at reduced size so the inside of the cell is visible. The right panel shows the plane in which the atoms touch; the table below it calculates the lattice parameter, cell volume, atomic packing factor, and density, and compares the density with the measured value.</p>
         <p><b>Interstitial sites:</b> choose an FCC or BCC host, an octahedral or tetrahedral site, and an interstitial atom. Click any site in the 3D view (or press <b>Next site</b>) to show its coordinating host atoms and coordination polyhedron. The right panel is a planar section through the site: the dashed circle is the largest sphere that fits without moving the host atoms, and the filled circle is the interstitial atom.</p>
       </div>
     </div>
@@ -129,7 +133,10 @@ canvas{width:100%;display:block;border:1px solid var(--line);border-radius:6px;b
         <h3>Hard-sphere model</h3>
         <p>Atoms are rigid spheres of radius \(R\) that touch along the close-packed direction of each structure. The touching condition gives the lattice parameter \(a\):</p>
         $$\text{SC: } a = 2R \qquad \text{BCC: } \sqrt{3}\,a = 4R \qquad \text{FCC: } \sqrt{2}\,a = 4R$$
-        $$\text{HCP: } a = 2R, \qquad c = \left(\tfrac{c}{a}\right) a, \qquad \left(\tfrac{c}{a}\right)_{\text{ideal}} = \sqrt{8/3} = 1.633$$
+        $$\text{HCP: } c = \left(\tfrac{c}{a}\right) a, \qquad \left(\tfrac{c}{a}\right)_{\text{ideal}} = \sqrt{8/3} = 1.633$$
+        <p>In HCP each atom has 6 neighbors in its basal plane at distance \(a\) and 6 in the adjacent layers at distance \(\sqrt{a^2/3 + c^2/4}\). The atoms touch along whichever distance is shorter:</p>
+        $$c/a \ge 1.633: \;\; a = 2R \qquad\qquad c/a < 1.633: \;\; \sqrt{a^2/3 + c^2/4} = 2R \;\Rightarrow\; a = \frac{2R}{\sqrt{1/3 + (c/a)^2/4}}$$
+        <p>Mg, Co, Ti, and Zr have \(c/a < 1.633\), so their atoms touch between layers and the atoms in the basal plane do not quite touch.</p>
         <h3>Atoms per unit cell</h3>
         <p>An atom at a cube corner is shared by 8 cells, on an edge by 4, on a face by 2, and inside the cell by 1. In the HCP hexagonal prism, corner atoms are shared by 6 cells.</p>
         $$n = N_{\text{inside}} + \tfrac{1}{2}N_{\text{face}} + \tfrac{1}{4}N_{\text{edge}} + \tfrac{1}{8}N_{\text{corner}}$$
@@ -137,7 +144,8 @@ canvas{width:100%;display:block;border:1px solid var(--line);border-radius:6px;b
         <h3>Cell volume, packing factor, and density</h3>
         $$V_C = a^3 \;\;\text{(cubic)} \qquad V_C = \frac{3\sqrt{3}}{2}\,a^2 c \;\;\text{(HCP)}$$
         $$\text{APF} = \frac{n\,\tfrac{4}{3}\pi R^3}{V_C} \qquad \rho = \frac{n A}{V_C\,N_A}$$
-        <p>where \(A\) is the atomic weight (g/mol) and \(N_A = 6.022\times10^{23}\) atoms/mol. The APF is 0.52 for SC, 0.68 for BCC, and 0.74 for FCC and ideal HCP, independent of \(R\). For HCP with a nonideal ratio, \(\text{APF} = 0.7405\,(1.633)/(c/a)\).</p>
+        <p>where \(A\) is the atomic weight (g/mol) and \(N_A = 6.022\times10^{23}\) atoms/mol. The APF is 0.52 for SC, 0.68 for BCC, and 0.74 for FCC and ideal HCP, independent of \(R\). For HCP with a nonideal ratio, the APF depends on \(c/a\) and is always less than 0.7405:</p>
+        $$c/a \ge 1.633: \;\; \text{APF} = \frac{0.7405\,(1.633)}{c/a} \qquad\qquad c/a < 1.633: \;\; \text{APF} = \frac{2\pi}{3\sqrt{3}}\,\frac{\left[1/3 + (c/a)^2/4\right]^{3/2}}{c/a}$$
         <h3>Interstitial sites</h3>
         <p>An interstitial site is a hole between host atoms. The largest sphere of radius \(r\) that fits without displacing the host atoms touches its nearest neighbors, so \(R + r\) equals the distance from the site center to the nearest host-atom center.</p>
         $$\text{FCC octahedral: } 2R + 2r = a = 2\sqrt{2}R \;\Rightarrow\; r = (\sqrt{2}-1)R = 0.414R$$
@@ -152,8 +160,9 @@ canvas{width:100%;display:block;border:1px solid var(--line);border-radius:6px;b
           <tr><td>BCC tetrahedral</td><td>(½,¼,0) type</td><td>24(½) = 12</td><td>6</td><td>4</td></tr>
         </table>
         <p>BCC octahedral sites are distorted: two host atoms are at \(a/2\) and four at \(a/\sqrt{2}\). An interstitial atom pushes only the two close atoms apart, which produces a tetragonal distortion.</p>
-        <p>Although FCC packs more densely than BCC, its largest hole (octahedral, 0.414\(R\)) is larger than the largest BCC hole (tetrahedral, 0.291\(R\)). This is why carbon (\(r\) ≈ 0.071 nm) is far more soluble in FCC austenite (up to 2.14 wt%) than in BCC ferrite (0.022 wt%).</p>
-        <p>Atomic radii are hard-sphere values from lattice parameters at room temperature, except γ-Fe, which is stable above 912 °C.</p>
+        <p>Although FCC packs more densely than BCC, its largest hole (octahedral, 0.414\(R\)) is larger than the largest BCC hole (tetrahedral, 0.291\(R\)). This is why carbon (\(r\) ≈ 0.071 nm) is far more soluble in FCC austenite (up to 2.14 wt% at 1147 °C) than in BCC ferrite (up to 0.022 wt% at 727 °C).</p>
+        <p>In ferrite, carbon sits in the octahedral sites, not the larger tetrahedral sites. A carbon atom in an octahedral site needs to push apart only the two Fe atoms at \(a/2\); the four at \(a/\sqrt{2}\) are far enough away. A carbon atom in a tetrahedral site would have to push all four of its neighbors apart, which costs more strain energy.</p>
+        <p>Atomic radii are hard-sphere values from lattice parameters at room temperature, except γ-Fe, which is stable above 912 °C. For HCP metals, \(R\) is half the shortest distance between atom centers.</p>
         <h3>Definitions of terms</h3>
         <table class="defs">
           <tr><td>\(a\)</td><td>lattice parameter: edge length of the cubic cell, or edge of the basal hexagon for HCP (nm)</td></tr>
@@ -206,7 +215,8 @@ canvas{width:100%;display:block;border:1px solid var(--line);border-radius:6px;b
       <input type="range" id="A1" min="1" max="250" step="0.01"></div>
     <div class="ctl sl" id="caBox"><label for="ca1"><span>axial ratio <span class="var">c</span>/<span class="var">a</span></span><span class="val" id="ca1v"></span></label>
       <input type="range" id="ca1" min="1.55" max="1.95" step="0.001"></div>
-    <div class="ctl checks"><label><input type="checkbox" id="hard1" checked> hard-sphere atoms (full size)</label></div>
+    <div class="ctl"><label for="disp1">Atom display</label>
+      <select id="disp1"><option value="cut">cut at cell boundaries</option><option value="full">full hard spheres</option><option value="small">reduced size (see inside)</option></select></div>
   </div>
 
   <!-- Mode 2 controls -->
@@ -230,7 +240,7 @@ canvas{width:100%;display:block;border:1px solid var(--line);border-radius:6px;b
 
   <div class="main">
     <div class="col">
-      <canvas id="c3d" aria-label="Rotatable 3D unit cell"></canvas>
+      <canvas id="c3d" tabindex="0" aria-label="Rotatable 3D unit cell"></canvas>
       <div class="below"><div class="legend" id="legend"></div><button class="btn small" id="resetView">Reset view</button></div>
     </div>
     <div class="col">
@@ -278,12 +288,12 @@ const EL = [
   {id:'Pt',s:'Pt',name:'Platinum',st:'FCC',R:0.1387,A:195.08,rho:21.45},
   {id:'Pb',s:'Pb',name:'Lead',st:'FCC',R:0.1750,A:207.2,rho:11.35},
   {id:'Fe-g',s:'Fe',name:'γ-Iron (austenite, 912 °C)',st:'FCC',R:0.1292,A:55.845,rho:null},
-  {id:'Mg',s:'Mg',name:'Magnesium',st:'HCP',R:0.1605,A:24.305,rho:1.74,ca:1.624},
-  {id:'Ti',s:'Ti',name:'α-Titanium',st:'HCP',R:0.1475,A:47.867,rho:4.51,ca:1.587},
-  {id:'Co',s:'Co',name:'Cobalt',st:'HCP',R:0.1253,A:58.933,rho:8.90,ca:1.623},
+  {id:'Mg',s:'Mg',name:'Magnesium',st:'HCP',R:0.1599,A:24.305,rho:1.74,ca:1.624},
+  {id:'Ti',s:'Ti',name:'α-Titanium',st:'HCP',R:0.1447,A:47.867,rho:4.51,ca:1.587},
+  {id:'Co',s:'Co',name:'Cobalt',st:'HCP',R:0.1248,A:58.933,rho:8.90,ca:1.623},
   {id:'Zn',s:'Zn',name:'Zinc',st:'HCP',R:0.1332,A:65.38,rho:7.13,ca:1.856},
   {id:'Cd',s:'Cd',name:'Cadmium',st:'HCP',R:0.1490,A:112.41,rho:8.65,ca:1.886},
-  {id:'Zr',s:'Zr',name:'Zirconium',st:'HCP',R:0.1616,A:91.224,rho:6.51,ca:1.593}
+  {id:'Zr',s:'Zr',name:'Zirconium',st:'HCP',R:0.1590,A:91.224,rho:6.51,ca:1.593}
 ];
 const INTER = [
   {id:'C',name:'Carbon',r:0.071},{id:'N',name:'Nitrogen',r:0.065},
@@ -302,7 +312,7 @@ const SITE = {
 
 const S = {
   mode:1,
-  m1:{st:'FCC', el:'Cu', R:0.1278, A:63.546, ca:1.633, hard:true},
+  m1:{st:'FCC', el:'Cu', R:0.1278, A:63.546, ca:1.633, disp:'cut', Rmoved:false},
   m2:{st:'BCC', el:'Fe-a', R:0.1241, site:'oct', inter:'C', r:0.071, all:true, hard:false, sel:0},
   yaw:-0.62, pitch:0.38
 };
@@ -319,6 +329,12 @@ const FR = v => {const m={0:'0',0.25:'¼',0.5:'½',0.75:'¾',1:'1'};const k=Math
 const sub=(v,a)=>[v[0]-a[0],v[1]-a[1],v[2]-a[2]], dot=(u,v)=>u[0]*v[0]+u[1]*v[1]+u[2]*v[2];
 const nrm=v=>{const L=Math.hypot(...v);return v.map(x=>x/L);}, cross=(u,v)=>[u[1]*v[2]-u[2]*v[1],u[2]*v[0]-u[0]*v[2],u[0]*v[1]-u[1]*v[0]];
 
+const CA0=Math.sqrt(8/3);
+/* HCP: atoms touch in the basal plane (a = 2R) when c/a >= 1.633, otherwise between layers */
+function hcpGeom(R,q){const inter=q<CA0-1e-9;const a=inter?2*R/Math.sqrt(1/3+q*q/4):2*R;const c=q*a;return{a,c,inter,dOut:Math.sqrt(a*a/3+c*c/4)};}
+function aOf(m){return m.st==='HCP'?hcpGeom(m.R,m.ca).a:STRUCT[m.st].aR*m.R;}
+/* draw an overbar over radicands: √3 → √<span class="sq">3</span>, √(3/2) → √<span class="sq">3/2</span> */
+function fixRoots(h){return h.replace(/√\(([^()]*)\)/g,'√<span class="sq">$1</span>').replace(/√(\d+)/g,'√<span class="sq">$1</span>');}
 function setup(cv){
   const dpr=window.devicePixelRatio||1, W=cv.clientWidth, H=cv.clientHeight;
   if(cv.width!==Math.round(W*dpr)||cv.height!==Math.round(H*dpr)){cv.width=Math.round(W*dpr);cv.height=Math.round(H*dpr);}
@@ -356,15 +372,16 @@ const c3d=$('c3d'), c2d=$('c2d');
 let siteScreen=[];
 function render3D(){
   const {ctx,W,H}=setup(c3d);
+  if(S.mode===1&&S.m1.disp==='cut'){renderCut(ctx,W,H);return;}
   const items=[]; // {kind,p,r,col,alpha} | {kind:'seg',a,b,col,w} | {kind:'face',pts,col}
   const cellCol=css('--cell');
   const addEdge=(a,b,col,w,dash)=>{const n=40;for(let i=0;i<n;i++){const t0=i/n,t1=(i+1)/n;items.push({kind:'seg',a:a.map((x,k)=>x+(b[k]-x)*t0),b:a.map((x,k)=>x+(b[k]-x)*t1),col,w,dash});}};
   let extent=0;
   if(S.mode===1){
-    const m=S.m1, T=STRUCT[m.st], R=m.R, a=T.aR*R, disp=m.hard?R:0.32*R;
+    const m=S.m1, R=m.R, a=aOf(m), disp=m.disp==='small'?0.32*R:R;
     const colOf={corner:css('--c-corner'),face:css('--c-face'),body:css('--c-body'),edge:css('--c-edge')};
     if(m.st==='HCP'){
-      const c=m.ca*a, V=[];for(let k=0;k<6;k++)V.push([a*Math.cos(k*Math.PI/3),a*Math.sin(k*Math.PI/3)]);
+      const c=hcpGeom(R,m.ca).c, V=[];for(let k=0;k<6;k++)V.push([a*Math.cos(k*Math.PI/3),a*Math.sin(k*Math.PI/3)]);
       for(const z of[-c/2,c/2]){for(let k=0;k<6;k++){addEdge([...V[k],z],[...V[(k+1)%6],z],cellCol,1.6);items.push({kind:'sph',p:[...V[k],z],r:disp,col:colOf.corner,alpha:1});}
         items.push({kind:'sph',p:[0,0,z],r:disp,col:colOf.face,alpha:1});}
       for(let k=0;k<6;k++)addEdge([...V[k],-c/2],[...V[k],c/2],cellCol,1.6);
@@ -382,9 +399,8 @@ function render3D(){
     const isNb=f=>nb.some(p=>Math.hypot(...sub(p,f))<1e-6);
     cubeEdges(a,cellCol,addEdge);
     const host=css('--c-host'), coord=css('--c-coord'), sc=css(m.site==='oct'?'--c-oct':'--c-tet');
-    const small=0.3*R;
     for(const f of cellFrac(m.st)){const nbh=isNb(f);
-      items.push({kind:'sph',p:f.map(x=>(x-.5)*a),r:m.hard?R:(nbh?0.4*R:small),col:nbh?coord:host,alpha:m.hard?(nbh?0.8:0.28):1});}
+      items.push({kind:'sph',p:f.map(x=>(x-.5)*a),r:m.hard?R:0.4*R,col:nbh?coord:host,alpha:m.hard?(nbh?0.8:0.28):1});}
     for(const f of nb){if(!f.every(x=>x>-1e-6&&x<1+1e-6))items.push({kind:'sph',p:f.map(x=>(x-.5)*a),r:m.hard?R:0.4*R,col:coord,alpha:m.hard?0.8:1});}
     // polyhedron
     const P=nb.map(f=>f.map(x=>(x-.5)*a)), n=P.length, adj=[];
@@ -396,7 +412,7 @@ function render3D(){
       if(adj[i].includes(j)&&adj[i].includes(k)&&adj[j].includes(k))items.push({kind:'face',pts:[P[i],P[j],P[k]],col:sc});
     // sites
     sites.forEach((s,i)=>{if(i===m.sel)return;if(m.all)items.push({kind:'sph',p:s.f.map(x=>(x-.5)*a),r:0.055*a,col:sc,alpha:1,site:i});});
-    items.push({kind:'sph',p:sel.f.map(x=>(x-.5)*a),r:m.r,col:css('--c-inter'),alpha:0.95,site:m.sel,ring:true});
+    items.push({kind:'sph',p:sel.f.map(x=>(x-.5)*a),r:m.hard?m.r:0.4*m.r,col:css('--c-inter'),alpha:0.95,site:m.sel,ring:true});
     extent=a*S3/2+(m.hard?R:0.45*R)+0.1*a;
   }
   // drop line pieces that lie inside an opaque atom (they would otherwise paint over it as spokes)
@@ -413,16 +429,93 @@ function render3D(){
     else {it.Q=it.pts.map(proj);it.d=it.Q.reduce((s,q)=>s+q.d,0)/3+1e-3;}
   }
   items.sort((u,v)=>v.d-u.d);
-  siteScreen=[];
-  for(const it of items){
+  siteScreen=[];const opaque=[];let ord=0;
+  for(const it of items){ord++;
     if(it.kind==='seg'){ctx.strokeStyle=it.col;ctx.lineWidth=it.w;ctx.beginPath();ctx.moveTo(it.A.x,it.A.y);ctx.lineTo(it.B.x,it.B.y);ctx.stroke();}
     else if(it.kind==='face'){ctx.fillStyle=rgba(it.col,0.16);ctx.beginPath();it.Q.forEach((q,i)=>i?ctx.lineTo(q.x,q.y):ctx.moveTo(q.x,q.y));ctx.closePath();ctx.fill();}
     else {const r=Math.max(it.r*scale*it.P.f,1.5);sphere(ctx,it.P.x,it.P.y,r,it.col,it.alpha);
+      if(it.alpha>=0.99&&it.site===undefined)opaque.push({x:it.P.x,y:it.P.y,r,ord});
       if(it.ring){ctx.strokeStyle=css('--fg');ctx.lineWidth=1.2;ctx.setLineDash([3,3]);ctx.beginPath();ctx.arc(it.P.x,it.P.y,r+4,0,2*Math.PI);ctx.stroke();ctx.setLineDash([]);}
-      if(it.site!==undefined)siteScreen.push({i:it.site,x:it.P.x,y:it.P.y});}
+      if(it.site!==undefined)siteScreen.push({i:it.site,x:it.P.x,y:it.P.y,ord});}
   }
-  ctx.fillStyle=css('--fg');ctx.font='16px '+css('--font');ctx.textAlign='left';
-  ctx.fillText('drag to rotate'+(S.mode===2?' · click a site to select it':''),10,H-10);
+  // a site hidden behind an opaque atom drawn in front of it cannot be clicked
+  siteScreen=siteScreen.filter(s=>!opaque.some(o=>o.ord>s.ord&&Math.hypot(o.x-s.x,o.y-s.y)<o.r));
+  footer(ctx,H,S.mode===1?(S.m1.disp==='small'?'atoms drawn at 0.32× true size':''):(S.m2.hard?'':'all atoms drawn at 0.4× true size'));
+}
+function footer(ctx,H,extra){
+  ctx.fillStyle=css('--fg');ctx.font='16px '+css('--font');ctx.textAlign='left';ctx.textBaseline='alphabetic';
+  ctx.fillText('drag or use arrow keys to rotate'+(S.mode===2?' · click a site to select it':''),10,H-10);
+  if(extra){ctx.fillStyle=css('--muted');ctx.fillText(extra,10,22);}
+}
+
+/* ---------- 3D, atoms cut at the cell boundaries (ray cast) ---------- */
+let dragging=false;
+function renderCut(ctx,W,H){
+  const m=S.m1, R=m.R, isH=m.st==='HCP', g=isH?hcpGeom(R,m.ca):null, a=aOf(m);
+  const colOf={corner:css('--c-corner'),face:css('--c-face'),body:css('--c-body'),edge:css('--c-edge')};
+  const planes=[], spheres=[], edges=[];let extent;
+  if(isH){
+    const c=g.c, ap=a*S3/2;
+    planes.push({n:[0,0,1],h:c/2},{n:[0,0,-1],h:c/2});
+    for(let k=0;k<6;k++){const t=(30+60*k)*Math.PI/180;planes.push({n:[Math.cos(t),Math.sin(t),0],h:ap});}
+    for(let i=-3;i<=3;i++)for(let j=-3;j<=3;j++){
+      for(const z of[-c/2,c/2]){const p=[(i+j/2)*a,j*S3/2*a,z];spheres.push({p,col:Math.hypot(p[0],p[1])<1e-9?colOf.face:colOf.corner});}
+      spheres.push({p:[(i+j/2+0.5)*a,(j+1/3)*S3/2*a,0],col:colOf.body});}
+    const V=[];for(let k=0;k<6;k++)V.push([a*Math.cos(k*Math.PI/3),a*Math.sin(k*Math.PI/3)]);
+    for(let k=0;k<6;k++){edges.push([[...V[k],-c/2],[...V[(k+1)%6],-c/2]],[[...V[k],c/2],[...V[(k+1)%6],c/2]],[[...V[k],-c/2],[...V[k],c/2]]);}
+    extent=Math.hypot(a,c/2)+R;
+  } else {
+    const h=a/2;for(let d=0;d<3;d++)for(const sg of[1,-1]){const n=[0,0,0];n[d]=sg;planes.push({n,h});}
+    for(const f of latticeFrac(m.st,-1,2)){const inside=f.every(x=>x>-1e-6&&x<1+1e-6);spheres.push({p:f.map(x=>(x-.5)*a),col:colOf[inside?posType(f):'corner']});}
+    cubeEdges(a,null,(p,q)=>edges.push([p,q]));
+    extent=a*S3/2+R;
+  }
+  const sp=spheres.filter(s=>planes.every(P=>dot(P.n,s.p)-P.h<R-1e-9));
+  // camera (same projection as render3D)
+  const scale=0.47*Math.min(W,H)/extent, D=6*extent, cx=W/2, cy=H/2+4;
+  const cY=Math.cos(S.yaw), sY=Math.sin(S.yaw), cP=Math.cos(S.pitch), sP=Math.sin(S.pitch);
+  const rot=p=>{const x1=p[0]*cY-p[1]*sY, y1=p[0]*sY+p[1]*cY, z=p[2];return[x1,y1*cP-z*sP,y1*sP+z*cP];};
+  const PL=planes.map(P=>({n:rot(P.n),h:P.h})), SP=sp.map(s=>({c:rot(s.p),rgb:hex2rgb(s.col)}));
+  const L=nrm([-0.45,-1,0.65]), Hh=nrm([L[0],L[1]-1,L[2]]);
+  const k=dragging?0.5:Math.min(window.devicePixelRatio||1,2), w=Math.max(1,Math.round(W*k)), hgt=Math.max(1,Math.round(H*k));
+  const img=new ImageData(w,hgt), px=img.data, depth=new Float32Array(w*hgt).fill(Infinity);
+  const E=[0,-D,0], R2=R*R;
+  for(let j=0;j<hgt;j++){const Z=(cy-(j+.5)/k)/scale;
+    for(let i=0;i<w;i++){const X=(i+.5)/k-cx;const d=[X/scale,D,Z];
+      let tin=-Infinity,tout=Infinity,ent=-1;
+      for(let q=0;q<PL.length;q++){const P=PL[q],den=P.n[0]*d[0]+P.n[1]*d[1]+P.n[2]*d[2],num=P.h-(P.n[0]*E[0]+P.n[1]*E[1]+P.n[2]*E[2]);
+        if(Math.abs(den)<1e-12){if(num<0){tin=1;tout=0;break;}continue;}
+        const t=num/den;if(den>0){if(t<tout)tout=t;}else if(t>tin){tin=t;ent=q;}}
+      if(tin>tout)continue;
+      const aa=d[0]*d[0]+d[1]*d[1]+d[2]*d[2];let best=Infinity,bs=null,cut=false;
+      for(const s of SP){const ex=E[0]-s.c[0],ey=E[1]-s.c[1],ez=E[2]-s.c[2];
+        const b=d[0]*ex+d[1]*ey+d[2]*ez, cc=ex*ex+ey*ey+ez*ez-R2, disc=b*b-aa*cc;if(disc<0)continue;
+        const sq=Math.sqrt(disc), t0=(-b-sq)/aa, t1=(-b+sq)/aa;
+        if(t1<tin||t0>tout)continue;
+        if(t0>=tin){if(t0<best){best=t0;bs=s;cut=false;}}else if(tin<best){best=tin;bs=s;cut=true;}}
+      if(!bs)continue;
+      let n,base=bs.rgb,spec=0;
+      if(cut){n=PL[ent].n;base=base.map(v=>v+(255-v)*0.3);}
+      else{const P=[E[0]+best*d[0],E[1]+best*d[1],E[2]+best*d[2]];n=[(P[0]-bs.c[0])/R,(P[1]-bs.c[1])/R,(P[2]-bs.c[2])/R];
+        spec=Math.pow(Math.max(0,n[0]*Hh[0]+n[1]*Hh[1]+n[2]*Hh[2]),40)*0.45;}
+      const dif=Math.max(0,n[0]*L[0]+n[1]*L[1]+n[2]*L[2]), I=0.38+0.62*dif, o=(j*w+i)*4;
+      px[o]=Math.min(255,base[0]*I+255*spec);px[o+1]=Math.min(255,base[1]*I+255*spec);px[o+2]=Math.min(255,base[2]*I+255*spec);px[o+3]=255;
+      depth[j*w+i]=best;}}
+  const off=document.createElement('canvas');off.width=w;off.height=hgt;off.getContext('2d').putImageData(img,0,0);
+  ctx.imageSmoothingEnabled=true;ctx.drawImage(off,0,0,W,H);
+  // cell edges, hidden where atom material is in front of them
+  ctx.strokeStyle=css('--cell');ctx.lineWidth=1.6;ctx.beginPath();
+  const tol=0.04*a/D;
+  for(const [p,q] of edges){const N=40;for(let s=0;s<N;s++){
+    const pa=p.map((x,i)=>x+(q[i]-x)*s/N), pb=p.map((x,i)=>x+(q[i]-x)*(s+1)/N), mid=rot(pa.map((x,i)=>(x+pb[i])/2));
+    const t=(mid[1]+D)/D, sx=cx+mid[0]*scale/t, sy=cy-mid[2]*scale/t;
+    const ii=Math.floor(sx*k), jj=Math.floor(sy*k);
+    let vis=true;if(ii>=0&&jj>=0&&ii<w&&jj<hgt)vis=t<=depth[jj*w+ii]+tol;
+    if(!vis)continue;
+    const A=rot(pa),B=rot(pb),tA=(A[1]+D)/D,tB=(B[1]+D)/D;
+    ctx.moveTo(cx+A[0]*scale/tA,cy-A[2]*scale/tA);ctx.lineTo(cx+B[0]*scale/tB,cy-B[2]*scale/tB);}}
+  ctx.stroke();
+  footer(ctx,H,'');
 }
 function cubeEdges(a,col,add){const h=a/2;const v=[];for(const x of[-h,h])for(const y of[-h,h])for(const z of[-h,h])v.push([x,y,z]);
   for(let i=0;i<8;i++)for(let j=i+1;j<8;j++){const d=sub(v[i],v[j]);if(d.filter(x=>Math.abs(x)>1e-9).length===1)add(v[i],v[j],col,1.6);}}
@@ -441,6 +534,7 @@ function render2D(){
   const font=css('--font'), fg=css('--fg'), muted=css('--muted'), line=css('--cell');
   let cfg;
   if(S.mode===1)cfg=section1(); else cfg=section2();
+  $('cap2d').innerHTML=fixRoots($('cap2d').innerHTML);
   const {o,e1,e2,win,atoms,R}=cfg, nrmv=cross(e1,e2);
   const m=52, us=win.u1-win.u0, ws=win.w1-win.w0;
   const s=Math.min((W-2*m)/us,(H-2*m)/ws), uc=(win.u0+win.u1)/2, wc=(win.w0+win.w1)/2;
@@ -477,8 +571,22 @@ function render2D(){
 }
 function label(ctx,txt,x,y,col,ital){
   ctx.font=(ital?'italic 17px "Times New Roman",Times,serif':'17px '+css('--font'));
-  const w=ctx.measureText(txt).width;ctx.fillStyle=css('--canvas');ctx.globalAlpha=.85;ctx.fillRect(x-w/2-4,y-12,w+8,23);ctx.globalAlpha=1;
-  ctx.fillStyle=col;ctx.textAlign='center';ctx.textBaseline='middle';ctx.fillText(txt,x,y);ctx.textBaseline='alphabetic';
+  // split into plain text and square roots; a radicand is a number or a (parenthesized group)
+  const segs=[];let last=0;const re=/√(\([^()]*\)|\d+)/g;let mm;
+  while((mm=re.exec(txt))){if(mm.index>last)segs.push({t:txt.slice(last,mm.index)});segs.push({t:mm[1].replace(/^\(|\)$/g,''),root:true});last=re.lastIndex;}
+  if(last<txt.length)segs.push({t:txt.slice(last)});
+  const rw=ctx.measureText('√').width, wOf=g=>ctx.measureText(g.t).width+(g.root?rw+2:0);
+  const w=segs.reduce((s,g)=>s+wOf(g),0);
+  ctx.fillStyle=css('--canvas');ctx.globalAlpha=.85;ctx.fillRect(x-w/2-4,y-12,w+8,23);ctx.globalAlpha=1;
+  ctx.fillStyle=col;ctx.strokeStyle=col;ctx.textAlign='left';ctx.textBaseline='middle';
+  let xx=x-w/2;
+  for(const g of segs){
+    if(g.root){ctx.fillText('√',xx,y);const top=y-ctx.measureText('√').actualBoundingBoxAscent+0.7, tw=ctx.measureText(g.t).width;
+      ctx.lineWidth=1.3;ctx.beginPath();ctx.moveTo(xx+rw-0.8,top);ctx.lineTo(xx+rw+tw+1.5,top);ctx.stroke();
+      ctx.fillText(g.t,xx+rw+0.5,y);}
+    else ctx.fillText(g.t,xx,y);
+    xx+=wOf(g);}
+  ctx.textBaseline='alphabetic';ctx.textAlign='left';
 }
 function dimLine(ctx,p1,p2,txt,off,col,dash){
   const dx=p2[0]-p1[0],dy=p2[1]-p1[1],L=Math.hypot(dx,dy),nx=-dy/L,ny=dx/L,ux=dx/L,uy=dy/L;
@@ -493,23 +601,25 @@ function dimLine(ctx,p1,p2,txt,off,col,dash){
   label(ctx,txt,mx,my,col,false);
 }
 function section1(){
-  const m=S.m1, T=STRUCT[m.st], R=m.R, a=T.aR*R;
+  const m=S.m1, T=STRUCT[m.st], R=m.R, a=aOf(m);
   const colOf={corner:css('--c-corner'),face:css('--c-face'),body:css('--c-body'),edge:css('--c-edge')};
   const fg=css('--fg');
-  if(m.st==='HCP'){
+  if(m.st==='HCP'){const g=hcpGeom(R,m.ca);
     const atoms=[];for(let i=-3;i<=3;i++)for(let j=-3;j<=3;j++)for(let k=-1;k<=1;k++){
       atoms.push({p:[(i+j/2)*a,j*S3/2*a,k*m.ca*a]});atoms.push({p:[(i+j/2+0.5)*a,(j+1/3)*S3/2*a,(k+.5)*m.ca*a]});}
     const poly=[];for(let k=0;k<6;k++)poly.push([a*Math.cos(k*Math.PI/3),a*Math.sin(k*Math.PI/3)]);
-    $('cap2d').innerHTML='<b>Basal plane (0001)</b> of the HCP cell. Atoms touch '+T.touch+', so <span class="var">a</span> = 2<span class="var">R</span>. The three interior atoms sit <span class="var">c</span>/2 above this plane.';
+    $('cap2d').innerHTML=g.inter
+      ?'<b>Basal plane (0001)</b> of the HCP cell. Because <span class="var">c</span>/<span class="var">a</span> = '+fix(m.ca,3)+' is less than the ideal 1.633, atoms touch atoms in the layers above and below, not along the hexagon edge, so <span class="var">a</span> &gt; 2<span class="var">R</span> and the atoms in this plane do not touch. The three interior atoms sit <span class="var">c</span>/2 above this plane.'
+      :'<b>Basal plane (0001)</b> of the HCP cell. Atoms touch '+T.touch+', so <span class="var">a</span> = 2<span class="var">R</span>. The three interior atoms sit <span class="var">c</span>/2 above this plane.';
     return {o:[0,0,0],e1:[1,0,0],e2:[0,1,0],win:{u0:-a,u1:a,w0:-a*S3/2,w1:a*S3/2},poly,atoms,R,
       colorOf:at=>Math.hypot(at.p[0],at.p[1])<1e-9?colOf.face:colOf.corner,
-      dims:[{p1:poly[4],p2:poly[5],label:'a = 2R',off:24}],
+      dims:[{p1:poly[4],p2:poly[5],label:g.inter?'a > 2R':'a = 2R',off:24}],
       radius:{u:0,w:0,ang:Math.PI/2}};
   }
   const atoms=latticeFrac(m.st,-1,2).map(f=>({f,p:f.map(x=>x*a)}));
   const colorOf=at=>colOf[at.f.every(x=>x>-1e-6&&x<1+1e-6)?posType(at.f):'corner'];
   if(m.st==='BCC'){
-    $('cap2d').innerHTML='<b>(110) plane</b> through opposite cube edges. Atoms touch '+T.touch+': 4<span class="var">R</span> = √3 <span class="var">a</span>.';
+    $('cap2d').innerHTML='<b>(<span class="ov">1</span>10) plane</b> through opposite cube edges. Atoms touch '+T.touch+': 4<span class="var">R</span> = √3 <span class="var">a</span>.';
     return {o:[0,0,0],e1:nrm([1,1,0]),e2:[0,0,1],win:{u0:0,u1:S2*a,w0:0,w1:a},atoms,R,colorOf,
       dims:[{p1:[0,0],p2:[S2*a,a],label:'4R = √3 a',off:0},{p1:[0,0],p2:[S2*a,0],label:'√2 a',off:22},{p1:[0,a],p2:[0,0],label:'a',off:22}]};
   }
@@ -526,10 +636,10 @@ function section2(){
   if(key==='FCC-oct'){site=[.5,.5,.5];e1=[1,0,0];e2=[0,1,0];cell={u0:-.5,u1:.5,w0:-.5,w1:.5};win={u0:-.78,u1:.78,w0:-.78,w1:.78};nbTo=[-.5,0];lab='a/2 = R + r';
     cap='<b>(001) section at <span class="var">z</span> = <span class="var">a</span>/2</b> through the body-center octahedral site. Four of the six neighbors lie in this plane; the other two are directly above and below.';}
   else if(key==='FCC-tet'){site=[.25,.25,.25];e1=nrm([1,1,0]);e2=[0,0,1];cell={u0:-.3536,u1:1.0607,w0:-.25,w1:.75};win={u0:-.56,u1:1.26,w0:-.47,w1:.97};nbTo=[-.3536,-.25];lab='√3a/4 = R + r';
-    cap='<b>(1̄10) section</b> (plane <span class="var">x</span> = <span class="var">y</span>) through the tetrahedral site at (¼,¼,¼). Two of the four neighbors lie in this plane; the other two sit one in front of and one behind this plane.';}
+    cap='<b>(<span class="ov">1</span>10) section</b> (plane <span class="var">x</span> = <span class="var">y</span>) through the tetrahedral site at (¼,¼,¼). Two of the four neighbors lie in this plane; the other two sit one in front of and one behind this plane.';}
   else if(key==='BCC-oct'){site=[.5,.5,0];e1=nrm([1,1,0]);e2=[0,0,1];cell={u0:-.7071,u1:.7071,w0:0,w1:1};win={u0:-.93,u1:.93,w0:-.72,w1:1.12};nbTo=[0,.5];lab='a/2 = R + r';
     extra.push({p1:[0,0],p2:[-.7071,0],label:'a/√2',off:0,dash:true});
-    cap='<b>(1̄10) section</b> through the face-center octahedral site at (½,½,0). The octahedron is distorted: two neighbors at <span class="var">a</span>/2 (vertical) and four at <span class="var">a</span>/√2, two of which appear here.';}
+    cap='<b>(<span class="ov">1</span>10) section</b> through the face-center octahedral site at (½,½,0). The octahedron is distorted: two neighbors at <span class="var">a</span>/2 (vertical) and four at <span class="var">a</span>/√2, two of which appear here.';}
   else {site=[.5,.25,0];e1=[1,0,0];e2=[0,1,0];cell={u0:-.5,u1:.5,w0:-.25,w1:.75};win={u0:-.74,u1:.74,w0:-.5,w1:1.0};nbTo=[-.5,-.25];lab='√5a/4 = R + r';
     cap='<b>Cube face (001)</b> through the tetrahedral site at (½,¼,0). Two of the four neighbors are corner atoms in this plane; the other two are body-center atoms <span class="var">a</span>/2 above and below.';}
   $('cap2d').innerHTML=cap;
@@ -546,20 +656,29 @@ function section2(){
 function results(){
   const box=$('results');
   if(S.mode===1){
-    const m=S.m1, T=STRUCT[m.st], R=m.R, a=T.aR*R, isH=m.st==='HCP', c=isH?m.ca*a:a;
+    const m=S.m1, T=STRUCT[m.st], R=m.R, a=aOf(m), isH=m.st==='HCP', g=isH?hcpGeom(R,m.ca):null, c=isH?g.c:a;
     const V=isH?1.5*S3*a*a*c:a*a*a, Vcm=V*1e-21, apf=T.n*4/3*Math.PI*R**3/V, rho=T.n*m.A/(Vcm*NA);
     const el=EL.find(e=>e.id===m.el); const name=el?`${el.name} (${el.s})`:'Custom element';
-    const Vr=`${sig(V,4)} nm<sup>3</sup> = ${sci(Vcm,4)} cm<sup>3</sup>`;
+    const Vr=`${sig(V,4)} nm<sup>3</sup> × (10<sup>−7</sup> cm/nm)<sup>3</sup> = ${sci(Vcm,4)} cm<sup>3</sup>`;
+    const rv='<span class="var">R</span>', av='<span class="var">a</span>', cv='<span class="var">c</span>';
     let rows=`<tr><td>Atoms per cell</td><td><span class="var">n</span> = ${T.count}</td></tr>
       <tr><td>Coordination no.</td><td>${T.CN}</td></tr>
-      <tr><td>Lattice parameter</td><td><span class="var">a</span> = ${T.aTxt} = ${T.aTxt.replace('<span class="var">R</span>','('+fix(R,4)+' nm)')} = <b>${fix(a,4)} nm</b></td></tr>`;
+`;
+    if(isH&&g.inter){
+      const den=`√<span class="sq">1/3 + (${cv}/${av})<sup>2</sup>/4</span>`;
+      rows+=`<tr><td>Lattice parameter</td><td>${av} = 2${rv}/${den} = 2(${fix(R,4)} nm)/√<span class="sq">1/3 + (${fix(m.ca,3)})<sup>2</sup>/4</span> = <b>${fix(a,4)} nm</b></td></tr>
+      <tr><td></td><td class="note">Atoms touch between layers: √<span class="sq">${av}<sup>2</sup>/3 + ${cv}<sup>2</sup>/4</span> = 2${rv} = ${fix(g.dOut,4)} nm. Basal-plane atoms are ${av} = ${fix(a,4)} nm apart, so they do not touch.</td></tr>`;
+    } else {
+      rows+=`<tr><td>Lattice parameter</td><td>${av} = ${T.aTxt} = ${T.aTxt.replace(rv,'('+fix(R,4)+' nm)')} = <b>${fix(a,4)} nm</b></td></tr>`;
+      if(isH&&m.ca>CA0+1e-9)rows+=`<tr><td></td><td class="note">Atoms touch in the basal plane. Atoms in adjacent layers are √<span class="sq">${av}<sup>2</sup>/3 + ${cv}<sup>2</sup>/4</span> = ${fix(g.dOut,4)} nm apart, more than 2${rv}, so they do not touch.</td></tr>`;
+    }
     if(isH)rows+=`<tr><td></td><td><span class="var">c</span> = (${fix(m.ca,3)})<span class="var">a</span> = <b>${fix(c,4)} nm</b></td></tr>
       <tr><td>Cell volume</td><td><span class="var">V<sub>C</sub></span> = (3√3/2)<span class="var">a</span><sup>2</sup><span class="var">c</span> = ${Vr}</td></tr>`;
     else rows+=`<tr><td>Cell volume</td><td><span class="var">V<sub>C</sub></span> = <span class="var">a</span><sup>3</sup> = ${Vr}</td></tr>`;
-    rows+=`<tr><td>Packing factor</td><td>APF = <span class="var">n</span>(4/3)π<span class="var">R</span><sup>3</sup>/<span class="var">V<sub>C</sub></span> = ${T.n}(4/3)π(${fix(R,4)})<sup>3</sup>/${sig(V,4)} = <span class="big">${fix(apf,3)}</span></td></tr>
+    rows+=`<tr><td>Packing factor</td><td>APF = <span class="var">n</span>(4/3)π<span class="var">R</span><sup>3</sup>/<span class="var">V<sub>C</sub></span> = ${T.n}(4/3)π(${fix(R,4)})<sup>3</sup>/${sig(V,4)} = <span class="big">${fix(apf,3)}</span>${m.Rmoved?`<br><span class="note">APF depends only on the structure${isH?' and <span class="var">c</span>/<span class="var">a</span>':''}, not on <span class="var">R</span>; the density does depend on <span class="var">R</span>.</span>`:''}</td></tr>
       <tr><td>Density</td><td><span class="var">ρ</span> = <span class="var">nA</span>/(<span class="var">V<sub>C</sub>N<sub>A</sub></span>) = ${T.n}(${sig(m.A,5)}) / [(${sci(Vcm,4)})(6.022 × 10<sup>23</sup>)] = <span class="big">${sig(rho,3)} g/cm<sup>3</sup></span></td></tr>`;
-    if(el&&el.rho)rows+=`<tr><td>Measured</td><td>${el.rho} g/cm<sup>3</sup> (calculated value differs by ${((rho-el.rho)/el.rho*100).toFixed(1).replace('-','−')}%)</td></tr>`;
-    box.innerHTML=`<h2>${name}, ${T.short}</h2><table>${rows}</table>`;
+    if(el&&el.rho)rows+=`<tr><td>Measured</td><td>${el.rho} g/cm<sup>3</sup> (calculated value differs by ${(()=>{const d=(rho-el.rho)/el.rho*100;return Math.abs(d)<0.05?'0.0':d.toFixed(1).replace('-','−');})()}%)</td></tr>`;
+    box.innerHTML=fixRoots(`<h2>${name}, ${T.short}</h2><table>${rows}</table>`);
   } else {
     const m=S.m2, R=m.R, a=STRUCT[m.st].aR*R, key=m.st+'-'+m.site, info=SITE[key], rmax=info.k*R;
     const sites=sitesFor(m.st,m.site), sel=sites[m.sel]||sites[0];
@@ -574,12 +693,15 @@ function results(){
       <tr><td>Touching condition</td><td>${info.geo}</td></tr>
       <tr><td>Largest sphere</td><td><span class="var">r</span><sub>max</sub> = ${info.kTxt}<span class="var">R</span> = ${fix(info.k,3)}(${fix(R,4)} nm) = <span class="big">${fix(rmax,4)} nm</span></td></tr>
       <tr><td>${it?it.name:'Interstitial'}</td><td><span class="var">r</span> = ${fix(m.r,3)} nm, <span class="var">r</span>/<span class="var">r</span><sub>max</sub> = ${fix(m.r/rmax,2)} &nbsp;
-        ${fits?'<span class="pill ok">fits without distortion</span>':`<span class="pill bad">too large: neighbors pushed ${fix(strain,1)}% farther apart</span>`}</td></tr>`;
-    if(key==='BCC-oct'&&!fits)rows+=`<tr><td></td><td>Only the 2 neighbors at <span class="var">a</span>/2 must move, which stretches the cell along one axis (tetragonal distortion, as in martensite).</td></tr>`;
+        ${fits?'<span class="pill ok">fits without distortion</span>':`<span class="pill bad">too large: site–neighbor distance increases ${fix(strain,1)}%</span>`}</td></tr>`;
+    if(key==='BCC-oct'&&!fits){const farLim=a/S2-R;
+      rows+=m.r<=farLim+1e-9
+        ?`<tr><td></td><td>Only the 2 neighbors at <span class="var">a</span>/2 must move, which stretches the cell along one axis (tetragonal distortion, as in martensite). The 4 neighbors at <span class="var">a</span>/√2 move only if <span class="var">r</span> &gt; <span class="var">a</span>/√2 − <span class="var">R</span> = ${fix(farLim,4)} nm.</td></tr>`
+        :`<tr><td></td><td><span class="var">r</span> is also larger than <span class="var">a</span>/√2 − <span class="var">R</span> = ${fix(farLim,4)} nm, so all 6 neighbors must move, including the 4 at <span class="var">a</span>/√2.</td></tr>`;}
     let tab='<div class="sitetab"><table><tr><th>Site</th><th>CN</th><th>per host atom</th><th><span class="var">r</span><sub>max</sub>/<span class="var">R</span></th><th><span class="var">r</span><sub>max</sub> for this <span class="var">R</span></th></tr>';
     for(const k of['FCC-oct','FCC-tet','BCC-oct','BCC-tet']){const I=SITE[k];tab+=`<tr class="${k===key?'cur':''}"><td>${k.replace('-oct',' octahedral').replace('-tet',' tetrahedral')}</td><td>${I.CN}</td><td>${I.perAtom}</td><td>${fix(I.k,3)}</td><td>${fix(I.k*R,4)} nm</td></tr>`;}
     tab+='</table></div>';
-    box.innerHTML=`<h2>${tname} sites in ${el?el.name+' ('+el.s+')':'custom host'}, ${m.st}</h2><table>${rows}</table>${tab}`;
+    box.innerHTML=fixRoots(`<h2>${tname} sites in ${el?el.name+' ('+el.s+')':'custom host'}, ${m.st}</h2><table>${rows}</table>${tab}`);
   }
 }
 
@@ -602,7 +724,7 @@ function syncUI(){
   $('R1').value=m1.R;$('R1v').textContent=fix(m1.R,4)+' nm';
   $('A1').value=m1.A;$('A1v').textContent=fix(m1.A,2)+' g/mol';
   $('ca1').value=m1.ca;$('ca1v').textContent=fix(m1.ca,3);$('caBox').hidden=m1.st!=='HCP';
-  $('hard1').checked=m1.hard;
+  $('disp1').value=m1.disp;
   $('s2').value=m2.st;fillElements($('e2'),m2.st,m2.el);
   $('R2').value=m2.R;$('R2v').textContent=fix(m2.R,4)+' nm';
   $('i2').innerHTML=INTER.map(i=>`<option value="${i.id}">${i.name} (${i.id})</option>`).join('')+'<option value="custom">Custom</option>';$('i2').value=m2.inter;
@@ -611,6 +733,7 @@ function syncUI(){
   $('all2').checked=m2.all;$('hard2').checked=m2.hard;
   $('mode1').setAttribute('aria-pressed',S.mode===1);$('mode2').setAttribute('aria-pressed',S.mode===2);
   $('ctl1').hidden=S.mode!==1;$('ctl2').hidden=S.mode!==2;
+  document.querySelectorAll('input[type=range]').forEach(el=>el.style.setProperty('--fill',((el.value-el.min)/(el.max-el.min)*100)+'%'));
 }
 function draw(){render3D();render2D();results();legend();}
 function update(){syncUI();draw();}
@@ -618,10 +741,10 @@ function pickEl(m,st){const e=EL.find(x=>x.st===st);m.el=e.id;m.R=e.R;m.A=e.A;if
 
 $('s1').onchange=e=>{S.m1.st=e.target.value;pickEl(S.m1,S.m1.st);update();};
 $('e1').onchange=e=>{const v=e.target.value;S.m1.el=v;const el=EL.find(x=>x.id===v);if(el){S.m1.R=el.R;S.m1.A=el.A;if(el.ca)S.m1.ca=el.ca;}update();};
-$('R1').oninput=e=>{S.m1.R=+e.target.value;S.m1.el='custom';update();};
+$('R1').oninput=e=>{S.m1.R=+e.target.value;S.m1.el='custom';S.m1.Rmoved=true;update();};
 $('A1').oninput=e=>{S.m1.A=+e.target.value;S.m1.el='custom';update();};
 $('ca1').oninput=e=>{S.m1.ca=+e.target.value;S.m1.el='custom';update();};
-$('hard1').onchange=e=>{S.m1.hard=e.target.checked;update();};
+$('disp1').onchange=e=>{S.m1.disp=e.target.value;update();};
 $('s2').onchange=e=>{S.m2.st=e.target.value;const e0=EL.find(x=>x.st===S.m2.st&&(x.s==='Fe'));S.m2.el=e0.id;S.m2.R=e0.R;S.m2.sel=0;update();};
 $('e2').onchange=e=>{const v=e.target.value;S.m2.el=v;const el=EL.find(x=>x.id===v);if(el)S.m2.R=el.R;update();};
 $('R2').oninput=e=>{S.m2.R=+e.target.value;S.m2.el='custom';update();};
@@ -638,13 +761,20 @@ $('resetView').onclick=()=>{S.yaw=-0.62;S.pitch=0.38;render3D();};
 
 /* drag rotate + click select */
 let drag=null;
-c3d.addEventListener('pointerdown',e=>{c3d.setPointerCapture(e.pointerId);drag={x:e.clientX,y:e.clientY,x0:e.clientX,y0:e.clientY};c3d.classList.add('dragging');});
+c3d.addEventListener('pointerdown',e=>{c3d.setPointerCapture(e.pointerId);drag={x:e.clientX,y:e.clientY,x0:e.clientX,y0:e.clientY};c3d.classList.add('dragging');dragging=true;});
 c3d.addEventListener('pointermove',e=>{if(!drag)return;S.yaw+=(e.clientX-drag.x)*0.01;S.pitch=Math.max(-1.45,Math.min(1.45,S.pitch+(e.clientY-drag.y)*0.01));drag.x=e.clientX;drag.y=e.clientY;render3D();});
-const endDrag=e=>{if(!drag)return;const moved=Math.hypot(e.clientX-drag.x0,e.clientY-drag.y0);drag=null;c3d.classList.remove('dragging');
+const endDrag=e=>{if(!drag)return;const moved=Math.hypot(e.clientX-drag.x0,e.clientY-drag.y0);drag=null;c3d.classList.remove('dragging');dragging=false;
+  if(moved>=5)render3D(); // redraw at full resolution after a drag
   if(moved<5&&S.mode===2){const r=c3d.getBoundingClientRect(),x=e.clientX-r.left,y=e.clientY-r.top;let best=null,bd=16;
     for(const s of siteScreen){const d=Math.hypot(s.x-x,s.y-y);if(d<bd){bd=d;best=s;}}
     if(best&&best.i!==S.m2.sel){S.m2.sel=best.i;update();}}};
-c3d.addEventListener('pointerup',endDrag);c3d.addEventListener('pointercancel',()=>{drag=null;c3d.classList.remove('dragging');});
+c3d.addEventListener('pointerup',endDrag);c3d.addEventListener('pointercancel',()=>{drag=null;c3d.classList.remove('dragging');dragging=false;render3D();});
+/* keyboard rotation: arrow keys rotate, Home resets */
+c3d.addEventListener('keydown',e=>{const st=0.08;let ok=true;
+  if(e.key==='ArrowLeft')S.yaw-=st;else if(e.key==='ArrowRight')S.yaw+=st;
+  else if(e.key==='ArrowUp')S.pitch=Math.max(-1.45,S.pitch-st);else if(e.key==='ArrowDown')S.pitch=Math.min(1.45,S.pitch+st);
+  else if(e.key==='Home'){S.yaw=-0.62;S.pitch=0.38;}else ok=false;
+  if(ok){e.preventDefault();render3D();}});
 
 /* panels: overlays that never move the button row */
 const panels={bDir:'pDir',bDet:'pDet',bAbout:'pAbout'};let mjDone=false;
@@ -654,6 +784,8 @@ for(const [b,p] of Object.entries(panels)){
   $(p).querySelector('.close').onclick=()=>{$(p).hidden=true;};
 }
 document.addEventListener('keydown',e=>{if(e.key==='Escape')for(const q of Object.values(panels))$(q).hidden=true;});
+/* a click outside an open panel (and outside the panel buttons) closes it */
+document.addEventListener('pointerdown',e=>{if(e.target.closest('.panel')||e.target.closest('.btns'))return;for(const q of Object.values(panels))$(q).hidden=true;});
 
 new ResizeObserver(()=>draw()).observe(c3d);
 new ResizeObserver(()=>render2D()).observe(c2d);

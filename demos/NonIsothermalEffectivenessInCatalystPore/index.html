@@ -5,21 +5,19 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Nonisothermal Effectiveness Factor</title>
 <script>
-window.MathJax={tex:{inlineMath:[['\\(','\\)']],displayMath:[['\\[','\\]']]},chtml:{displayAlign:'left',displayIndent:'0em'}};
+window.MathJax={tex:{inlineMath:[['\\(','\\)']],displayMath:[['\\[','\\]']]},chtml:{displayAlign:'left',displayIndent:'0.8em'}};
 </script>
 <script async src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-chtml.js"></script>
 <style>
 :root{
-  --bg:#fff; --panel:#ffffff; --fg:#000; --muted:#333; --grid:#e3e7ed; --axis:#555; --border:#d6dce4;
+  --bg:#fff; --panel:#ffffff; --fg:#000; --grid:#e3e7ed; --axis:#555; --border:#d6dce4;
   --accent:#1f6feb; --iso:#555; --red:#98000D;
   --c-hi:#d95f02; --c-mid:#7b3fc4; --c-lo:#0f8a6a; --c-one:#1f6feb;
 }
 *{box-sizing:border-box}
 html,body{margin:0}
 body{background:var(--bg);color:#000;font:15px/1.5 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
-.wrap{max-width:1250px;margin:0 auto;padding:16px}
-h1{font-size:1.35rem;margin:0 0 2px}
-.sub{color:var(--muted);margin:0 0 14px;font-size:.92rem}
+.wrap{max-width:1250px;margin:0 auto;padding:48px 16px 16px}
 .layout{display:grid;grid-template-columns:330px 1fr;gap:14px;align-items:start}
 @media (max-width:900px){.layout{grid-template-columns:1fr}}
 .card{background:var(--panel);border:1px solid var(--border);border-radius:10px;padding:14px}
@@ -28,17 +26,19 @@ h1{font-size:1.35rem;margin:0 0 2px}
 .pb{position:relative}
 .rb{font:inherit;font-size:16px;font-weight:400;background:var(--red);color:#fff;border:1px solid var(--red);border-radius:6px;padding:6px 14px;cursor:pointer}
 .rb:hover{filter:brightness(1.15)}
+.rb.active{background:#c4001a;border-color:#c4001a}
 .panel{display:none;position:absolute;top:calc(100% + 6px);left:0;width:min(700px,92vw);max-height:75vh;overflow:auto;background:#fff;color:#000;border:1px solid #999;border-radius:8px;box-shadow:0 6px 24px rgba(0,0,0,.3);padding:16px 44px 16px 18px;z-index:100;font-size:16px}
 .panel.open{display:block}
 .panel h3{font-size:17px;margin:14px 0 4px}
 .panel h3:first-child{margin-top:0}
 .panel p{margin:6px 0}
+.panel mjx-container[display="true"]{overflow-x:auto;overflow-y:hidden;max-width:100%;margin:0.35em 0 !important;padding:2px 0}
+.sym p{margin:3px 0}
 .x{position:absolute;top:6px;right:8px;width:30px;height:30px;padding:0;border:none;background:none;color:#000;font-size:24px;line-height:28px;cursor:pointer;border-radius:4px}
 .x:hover{background:#eee}
 .ctl{margin-bottom:14px}
 .ctl label{display:flex;flex-wrap:wrap;gap:4px;justify-content:space-between;align-items:baseline;font-size:17px;margin-bottom:2px}
 .ctl .val{font-size:17px;font-weight:400;color:#000;font-variant-numeric:tabular-nums}
-.gm{font-family:"Times New Roman",Times,serif;font-style:italic;font-size:1.2em;line-height:1}
 .ctl .hint{font-size:16px;color:#000;margin-top:0}
 input[type="range"]{--accent:#98000D;--grey:#999;-webkit-appearance:none;appearance:none;width:100%;height:5px;border-radius:3px;outline:none;opacity:.95;margin-bottom:.5rem;-webkit-transition:.2s;transition:opacity .2s;background:var(--grey)}
 input[type="range"]::-webkit-slider-thumb{-webkit-appearance:none;appearance:none;width:15px;height:15px;border:2px solid #fff;border-radius:50%;background:var(--accent);cursor:pointer;box-shadow:0 1px 2px rgba(0,0,0,.35)}
@@ -47,12 +47,19 @@ input[type=number]{width:80px;font-size:17px;padding:2px 6px;border:1px solid va
 .presets{display:flex;flex-wrap:wrap;gap:6px}
 button[data-p]{font:inherit;font-size:15px;padding:5px 9px;border-radius:7px;border:1px solid var(--border);background:var(--bg);color:#000;cursor:pointer}
 button[data-p]:hover{border-color:var(--red)}
+.sb{font:inherit;font-size:16px;padding:5px 10px;border-radius:7px;border:1px solid var(--border);background:var(--bg);color:#000;cursor:pointer;margin-top:10px}
+.sb:hover{border-color:var(--red)}
+.sbrow{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}
+.sbrow .sb{margin-top:0}
+.sb.on{border-color:var(--red);background:#fbeaec}
 .chk{display:flex;gap:6px;align-items:center;font-size:15px;margin-top:6px}
 .plots{display:grid;gap:14px}
 .toprow{display:grid;grid-template-columns:1fr 1fr;gap:14px;align-items:start}
 .two{display:grid;grid-template-columns:1fr 1fr;gap:14px}
 @media (max-width:760px){.toprow,.two{grid-template-columns:1fr}}
 canvas{width:100%;display:block}
+#cvEta{touch-action:pan-y}
+.tw{overflow-x:auto}
 .cv-main{height:420px}
 .cv-small{height:320px}
 .ptitle{font-size:17px;font-weight:400;margin:0 0 4px}
@@ -65,8 +72,18 @@ th,td{text-align:left;padding:4px 6px;border-bottom:1px solid var(--border)}
 th{font-weight:400;font-size:17px;color:#333}
 .dot{display:inline-block;width:10px;height:10px;border-radius:50%;margin-right:6px;vertical-align:middle}
 .msg{font-size:17px;color:#333;margin:8px 0 0}
+.msg:empty{display:none}
 ol.q{padding-left:22px;margin:6px 0}
 ol.q li{margin-bottom:6px}
+@media (max-width:600px){
+  .wrap{padding:48px 8px 10px}
+  .card{padding:10px}
+  .cv-main{height:330px}
+  .cv-small{height:260px}
+  .panel{padding:14px 36px 14px 12px}
+  .read{grid-template-columns:1fr 1fr}
+  th,td{padding:3px 4px}
+}
 </style>
 </head>
 <body>
@@ -79,26 +96,30 @@ ol.q li{margin-bottom:6px}
           <div class="panel" id="pDir"><button class="x" aria-label="Close">&times;</button>
             <h3>Directions</h3>
             <p>For reaction in a porous catalyst pellet, the reactant concentration in the pellet can be lower than the reactant concentration at the external surface because of diffusion; this lowers the reaction rate. However, the temperature within the catalyst pellet can be higher than the temperature at the external surface; this increases the reaction rate. The effectiveness factor \(\eta\) is the ratio of the rate of reaction within the pellet volume divided by the rate if the concentration of reactant and the temperature in the pellet were the same as the concentration and temperature at the external surface of the pellet.</p>
-            <p>The effectiveness factor \(\eta\) is plotted versus the Thiele modulus \(\phi\), which can be changed with the slider or by clicking or dragging in the Effectiveness factor plot. The square of the Thiele modulus \(\phi^2\) can be viewed as the surface reaction rate over the diffusion rate.</p>
+            <p>The effectiveness factor \(\eta\) is plotted versus the Thiele modulus \(\phi\) on log&ndash;log axes. The Thiele modulus can be changed with the slider or by clicking or dragging in the effectiveness factor plot. The square of the Thiele modulus \(\phi^2\) can be viewed as the surface reaction rate over the diffusion rate.</p>
             <p>The Arrhenius number \(\gamma\), which can be changed with a slider, is a measure of how strongly a reaction rate depends on temperature.</p>
-            <p>The Prater number \(\beta\), which can be changed with a slider, is approximately the heat generated by reaction divided by the ability of the pellet to conduct heat.</p>
-            <p>The dashed vertical line and the dots show the current \(\phi\) and the steady-state effectiveness factor(s) there. The two lower plots show the concentration and temperature profiles inside the pellet for each steady state.</p>
-            <p>The preset buttons load typical cases. &ldquo;Compare curves for several &beta;&rdquo; overlays curves at the same <span class="gm">&gamma;</span>, and the isothermal curve can be hidden.</p>
+            <p>The Prater number \(\beta\), which can be changed with a slider, equals \(\Delta T_{max}/T_s\): the largest possible temperature rise inside the pellet (reached where the reactant is completely consumed), relative to the surface temperature.</p>
+            <p>The solid vertical line and the dots show the current \(\phi\) and the steady-state effectiveness factor(s) there. Open circles mark the turning points of an S-shaped curve, where steady states appear or disappear (ignition and extinction). The two lower plots show the concentration and temperature profiles inside the pellet for each steady state.</p>
+            <p>&ldquo;Sweep \(\phi\) up, then down&rdquo; slowly increases \(\phi\) and then decreases it, following a stable steady state; the ring shows the state being followed, the colored bands show the path, and arrows show jumps between branches (hysteresis).</p>
+            <p>&ldquo;Plot versus observable modulus&rdquo; changes the horizontal axis to \(\Phi=\eta\phi^2\), which can be calculated from a measured rate, and shows the Weisz&ndash;Prater criterion \(\Phi=0.3\). In this view, \(\phi\) is changed only with the slider.</p>
+            <p>The preset buttons load typical cases. &ldquo;Compare several \(\beta\) at the same \(\gamma\)&rdquo; overlays curves, which reproduces the classic Weisz&ndash;Hicks figure; the isothermal curve can be hidden.</p>
             <h3>Things to try</h3>
             <ol class="q">
-              <li>Set &beta; = 0. Confirm &eta; &approx; 1 for \(\phi\) &lt; 0.3 and &eta; &approx; 3/\(\phi\) for \(\phi\) &gt; 3. How does the concentration profile change between these limits?</li>
-              <li>Choose <span class="gm">&gamma;</span> = 20, &beta; = 0.2 and sweep \(\phi\). Why can &eta; exceed 1? Compare the pellet-center temperature with the surface temperature.</li>
-              <li>With <span class="gm">&gamma;</span> = 20, increase &beta; from 0 to 0.5. At what &beta; does the curve become S-shaped? What does it mean physically when three &eta; values exist at one \(\phi\)?</li>
-              <li>Use the &ldquo;Multiple steady states&rdquo; preset. Which of the three states would you expect to be unstable, and why?</li>
-              <li>Make &beta; negative (endothermic). Why is &eta; always below the isothermal value? Could &eta; exceed 1?</li>
-              <li>At fixed &beta;, lower <span class="gm">&gamma;</span> toward 0. Why does the heat effect disappear even though &beta; is not zero?</li>
+              <li>Set \(\beta=0\). Confirm \(\eta\approx 1\) for \(\phi<0.3\) and \(\eta\approx 3/\phi\) for \(\phi>10\). How does the concentration profile change between these limits?</li>
+              <li>Choose \(\gamma=20\), \(\beta=0.2\) and vary \(\phi\). Why can \(\eta\) exceed 1? Compare the pellet-center temperature with the surface temperature.</li>
+              <li>With \(\gamma=20\), increase \(\beta\) from 0 to 0.5. At what \(\beta\) does the curve become S-shaped? What does it mean physically when three values of \(\eta\) exist at one \(\phi\)?</li>
+              <li>Use the &ldquo;multiple steady states&rdquo; preset and click &ldquo;Sweep \(\phi\) up, then down.&rdquo; At what \(\phi\) does \(\eta\) jump up, and at what \(\phi\) does it jump down? Why are they different, and why is the middle state never reached?</li>
+              <li>Make \(\beta\) negative (endothermic). Why is \(\eta\) always below the isothermal value? Could \(\eta\) exceed 1?</li>
+              <li>At fixed \(\beta\), lower \(\gamma\) toward 0. Why does the heat effect disappear even though \(\beta\) is not zero?</li>
               <li>At large \(\phi\) all curves become straight lines on the log&ndash;log plot. What is the slope, and how does the apparent activation energy compare with the intrinsic one?</li>
+              <li>Check &ldquo;Plot versus observable modulus.&rdquo; For \(\beta=0\), is \(\eta\approx 1\) when \(\Phi<0.3\)? Repeat for \(\gamma=20\), \(\beta=0.5\). Does the Weisz&ndash;Prater criterion guarantee that a measured rate is free of heat and mass transfer effects?</li>
             </ol>
           </div></div>
         <div class="pb"><button class="rb" data-open="pDet">Details</button>
           <div class="panel" id="pDet"><button class="x" aria-label="Close">&times;</button>
             <h3>Model and equations</h3>
-            <p>A first-order, irreversible reaction occurs in a spherical catalyst pellet of radius \(R\) at steady state. Dimensionless variables are \(c=C/C_s\), \(\theta=T/T_s\) and \(x=r/R\), where \(C_s\) and \(T_s\) are the concentration and temperature at the pellet surface (external gradients are neglected).</p>
+            <p>A first-order, irreversible reaction occurs in a spherical catalyst pellet at steady state. The concentration and temperature are made dimensionless with their values at the external surface of the pellet (external heat and mass transfer resistances are neglected):</p>
+            \[ c=\frac{C}{C_s},\qquad \theta=\frac{T}{T_s},\qquad x=\frac{r}{R} \]
             <p>Mass balance:</p>
             \[ \frac{d^2c}{dx^2}+\frac{2}{x}\frac{dc}{dx}=\phi^2\,c\,\exp\!\left[\gamma\left(1-\frac{1}{\theta}\right)\right] \]
             <p>Energy balance (Prater relation):</p>
@@ -111,14 +132,52 @@ ol.q li{margin-bottom:6px}
             \[ \eta=\frac{3}{\phi^2}\left.\frac{dc}{dx}\right|_{x=1} \]
             <p>Isothermal limit (\(\beta=0\) or \(\gamma=0\)):</p>
             \[ \eta=\frac{3}{\phi}\left(\coth\phi-\frac{1}{\phi}\right) \]
-            <h3>Definitions of symbols</h3>
-            <p>\(\phi = R\sqrt{k_s/D_e}\) &nbsp;Thiele modulus, where \(k_s\) is the rate constant at \(T_s\) and \(D_e\) the effective diffusivity.</p>
-            <p>\(\gamma = E/(R_g T_s)\) &nbsp;Arrhenius number, where \(E\) is the activation energy and \(R_g\) the gas constant.</p>
-            <p>\(\beta = (-\Delta H)\,D_e C_s/(k_e T_s)\) &nbsp;Prater number, where \(-\Delta H\) is the heat of reaction and \(k_e\) the effective thermal conductivity. \(\beta&gt;0\) is exothermic and \(\beta&lt;0\) endothermic.</p>
-            <p>\(\eta\) &nbsp;effectiveness factor; \(c\) &nbsp;dimensionless concentration; \(\theta\) &nbsp;dimensionless temperature; \(x\) &nbsp;dimensionless radial position.</p>
+            <p>Maximum temperature rise in the pellet (where \(c=0\)):</p>
+            \[ \Delta T_{max}=\beta\,T_s \]
+            <p>Activation energy:</p>
+            \[ E=\gamma\,R_g\,T_s \]
+            <p>Observable (Weisz) modulus, which can be calculated from a measured rate:</p>
+            \[ \Phi=\eta\,\phi^2=\frac{r_{obs}\,R^2}{D_e\,C_s} \]
+            <p>Weisz&ndash;Prater criterion (first-order reaction, isothermal pellet): internal diffusion has a negligible effect on the rate when</p>
+            \[ \Phi<0.3 \]
             <h3>Numerical method</h3>
-            <p>With \(s=\phi x\) the equation no longer contains \(\phi\). Integrating outward from a chosen center concentration \(c_0\) until \(c=1\) gives \(\phi=s^*\) and \(\eta=3\,c'(s^*)/s^*\) directly. Sweeping \(c_0\) from 0 to 1 traces the entire \(\eta\)&ndash;\(\phi\) curve, including S-shaped regions with multiple steady states. The middle solution of three is unstable. For large \(\gamma\) and \(\beta\) (roughly \(\gamma\ge 30\), \(\beta\ge 0.6\)) the curve can fold more than twice, so five or more steady states exist over a narrow range of \(\phi\); they alternate stable and unstable. The equation is integrated with an adaptive Runge&ndash;Kutta method with error control.</p>
+            <p>With the substitution</p>
+            \[ s=\phi\,x \]
+            <p>the mass balance no longer contains \(\phi\):</p>
+            \[ \frac{d^2c}{ds^2}+\frac{2}{s}\frac{dc}{ds}=c\,\exp\!\left[\frac{\gamma\beta(1-c)}{1+\beta(1-c)}\right],\qquad c(0)=c_0,\quad \left.\frac{dc}{ds}\right|_{s=0}=0 \]
+            <p>Integrating outward from a chosen center concentration \(c_0\) until \(c=1\) at \(s=s^*\) gives</p>
+            \[ \phi=s^*,\qquad \eta=\frac{3}{s^*}\left.\frac{dc}{ds}\right|_{s=s^*} \]
+            <p>Sweeping \(c_0\) from 0 to 1 traces the entire \(\eta\)&ndash;\(\phi\) curve, including S-shaped regions with multiple steady states. The middle solution of three is unstable. The two outer solutions are stable when the pellet Lewis number \(Le\) is near 1; for \(Le\) well below 1 even these states can become unstable and the pellet temperature can oscillate. Between the two turning points of an S-shaped curve, the state that is reached depends on the history (hysteresis): increasing \(\phi\) on the lower branch, \(\eta\) jumps up at the ignition point; decreasing \(\phi\) on the upper branch, \(\eta\) jumps down at the extinction point. For large \(\gamma\) and \(\beta\) (roughly \(\gamma\ge 35\) and \(\beta\ge 0.5\)) the curve can fold more than twice, so five or more steady states exist over a narrow range of \(\phi\); they alternate stable and unstable. The equation is integrated with an adaptive Runge&ndash;Kutta method with error control.</p>
             <p>Assumptions: constant \(D_e\) and \(k_e\), and no external heat or mass transfer resistance.</p>
+            <h3>Symbols and definitions</h3>
+            <div class="sym">
+            <p>\(\alpha_e\) &nbsp;effective thermal diffusivity of the pellet (m\(^2\)/s)</p>
+            <p>\(C\) &nbsp;reactant concentration in the pellet (mol/m\(^3\))</p>
+            <p>\(C_s\) &nbsp;reactant concentration at the external surface of the pellet (mol/m\(^3\))</p>
+            <p>\(c=C/C_s\) &nbsp;dimensionless concentration</p>
+            <p>\(c_0\) &nbsp;dimensionless concentration at the pellet center</p>
+            <p>\(D_e\) &nbsp;effective diffusivity in the pellet (m\(^2\)/s)</p>
+            <p>\(E\) &nbsp;activation energy (kJ/mol)</p>
+            <p>\(-\Delta H\) &nbsp;heat of reaction (kJ/mol); positive for an exothermic reaction</p>
+            <p>\(\Delta T_{max}\) &nbsp;maximum temperature rise in the pellet (K)</p>
+            <p>\(k_e\) &nbsp;effective thermal conductivity of the pellet (W/(m K))</p>
+            <p>\(k_s\) &nbsp;first-order rate constant at \(T_s\) (s\(^{-1}\))</p>
+            <p>\(Le=\alpha_e/D_e\) &nbsp;pellet Lewis number</p>
+            <p>\(R\) &nbsp;pellet radius (m)</p>
+            <p>\(R_g\) &nbsp;gas constant, 8.314 J/(mol K)</p>
+            <p>\(r\) &nbsp;radial position in the pellet (m)</p>
+            <p>\(r_{obs}\) &nbsp;observed reaction rate per unit pellet volume (mol/(m\(^3\) s))</p>
+            <p>\(s=\phi x\) &nbsp;scaled radial position used in the numerical method; \(s^*\) is its value at the surface</p>
+            <p>\(T\) &nbsp;temperature in the pellet (K)</p>
+            <p>\(T_s\) &nbsp;temperature at the external surface of the pellet (K)</p>
+            <p>\(x=r/R\) &nbsp;dimensionless radial position</p>
+            <p>\(\beta=(-\Delta H)\,D_e C_s/(k_e T_s)\) &nbsp;Prater number; \(\beta&gt;0\) is exothermic and \(\beta&lt;0\) endothermic</p>
+            <p>\(\gamma=E/(R_g T_s)\) &nbsp;Arrhenius number</p>
+            <p>\(\eta\) &nbsp;effectiveness factor</p>
+            <p>\(\theta=T/T_s\) &nbsp;dimensionless temperature</p>
+            <p>\(\phi=R\sqrt{k_s/D_e}\) &nbsp;Thiele modulus</p>
+            <p>\(\Phi=\eta\phi^2\) &nbsp;observable (Weisz) modulus</p>
+            </div>
           </div></div>
         <div class="pb"><button class="rb" data-open="pAbt">About</button>
           <div class="panel" id="pAbt"><button class="x" aria-label="Close">&times;</button>
@@ -134,28 +193,34 @@ ol.q li{margin-bottom:6px}
           <div class="hint">\(\phi = R\sqrt{k_s/D_e}\)</div>
         </div>
         <div class="ctl">
-          <label><span>Arrhenius number <span class="gm">&gamma;</span></span><span class="val" id="gV"></span></label>
+          <label><span>Arrhenius number \(\gamma\)</span><span class="val" id="gV"></span></label>
           <input type="range" id="gam" min="0" max="40" step="0.5" value="20">
           <div class="hint">\(\gamma = E/(R_g T_s)\)</div>
         </div>
         <div class="ctl">
-          <label><span>Prater number &beta;</span><span class="val" id="bV"></span></label>
+          <label><span>Prater number \(\beta\)</span><span class="val" id="bV"></span></label>
           <input type="range" id="bet" min="-0.5" max="1" step="0.01" value="0.2">
           <div class="hint">\(\beta = (-\Delta H)\, D_e C_s\,/\,(k_e T_s)\)</div>
         </div>
         <div class="ctl">
-          <label><span>Surface temperature T<sub>s</sub></span><span><input type="number" id="Ts" value="500" min="200" max="1500" step="10"> K</span></label>
+          <label><span>Surface temperature \(T_s\)</span><span><input type="number" id="Ts" value="500" min="200" max="1500" step="10"> K</span></label>
+          <div class="hint">\(T_s\) does not change \(\eta\); it sets the temperature scale and \(E=\gamma R_g T_s\)</div>
         </div>
 
-        <h2 style="margin-top:16px">Presets</h2>
+        <h2 style="margin:16px 0 4px">Presets</h2>
         <div class="presets">
-          <button data-p="0.3,0,0">Isothermal</button>
-          <button data-p="0.8,20,0.2">Mild exotherm</button>
-          <button data-p="0.55,20,0.5">Multiple steady states</button>
-          <button data-p="1.5,20,-0.3">Endothermic</button>
+          <button data-p="0.3,0,0">isothermal</button>
+          <button data-p="0.8,20,0.2">mild exotherm</button>
+          <button data-p="0.55,20,0.5">multiple steady states</button>
+          <button data-p="1.5,20,-0.3">endothermic</button>
         </div>
-        <label class="chk"><input type="checkbox" id="fam"><span>Compare curves for several &beta; (same <span class="gm">&gamma;</span>)</span></label>
+        <label class="chk"><input type="checkbox" id="fam"><span>Compare several \(\beta\) at the same \(\gamma\)</span></label>
         <label class="chk"><input type="checkbox" id="showIso" checked> Show isothermal curve</label>
+        <label class="chk"><input type="checkbox" id="obs"><span>Plot versus observable modulus \(\Phi=\eta\phi^2\)</span></label>
+        <div class="sbrow">
+          <button class="sb" id="sweep"><span id="swGo">Sweep \(\phi\) up, then down</span><span id="swStop" style="display:none">Stop sweep</span></button>
+          <button class="sb" id="reset">Reset</button>
+        </div>
       </div>
     </div>
 
@@ -169,14 +234,15 @@ ol.q li{margin-bottom:6px}
           <h2>Steady states at this \(\phi\)</h2>
           <div class="read">
             <div class="stat"><div class="k">Solutions</div><div class="v" id="nSol">–</div></div>
-            <div class="stat"><div class="k">Isothermal &eta;</div><div class="v" id="etaIso">–</div></div>
+            <div class="stat"><div class="k">Isothermal \(\eta\)</div><div class="v" id="etaIso">–</div></div>
             <div class="stat"><div class="k">Activation energy</div><div class="v" id="Ev">–</div></div>
-            <div class="stat"><div class="k">Max &Delta;T (&beta;T<sub>s</sub>)</div><div class="v" id="dTmax">–</div></div>
+            <div class="stat"><div class="k">\(\Delta T_{max}=\beta T_s\)</div><div class="v" id="dTmax">–</div></div>
           </div>
-          <table>
-            <thead><tr><th>State</th><th>&eta;</th><th>C<sub>ctr</sub>/C<sub>s</sub></th><th>T<sub>ctr</sub></th></tr></thead>
+          <div class="tw"><table>
+            <thead><tr><th>State</th><th>\(\eta\)</th><th>\(C_\mathrm{ctr}/C_s\)</th><th>\(T_\mathrm{ctr}\)</th></tr></thead>
             <tbody id="tbody"></tbody>
-          </table>
+          </table></div>
+          <p class="msg" id="foldTxt"></p>
           <p class="msg" id="note"></p>
         </div>
       </div>
@@ -218,7 +284,7 @@ function shoot(w0,g,b,record,smax){
   const S=record?[0,s]:null, Cc=record?[c0,Math.exp(w)]:null;
   const F=(s_,w_,v_)=>[v_, kEff(Math.exp(Math.min(w_,0)),g,b)-v_*v_-2*v_/s_];
   // adaptive Cash-Karp RK45 with error control on w and w'
-  const RT=1e-7, AT=1e-9;
+  const RT=1e-7, AT=Math.min(1e-9,1e-6*Math.abs(w0));
   let h=s, n=0;
   const step=(s,w,v,h)=>{
     const k1=F(s,w,v);
@@ -262,7 +328,7 @@ function buildCurve(g,b,perDecade){
   // until the ignited branch is past the right edge of the plot (phi > 150)
   const pts=[];
   let past=0;
-  for(let e=-3.5;e<=16;e+=1/perDecade){
+  for(let e=-6.5;e<=16;e+=1/perDecade){
     const w0=-Math.pow(10,e);
     const r=shoot(w0,g,b,false,400);
     if(r && r.phi>0 && isFinite(r.eta)){
@@ -286,7 +352,7 @@ function solveAt(phi,g,b,pts){
       for(let it=0;it<45;it++){
         const mid=0.5*(lo+hi);
         const r=shoot(mid,g,b,false,200);
-        if(!r){hi=mid;continue;}
+        if(!r) break;
         const fm=r.phi-phi;
         if(fm*flo<=0) hi=mid; else {lo=mid;flo=fm;}
       }
@@ -301,6 +367,28 @@ function solveAt(phi,g,b,pts){
   for(const o of out){ if(!uniq.some(u=>Math.abs(u.w0-o.w0)<1e-7*Math.max(1,Math.abs(o.w0)))) uniq.push(o); }
   uniq.sort((p,q)=>p.w0-q.w0);
   return uniq;
+}
+
+// turning points (folds) of phi(w0): local extrema, refined by golden-section search in ln(-w0)
+function sampledFolds(pts){
+  const f=[];
+  for(let i=1;i<pts.length-2;i++){ const d1=pts[i].phi-pts[i-1].phi, d2=pts[i+1].phi-pts[i].phi; if(d1*d2<0) f.push(i); }
+  return f;
+}
+function findFolds(pts,g,b){
+  return sampledFolds(pts).map(i=>{
+    const isMax=pts[i].phi>pts[i-1].phi;
+    const fn=u=>{ const r=shoot(-Math.exp(u),g,b,false,400); return r?(isMax?-r.phi:r.phi):Infinity; };
+    let lo=Math.log(-pts[i+1].w0), hi=Math.log(-pts[i-1].w0);
+    const gr=0.3819660113;
+    let x1=lo+gr*(hi-lo), x2=hi-gr*(hi-lo), f1=fn(x1), f2=fn(x2);
+    for(let k=0;k<40;k++){
+      if(f1<f2){ hi=x2; x2=x1; f2=f1; x1=lo+gr*(hi-lo); f1=fn(x1); }
+      else { lo=x1; x1=x2; f1=f2; x2=hi-gr*(hi-lo); f2=fn(x2); }
+    }
+    const w0=-Math.exp(0.5*(lo+hi)), r=shoot(w0,g,b,false,400);
+    return r?{phi:r.phi,eta:r.eta,w0,type:isMax?"max":"min"}:null;
+  }).filter(Boolean);
 }
 
 function etaIso(phi){
@@ -337,19 +425,21 @@ function drawTick(ctx,v,x,y,align,fmt){
   }
   ctx.fillText(fmt?fmt(v):fmtTick(v),x,y);
 }
-// x-axis label: plain text followed by the TeX-style italic phi (same glyph MathJax uses)
-function drawRichLabel(ctx,parts,cx,y){
-  const mf=mathFont();
-  const fonts=parts.map(p=>p.math?mf.font:FONT);
-  let w=0; parts.forEach((p,i)=>{ctx.font=fonts[i]; w+=ctx.measureText(p.t).width;});
-  let x=cx-w/2; const save=ctx.textAlign; ctx.textAlign="left";
-  parts.forEach((p,i)=>{ctx.font=fonts[i]; ctx.fillText(p.t,x,y); x+=ctx.measureText(p.t).width;});
+// text made of parts {t, math}: math true = TeX italic (as MathJax), "up" = TeX upright
+function mathFont(up){
+  const fam=up?"MJXTEX":"MJXTEX-I";
+  try{ for(const ff of document.fonts){ if(ff.family.replace(/["']/g,"")===fam&&ff.status==="loaded") return {font:"21px "+fam,mj:true}; } }catch(e){}
+  return {font:(up?"":"italic ")+"21px 'Times New Roman',Times,serif",mj:false};
+}
+function partFont(p){ return p.math?mathFont(p.math==="up").font:FONT; }
+function richWidth(ctx,parts){ let w=0; parts.forEach(p=>{ctx.font=partFont(p); w+=ctx.measureText(p.t).width;}); ctx.font=FONT; return w; }
+function richDraw(ctx,parts,x,y){
+  const save=ctx.textAlign; ctx.textAlign="left";
+  parts.forEach(p=>{ctx.font=partFont(p); ctx.fillText(p.t,x,y); x+=ctx.measureText(p.t).width;});
   ctx.font=FONT; ctx.textAlign=save;
 }
-function mathFont(){
-  try{ for(const ff of document.fonts){ if(ff.family.replace(/["']/g,"")==="MJXTEX-I"&&ff.status==="loaded") return {font:"21px MJXTEX-I",mj:true}; } }catch(e){}
-  return {font:"italic 21px 'Times New Roman',Times,serif",mj:false};
-}
+function drawRichLabel(ctx,parts,cx,y){ richDraw(ctx,parts,cx-richWidth(ctx,parts)/2,y); }
+const partsOf=l=>l.parts||[{t:l.text}];
 function niceStep(range,n){
   const raw=range/n, p=Math.pow(10,Math.floor(Math.log10(raw))), f=raw/p;
   return (f<1.5?1:f<3?2:f<7?5:10)*p;
@@ -375,16 +465,21 @@ function drawPlot(cv,o){
     return t;
   };
   const xt=ticks(o.xr,o.xlog), yt=ticks(o.yr,o.ylog);
+  const decFmt=(t,log)=>{ if(log||t.length<2) return null; const st=Math.abs(t[1]-t[0]);
+    const d=Math.max(0,-Math.floor(Math.log10(st)+1e-9)); return v=>v===0?"0":v.toFixed(d); };
+  const xf=o.xfmt||decFmt(xt,o.xlog), yf=o.yfmt||decFmt(yt,o.ylog);
   ctx.strokeStyle=grid; ctx.fillStyle="#000"; ctx.textAlign="center"; ctx.textBaseline="top";
-  xt.forEach(v=>{const px=X(v); ctx.beginPath();ctx.moveTo(px,m.t);ctx.lineTo(px,m.t+ph);ctx.stroke(); drawTick(ctx,v,px,m.t+ph+4,"center",o.xfmt);});
+  const showT=(t,log)=>v=>!log||t.length<=7||Math.round(Math.log10(v))%2===0;
+  const sx=showT(xt,o.xlog), sy=showT(yt,o.ylog);
+  xt.forEach(v=>{const px=X(v); ctx.beginPath();ctx.moveTo(px,m.t);ctx.lineTo(px,m.t+ph);ctx.stroke(); if(sx(v)) drawTick(ctx,v,px,m.t+ph+8,"center",xf);});
   ctx.textAlign="right"; ctx.textBaseline="middle";
-  yt.forEach(v=>{const py=Y(v); ctx.beginPath();ctx.moveTo(m.l,py);ctx.lineTo(m.l+pw,py);ctx.stroke(); drawTick(ctx,v,m.l-6,py,"right",o.yfmt);});
+  yt.forEach(v=>{const py=Y(v); ctx.beginPath();ctx.moveTo(m.l,py);ctx.lineTo(m.l+pw,py);ctx.stroke(); if(sy(v)) drawTick(ctx,v,m.l-10,py,"right",yf);});
   ctx.strokeStyle=axis; ctx.strokeRect(m.l,m.t,pw,ph);
   ctx.fillStyle="#000"; ctx.textAlign="center"; ctx.textBaseline="alphabetic";
   if(Array.isArray(o.xlabel)) drawRichLabel(ctx,o.xlabel,m.l+pw/2,H-6); else ctx.fillText(o.xlabel,m.l+pw/2,H-6);
-  ctx.save(); ctx.translate(17,m.t+ph/2); ctx.rotate(-Math.PI/2); ctx.fillText(o.ylabel,0,0); ctx.restore();
+  ctx.save(); ctx.translate(17,m.t+ph/2); ctx.rotate(-Math.PI/2); if(Array.isArray(o.ylabel)) drawRichLabel(ctx,o.ylabel,0,0); else ctx.fillText(o.ylabel,0,0); ctx.restore();
   ctx.save(); ctx.beginPath(); ctx.rect(m.l,m.t,pw,ph); ctx.clip();
-  (o.vlines||[]).forEach(v=>{ctx.strokeStyle=v.color;ctx.setLineDash([4,4]);ctx.lineWidth=1.2;ctx.beginPath();ctx.moveTo(X(v.x),m.t);ctx.lineTo(X(v.x),m.t+ph);ctx.stroke();});
+  (o.vlines||[]).forEach(v=>{ctx.strokeStyle=v.color;ctx.setLineDash(v.dash||[4,4]);ctx.lineWidth=1.2;ctx.beginPath();ctx.moveTo(X(v.x),m.t);ctx.lineTo(X(v.x),m.t+ph);ctx.stroke();});
   (o.hlines||[]).forEach(v=>{ctx.strokeStyle=v.color;ctx.setLineDash([4,4]);ctx.lineWidth=1.2;ctx.beginPath();ctx.moveTo(m.l,Y(v.y));ctx.lineTo(m.l+pw,Y(v.y));ctx.stroke();});
   (o.series||[]).forEach(s=>{
     ctx.strokeStyle=s.color; ctx.lineWidth=s.width||2; ctx.setLineDash(s.dash||[]);
@@ -398,15 +493,28 @@ function drawPlot(cv,o){
     ctx.stroke();
   });
   ctx.setLineDash([]);
+  (o.arrows||[]).forEach(a=>{
+    const x1=X(a.x1),y1=Y(a.y1),x2=X(a.x2),y2=Y(a.y2), ang=Math.atan2(y2-y1,x2-x1);
+    ctx.strokeStyle=a.color; ctx.fillStyle=a.color; ctx.lineWidth=2.4;
+    ctx.beginPath(); ctx.moveTo(x1,y1); ctx.lineTo(x2-8*Math.cos(ang),y2-8*Math.sin(ang)); ctx.stroke();
+    ctx.beginPath(); ctx.moveTo(x2,y2);
+    ctx.lineTo(x2-12*Math.cos(ang)+5*Math.sin(ang),y2-12*Math.sin(ang)-5*Math.cos(ang));
+    ctx.lineTo(x2-12*Math.cos(ang)-5*Math.sin(ang),y2-12*Math.sin(ang)+5*Math.cos(ang));
+    ctx.closePath(); ctx.fill();
+  });
   (o.marks||[]).forEach(mk=>{
+    const px=X(mk.x), py=Y(mk.y);
+    if(mk.ring){ ctx.strokeStyle="#000"; ctx.lineWidth=2; ctx.beginPath(); ctx.arc(px,py,10,0,7); ctx.stroke(); return; }
+    if(mk.hollow){ ctx.fillStyle="#fff"; ctx.strokeStyle=mk.color; ctx.lineWidth=2.2; ctx.beginPath(); ctx.arc(px,py,5,0,7); ctx.fill(); ctx.stroke(); return; }
     ctx.fillStyle=mk.color; ctx.strokeStyle="#fff"; ctx.lineWidth=2;
-    ctx.beginPath(); ctx.arc(X(mk.x),Y(mk.y),6,0,7); ctx.fill(); ctx.stroke();
+    ctx.beginPath(); ctx.arc(px,py,6,0,7); ctx.fill(); ctx.stroke();
   });
   ctx.font=FONT; ctx.textBaseline="middle";
   const allL=o.labels||[], autoL=allL.filter(l=>l.auto);
   allL.filter(l=>!l.auto).forEach(l=>{
-    ctx.fillStyle=l.color; ctx.textAlign=l.align||"center";
-    ctx.fillText(l.text,X(l.x)+(l.dx||0),Y(l.y)+(l.dy||0));
+    ctx.fillStyle=l.color;
+    const pr=partsOf(l), w=richWidth(ctx,pr), x0=X(l.x)+(l.dx||0), al=l.align||"center";
+    ctx.textBaseline="alphabetic"; richDraw(ctx,pr,al==="left"?x0:al==="right"?x0-w:x0-w/2,Y(l.y)+(l.dy||0)+6); ctx.textBaseline="middle";
   });
   if(autoL.length) placeLabels(ctx,o,autoL,m,pw,ph,X,Y);
   ctx.restore();
@@ -461,10 +569,11 @@ function placeLabels(ctx,o,labels,m,pw,ph,X,Y){
     const src=l.anchors||[[l.x,l.y]];
     const A=[];
     src.forEach(([xv,yv])=>{ if(!isFinite(xv)||!isFinite(yv)||(o.xlog&&xv<=0)) return;
-      const ax=X(xv), ay=Y(yv);
+      const ax=X(xv); let ay=Y(yv);
+      if(ay>=m.t-2&&ay<=m.t+ph+2) ay=Math.min(m.t+ph-4,Math.max(m.t+4,ay));   // curves lying on the frame
       if(ax>=m.l+4&&ax<=m.l+pw-4&&ay>=m.t+4&&ay<=m.t+ph-4) A.push([ax,ay]); });
     if(!A.length) return;
-    const bw=ctx.measureText(l.text).width+8, bh=22;
+    const bw=richWidth(ctx,partsOf(l))+8, bh=22;
     let best=null, bs=Infinity;
     for(let by=m.t+2; by+bh<=m.t+ph-2; by+=4){
       for(let bx=m.l+2; bx+bw<=m.l+pw-2; bx+=4){
@@ -499,27 +608,37 @@ function placeLabels(ctx,o,labels,m,pw,ph,X,Y){
   placed.forEach(p=>{
     ctx.fillStyle="rgba(255,255,255,0.9)"; ctx.fillRect(p.bx,p.by,p.bw,p.bh);
     ctx.fillStyle=p.l.color; ctx.textAlign="center"; ctx.textBaseline="middle";
-    ctx.fillText(p.l.text,p.bx+p.bw/2,p.by+p.bh/2+1);
+    ctx.textBaseline="alphabetic"; richDraw(ctx,partsOf(p.l),p.bx+4,p.by+p.bh/2+7); ctx.textBaseline="middle";
   });
 }
 
 /* ---------------- App state ---------------- */
 const $=id=>document.getElementById(id);
-const S={phi:2,g:20,b:0.2,Ts:500,fam:false,iso:true};
+const S={phi:1,g:20,b:0.2,Ts:500,fam:false,iso:true,obs:false};
 const FAM=[-0.3,0,0.2,0.4,0.6,0.8];
 let curve=null, curveKey="", famCurves=null, famKey="", plotInfo=null;
+let folds=[], xmin=0.1;
+let sweep=null, sweepPath=null;          // hysteresis sweep state and recorded path
+const htmlCache={};
 
+const fmtPhi=v=>v<0.1?(+v.toPrecision(2)).toString():v<10?v.toFixed(2):v.toFixed(1);
+const fmtB=b=>(b<0?"−":"")+Math.abs(b).toFixed(2);
 function readInputs(){
   S.phi=Math.pow(10,+$("phi").value);
   S.g=+$("gam").value; S.b=+$("bet").value;
-  S.Ts=Math.max(1,+$("Ts").value||500);
-  S.fam=$("fam").checked; S.iso=$("showIso").checked;
-  $("phiV").textContent=S.phi<10?S.phi.toFixed(2):S.phi.toFixed(1);
+  S.Ts=Math.min(1500,Math.max(200,+$("Ts").value||500));
+  S.fam=$("fam").checked; S.iso=$("showIso").checked; S.obs=$("obs").checked;
   $("gV").textContent=S.g.toFixed(1);
-  $("bV").textContent=(S.b>0?"+":"")+S.b.toFixed(2);
+  $("bV").textContent=(S.b>0?"+":S.b<0?"−":"")+Math.abs(S.b).toFixed(2);
+}
+// set innerHTML only when it changes, then typeset any TeX in it
+function setMath(id,html){
+  if(htmlCache[id]===html) return;
+  htmlCache[id]=html; const el=$(id); el.innerHTML=html;
+  if(window.MathJax&&MathJax.typesetPromise) MathJax.typesetPromise([el]).catch(()=>{});
 }
 // States are ordered from highest eta (ignited) to lowest (extinguished); along the
-// solution branch they alternate stable / unstable, so even positions are unstable.
+// solution branch they alternate stable / unstable, so odd positions are unstable.
 const STATE_COLS=["#d95f02","#7b3fc4","#c2185b","#0f8a6a","#1f6feb","#8a6d0f","#455a64"];
 function stateColors(n){
   if(n===1) return [css("--c-one")];
@@ -533,58 +652,161 @@ function stateNames(n){
   if(n===3) return ["Ignited","Middle (unstable)","Extinguished"];
   return Array.from({length:n},(_,i)=>i===0?"1 (ignited)":i===n-1?n+" (extinguished)":(i+1)+(i%2?" (unstable)":""));
 }
-// point of curve nearest (in log phi) to a target phi, restricted to phi>=pmin
-function nearestPt(pts,target,pmin){
-  let best=null,bd=1e9;
-  pts.forEach(p=>{ if(p.phi>=pmin){ const d=Math.abs(Math.log(p.phi/target)); if(d<bd){bd=d;best=p;} } });
-  return best;
-}
 
 let pending=false;
 function schedule(){ if(!pending){pending=true;requestAnimationFrame(()=>{pending=false;update();});} }
 
+/* ---- hysteresis sweep ---- */
+const SWEEP_MS=5000;                      // duration of each direction
+const UPC="#c2185b", DNC="#0f8a6a";
+function setSweepBtn(on){
+  $("swGo").style.display=on?"none":""; $("swStop").style.display=on?"":"none";
+  $("sweep").classList.toggle("on",on);
+}
+function startSweep(){
+  sweep={dir:1,u:Math.log10(xmin),w0:null,last:null,key:curveKey};
+  sweepPath={up:[],down:[],key:curveKey};
+  $("phi").value=sweep.u; setSweepBtn(true);
+  requestAnimationFrame(sweepStep);
+}
+function stopSweep(){ sweep=null; setSweepBtn(false); schedule(); }
+function sweepStep(ts){
+  if(!sweep) return;
+  const lmin=Math.log10(xmin), lmax=2, rate=(lmax-lmin)/SWEEP_MS;
+  const dt=sweep.last===null?0:Math.min(50,ts-sweep.last); sweep.last=ts;
+  let done=false;
+  sweep.u+=sweep.dir*rate*dt;
+  if(sweep.dir>0&&sweep.u>=lmax){ sweep.u=lmax; }
+  else if(sweep.dir<0&&sweep.u<=lmin){ sweep.u=lmin; done=true; }
+  $("phi").value=sweep.u;
+  update();
+  if(!sweep) return;
+  if(sweep.dir>0&&sweep.u>=lmax) sweep.dir=-1;
+  if(done){ sweep=null; setSweepBtn(false); update(); return; }
+  requestAnimationFrame(sweepStep);
+}
+// break a recorded path at jumps between branches; jumps become arrows
+function pathParts(arr,XV,color){
+  const x=[],y=[],arrows=[];
+  for(let i=0;i<arr.length;i++){
+    const p=arr[i];
+    if(i>0&&Math.abs(Math.log(p.eta/arr[i-1].eta))>0.25){
+      const q=arr[i-1];
+      arrows.push({x1:XV(q.phi,q.eta),y1:q.eta,x2:XV(p.phi,p.eta),y2:p.eta,color});
+      x.push(NaN); y.push(NaN);
+    }
+    x.push(XV(p.phi,p.eta)); y.push(p.eta);
+  }
+  return {x,y,arrows};
+}
+
 function update(){
   readInputs();
   const key=S.g+"|"+S.b;
-  if(key!==curveKey){ curve=buildCurve(S.g,S.b,10); curveKey=key; }
-  if(S.fam){
+  if(key!==curveKey){
+    curve=buildCurve(S.g,S.b,10); curveKey=key;
+    folds=findFolds(curve,S.g,S.b);
+    if(sweep&&sweep.key!==key){ sweep=null; setSweepBtn(false); }
+    if(sweepPath&&sweepPath.key!==key) sweepPath=null;
+  }
+  const famOn=S.fam&&S.g>0;
+  if(famOn){
     const fk=""+S.g;
     if(fk!==famKey){ famCurves=FAM.map(b=>({b,pts:buildCurve(S.g,b,10)})); famKey=fk; }
   }
+  // extend the phi axis to the left when a turning point lies below 0.1
+  let minF=folds.length?Math.min(...folds.map(f=>f.phi)):1;
+  if(famOn) famCurves.forEach(f=>sampledFolds(f.pts).forEach(i=>{minF=Math.min(minF,f.pts[i].phi);}));
+  const xm=minF<0.1?Math.max(1e-3,Math.pow(10,Math.floor(Math.log10(minF*0.7)))):0.1;
+  if(xm!==xmin||+$("phi").min!==Math.log10(xm)){
+    xmin=xm; $("phi").min=Math.log10(xmin);
+    if(+$("phi").value<Math.log10(xmin)) $("phi").value=Math.log10(xmin);
+    S.phi=Math.pow(10,+$("phi").value);
+  }
+  $("phiV").textContent=fmtPhi(S.phi);
+
   const sols=solveAt(S.phi,S.g,S.b,curve);
   const cols=stateColors(sols.length), names=stateNames(sols.length);
 
+  // follow a stable state during a sweep
+  let tracked=-1;
+  if(sweep&&sols.length){
+    let cand=sols.map((_,i)=>i).filter(i=>sols.length%2===0||i%2===0);
+    if(sweep.w0===null) tracked=cand[cand.length-1];
+    else { let bd=Infinity; cand.forEach(i=>{ const d=Math.abs(Math.log(-sols[i].w0)-Math.log(-sweep.w0)); if(d<bd){bd=d;tracked=i;} }); }
+    sweep.w0=sols[tracked].w0;
+    (sweep.dir>0?sweepPath.up:sweepPath.down).push({phi:S.phi,eta:sols[tracked].eta});
+  }
+
   /* ---- eta plot ---- */
-  let ymax=1;
-  curve.forEach(p=>{ if(p.phi>=0.1&&p.phi<=100) ymax=Math.max(ymax,p.eta); });
-  if(S.fam) famCurves.forEach(f=>f.pts.forEach(p=>{ if(p.phi>=0.1&&p.phi<=100) ymax=Math.max(ymax,p.eta); }));
-  ymax=Math.min(Math.pow(10,Math.ceil(Math.log10(ymax*1.05))),1e6);
-  const series=[], vlines=[{x:S.phi,color:css("--axis")}], labels=[];
-  const phis=[]; for(let e=-1;e<=2.0001;e+=0.02) phis.push(Math.pow(10,e));
-  const exo=S.b>=0;
-  if(S.iso){
-    series.push({x:phis,y:phis.map(etaIso),color:css("--iso"),dash:[6,4],width:1.8});
+  const obs=S.obs, same=(S.g===0||S.b===0);
+  const XV=(phi,eta)=>obs?eta*phi*phi:phi;
+  const inR=p=>p.phi>=xmin*0.999&&p.phi<=100.001;
+  const phis=[]; for(let e=Math.log10(xmin);e<=2.0001;e+=0.02) phis.push(Math.pow(10,e));
+  const isoPts=phis.map(v=>({phi:v,eta:etaIso(v)}));
+  const shown=[curve.filter(inR)];
+  if(S.iso&&!same) shown.push(isoPts);
+  if(famOn) famCurves.forEach(f=>shown.push(f.pts.filter(inR)));
+  let ymax=1, ymin=1, xlo=Infinity, xhi=0;
+  shown.forEach(a=>a.forEach(p=>{ ymax=Math.max(ymax,p.eta); ymin=Math.min(ymin,p.eta);
+    const xv=XV(p.phi,p.eta); xlo=Math.min(xlo,xv); xhi=Math.max(xhi,xv); }));
+  ymax=Math.min(Math.pow(10,Math.ceil(Math.log10(ymax*1.05))),1e8);
+  ymin=Math.max(Math.min(0.01,Math.pow(10,Math.floor(Math.log10(ymin*0.95)))),1e-4);
+  const xr=obs?[Math.pow(10,Math.floor(Math.log10(xlo))),Math.pow(10,Math.ceil(Math.log10(xhi)))]:[xmin,100];
+  const mapPts=a=>({x:a.map(p=>XV(p.phi,p.eta)),y:a.map(p=>p.eta)});
+  const src=a=>obs?a.filter(inR):a;
+  const series=[], labels=[], vlines=[], arrows=[];
+  if(!obs) vlines.push({x:S.phi,color:"#888",dash:[]});
+  else {
+    vlines.push({x:0.3,color:"#98000D",dash:[5,4]});
+    const ys=[]; for(let e=Math.log10(ymin);e<=Math.log10(ymax);e+=0.05) ys.push([0.3,Math.pow(10,e)]);
+    labels.push({anchors:ys,parts:[{t:"Weisz–Prater, "},{t:"Φ",math:"up"},{t:" = 0.3"}],color:"#98000D",line:"#98000D",auto:true});
+  }
+  // sweep path (drawn under the curves as wide translucent bands)
+  if(sweepPath){
+    [[sweepPath.up,UPC,"increasing "],[sweepPath.down,DNC,"decreasing "]].forEach(([arr,c,txt])=>{
+      if(arr.length<2) return;
+      const pp=pathParts(arr,XV,c);
+      series.push({x:pp.x,y:pp.y,color:c+"66",width:9});
+      arrows.push(...pp.arrows);
+      if(!sweep) labels.push({anchors:arr.filter((_,i)=>i%3===0).map(p=>[XV(p.phi,p.eta),p.eta]),parts:[{t:txt},{t:"ϕ",math:true}],color:c,line:c,auto:true});
+    });
+  }
+  if(S.iso&&!same){
+    const m=mapPts(isoPts); series.push({x:m.x,y:m.y,color:css("--iso"),dash:[6,4],width:1.8});
   }
   const famLabels=[];
-  if(S.fam){
+  if(famOn){
     const shades=["#8fa4c4","#7fae9a","#b9a56b","#c4846f","#a77fc4","#c47f9f"];
     famCurves.forEach((f,i)=>{
       if(Math.abs(f.b-S.b)<0.005) return;
       if(S.iso && f.b===0) return;
-      series.push({x:f.pts.map(p=>p.phi),y:f.pts.map(p=>p.eta),color:shades[i%shades.length],width:1.4});
-      famLabels.push({anchors:f.pts.filter(p=>p.phi>=1.5).map(p=>[p.phi,p.eta]),text:"β = "+f.b.toFixed(1),color:"#000",line:shades[i%shades.length],auto:true});
+      const m=mapPts(src(f.pts));
+      series.push({x:m.x,y:m.y,color:shades[i%shades.length],width:1.4});
+      famLabels.push({anchors:f.pts.filter(p=>p.phi>=1.5&&inR(p)).map(p=>[XV(p.phi,p.eta),p.eta]),
+        parts:[{t:"β",math:true},{t:" = "+fmtB(f.b)}],color:"#000",line:shades[i%shades.length],auto:true});
     });
   }
-  series.push({x:curve.map(p=>p.phi),y:curve.map(p=>p.eta),color:css("--accent"),width:2.6});
-  const qn=nearestPt(curve,exo?5:12,3);
-  labels.push({anchors:curve.filter(p=>p.phi>=1.5).map(p=>[p.phi,p.eta]),
-    text:S.fam?"β = "+S.b.toFixed(2)+" (current)":"nonisothermal",color:css("--accent"),line:css("--accent"),auto:true});
-  if(S.iso){ labels.push({anchors:phis.filter(v=>v>=1.5).map(v=>[v,etaIso(v)]),
-    text:S.fam?"β = 0 (isothermal)":"isothermal",color:"#000",line:css("--iso"),auto:true}); }
+  const mc=mapPts(src(curve));
+  series.push({x:mc.x,y:mc.y,color:css("--accent"),width:2.6});
+  let mainParts;
+  if(famOn) mainParts=[{t:"β",math:true},{t:" = "+fmtB(S.b)+(same?" (current, isothermal)":" (current)")}];
+  else mainParts=[{t:same?"isothermal":"nonisothermal"}];
+  labels.push({anchors:curve.filter(p=>p.phi>=1.5&&inR(p)).map(p=>[XV(p.phi,p.eta),p.eta]),
+    parts:mainParts,color:css("--accent"),line:css("--accent"),auto:true});
+  if(S.iso&&!same){ labels.push({anchors:isoPts.filter(p=>p.phi>=1.5).map(p=>[XV(p.phi,p.eta),p.eta]),
+    parts:famOn?[{t:"β",math:true},{t:" = 0 (isothermal)"}]:[{t:"isothermal"}],color:"#000",line:css("--iso"),auto:true}); }
   labels.push(...famLabels);
-  const marks=sols.map((s,i)=>({x:S.phi,y:s.eta,color:cols[i]}));
-  plotInfo=drawPlot($("cvEta"),{xlog:true,ylog:true,xr:[0.1,100],yr:[0.01,ymax],
-    xlabel:[{t:"Thiele modulus, "},{t:"\u03D5",math:true}],ylabel:"effectiveness factor, η",series,vlines,marks,labels});
+  // turning points
+  const marks=[];
+  folds.forEach(f=>marks.push({x:XV(f.phi,f.eta),y:f.eta,color:"#000",hollow:true}));
+  if(folds.length===2) folds.forEach(f=>labels.push({anchors:[[XV(f.phi,f.eta),f.eta]],text:f.type==="max"?"ignition":"extinction",color:"#000",line:"#000",auto:true}));
+  sols.forEach((s,i)=>marks.push({x:XV(S.phi,s.eta),y:s.eta,color:cols[i]}));
+  if(tracked>=0) marks.push({x:XV(S.phi,sols[tracked].eta),y:sols[tracked].eta,ring:true});
+  plotInfo=drawPlot($("cvEta"),{xlog:true,ylog:true,xr,yr:[ymin,ymax],
+    xlabel:obs?[{t:"observable modulus, "},{t:"Φ",math:"up"}]:[{t:"Thiele modulus, "},{t:"ϕ",math:true}],
+    ylabel:[{t:"effectiveness factor, "},{t:"η",math:true}],series,vlines,marks,labels,arrows});
+  $("cvEta").style.cursor=obs?"default":"pointer";
 
   /* ---- profiles ---- */
   const cSeries=[],tSeries=[],Tunit=S.Ts;
@@ -600,66 +822,116 @@ function update(){
     cSeries.push({x:xg,y:cy,color:cols[i],width:2.4,dash});
     tSeries.push({x:xg,y:cy.map(c=>Tunit*(1+S.b*(1-c))),color:cols[i],width:2.4,dash});
   });
-  const nm=["ignited","middle","extinguished"];
-  const lab=(ser,xs,dys,als)=>{ const out=[]; if(sols.length<2||sols.length>3) return out;
-    sols.forEach((_,i)=>{ const k=(sols.length===2&&i===1)?2:i; const xv=xs[k]; const y=ser[i].y[Math.round(xv*100)];
-      out.push({x:xv,y,text:nm[k],color:"#000",dy:dys[k],align:als[k]}); }); return out; };
-  drawPlot($("cvC"),{xlog:false,ylog:false,xr:[0,1],yr:[0,1],xlabel:"radial position, r/R",ylabel:"concentration, C/Cₛ",yfmt:v=>v===1?"1.0":fmtTick(v),series:cSeries,
-    labels:lab(cSeries,[0.3,0.02,0.3],[-14,-30,16],["center","left","center"])});
+  const lab=ser=>{ if(sols.length<2||sols.length>3) return [];
+    const nm=sols.length===2?["ignited","extinguished"]:["ignited","middle","extinguished"];
+    return ser.map((sr,i)=>({anchors:sr.x.map((xv,k)=>[xv,sr.y[k]]).filter((_,k)=>k%4===0),text:nm[i],color:"#000",line:sr.color,auto:true})); };
+  drawPlot($("cvC"),{xlog:false,ylog:false,xr:[0,1],yr:[0,1],xlabel:"radial position, r/R",ylabel:"concentration, C/Cₛ",series:cSeries,labels:lab(cSeries)});
   let tmin=Tunit,tmax=Tunit;
   tSeries.forEach(s=>s.y.forEach(v=>{tmin=Math.min(tmin,v);tmax=Math.max(tmax,v);}));
-  const pad=Math.max((tmax-tmin)*0.15,1);
+  const pad=Math.max((tmax-tmin)*0.15,5);
   drawPlot($("cvT"),{xlog:false,ylog:false,xr:[0,1],yr:[tmin-pad,tmax+pad],xlabel:"radial position, r/R",ylabel:"temperature (K)",series:tSeries,
-    labels:lab(tSeries,[0.15,0.42,0.3],[-14,-22,-14],["center","center","center"]),
+    labels:lab(tSeries),
     hlines:[{y:Tunit,color:css("--axis")}]});
 
   /* ---- readouts ---- */
   $("nSol").textContent=sols.length||"–";
   $("etaIso").textContent=etaIso(S.phi).toFixed(3);
   $("Ev").textContent=(S.g*8.314*S.Ts/1000).toFixed(0)+" kJ/mol";
-  $("dTmax").textContent=Math.round(S.b*S.Ts)+" K";
+  $("dTmax").textContent=(S.b<0?"−":"")+Math.abs(Math.round(S.b*S.Ts))+" K";
   $("tbody").innerHTML=sols.map((s,i)=>{
     const Tc=S.Ts*(1+S.b*(1-s.c0));
-    return `<tr><td><span class="dot" style="background:${cols[i]}"></span>${names[i]}</td><td>${(+s.eta.toPrecision(3)).toString()}</td><td>${s.c0<1e-3?"≈ 0":s.c0.toFixed(3)}</td><td>${Math.round(Tc)} K</td></tr>`;
+    const ring=i===tracked?' style="font-weight:600"':'';
+    return `<tr${ring}><td><span class="dot" style="background:${cols[i]}"></span>${names[i]}</td><td>${(+s.eta.toPrecision(3)).toString()}</td><td>${s.c0<1e-3?"≈ 0":s.c0.toFixed(3)}</td><td>${Math.round(Tc)} K</td></tr>`;
   }).join("");
-  $("note").textContent = sols.length===0 ? "No solution found in the computed range."
-    : (S.b>0 && sols[0].eta>1.001 ? "η > 1: the hotter pellet interior reacts faster than it would at surface temperature, outweighing the diffusion limitation." : "");
+  let ft="";
+  const fp=v=>(+v.toPrecision(3)).toString();
+  if(folds.length===2){
+    const ig=folds.find(f=>f.type==="max"), ex=folds.find(f=>f.type==="min");
+    ft=`Multiple steady states for ${fp(ex.phi)} &lt; \\(\\phi\\) &lt; ${fp(ig.phi)}: ignition at \\(\\phi\\) = ${fp(ig.phi)}, extinction at \\(\\phi\\) = ${fp(ex.phi)}.`;
+  } else if(folds.length>2){
+    ft=`Turning points at \\(\\phi\\) = ${folds.map(f=>fp(f.phi)).join(", ")}.`;
+  }
+  setMath("foldTxt",ft);
+  const notes=[];
+  if(sols.length===0) notes.push("No solution found in the computed range.");
+  if(S.fam&&S.g===0) notes.push("With \\(\\gamma\\) = 0 the rate does not depend on temperature, so every \\(\\beta\\) gives the isothermal curve.");
+  if(sols.length&&S.b>0&&+sols[0].eta.toPrecision(3)>1) notes.push("\\(\\eta\\) &gt; 1: the hotter pellet interior reacts faster than it would at surface temperature, outweighing the diffusion limitation.");
+  setMath("note",notes.join("<br>"));
 }
 
 /* ---------------- Events ---------------- */
-["phi","gam","bet","Ts","fam","showIso"].forEach(id=>{
+["phi","gam","bet","Ts","fam","showIso","obs"].forEach(id=>{
   $(id).addEventListener("input",schedule);
   $(id).addEventListener("change",schedule);
 });
+// a user change of phi stops a running sweep (programmatic changes fire no events)
+$("phi").addEventListener("input",()=>{ if(sweep) stopSweep(); });
+$("Ts").addEventListener("change",()=>{ $("Ts").value=Math.min(1500,Math.max(200,Math.round(+$("Ts").value||500))); schedule(); });
+$("sweep").addEventListener("click",()=>{ if(sweep) stopSweep(); else startSweep(); });
+// restore the starting values
+$("reset").addEventListener("click",()=>{
+  sweep=null; sweepPath=null; setSweepBtn(false);
+  $("gam").value=20; $("bet").value=0.2; $("Ts").value=500;
+  $("fam").checked=false; $("showIso").checked=true; $("obs").checked=false;
+  update();
+  $("phi").value=0.3;
+  update();
+});
 document.querySelectorAll("button[data-p]").forEach(btn=>btn.addEventListener("click",()=>{
+  if(sweep) stopSweep();
   const [p,g,b]=btn.dataset.p.split(",").map(Number);
-  $("phi").value=Math.log10(p); $("gam").value=g; $("bet").value=b;
+  $("gam").value=g; $("bet").value=b; update();
+  $("phi").value=Math.log10(p);
   schedule();
 }));
 // panels
-function closeAll(){ document.querySelectorAll(".panel").forEach(p=>p.classList.remove("open")); }
+function closeAll(){
+  document.querySelectorAll(".panel").forEach(p=>p.classList.remove("open"));
+  document.querySelectorAll("button[data-open]").forEach(b=>b.classList.remove("active"));
+}
+// keep an open panel inside the window (small screens)
+function fitPanel(p){
+  p.style.left="0px"; p.style.width="";
+  const vw=document.documentElement.clientWidth, pad=8;
+  const w=Math.min(700,vw-2*pad); p.style.width=w+"px";
+  const r=p.getBoundingClientRect();
+  let dx=0;
+  if(r.right>vw-pad) dx=vw-pad-r.right;
+  if(r.left+dx<pad) dx=pad-r.left;
+  p.style.left=dx+"px";
+}
 document.querySelectorAll("button[data-open]").forEach(b=>b.addEventListener("click",()=>{
   const p=$(b.dataset.open), was=p.classList.contains("open");
   closeAll();
-  if(!was){ p.classList.add("open"); if(window.MathJax&&MathJax.typesetPromise&&!p.dataset.t){p.dataset.t=1;MathJax.typesetPromise([p]);} }
+  if(!was){
+    p.classList.add("open"); b.classList.add("active"); fitPanel(p);
+    if(window.MathJax&&MathJax.typesetPromise&&!p.dataset.t){p.dataset.t=1;MathJax.typesetPromise([p]);}
+  }
 }));
 document.querySelectorAll(".panel .x").forEach(x=>x.addEventListener("click",closeAll));
+document.addEventListener("keydown",e=>{ if(e.key==="Escape") closeAll(); });
+document.addEventListener("pointerdown",e=>{
+  if(e.target.closest(".panel")||e.target.closest("button[data-open]")) return;
+  closeAll();
+});
+window.addEventListener("resize",()=>{ const p=document.querySelector(".panel.open"); if(p) fitPanel(p); });
 // click / drag on the eta plot to set phi
 const cvEta=$("cvEta"); let drag=false;
 function setFromPointer(e){
   if(!plotInfo) return;
   const r=cvEta.getBoundingClientRect();
-  let v=plotInfo.inv(e.clientX-r.left); v=Math.min(100,Math.max(0.1,v));
+  let v=plotInfo.inv(e.clientX-r.left); v=Math.min(100,Math.max(xmin,v));
   $("phi").value=Math.log10(v); schedule();
 }
-cvEta.addEventListener("pointerdown",e=>{drag=true;cvEta.setPointerCapture(e.pointerId);setFromPointer(e);});
+cvEta.addEventListener("pointerdown",e=>{ if(S.obs) return; if(sweep) stopSweep(); drag=true;cvEta.setPointerCapture(e.pointerId);setFromPointer(e);});
 cvEta.addEventListener("pointermove",e=>{if(drag)setFromPointer(e);});
 cvEta.addEventListener("pointerup",()=>{drag=false;});
+cvEta.addEventListener("pointercancel",()=>{drag=false;});
 window.addEventListener("resize",schedule);
 update();
 (function waitMJ(){
   if(window.MathJax&&MathJax.startup&&MathJax.startup.promise){
-    MathJax.startup.promise.then(()=>document.fonts?document.fonts.load("21px MJXTEX-I","\u03D5"):null).then(schedule).catch(()=>{});
+    MathJax.startup.promise.then(()=>document.fonts?Promise.all([document.fonts.load("21px MJXTEX-I","\u03D5\u03B7\u03B2\u03B3"),document.fonts.load("21px MJXTEX","\u03A6")]):null).then(schedule).catch(()=>{});
   } else setTimeout(waitMJ,200);
 })();
 </script>

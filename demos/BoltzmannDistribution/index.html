@@ -30,7 +30,7 @@ h1{font-size:20px;margin:4px 0 2px}
 .ctl input[type=number]{width:100%;padding:4px;font-size:13px}
 .ctl input[type=range]{width:100%}
 .ctl input[type=range].halfSlide{width:75%;min-width:165px}
-input[type="range"]{--accent:#98000D;--grey:#999;--fill:50%;-webkit-appearance:none;appearance:none;height:5px;border-radius:3px;outline:none;opacity:.95;margin-bottom:.5rem;-webkit-transition:.2s;transition:opacity .2s;background:var(--grey)}
+input[type="range"]{--accent:#98000D;--grey:#999;--fill:50%;-webkit-appearance:none;appearance:none;height:5px;border-radius:3px;outline:none;margin-left:0;margin-right:0;opacity:.95;margin-bottom:.5rem;-webkit-transition:.2s;transition:opacity .2s;background:var(--grey)}
 input[type="range"]::-webkit-slider-thumb{-webkit-appearance:none;appearance:none;width:15px;height:15px;border:2px solid #fff;border-radius:50%;background:var(--accent);cursor:pointer;box-shadow:0 1px 2px rgba(0,0,0,.35)}
 input[type="range"]::-moz-range-thumb{width:15px;height:15px;border:2px solid #fff;border-radius:50%;background:var(--accent);cursor:pointer;box-shadow:0 1px 2px rgba(0,0,0,.35)}
 .val{font-weight:normal;color:var(--ink);font-size:17px}
@@ -61,9 +61,41 @@ svg{display:block;width:100%;height:auto;user-select:none}
 .tk{font-size:17px;fill:#000;font-family:Helvetica,Arial,sans-serif}
 .al{font-size:17px;fill:#000;font-family:Helvetica,Arial,sans-serif}
 .sm{font-size:17px;fill:#000;font-family:Helvetica,Arial,sans-serif}
-.cinputs{display:grid;grid-template-columns:repeat(6,1fr);gap:4px}
-.cinputs input{width:100%;padding:3px}
+/* custom-degeneracy boxes: just wide enough for a 2-digit value plus the spinner */
+.cinputs{display:flex;flex-wrap:wrap;gap:6px}
+.cinputs input,.ctl .cinputs input[type=number]{width:3.6em;padding:3px 2px 3px 6px}
 .hidden{display:none!important}
+/* grid/flex children may shrink below their content width (prevents sideways overflow) */
+.grid2>*,.top-row>*{min-width:0}
+/* screen-reader-only text */
+.sr{position:absolute!important;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap;border:0}
+/* ---------- keyboard focus ---------- */
+:focus{outline:none}
+.rbtn:focus-visible,.seg button:focus-visible,.panel .x:focus-visible,select:focus-visible,input[type=number]:focus-visible,input[type=checkbox]:focus-visible,.panel a:focus-visible{outline:3px solid #1f6fd1;outline-offset:2px}
+.seg button:focus-visible{outline-offset:-3px}
+input[type=range]:focus-visible{outline:none}
+input[type=range]:focus-visible::-webkit-slider-thumb{box-shadow:0 0 0 3px #fff,0 0 0 6px #1f6fd1}
+input[type=range]:focus-visible::-moz-range-thumb{box-shadow:0 0 0 3px #fff,0 0 0 6px #1f6fd1}
+.rbtn.reset{background:#fff;color:var(--red);border:1px solid var(--red)}
+.rbtn.reset:hover{background:#f7e6e6}
+/* ---------- small screens ---------- */
+@media(max-width:760px){
+  .wrap{padding:8px 8px 20px}
+  .top-row .controls{display:grid;grid-template-columns:1fr;width:100%;flex:1 1 auto}
+  .cvcard{width:100%;flex:1 1 auto;min-width:0}
+  .ctl select{width:100%;max-width:100%}
+  .ctl input[type=range].halfSlide{width:100%;min-width:0}
+  .tiles .vrow .k{white-space:normal}
+  .grid2 .card{min-width:0}
+  .panel,.panel.wide{position:fixed;left:8px;right:8px;top:8px;width:auto;max-height:calc(100vh - 16px);max-height:calc(100dvh - 16px)}
+  .btnrow{flex-wrap:wrap}
+}
+@media(max-width:480px){
+  .ctl label,.chk,.val,.tiles .vrow .v{font-size:15px}
+  .banner{font-size:14px}
+  .card h4,.card .cap{font-size:15px!important}
+  .seg button{padding:6px 9px}
+}
 </style>
 </head>
 <body>
@@ -73,24 +105,26 @@ svg{display:block;width:100%;height:auto;user-select:none}
 <div class="card controls">
   <div class="btnwrap" style="grid-column:1/-1">
     <div class="btnrow">
-      <button class="rbtn" data-p="pDir">Directions</button>
-      <button class="rbtn" data-p="pDet">Details</button>
-      <button class="rbtn" data-p="pAbout">About</button>
+      <button class="rbtn" data-p="pDir" aria-expanded="false" aria-controls="pDir">Directions</button>
+      <button class="rbtn" data-p="pDet" aria-expanded="false" aria-controls="pDet">Details</button>
+      <button class="rbtn" data-p="pAbout" aria-expanded="false" aria-controls="pAbout">About</button>
+      <button class="rbtn reset" id="resetBtn" type="button" title="Restore all settings to their starting values">Reset</button>
     </div>
 
-    <div class="panel" id="pDir"><button class="x" aria-label="close">&times;</button>
-    <h3>Directions</h3>
+    <div class="panel" id="pDir" role="dialog" aria-labelledby="pDirH"><button class="x" aria-label="Close Directions">&times;</button>
+    <h3 id="pDirH">Directions</h3>
     <p>This simulation shows how a set of discrete molecular energy levels gives rise to the Boltzmann population distribution, and how that distribution in turn determines macroscopic properties like average energy, heat capacity, and entropy. Use it to see why heat capacity is near zero at low temperature (levels are &ldquo;frozen out&rdquo;) and rises toward the classical equipartition value as higher levels thaw.</p>
     <ul>
     <li><b>level scheme</b> sets the energies <i>E<sub>n</sub></i> and degeneracies <i>g<sub>n</sub></i>. Try the evenly spaced ladders first, then the rigid rotor and the two-level system.</li>
     <li><b>&epsilon;/k</b> is the level spacing expressed as a temperature (&theta;). Pick a real-molecule preset to see where room temperature (298&nbsp;K) falls.</li>
-    <li>Drag the <b>temperature</b> slider, or click/drag directly on the heat capacity plot.</li>
+    <li>Drag the <b>temperature</b> slider, or click/drag directly on the upper-right plot.</li>
+    <li>The upper-right plot shows the <b>heat capacity</b> by default; use <b>plot</b> to switch it to the <b>average energy</b> or the <b>entropy</b>.</li>
     <li>The <b>Populations</b> view shows the bar chart of <i>p<sub>n</sub></i>. The <b>Freeze-out / equipartition</b> view replaces it with <i>p<sub>n</sub></i> vs. <i>T</i>, and adds shaded regimes and the classical (equipartition) limit to the lower plots.</li>
-    <li>Untick &ldquo;infinite ladder&rdquo; to make only <i>N</i> levels exist &mdash; then <i>C<sub>v</sub></i> falls back to zero at high <i>T</i> (Schottky peak).</li>
+    <li>Tick &ldquo;finite ladder&rdquo; to make only <i>N</i> levels exist &mdash; then <i>C<sub>v</sub></i> falls back to zero at high <i>T</i> (Schottky peak).</li>
     </ul></div>
 
-    <div class="panel wide" id="pDet"><button class="x" aria-label="close">&times;</button>
-    <h3>Details</h3>
+    <div class="panel wide" id="pDet" role="dialog" aria-labelledby="pDetH"><button class="x" aria-label="Close Details">&times;</button>
+    <h3 id="pDetH">Details</h3>
     <p>For independent molecules with energy levels <i>E<sub>n</sub></i> (degeneracy <i>g<sub>n</sub></i>), measured from the ground level (<i>E</i><sub>0</sub> = 0):</p>
     <p>The partition function is:</p>
     <div class="eq">q = &Sigma;<sub>n</sub> g<sub>n</sub> e<sup>&minus;E<sub>n</sub>/kT</sup></div>
@@ -128,11 +162,11 @@ svg{display:block;width:100%;height:auto;user-select:none}
     </ul>
     </div>
 
-    <div class="panel" id="pAbout"><button class="x" aria-label="close">&times;</button>
-    <h3>About</h3>
+    <div class="panel" id="pAbout" role="dialog" aria-labelledby="pAboutH"><button class="x" aria-label="Close About">&times;</button>
+    <h3 id="pAboutH">About</h3>
     <p>This simulation was created in the <a href="https://www.colorado.edu/chbe" target="_blank" rel="noopener">Department of Chemical and Biological Engineering</a> at University of Colorado Boulder for <a href="http://www.learncheme.com" target="_blank" rel="noopener">LearnChemE.com</a> by John L. Falconer using Claude AI. It was prepared with financial support from the National Science Foundation (DUE 2336987 and 2336988). Address any questions or comments to <a href="mailto:LearnChemE@gmail.com">LearnChemE@gmail.com</a>.</p></div>
   </div>
-  <div class="ctl"><label>level scheme</label>
+  <div class="ctl"><label for="scheme">level scheme</label>
     <select id="scheme">
       <option value="ho1">Evenly spaced, g = 1 (1-D oscillator)</option>
       <option value="ho2">Evenly spaced, g = n+1 (2-D oscillator)</option>
@@ -141,7 +175,7 @@ svg{display:block;width:100%;height:auto;user-select:none}
       <option value="two">Two-level system</option>
       <option value="cus">Custom degeneracies (6 levels)</option>
     </select>
-    <div style="margin-top:6px"><label>real-molecule presets</label>
+    <div style="margin-top:6px"><label for="preset">real-molecule presets</label>
     <select id="preset">
       <option value="">&mdash; choose a preset &mdash;</option>
       <option value="i2">I&#8322; vibration (&theta; = 308 K)</option>
@@ -151,43 +185,46 @@ svg{display:block;width:100%;height:auto;user-select:none}
       <option value="n2r">N&#8322; rotation (&theta; = 2.88 K)</option>
     </select></div>
 
-    <div style="margin-top:12px"><label>level spacing &epsilon;/k (K): <span class="val" id="thetaV"></span></label>
+    <div style="margin-top:12px"><label for="theta">level spacing &epsilon;/k (K): <span class="val" id="thetaV"></span></label>
     <input type="range" id="theta" class="halfSlide" min="0" max="1000" value="700"></div>
 
-    <div class="chk" id="nWrap" style="margin-top:10px"><label style="margin:0;white-space:nowrap">levels shown: <span class="val" id="nV"></span></label></div>
+    <div class="chk" id="nWrap" style="margin-top:10px"><label for="nlev" style="margin:0;white-space:nowrap">levels shown: <span class="val" id="nV"></span></label></div>
     <input type="range" id="nlev" class="halfSlide" min="2" max="12" value="8">
 
-    <div style="margin-top:10px"><label style="margin:0">temperature <i>T</i> <span class="val" id="TK"></span> &nbsp; <i>kT/&epsilon;</i> = <span class="val" id="tstar"></span></label>
+    <div style="margin-top:10px"><label for="tslide" style="margin:0">temperature <i>T</i> <span class="val" id="TK"></span> &nbsp; <i>kT/&epsilon;</i> = <span class="val" id="tstar"></span></label>
     <input type="range" id="tslide" class="halfSlide" min="0" max="1000" value="400"></div>
 
     <label class="chk" id="finWrap" style="margin-top:10px"><input type="checkbox" id="fin"> only these levels exist (finite ladder)</label>
-    <div id="gexWrap" class="hidden"><label>excited-level degeneracy g: <span class="val" id="gexV"></span></label><input type="range" id="gex" min="1" max="6" value="3"></div>
-    <div id="cusWrap" class="hidden"><label>degeneracy of levels 0&ndash;5</label><div class="cinputs" id="cinputs"></div></div>
+    <div id="gexWrap" class="hidden"><label for="gex">excited-level degeneracy g: <span class="val" id="gexV"></span></label><input type="range" id="gex" min="1" max="6" value="3"></div>
+    <div id="cusWrap" class="hidden" role="group" aria-labelledby="cusL"><label id="cusL">degeneracy of levels 0&ndash;5</label><div class="cinputs" id="cinputs"></div></div>
   </div>
-  <div class="ctl"><label>current values</label>
-    <div class="tiles" id="tiles"></div>
+  <div class="ctl"><label id="tilesL">current values</label>
+    <div class="tiles" id="tiles" role="group" aria-labelledby="tilesL"></div>
   </div>
 </div>
 <div class="card cvcard">
-  <div class="ctl" style="margin-bottom:2px;display:flex;align-items:center;gap:8px"><label style="display:inline;margin-bottom:0">temperature axis range (kT/&epsilon;)</label>
-  <select id="tmax" style="font-size:15.6px"><option value="3">0&ndash;3</option><option value="6" selected>0&ndash;6</option><option value="12">0&ndash;12</option><option value="30">0&ndash;30</option><option value="100">0&ndash;100</option></select></div>
-  <div id="cCv" class="dragc"></div>
+  <div class="ctl" style="margin-bottom:6px;display:flex;align-items:center;gap:8px;flex-wrap:wrap"><label for="yq" style="display:inline;margin-bottom:0">plot</label>
+  <select id="yq" style="font-size:15.6px"><option value="cv" selected>heat capacity, C&#7525;/k</option><option value="u">average energy, &#10216;E&#10217;/&epsilon;</option><option value="s">entropy, S/k</option></select></div>
+  <div class="ctl" style="margin-bottom:2px;display:flex;align-items:center;gap:8px;flex-wrap:wrap"><label for="tmax" style="display:inline;margin-bottom:0">temperature axis range (kT/&epsilon;)</label>
+  <select id="tmax" style="font-size:15.6px"><option value="3">0&ndash;3</option><option value="6" selected>0&ndash;6</option><option value="12">0&ndash;12</option><option value="30">0&ndash;30</option><option value="100">0&ndash;100</option><option value="300">0&ndash;300</option></select></div>
+  <div id="cCv" class="dragc" role="img"></div>
 </div>
 </div>
 
 <div class="banner" id="banner"></div>
+<div id="live" class="sr" role="status" aria-live="polite" aria-atomic="true"></div>
 
 <div class="grid2 r1">
-  <div class="card"><h4 style="font-size:17px">energy levels &amp; <i>kT</i></h4><p class="cap" style="font-size:17px">level brightness &prop; e<sup>&minus;E/kT</sup></p><div id="cLad"></div></div>
-  <div class="card"><p class="cap" id="mainCap" style="font-size:19px"></p>
+  <div class="card"><h4 style="font-size:17px">energy levels &amp; <i>kT</i></h4><p class="cap" style="font-size:17px">level brightness &prop; e<sup>&minus;E/kT</sup></p><div id="cLad" role="img"></div></div>
+  <div class="card"><p class="cap" id="mainCap" style="font-size:19px;white-space:nowrap;overflow:hidden;margin-bottom:6px"></p>
     <div style="margin-bottom:8px">
-    <div class="seg" id="viewSeg"><button data-v="pop" class="on">Populations</button><button data-v="frz">Freeze-out / equipartition</button></div>
+    <div class="seg" id="viewSeg" role="group" aria-label="plot view"><button type="button" data-v="pop" class="on" aria-pressed="true">Populations</button><button type="button" data-v="frz" aria-pressed="false">Freeze-out / equipartition</button></div>
     <div style="display:flex;flex-wrap:wrap;gap:6px 20px;margin-top:4px">
     <label class="chk" id="psWrap" style="margin-top:0"><input type="checkbox" id="ps"> show population per <i>state</i> (p<sub>n</sub>/g<sub>n</sub>)</label>
     <label class="chk" id="fyWrap" style="margin-top:0"><input type="checkbox" id="fy"> fix bar-chart axis at 0&ndash;1</label>
     </div>
     </div>
-  <div id="cMain" class="dragc"></div></div>
+  <div id="cMain" class="dragc" role="img"></div></div>
 </div>
 </div>
 
@@ -195,9 +232,12 @@ svg{display:block;width:100%;height:auto;user-select:none}
 "use strict";
 const $=id=>document.getElementById(id);
 const COL=['#1f4e79','#2a9d8f','#d4900a','#e76f51','#8e44ad','#7f8c8d','#b5179e'];
+/* level 0 has its own color; levels 7, 8, ... reuse the colors of levels 1-6 */
+const colOf=n=>n===0?COL[0]:COL[1+((n-1)%6)];
 const CVSYM='C<tspan baseline-shift="-20%" font-size="70%">v</tspan>';
 const CVLAB='heat capacity/k, '+CVSYM+'/k';
-const S={scheme:'ho1',theta:1000,N:8,finite:false,gEx:3,custom:[1,2,3,4,5,6],t:0.8,tmax:6,view:'pop',perState:false,fixY:false};
+const S={scheme:'ho1',theta:1000,N:8,finite:false,gEx:3,custom:[1,2,3,4,5,6],t:0.8,tmax:6,view:'pop',perState:false,fixY:false,yq:'cv'};
+const DEF=JSON.parse(JSON.stringify(S));  /* starting values, used by Reset */
 const SCH={
   ho1:{E:n=>n,g:n=>1,f:1},
   ho2:{E:n=>n,g:n=>n+1,f:2},
@@ -229,15 +269,15 @@ let cache=null;
 function ensureCache(){
   const key=JSON.stringify([S.scheme,S.N,S.finite,S.gEx,S.custom,S.tmax]);
   if(cache&&cache.key===key)return;
-  const M=260,ts=[],Cv=[],U=[],P=[];
+  const M=260,ts=[],Cv=[],U=[],Sv=[],P=[];
   const nc=Math.min(7,dispCount());
   for(let n=0;n<nc;n++)P.push([]);
   for(let i=0;i<=M;i++){
     const t=Math.max(0.004,S.tmax*i/M);
-    const r=thermo(t);ts.push(t);Cv.push(r.Cv);U.push(r.U);
+    const r=thermo(t);ts.push(t);Cv.push(r.Cv);U.push(r.U);Sv.push(r.S);
     for(let n=0;n<nc;n++)P[n].push(r.p[n]||0);
   }
-  cache={key,ts,Cv,U,P};
+  cache={key,ts,Cv,U,Sv,P};
 }
 
 /* ---------- svg helpers ---------- */
@@ -247,16 +287,24 @@ function mkFrame(W,H,m,xr,yr){const iw=W-m.l-m.r,ih=H-m.t-m.b;
 function niceStep(r,n){const raw=r/n,p=Math.pow(10,Math.floor(Math.log10(raw))),m=raw/p;return(m<1.5?1:m<3?2:m<7?5:10)*p;}
 function ticks(a,b,n){const s=niceStep(b-a,n),o=[];for(let v=Math.ceil(a/s-1e-9)*s;v<=b+1e-9;v+=s)o.push(+v.toPrecision(10));return o;}
 const fmtN=v=>String(+v.toPrecision(6));
+/* every tick on an axis gets the same number of decimals (0.0, 0.5, 1.0 ...) */
+function tickFmt(arr){
+  if(!arr||arr.length<2)return fmtN;
+  const st=Math.abs(arr[1]-arr[0]);
+  const d=st>=1?0:Math.min(6,Math.ceil(-Math.log10(st)-1e-9));
+  return v=>{const t=(Math.abs(v)<1e-12?0:v).toFixed(d);return t;};
+}
 function axesSVG(f,o){
   const fs=o.fontSize?` style="font-size:${o.fontSize}px"`:'';
+  const xf=tickFmt(o.xt),yf=o.yf||tickFmt(o.yt);
   let s=`<rect x="${f.m.l}" y="${f.m.t}" width="${f.iw}" height="${f.ih}" fill="none" stroke="#333"/>`;
   const L=5,bot=f.m.t+f.ih;
   for(const v of (o.xt||[])){const x=f.X(v);
     s+=`<line x1="${x}" x2="${x}" y1="${bot}" y2="${bot-L}" stroke="#333"/><line x1="${x}" x2="${x}" y1="${f.m.t}" y2="${f.m.t+L}" stroke="#333"/>`;
-    if(!o.noXL)s+=`<text x="${x}" y="${bot+20}" text-anchor="middle" class="tk"${fs}>${fmtN(v)}</text>`;}
+    if(!o.noXL)s+=`<text x="${x}" y="${bot+20}" text-anchor="middle" class="tk"${fs}>${xf(v)}</text>`;}
   for(const v of (o.yt||[])){const y=f.Y(v);
     s+=`<line x1="${f.m.l}" x2="${f.m.l+L}" y1="${y}" y2="${y}" stroke="#333"/><line x1="${f.m.l+f.iw}" x2="${f.m.l+f.iw-L}" y1="${y}" y2="${y}" stroke="#333"/>`;
-    s+=`<text x="${f.m.l-8}" y="${y+5}" text-anchor="end" class="tk"${fs}>${(o.yf||fmtN)(v)}</text>`;}
+    s+=`<text x="${f.m.l-8}" y="${y+5}" text-anchor="end" class="tk"${fs}>${yf(v)}</text>`;}
   if(o.xlab)s+=`<text x="${f.m.l+f.iw/2}" y="${f.H-4}" text-anchor="middle" class="al"${fs}>${o.xlab}</text>`;
   if(o.ylab)s+=`<text transform="translate(${o.ylabX!=null?o.ylabX:17} ${f.m.t+f.ih/2}) rotate(-90)" text-anchor="middle" class="al"${fs}>${o.ylab}</text>`;
   return s;
@@ -269,20 +317,34 @@ function ladder(th){
   const nd=dispCount(),sc=SCH[S.scheme];let Emax=0;const Es=[];
   for(let n=0;n<nd;n++){Es.push(sc.E(n));Emax=Math.max(Emax,Es[n]);}
   const ymax=Emax*1.12||1;
-  const f=mkFrame(300,420,{l:50,r:8,t:20,b:14},[0,1],[0,ymax]);
+  const f=mkFrame(300,420,{l:50,r:8,t:20,b:14},[0,1],[-0.06*ymax,ymax]);
   let s='';
   const yk=Math.min(S.t,ymax);
   s+=`<rect x="${f.m.l}" y="${f.Y(yk)}" width="${f.iw}" height="${f.Y(0)-f.Y(yk)}" fill="#f6c453" opacity=".25"/>`;
   s+=axesSVG(f,{yt:ticks(0,ymax,6),ylab:'E<sub>n</sub>/ε'.replace(/<[^>]+>/g,''),noXL:true,fontSize:17});
+  let lbl='';
   for(let n=0;n<nd;n++){
-    const E=Es[n],y=f.Y(E),a=Math.exp(-E/S.t),op=0.18+0.82*a,c=COL[Math.min(n,6)];
+    const E=Es[n],y=f.Y(E),a=Math.exp(-E/S.t),op=0.18+0.82*a,c=colOf(n);
     s+=`<line x1="${f.m.l+14}" x2="${f.m.l+98}" y1="${y}" y2="${y}" stroke="${c}" stroke-width="4" stroke-linecap="round" opacity="${op.toFixed(3)}"/>`;
-    s+=`<text x="${f.m.l+106}" y="${y+3.5}" class="sm" style="font-size:17px">g=${sc.g(n)} · ${a<0.001?sciFmt(a):a.toFixed(a<0.1?3:2)}</text>`;
+    /* labels are drawn after the kT line, with a white halo, so neither the
+       dashed kT line nor the axis frame runs through them */
+    lbl+=`<text x="${f.m.l+106}" y="${y+6}" class="sm lvl" style="font-size:17px;paint-order:stroke;stroke:#fff;stroke-width:4px;stroke-linejoin:round">g=${sc.g(n)} · ${a<0.001?sciFmt(a):a.toFixed(a<0.1?3:2)}</text>`;
   }
   s+=`<line x1="${f.m.l}" x2="${f.m.l+f.iw}" y1="${f.Y(yk)}" y2="${f.Y(yk)}" stroke="#b7791f" stroke-width="2" stroke-dasharray="6 3"/>`;
+  s+=lbl;
   s+=`<line x1="${f.m.l}" x2="${f.m.l+16}" y1="11" y2="11" stroke="#b7791f" stroke-width="3" stroke-dasharray="6 3"/>`;
   s+=`<text x="${f.m.l+22}" y="16" style="font-size:17px;font-weight:normal;fill:#000;font-family:Helvetica,Arial">kT = ${S.t<10?S.t.toFixed(2):S.t.toFixed(1)}ε${S.t>ymax?' (above top of scale)':''}</text>`;
   $('cLad').innerHTML=svgWrap(f,s);
+  /* blank out the dashed kT line behind any level label it passes through */
+  const svg=$('cLad').querySelector('svg'),ly=f.Y(yk);
+  svg.querySelectorAll('text.lvl').forEach(t=>{
+    const b=t.getBBox();
+    if(ly>b.y-2&&ly<b.y+b.height+2){
+      const r=document.createElementNS('http://www.w3.org/2000/svg','rect');
+      r.setAttribute('x',b.x-3);r.setAttribute('y',ly-1.6);r.setAttribute('width',b.width+6);r.setAttribute('height',3.2);r.setAttribute('fill','#fff');
+      t.parentNode.insertBefore(r,t);
+    }
+  });
 }
 
 function barChart(th){
@@ -290,19 +352,25 @@ function barChart(th){
   const vals=[];for(let n=0;n<nd;n++){const p=th.p[n]||0;vals.push(S.perState?p/sc.g(n):p);}
   let ymax=1;
   if(!S.fixY){const mx=Math.max(...vals,1e-9);ymax=Math.min(1,mx*1.18);const st=niceStep(ymax,5);ymax=Math.ceil(ymax/st-1e-9)*st;}
-  const f=mkFrame(580,400,{l:66,r:12,t:20,b:90},[0,nd],[0,ymax]);
-  let s=axesSVG(f,{yt:ticks(0,ymax,5),ylab:S.perState?'population per state, pₙ/gₙ':'level population, pₙ = gₙe<tspan baseline-shift="35%" font-size="70%">(−Eₙ/kT)</tspan>/q',xlab:'energy level n   (E/ε, degeneracy g)',xt:[],noXL:true,fontSize:14,ylabX:30});
+  /* on narrow screens the 580-wide viewBox is scaled down, so enlarge text */
+  const cw=$('cMain').clientWidth||580,sc2=Math.min(1.7,Math.max(1,500/cw));
+  const fs=+(14*sc2).toFixed(1),lh=18*sc2;
+  const f=mkFrame(580,400+Math.round(54*(sc2-1)),{l:Math.round(66*Math.min(sc2,1.3)),r:12,t:20,b:Math.round(90*sc2)},[0,nd],[0,ymax]);
+  let s=axesSVG(f,{yt:ticks(0,ymax,5),ylab:S.perState?'population per state, pₙ/gₙ':sc2>1.15?'level population, pₙ':'level population, pₙ = gₙe<tspan baseline-shift="35%" font-size="70%">(−Eₙ/kT)</tspan>/q',xlab:'energy level n   (E/ε, degeneracy g)',xt:[],noXL:true,fontSize:fs,ylabX:Math.max(20,0.72*fs+3)});
   const bw=f.iw/nd;
+  let maxL=4;for(let n=0;n<nd;n++)maxL=Math.max(maxL,('E='+sc.E(n)).length,('g='+sc.g(n)).length);
+  const labFs=Math.min(fs,bw*0.92/(maxL*0.6));
   for(let n=0;n<nd;n++){
     const x0=f.m.l+n*bw+bw*0.15,w=bw*0.7,y=f.Y(vals[n]);
-    s+=`<rect x="${x0}" y="${y}" width="${w}" height="${f.Y(0)-y}" fill="${COL[Math.min(n,6)]}" opacity=".88"/>`;
-    if(vals[n]>=0.0005)s+=`<text x="${x0+w/2}" y="${y-4}" text-anchor="middle" class="tk" style="font-size:14px">${vals[n]<0.01?vals[n].toFixed(4):vals[n].toFixed(3)}</text>`;
-    const cx=x0+w/2,by=f.Y(0);
-    s+=`<text x="${cx}" y="${by+20}" text-anchor="middle" class="tk" style="font-size:14px;font-weight:normal">${n}</text>`;
-    s+=`<text x="${cx}" y="${by+38}" text-anchor="middle" class="sm" style="font-size:14px">E=${sc.E(n)}</text>`;
-    s+=`<text x="${cx}" y="${by+56}" text-anchor="middle" class="sm" style="font-size:14px">g=${sc.g(n)}</text>`;
+    s+=`<rect x="${x0}" y="${y}" width="${w}" height="${f.Y(0)-y}" fill="${colOf(n)}" opacity=".88"/>`;
+    const vt=vals[n]<0.01?vals[n].toFixed(4):vals[n].toFixed(3),vfs=Math.min(fs,bw*1.05/(vt.length*0.58));
+    if(vals[n]>=0.0005)s+=`<text x="${x0+w/2}" y="${y-4}" text-anchor="middle" class="tk" style="font-size:${vfs.toFixed(1)}px">${vt}</text>`;
+    const cx=x0+w/2,by=f.Y(0),lfs=labFs;
+    s+=`<text x="${cx}" y="${by+lh*1.1}" text-anchor="middle" class="tk" style="font-size:${fs}px;font-weight:normal">${n}</text>`;
+    s+=`<text x="${cx}" y="${by+lh*2.1}" text-anchor="middle" class="sm" style="font-size:${lfs.toFixed(1)}px">E=${sc.E(n)}</text>`;
+    s+=`<text x="${cx}" y="${by+lh*3.1}" text-anchor="middle" class="sm" style="font-size:${lfs.toFixed(1)}px">g=${sc.g(n)}</text>`;
   }
-  if(isInf()){const sh=th.p.slice(0,nd).reduce((a,b)=>a+b,0);if(sh<0.9995)s+=`<text x="${f.m.l+f.iw-6}" y="${f.m.t+16}" text-anchor="end" class="sm" style="font-size:14px">${((1-sh)*100).toFixed(1)}% of molecules are in levels above n = ${nd-1} (not drawn)</text>`;}
+  if(isInf()){const sh=th.p.slice(0,nd).reduce((a,b)=>a+b,0);if(sh<0.9995){const pct=((1-sh)*100).toFixed(1),txt=sc2>1.15?`${pct}% are above n = ${nd-1} (not drawn)`:`${pct}% of molecules are in levels above n = ${nd-1} (not drawn)`;s+=`<text x="${f.m.l+f.iw-6}" y="${f.m.t+fs+2}" text-anchor="end" class="sm" style="font-size:${fs}px">${txt}</text>`;}}
   $('cMain').innerHTML=svgWrap(f,s);frames.cMain=null;
 }
 
@@ -340,14 +408,15 @@ function bandLabel(f,x0,x1,txt,curveYAt,frac){
   }
   return `<text x="${cx}" y="${f.m.t+16}" text-anchor="middle" style="font-size:${fs}px;fill:#000;font-family:Helvetica,Arial;font-weight:normal">${txt}</text>`;
 }
-function regimeBands(f,ymax){
+function regimeBands(f,ymax,ys){
+  ys=ys||cache.Cv;
   const tm=S.tmax,inf=isInf();let s='';
   const M=cache.ts.length-1;
   const curveYAt=(vx)=>{
     const dataX=(vx-f.m.l)/f.iw*tm;
     if(dataX<0||dataX>tm)return null;
     const idx=Math.max(0,Math.min(M,Math.round(dataX/tm*M)));
-    return f.Y(cache.Cv[idx]);
+    return f.Y(ys[idx]);
   };
   const a=Math.min(0.5,tm);
   s+=`<rect x="${f.X(0)}" y="${f.m.t}" width="${f.X(a)-f.X(0)}" height="${f.ih}" fill="#3a6ea5" opacity=".13"/>`;
@@ -382,7 +451,7 @@ function ptChart(th){
   const f=mkFrame(580,380,{l:60,r:16,t:36,b:52},[0,S.tmax],[0,1]);
   let s=axesSVG(f,{xt:ticks(0,S.tmax,8),yt:ticks(0,1,5),xlab:'kT/ε',ylab:'level population, pₙ'});
   for(let n=0;n<nc;n++){
-    s+=`<path d="${path(f,cache.ts,cache.P[n])}" fill="none" stroke="${COL[n]}" stroke-width="2.2"/>`;
+    s+=`<path d="${path(f,cache.ts,cache.P[n])}" fill="none" stroke="${colOf(n)}" stroke-width="2.2"/>`;
   }
   {
     const tr298=298/S.theta,fsz=15.3;
@@ -422,16 +491,22 @@ function ptChart(th){
     s+=roomMarker(f,null,15.3,0,0,false,tyOverride);
   }
   s+=`<line x1="${f.X(S.t)}" x2="${f.X(S.t)}" y1="${f.m.t}" y2="${f.m.t+f.ih}" stroke="#b23a48" stroke-width="1.5"/>`;
-  for(let n=0;n<nc;n++)s+=`<circle cx="${f.X(S.t)}" cy="${f.Y(th.p[n]||0)}" r="4.5" fill="${COL[n]}" stroke="#fff"/>`;
+  for(let n=0;n<nc;n++)s+=`<circle cx="${f.X(S.t)}" cy="${f.Y(th.p[n]||0)}" r="4.5" fill="${colOf(n)}" stroke="#fff"/>`;
   let lx=f.m.l+8;
-  for(let n=0;n<nc;n++){s+=`<rect x="${lx}" y="${f.m.t-24}" width="12" height="4" fill="${COL[n]}"/><text x="${lx+16}" y="${f.m.t-18}" class="sm">n=${n}</text>`;lx+=64;}
+  for(let n=0;n<nc;n++){s+=`<rect x="${lx}" y="${f.m.t-24}" width="12" height="4" fill="${colOf(n)}"/><text x="${lx+16}" y="${f.m.t-18}" class="sm">n=${n}</text>`;lx+=64;}
   $('cMain').innerHTML=svgWrap(f,s);frames.cMain=f;
 }
 
+/* upper-right plot: heat capacity (default), average energy, or entropy vs kT/eps */
+const YQ={
+  cv:{arr:'Cv',key:'Cv',lab:CVLAB,col:'#b23a48',name:'Heat capacity Cv/k'},
+  u:{arr:'U',key:'U',lab:'average energy, ⟨E⟩/ε',col:'#1f4e79',name:'Average energy ⟨E⟩/ε'},
+  s:{arr:'Sv',key:'S',lab:'entropy, S/k',col:'#1b7a6e',name:'Entropy S/k'}
+};
 function cvChart(th){
-  const inf=isInf(),fc=fClass();
-  let dataMax=Math.max(...cache.Cv,th.Cv);if(inf&&fc)dataMax=Math.max(dataMax,fc);
-  const broken=dataMax>10;
+  const inf=isInf(),fc=fClass(),q=YQ[S.yq],ys=cache[q.arr],cur=th[q.key];
+  let dataMax=Math.max(...ys,cur);if(S.yq==='cv'&&inf&&fc)dataMax=Math.max(dataMax,fc);
+  const broken=S.yq==='cv'&&dataMax>10;
   let ymax;
   if(broken){ymax=100;}
   else{ymax=Math.max(1,dataMax)*1.15;const st=niceStep(ymax,5);ymax=Math.ceil(ymax/st-1e-9)*st;}
@@ -445,14 +520,19 @@ function cvChart(th){
     yticks=ticks(0,ymax,5);
   }
   let s='';
-  if(S.view==='frz')s+=regimeBands(f,ymax);
-  const cvYFmt=v=>{const t=fmtN(v);return t==='1'?'1.0':t;};
-  s+=axesSVG(f,{xt:ticks(0,S.tmax,8),yt:yticks,xlab:'kT/ε',ylab:CVLAB,ylabX:26,fontSize:10.5,yf:broken?fmtN:cvYFmt});
-  if(S.view==='frz'&&inf&&fc){
+  if(S.view==='frz')s+=regimeBands(f,ymax,ys);
+  s+=axesSVG(f,{xt:ticks(0,S.tmax,8),yt:yticks,xlab:'kT/ε',ylab:q.lab,ylabX:26,fontSize:10.5,yf:broken?fmtN:null});
+  /* classical (equipartition) limits, Freeze-out view only */
+  if(S.view==='frz'&&inf&&fc&&S.yq==='cv'){
     s+=`<line x1="${f.m.l}" x2="${f.m.l+f.iw}" y1="${f.Y(fc)}" y2="${f.Y(fc)}" stroke="#1b6f65" stroke-width="1.6" stroke-dasharray="7 4"/>`;
     const hiG=2,bG=Math.min(hiG,S.tmax);
     const gx=(f.X(bG)+f.X(S.tmax))/2,gy=f.m.t+f.ih/2;
     s+=`<text x="${gx}" y="${gy}" text-anchor="middle" style="font-size:10.5px;fill:#000;font-family:Helvetica,Arial">${CVSYM}/k = ${fc}</text>`;
+  }
+  if(S.view==='frz'&&inf&&fc&&S.yq==='u'){
+    s=`<defs><clipPath id="uclip"><rect x="${f.m.l}" y="${f.m.t}" width="${f.iw}" height="${f.ih}"/></clipPath></defs>`+s;
+    s+=`<line x1="${f.X(0)}" y1="${f.Y(0)}" x2="${f.X(S.tmax)}" y2="${f.Y(fc*S.tmax)}" stroke="#1b6f65" stroke-width="1.6" stroke-dasharray="7 4" clip-path="url(#uclip)"/>`;
+    s+=`<text x="${f.m.l+f.iw-6}" y="${f.m.t+f.ih-8}" text-anchor="end" style="font-size:10.5px;fill:#000;font-family:Helvetica,Arial">dashed: classical ⟨E⟩ = ${fc===1?'':fc}kT</text>`;
   }
   {
     const tr298=298/S.theta;
@@ -462,46 +542,19 @@ function cvChart(th){
       const idx=Math.max(0,Math.min(M,Math.round(tr298/S.tmax*M)));
       const textUnits=52,idxSpan=Math.max(1,Math.round(textUnits/(f.iw/M)));
       const j0=idx,j1=Math.min(M,idx+idxSpan);
-      let minCv=cache.Cv[idx],maxCv=cache.Cv[idx];
-      for(let j=j0;j<=j1;j++){minCv=Math.min(minCv,cache.Cv[j]);maxCv=Math.max(maxCv,cache.Cv[j]);}
-      const yTop=f.Y(maxCv),yBot=f.Y(minCv);
-      const belowGap=14,aboveGap=14;
-      const tyBelow=yBot+belowGap;
-      const tyAbove=yTop-aboveGap;
+      let mn=ys[idx],mx=ys[idx];
+      for(let j=j0;j<=j1;j++){mn=Math.min(mn,ys[j]);mx=Math.max(mx,ys[j]);}
+      const yTop=f.Y(mx),yBot=f.Y(mn);
+      const tyBelow=yBot+14,tyAbove=yTop-14;
       if(tyBelow<=f.m.t+f.ih-4)tyOverride=tyBelow;
       else if(tyAbove>=f.m.t+10)tyOverride=tyAbove;
       else tyOverride=f.m.t+f.ih-6;
     }
     s+=roomMarker(f,null,9.8,0,0,false,tyOverride);
   }
-  s+=`<path d="${path(f,cache.ts,cache.Cv)}" fill="none" stroke="#b23a48" stroke-width="1.68"/>`;
-  s+=`<line x1="${f.X(S.t)}" x2="${f.X(S.t)}" y1="${f.m.t}" y2="${f.m.t+f.ih}" stroke="#b23a48" stroke-width="1" opacity=".5"/><circle cx="${f.X(S.t)}" cy="${f.Y(th.Cv)}" r="3.85" fill="#b23a48" stroke="#fff" stroke-width="1.5"/>`;
+  s+=`<path d="${path(f,cache.ts,ys)}" fill="none" stroke="${q.col}" stroke-width="1.68"/>`;
+  s+=`<line x1="${f.X(S.t)}" x2="${f.X(S.t)}" y1="${f.m.t}" y2="${f.m.t+f.ih}" stroke="${q.col}" stroke-width="1" opacity=".5"/><circle cx="${f.X(S.t)}" cy="${f.Y(cur)}" r="3.85" fill="${q.col}" stroke="#fff" stroke-width="1.5"/>`;
   $('cCv').innerHTML=svgWrap(f,s);frames.cCv=f;
-}
-
-function uChart(th){
-  const inf=isInf(),fc=fClass();
-  let ymax=Math.max(...cache.U)*1.08;if(!(ymax>0))ymax=1;
-  const st=niceStep(ymax,5);ymax=Math.ceil(ymax/st-1e-9)*st;
-  const f=mkFrame(560,360,{l:64,r:16,t:20,b:52},[0,S.tmax],[0,ymax]);
-  let s=axesSVG(f,{xt:ticks(0,S.tmax,8),yt:ticks(0,ymax,5),xlab:'kT/ε',ylab:'average energy, ⟨E⟩/ε'});
-  if(S.view==='frz'&&inf&&fc){
-    s+=`<line x1="${f.X(0)}" y1="${f.Y(0)}" x2="${f.X(S.tmax)}" y2="${f.Y(Math.min(fc*S.tmax,ymax*10))}" stroke="#1b6f65" stroke-width="1.6" stroke-dasharray="7 4" clip-path="url(#uclip)"/>`;
-    s=`<defs><clipPath id="uclip"><rect x="${f.m.l}" y="${f.m.t}" width="${f.iw}" height="${f.ih}"/></clipPath></defs>`+s;
-    s+=`<text x="${f.m.l+8}" y="${f.m.t+18}" style="font-size:17px;fill:#000;font-family:Helvetica,Arial;font-weight:bold">dashed: classical ⟨E⟩ = ${fc}·kT</text>`;
-  }
-  {
-    const trU=298/S.theta;
-    let curveY=null;
-    if(trU<=S.tmax){
-      const idx=Math.max(0,Math.min(cache.U.length-1,Math.round(trU/S.tmax*(cache.U.length-1))));
-      curveY=f.Y(cache.U[idx]);
-    }
-    s+=roomMarker(f,curveY);
-  }
-  s+=`<path d="${path(f,cache.ts,cache.U)}" fill="none" stroke="#1f4e79" stroke-width="2.4"/>`;
-  s+=`<line x1="${f.X(S.t)}" x2="${f.X(S.t)}" y1="${f.m.t}" y2="${f.m.t+f.ih}" stroke="#1f4e79" stroke-width="1" opacity=".5"/><circle cx="${f.X(S.t)}" cy="${f.Y(th.U)}" r="5.5" fill="#1f4e79" stroke="#fff" stroke-width="1.5"/>`;
-  $('cU').innerHTML=svgWrap(f,s);frames.cU=f;
 }
 
 /* ---------- readouts ---------- */
@@ -564,6 +617,35 @@ function render(){
     ptChart(th);
   }
   cvChart(th);
+  fitCap();
+  updateA11y(th);
+}
+/* ---------- accessibility: chart descriptions, slider text, live announcements ---------- */
+let liveTimer=null,lastLive='',liveOn=false;
+function regimeName(){return {frozen:'Frozen out',thaw:'Thawing',equi:'Equipartition',sat:'Saturated'}[$('banner').className.replace('banner ','')]||'';}
+function updateA11y(th){
+  const T=fmtT(S.t*S.theta)+' K',ts=sig3(S.t);
+  $('tslide').setAttribute('aria-valuetext',`T = ${T}, kT/ε = ${ts}`);
+  $('theta').setAttribute('aria-valuetext',`${S.theta} K`);
+  $('nlev').setAttribute('aria-valuetext',`${S.N} levels`);
+  $('gex').setAttribute('aria-valuetext',`g = ${S.gEx}`);
+  {const q=YQ[S.yq];$('cCv').setAttribute('aria-label',`${q.name} versus kT/ε from 0 to ${S.tmax}. At kT/ε = ${ts}, it is ${th[q.key].toFixed(3)}.`);}
+  $('cLad').setAttribute('aria-label',`Energy-level diagram with kT = ${ts} ε. Ground level holds ${(th.p[0]*100).toFixed(1)}% of molecules.`);
+  const nd=S.view==='pop'?dispCount():cache.P.length;
+  const pops=Array.from({length:Math.min(nd,6)},(_,n)=>`level ${n}: ${(th.p[n]||0).toFixed(3)}`).join(', ');
+  $('cMain').setAttribute('aria-label',(S.view==='pop'?'Bar chart of level populations. ':'Level populations versus kT/ε. ')+pops+'.');
+  const msg=`${regimeName()}. T = ${T}, kT/ε = ${ts}. Cv/k = ${th.Cv.toFixed(3)}. Ground-level population ${th.p[0].toFixed(3)}.`;
+  if(!liveOn||msg===lastLive)return;
+  clearTimeout(liveTimer);
+  liveTimer=setTimeout(()=>{lastLive=msg;$('live').textContent=msg;},700);   /* wait until the user pauses */
+}
+function announce(msg){clearTimeout(liveTimer);lastLive='';$('live').textContent='';setTimeout(()=>{$('live').textContent=msg;},50);}
+/* shrink the caption above the main chart until it fits on one line */
+function fitCap(){
+  const c=$('mainCap');let fs=19;c.style.whiteSpace='nowrap';c.style.fontSize=fs+'px';
+  while(c.scrollWidth>c.clientWidth+1&&fs>12){fs-=0.5;c.style.fontSize=fs+'px';}
+  /* on very narrow phones it can't fit legibly on one line, so let it wrap */
+  if(c.scrollWidth>c.clientWidth+1)c.style.whiteSpace='normal';
 }
 
 /* ---------- controls ---------- */
@@ -572,30 +654,40 @@ function thetaToSlider(th){return Math.round(1000*Math.log10(Math.max(1,th))/Mat
 function syncTSlider(){$('tslide').value=Math.round(1000*Math.sqrt(Math.max(0,S.t)/S.tmax));}
 function syncUI(){
   $('scheme').value=S.scheme;$('theta').value=thetaToSlider(S.theta);$('thetaV').textContent=S.theta;
+  /* the rigid rotor's J(J+1) spacing grows fast, so it is limited to 6 levels:
+     set the slider's range first, then clamp the level count to it */
+  const nMax=S.scheme==='rot'?6:12;
+  $('nlev').max=nMax;S.N=Math.min(S.N,nMax);
   $('nlev').value=S.N;$('nV').textContent=S.N;$('fin').checked=S.finite;$('gex').value=S.gEx;$('gexV').textContent=S.gEx;
   const two=S.scheme==='two',cus=S.scheme==='cus';
   $('nWrap').classList.toggle('hidden',two||cus);$('nlev').classList.toggle('hidden',two||cus);$('finWrap').classList.toggle('hidden',two||cus);
   $('gexWrap').classList.toggle('hidden',!two);$('cusWrap').classList.toggle('hidden',!cus);
   $('psWrap').classList.toggle('hidden',S.view!=='pop');$('fyWrap').classList.toggle('hidden',S.view!=='pop');
-  document.querySelectorAll('#viewSeg button').forEach(b=>b.classList.toggle('on',b.dataset.v===S.view));
+  document.querySelectorAll('#viewSeg button').forEach(b=>{const on=b.dataset.v===S.view;b.classList.toggle('on',on);b.setAttribute('aria-pressed',on);});
+  document.querySelectorAll('#cinputs input').forEach((el,i)=>el.value=S.custom[i]);
+  $('tmax').value=S.tmax;$('yq').value=S.yq;$('ps').checked=S.perState;$('fy').checked=S.fixY;
   syncTSlider();
 }
-$('scheme').onchange=e=>{S.scheme=e.target.value;if(S.scheme==='rot')S.N=Math.min(S.N,6);syncUI();render();};
+$('scheme').onchange=e=>{S.scheme=e.target.value;syncUI();render();};
 $('theta').oninput=e=>{S.theta=thetaFromSlider(+e.target.value);$('thetaV').textContent=S.theta;render();};
 $('nlev').oninput=e=>{S.N=+e.target.value;$('nV').textContent=S.N;render();};
 $('fin').onchange=e=>{S.finite=e.target.checked;render();};
 $('gex').oninput=e=>{S.gEx=+e.target.value;$('gexV').textContent=S.gEx;render();};
 $('ps').onchange=e=>{S.perState=e.target.checked;render();};
 $('fy').onchange=e=>{S.fixY=e.target.checked;render();};
+$('yq').onchange=e=>{S.yq=e.target.value;render();};
 $('tmax').onchange=e=>{S.tmax=+e.target.value;S.t=Math.min(S.t,S.tmax);syncTSlider();render();};
 $('tslide').oninput=e=>{const s=+e.target.value/1000;S.t=Math.max(0.005,S.tmax*s*s);render();};
 document.querySelectorAll('#viewSeg button').forEach(b=>b.onclick=()=>{S.view=b.dataset.v;syncUI();render();});
-$('cinputs').innerHTML=S.custom.map((g,i)=>`<input type="number" min="1" max="10" step="1" value="${g}" data-i="${i}" title="g of level ${i}">`).join('');
+$('cinputs').innerHTML=S.custom.map((g,i)=>`<input type="number" min="1" max="10" step="1" value="${g}" data-i="${i}" title="g of level ${i}" aria-label="degeneracy of level ${i}">`).join('');
 $('cinputs').oninput=e=>{const i=+e.target.dataset.i;const v=Math.max(1,Math.min(10,Math.round(+e.target.value||1)));S.custom[i]=v;render();};
-const PRE={i2:['ho1',308],co:['ho1',3084],n2v:['ho1',3374],h2r:['rot',85.3],n2r:['rot',2.88]};
+const PRE={i2:['ho1',308],co:['ho1',3084],n2v:['ho1',3374],h2r:['rot',85.3],n2r:['rot',2.88,3]};  /* optional 3rd entry: fixed axis range */
 $('preset').onchange=e=>{const p=PRE[e.target.value];if(!p)return;S.scheme=p[0];S.theta=p[1];S.finite=false;if(S.scheme==='rot')S.N=6;
-  S.tmax=(298/S.theta>S.tmax)?(298/S.theta>30?100:298/S.theta>12?30:12):S.tmax;
-  if(S.tmax<6&&298/S.theta<S.tmax)S.tmax=S.tmax;$('tmax').value=S.tmax;
+  /* pick the smallest axis range that shows 298 K with some room past it
+     (298 K at no more than 2/3 of the axis), so the change in Cv is visible */
+  const need=Math.max(3,1.5*298/S.theta);
+  S.tmax=p[2]||[3,6,12,30,100,300].find(v=>v>=need)||300;  /* N2 rotation: 0-3 so the rise in Cv is visible (298 K is off-scale) */
+  S.t=Math.min(S.t,S.tmax);
   syncUI();render();};
 
 function attachDrag(id){
@@ -611,13 +703,36 @@ function attachDrag(id){
 ['cCv','cMain'].forEach(attachDrag);
 
 /* panels */
-document.querySelectorAll('.rbtn').forEach(b=>b.onclick=()=>{
-  const id=b.dataset.p,open=$(id).style.display==='block';
+let panelOpener=null;
+function closePanels(returnFocus){
+  const wasOpen=[...document.querySelectorAll('.panel')].some(p=>p.style.display==='block');
   document.querySelectorAll('.panel').forEach(p=>p.style.display='none');
-  if(!open)$(id).style.display='block';});
-document.querySelectorAll('.panel .x').forEach(x=>x.onclick=()=>x.parentElement.style.display='none');
+  document.querySelectorAll('.rbtn[data-p]').forEach(b=>b.setAttribute('aria-expanded','false'));
+  if(wasOpen&&returnFocus&&panelOpener)panelOpener.focus();
+}
+document.querySelectorAll('.rbtn[data-p]').forEach(b=>b.onclick=()=>{
+  const id=b.dataset.p,open=$(id).style.display==='block';
+  closePanels(false);
+  if(!open){$(id).style.display='block';b.setAttribute('aria-expanded','true');panelOpener=b;$(id).querySelector('.x').focus();}
+});
+document.querySelectorAll('.panel .x').forEach(x=>x.onclick=()=>closePanels(true));
+document.addEventListener('keydown',e=>{if(e.key==='Escape'||e.key==='Esc')closePanels(true);});
+$('resetBtn').onclick=()=>{
+  Object.assign(S,JSON.parse(JSON.stringify(DEF)));
+  $('preset').value='';closePanels(false);
+  syncUI();render();announce('All settings reset to their starting values.');
+};
+document.addEventListener('pointerdown',e=>{
+  if(e.target.closest('.panel')||e.target.closest('.rbtn'))return;
+  closePanels();
+});
+/* re-draw when the window size changes (chart text is sized to the screen) */
+let rsz=null,lastW=window.innerWidth;
+window.addEventListener('resize',()=>{if(window.innerWidth===lastW)return;lastW=window.innerWidth;clearTimeout(rsz);rsz=setTimeout(render,120);});
 
 syncUI();render();
+/* start announcing only after the first user interaction */
+['input','change','pointerdown','keydown'].forEach(ev=>document.addEventListener(ev,()=>{liveOn=true;},{once:true,capture:true}));
 </script>
 </body>
 </html>

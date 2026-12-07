@@ -15,12 +15,15 @@ window.MathJax = {
   body {
     font-family: Helvetica, Arial, sans-serif;
     margin: 0;
-    padding: 10px;
+    padding: 48px 10px 10px 10px;   /* keep controls below the top 40 px strip */
     background-color: #ffffff;
+    color: #000;
   }
+  /* the app is laid out at 890 px and scaled down to fit smaller screens */
+  #scaleBox { margin: 0 auto; }
   .app {
-    width: 900px;
-    margin: 0 auto;
+    width: 890px;
+    transform-origin: top left;
   }
   h1.title {
     font-size: 24px;
@@ -51,10 +54,10 @@ window.MathJax = {
     white-space: nowrap;
   }
   .ctl-label {
-    font-size: 15px;
+    font-size: 17px;
   }
   .ctl-value {
-    font-size: 15px;
+    font-size: 17px;
     min-width: 34px;
     text-align: left;
     padding: 1px 5px;
@@ -71,7 +74,7 @@ window.MathJax = {
     display: flex;
     align-items: center;
     gap: 6px;
-    font-size: 15px;
+    font-size: 17px;
   }
   input[type=checkbox] { transform: scale(1.15); cursor: pointer; }
   /* ---- figure + side buttons ---- */
@@ -100,12 +103,13 @@ window.MathJax = {
     border-radius: 5px;
     padding: 9px 12px;
     font-family: Helvetica, Arial, sans-serif;
-    font-size: 16.5px;
+    font-size: 17px;
     font-weight: normal;
     cursor: pointer;
     width: 110px;
   }
   .panel-btn:hover { background-color: #7a000a; }
+  .panel-btn.active { background-color: #4d0007; }
   /* ---- flyout panels (open to the LEFT of the buttons) ---- */
   .flyout {
     display: none;
@@ -121,9 +125,10 @@ window.MathJax = {
     padding: 14px 18px 16px 18px;
     box-shadow: 0 4px 14px rgba(0,0,0,0.25);
     z-index: 20;
-    font-size: 15px;
+    font-size: 17px;
     line-height: 1.45;
   }
+  .flyout p.eq { margin-left: 1.6em; }
   .flyout.open { display: block; }
   /* Details panel: widen so its left edge lines up with the left edge of
      the controls panel above (both the controls box and #simCanvas start
@@ -149,12 +154,12 @@ window.MathJax = {
   .flyout h2 {
     margin: 0 0 8px 0;
     font-size: 18px;
-    color: #98000D;
+    color: #000;
   }
   .flyout p { margin: 7px 0; }
   .flyout a { color: #98000D; }
   .fig-caption {
-    font-size: 14px;
+    font-size: 17px;
     margin: 2px 0 12px 0;
   }
   #memberTip {
@@ -175,7 +180,8 @@ window.MathJax = {
 </style>
 </head>
 <body>
-<div class="app">
+<div id="scaleBox">
+<div class="app" id="app">
 
   <!-- controls -->
   <div class="controls">
@@ -220,83 +226,98 @@ window.MathJax = {
       <h2>Directions</h2>
       <p>The method of joints is used to solve for the member forces and reaction forces on
       a power tower truss. Use sliders to set the point load forces at joints G and E, and
-      check &ldquo;show joint labels&rdquo; to see the labeled joints. This truss rests on two pinned
-      supports, which resist both vertical and horizontal forces. Member forces are shown
-      in kN. Arrows that point outward (<span style="color: rgb(0,153,0);">green</span>) represent the member
-      response to compression forces, and arrows that point inward
-      (<span style="color: rgb(255,0,64);">red</span>) represent the member response to tension forces.
-      Compression acts to shorten the member and tension acts to lengthen it. Zero members
-      (black lines) are in neither tension nor compression, so their force is 0&nbsp;kN. Zero
-      members provide stability and extra support to the structure in case another member
-      fails.</p>
+      check &ldquo;show joint labels&rdquo; to see the labeled joints. Hover over a member to see its
+      number. This truss rests on two pinned supports, which resist both vertical and
+      horizontal forces. Member forces are shown in kN. Arrows that point outward
+      (<span style="color: rgb(0,153,0);">green</span>) represent the member response to
+      compression forces, and arrows that point inward (<span style="color: rgb(255,0,64);">red</span>) represent the member response to tension forces. Compression acts to shorten
+      the member and tension acts to lengthen it. Blue arrows are the applied loads and the
+      reaction forces at the supports.</p>
+      <p>Zero members (black lines) are in neither tension nor compression, so their force is
+      0&nbsp;kN. Zero members provide stability and extra support to the structure in case
+      another member fails. In this truss, members 9, 10, 11, 12, 17 and 18 become zero members
+      when the horizontal load \(F_{\mathrm{E},\,x}\) is set to 0; for any other value they carry
+      force.</p>
     </div>
 
     <!-- Details -->
     <div class="flyout" id="panelDetails">
       <button class="close-x" data-close="panelDetails">&times;</button>
       <h2>Details</h2>
+      <p>The truss has \(m = 18\) members, \(r = 4\) reaction components (two at each pinned
+      support) and \(j = 11\) joints. Because \(m + r = 22 = 2j\), the two equilibrium equations
+      at each joint are exactly enough to find every member force and reaction, so the truss is
+      statically determinate. That is why both supports can be pinned here.</p>
       <p>The reaction forces are calculated first by summing the \(x\) forces, then
       calculating moments about joint A, and then doing a force balance in the \(y\)
       direction.</p>
-      <p>\(\Sigma\, F_x = 0 = -R_{\mathrm{A},\,x} - R_{\mathrm{B},\,x} + F_{\mathrm{E},x}\),</p>
-      <p>\(\Sigma\, M_{\mathrm{A}} = 0 = -2\, w_1\, R_{\mathrm{B},\,y} + (2\, w_1 + w_2)\, F_{\mathrm{E},\,y} + (2\, h_1 + h_2)\, F_{\mathrm{E},\,x} - w_2\, F_{\mathrm{G}}\),</p>
-      <p>\(\Sigma\, F_y = 0 = R_{\mathrm{A},\,y} + R_{\mathrm{B},\,y} - F_{\mathrm{G}} - F_{\mathrm{E},\,y}\),</p>
-      <p>where</p>
-      <p>\(R_{\mathrm{A},\,x}\) and \(R_{\mathrm{A},\,y}\) are the reaction forces in the \(x\) and \(y\) directions at joint A,</p>
-      <p>\(R_{\mathrm{B},\,x}\) and \(R_{\mathrm{B},\,y}\) are the reaction forces at joint B,</p>
-      <p>\(R_{\mathrm{A},\,x} = R_{\mathrm{B},\,x} = \frac{1}{2}\, F_{\mathrm{E},\,x}\),</p>
-      <p>\(F_{\mathrm{E},\,x}\) and \(F_{\mathrm{E},\,y}\) are the point load forces in the \(x\) and \(y\) directions at joint E,</p>
-      <p>\(F_{\mathrm{G}}\) is the point load force at joint G,</p>
-      <p>\(w_1\) and \(w_2\) are the shorter and longer widths,</p>
-      <p>and \(h_1\) and \(h_2\) are the shorter and longer heights.</p>
-      <p>The second and third terms (\((2\, w_1 + w_2)\, F_{\mathrm{E},\,y}\), \((2\, h_1 + h_2)\, F_{\mathrm{E},\,x}\))
-      are positive in the moment balance because they cause a clockwise rotation, and the
-      first and fourth terms (\(-2\, w_1\, R_{\mathrm{B},\,y}\), \(-w_2\, F_{\mathrm{G}}\)) are negative because they
-      cause a counterclockwise rotation.</p>
-      <p>The method of joints is used to calculate the member forces using the order of the
-      calculations below. Force balances are done assuming we can determine which forces
-      are under tension and which forces are under compression prior to solving the truss.
-      At joint A there is an upward force of \(R_{\mathrm{A},\,y}\), so we know that \(F_1\) must be a
-      compression force in order for the truss to remain stationary. Also, there is a force
-      of \(R_{\mathrm{A},\,x}\) in the negative \(x\) direction, so \(F_{10}\) must be a tension force. A
-      labeled truss is shown in Figure&nbsp;1. See the angles used in Figure&nbsp;2.</p>
+      <p class="eq">\(\Sigma\, F_x = 0 = -R_{\mathrm{A},\,x} - R_{\mathrm{B},\,x} + F_{\mathrm{E},\,x}\),</p>
+      <p class="eq">\(\Sigma\, M_{\mathrm{A}} = 0 = -2\, w_1\, R_{\mathrm{B},\,y} + (2\, w_1 + w_2)\, F_{\mathrm{E},\,y} + (2\, h_1 + h_2)\, F_{\mathrm{E},\,x} - w_2\, F_{\mathrm{G}}\),</p>
+      <p class="eq">\(\Sigma\, F_y = 0 = R_{\mathrm{A},\,y} + R_{\mathrm{B},\,y} - F_{\mathrm{G}} - F_{\mathrm{E},\,y}\),</p>
+      <p>where \(R_{\mathrm{A},\,x}\) and \(R_{\mathrm{A},\,y}\) are the reaction forces in the
+      \(x\) and \(y\) directions at joint A, and \(R_{\mathrm{B},\,x}\) and \(R_{\mathrm{B},\,y}\)
+      are the reaction forces at joint B. The second and third terms of the moment balance
+      (\((2\, w_1 + w_2)\, F_{\mathrm{E},\,y}\), \((2\, h_1 + h_2)\, F_{\mathrm{E},\,x}\)) are positive
+      because they cause a clockwise rotation, and the first and fourth terms
+      (\(-2\, w_1\, R_{\mathrm{B},\,y}\), \(-w_2\, F_{\mathrm{G}}\)) are negative because they cause a
+      counterclockwise rotation.</p>
+      <p>The \(x\) balance alone does not say how \(F_{\mathrm{E},\,x}\) is shared between the two
+      supports. Joint K settles it (see joint K below): its vertical balance gives
+      \(F_9 = F_{10}\), and the \(x\) balances at joints A and B then give
+      \(R_{\mathrm{A},\,x} = F_{10} \cos\theta_1 = F_9 \cos\theta_1 = R_{\mathrm{B},\,x}\), so</p>
+      <p class="eq">\(R_{\mathrm{A},\,x} = R_{\mathrm{B},\,x} = \frac{1}{2}\, F_{\mathrm{E},\,x}\).</p>
+      <p>The method of joints is used to calculate the member forces in the order listed below.
+      Before solving, a direction (tension or compression) is assumed for each member, as shown
+      by the arrows in Figure&nbsp;2, and the force balances are written with those directions.
+      If a force comes out negative, the assumed direction was wrong: that member is in the
+      opposite state. The reaction arrows are treated the same way (\(R_{\mathrm{A},\,y}\) and
+      \(R_{\mathrm{B},\,y}\) are assumed to point up). For example, at the default settings
+      \(R_{\mathrm{A},\,y}\) comes out negative, so the reaction at A actually points down, and
+      member 1, assumed to be in compression, is in tension. Over the slider ranges, the forces
+      in members 1, 2, 7, 8, 14 and 15 and the reaction \(R_{\mathrm{A},\,y}\) can change sign;
+      \(R_{\mathrm{B},\,y}\) becomes negative for uneven loads (for example
+      \(F_{\mathrm{E},\,x} = 0\), \(F_{\mathrm{E},\,y} = 4\)&nbsp;kN, \(F_{\mathrm{G}} = 10\)&nbsp;kN). The
+      simulation always draws each member and reaction in its actual direction. A labeled truss
+      is shown in Figure&nbsp;1, and the angles used are shown in Figure&nbsp;2.</p>
       <p>Joint G:</p>
-      <p>\(\theta_2 = \tan^{-1}(h_1 / w_2)\),</p>
-      <p>\(\Sigma\, F_y = 0 = F_3 \sin\theta_2 - F_{\mathrm{G}}\),</p>
-      <p>\(\Sigma\, F_x = 0 = -F_3 \cos\theta_2 + F_4\).</p>
+      <p class="eq">\(\theta_2 = \tan^{-1}(h_1 / w_2)\),</p>
+      <p class="eq">\(\Sigma\, F_y = 0 = F_3 \sin\theta_2 - F_{\mathrm{G}}\),</p>
+      <p class="eq">\(\Sigma\, F_x = 0 = -F_3 \cos\theta_2 + F_4\).</p>
       <p>Joint E:</p>
-      <p>\(\Sigma\, F_y = 0 = F_6 \sin\theta_2 - F_{\mathrm{E},\,y}\),</p>
-      <p>\(\Sigma\, F_x = 0 = -F_5 + F_6 \cos\theta_2 + F_{\mathrm{E},\,x}\).</p>
+      <p class="eq">\(\Sigma\, F_y = 0 = F_6 \sin\theta_2 - F_{\mathrm{E},\,y}\),</p>
+      <p class="eq">\(\Sigma\, F_x = 0 = -F_5 + F_6 \cos\theta_2 + F_{\mathrm{E},\,x}\).</p>
       <p>Joint F:</p>
-      <p>\(\theta_3 = \tan^{-1}(h_1 / w_1)\),</p>
-      <p>\(\Sigma\, F_y = 0 = -F_{14} \sin\theta_3 + F_{15} \sin\theta_3\),</p>
-      <p>\(\Sigma\, F_x = 0 = -F_4 + F_5 - F_{14} \cos\theta_3 - F_{15} \cos\theta_3\).</p>
+      <p class="eq">\(\theta_3 = \tan^{-1}(h_1 / w_1)\),</p>
+      <p class="eq">\(\Sigma\, F_y = 0 = -F_{14} \sin\theta_3 + F_{15} \sin\theta_3\),</p>
+      <p class="eq">\(\Sigma\, F_x = 0 = -F_4 + F_5 - F_{14} \cos\theta_3 - F_{15} \cos\theta_3\).</p>
       <p>Joint H:</p>
-      <p>\(\Sigma\, F_x = 0 = F_3 \cos\theta_2 - F_{13} + F_{14} \cos\theta_3\),</p>
-      <p>\(\Sigma\, F_y = 0 = F_2 - F_3 \sin\theta_2 + F_{14} \sin\theta_3\).</p>
+      <p class="eq">\(\Sigma\, F_x = 0 = F_3 \cos\theta_2 - F_{13} + F_{14} \cos\theta_3\),</p>
+      <p class="eq">\(\Sigma\, F_y = 0 = F_2 - F_3 \sin\theta_2 + F_{14} \sin\theta_3\).</p>
       <p>Joint D:</p>
-      <p>\(\Sigma\, F_x = 0 = -F_6 \cos\theta_2 + F_{15} \cos\theta_3 + F_{16}\),</p>
-      <p>\(\Sigma\, F_y = 0 = -F_6 \sin\theta_2 + F_7 - F_{15} \sin\theta_3\).</p>
+      <p class="eq">\(\Sigma\, F_x = 0 = -F_6 \cos\theta_2 + F_{15} \cos\theta_3 + F_{16}\),</p>
+      <p class="eq">\(\Sigma\, F_y = 0 = -F_6 \sin\theta_2 + F_7 - F_{15} \sin\theta_3\).</p>
       <p>Joint J:</p>
-      <p>\(\Sigma\, F_x = 0 = -F_{12} \cos\theta_3 + F_{13} - F_{16} - F_{17} \cos\theta_3\),</p>
-      <p>\(\Sigma\, F_y = 0 = -F_{12} \sin\theta_3 + F_{17} \sin\theta_3\).</p>
+      <p class="eq">\(\Sigma\, F_x = 0 = -F_{12} \cos\theta_3 + F_{13} - F_{16} - F_{17} \cos\theta_3\),</p>
+      <p class="eq">\(\Sigma\, F_y = 0 = -F_{12} \sin\theta_3 + F_{17} \sin\theta_3\).</p>
+      <p>Joint K:</p>
+      <p class="eq">\(\theta_1 = \tan^{-1}(h_2 / w_1)\),</p>
+      <p class="eq">\(\Sigma\, F_y = 0 = F_9 \sin\theta_1 - F_{10} \sin\theta_1\),</p>
+      <p class="eq">\(\Sigma\, F_x = 0 = -F_9 \cos\theta_1 - F_{10} \cos\theta_1 + F_{11} + F_{18}\).</p>
       <p>Joint A:</p>
-      <p>\(\theta_1 = \tan^{-1}(h_2 / w_1)\),</p>
-      <p>\(\Sigma\, F_x = 0 = F_{10} \cos\theta_1 - R_{\mathrm{A},\,x}\),</p>
-      <p>\(\Sigma\, F_y = 0 = -F_1 + F_{10} \sin\theta_1 + R_{\mathrm{A},\,y}\).</p>
+      <p class="eq">\(\Sigma\, F_x = 0 = F_{10} \cos\theta_1 - R_{\mathrm{A},\,x}\),</p>
+      <p class="eq">\(\Sigma\, F_y = 0 = -F_1 + F_{10} \sin\theta_1 + R_{\mathrm{A},\,y}\).</p>
       <p>Joint B:</p>
-      <p>\(\Sigma\, F_x = 0 = F_9 \cos\theta_1 - R_{\mathrm{B},\,x}\),</p>
-      <p>\(\Sigma\, F_y = 0 = -F_8 + F_9 \sin\theta_1 + R_{\mathrm{B},\,y}\).</p>
+      <p class="eq">\(\Sigma\, F_x = 0 = F_9 \cos\theta_1 - R_{\mathrm{B},\,x}\),</p>
+      <p class="eq">\(\Sigma\, F_y = 0 = -F_8 - F_9 \sin\theta_1 + R_{\mathrm{B},\,y}\).</p>
       <p>Joint I:</p>
-      <p>\(\Sigma\, F_x = 0 = -F_{11} + F_{12} \cos\theta_3\).</p>
+      <p class="eq">\(\Sigma\, F_x = 0 = -F_{11} + F_{12} \cos\theta_3\).</p>
       <p>Joint C:</p>
-      <p>\(\Sigma\, F_x = 0 = F_{17} \cos\theta_3 - F_{18}\).</p>
+      <p class="eq">\(\Sigma\, F_x = 0 = F_{17} \cos\theta_3 - F_{18}\).</p>
       <canvas id="fig1Canvas" class="detailfig"></canvas>
-      <p class="fig-caption">Figure 1.</p>
-      <p>For some conditions, \(F_{14}\) is under compression and \(F_{15}\) is under
-      tension.</p>
+      <p class="fig-caption">Figure 1. Joint labels, member numbers and dimensions.</p>
       <canvas id="fig2Canvas" class="detailfig"></canvas>
-      <p class="fig-caption">Figure 2.</p>
+      <p class="fig-caption">Figure 2. Assumed member directions (outward arrowheads =
+      compression, inward = tension) and the angles used in the force balances.</p>
       <p><strong>Symbols</strong></p>
       <p>\(F_1, F_2, \ldots, F_{18}\) = forces in truss members 1&ndash;18 (kN)</p>
       <p>\(F_{\mathrm{E},\,x}\) = horizontal point load at joint E (kN)</p>
@@ -304,11 +325,12 @@ window.MathJax = {
       <p>\(F_{\mathrm{G}}\) = vertical point load at joint G (kN)</p>
       <p>\(R_{\mathrm{A},\,x}\), \(R_{\mathrm{A},\,y}\) = horizontal and vertical reaction forces at pinned support A (kN)</p>
       <p>\(R_{\mathrm{B},\,x}\), \(R_{\mathrm{B},\,y}\) = horizontal and vertical reaction forces at pinned support B (kN)</p>
-      <p>\(M_{\mathrm{A}}\) = moment about joint A (kN&middot;length)</p>
-      <p>\(w_1\) = shorter width of the truss (length)</p>
-      <p>\(w_2\) = longer width of the truss (length)</p>
-      <p>\(h_1\) = shorter height of the truss (length)</p>
-      <p>\(h_2\) = longer height of the truss (length)</p>
+      <p>\(M_{\mathrm{A}}\) = moment about joint A (kN&middot;m)</p>
+      <p>\(w_1\) = shorter width of the truss, 7&nbsp;m</p>
+      <p>\(w_2\) = longer width of the truss, 11&nbsp;m</p>
+      <p>\(h_1\) = shorter height of the truss, 7&nbsp;m</p>
+      <p>\(h_2\) = longer height of the truss, 12&nbsp;m</p>
+      <p>\(m\), \(r\), \(j\) = numbers of members, reaction components and joints</p>
       <p>\(\theta_1\) = angle of members 9 and 10 from the horizontal, \(\tan^{-1}(h_2/w_1)\)</p>
       <p>\(\theta_2\) = angle of members 3 and 6 from the horizontal, \(\tan^{-1}(h_1/w_2)\)</p>
       <p>\(\theta_3\) = angle of the diagonal members 12, 14, 15 and 17 from the horizontal, \(\tan^{-1}(h_1/w_1)\)</p>
@@ -331,6 +353,7 @@ window.MathJax = {
     </div>
   </div>
 </div>
+</div>
 
 <script>
 "use strict";
@@ -339,7 +362,7 @@ window.MathJax = {
 const w1 = 7, w2 = 11, h1 = 7, h2 = 12;
 const th1 = Math.atan(h2 / w1);   // angle of members AK, BK
 const th2 = Math.atan(h1 / w2);   // angle of members GH, DE
-const th3 = Math.PI / 4;          // angle of 45-degree diagonals
+const th3 = Math.atan(h1 / w1);   // angle of the diagonals 12, 14, 15, 17
 
 const colC = "rgb(0,153,0)";      // compression (green)
 const colT = "rgb(255,0,64)";     // tension (red)
@@ -367,7 +390,7 @@ const members = [
   { k: "F7",  p: [[w1, h2], [w1, h1 + h2]],                   lp: [w1, 0.5 * h1 + h2],      rot: Math.PI / 2 },
   { k: "F8",  p: [[w1, 0], [w1, h2]],                         lp: [w1, 0.5 * h2],           rot: Math.PI / 2 },
   { k: "F9",  p: [[w1, 0], [0, h2]],                          lp: [0.5 * w1, h2 / 2],       rot: -th1 },
-  { k: "F10", p: [[-w1, 0], [0, h2]],                         lp: [-0.5 * w1, 0.5 * w2],    rot: th1 },
+  { k: "F10", p: [[-w1, 0], [0, h2]],                         lp: [-0.5 * w1, 0.5 * h2],    rot: th1 },
   { k: "F11", p: [[-w1, h2], [0, h2]],                        lp: [-0.5 * w1, h2],          rot: 0 },
   { k: "F12", p: [[-w1, h2], [0, h1 + h2]],                   lp: [-0.5 * w1, 0.5 * h1 + h2], rot: th3 },
   { k: "F13", p: [[-w1, h1 + h2], [0, h1 + h2]],              lp: [-0.5 * w1, h1 + h2],     rot: 0 },
@@ -395,8 +418,8 @@ const jointLabels = [
 
 /* joint dots in main figure */
 const jointDots = [
-  [-w1, -0.75], [-w1, h2], [-w1, h1 + h2], [-w1 - w2, 2 * h1 + h2],
-  [w1, -0.75], [w1, h2], [w1, h1 + h2], [w1 + w2, 2 * h1 + h2],
+  [-w1, 0], [-w1, h2], [-w1, h1 + h2], [-w1 - w2, 2 * h1 + h2],
+  [w1, 0], [w1, h2], [w1, h1 + h2], [w1 + w2, 2 * h1 + h2],
   [0, h2], [0, h1 + h2], [0, 2 * h1 + h2]
 ];
 
@@ -441,7 +464,7 @@ function fmtMember(F) {
   F = chop(F);
   if (F === 0) return "0";
   const a = Math.abs(F);
-  return a < 10 ? a.toFixed(2) : a.toFixed(1);
+  return (a < 10 ? a.toFixed(2) : a.toFixed(1));
 }
 /* NumberForm[Abs[F], {5, 2}] */
 function fmtExt(F) { return Math.abs(F).toFixed(2); }
@@ -518,20 +541,13 @@ function rotatedLabel(ctx, text, x, y, rotWorld, fontPx, color) {
   ctx.restore();
 }
 
-/* Mathematica-style Text offset placement: offset in units of half box size */
-function offsetText(ctx, drawFn, boxW, boxH, ax, ay, off) {
-  const cx = ax - off[0] * boxW / 2;
-  const cy = ay + off[1] * boxH / 2;   // screen y down; +oy moves box below anchor... see note
-  drawFn(cx, cy);
-}
-
 /* pinned support drawing (world coords via mapper) */
 function drawPin(ctx, M, cx, r, groundY) {
-  const px = M.x(cx), py = M.y(-r), rr = r * M.s;
+  const rr = r * M.s;
   // gray disk
   ctx.fillStyle = "rgb(179,179,179)";
   ctx.beginPath();
-  ctx.arc(px, M.y(-r), rr, 0, 2 * Math.PI);
+  ctx.arc(M.x(cx), M.y(-r), rr, 0, 2 * Math.PI);
   ctx.fill();
   // gray trapezoid
   ctx.beginPath();
@@ -678,11 +694,15 @@ function draw() {
     if (r.RAy >= 0) drawArrow(ctx, M.x(-w1), M.y(yb), M.x(-w1), M.y(-0.75), colB, lwB, hlB, hwB);
     else drawArrow(ctx, M.x(-w1), M.y(-0.75), M.x(-w1), M.y(yb), colB, lwB, hlB, hwB);
   }
-  /* RBy: upward to the pin */
-  drawArrow(ctx, M.x(w1), M.y(-0.75 - scaleF(r.RBy)), M.x(w1), M.y(-0.1 * h1), colB, lwB, hlB, hwB);
-  /* RAx, RBx: to the left */
-  if (r.RAx !== 0) drawArrow(ctx, M.x(-w1), M.y(-0.1 * h1), M.x(-w1 - scaleF(r.RAx)), M.y(-0.1 * h1), colB, lwB, hlB, hwB);
-  if (r.RBx !== 0) drawArrow(ctx, M.x(w1), M.y(-0.1 * h1), M.x(w1 - scaleF(r.RBx)), M.y(-0.1 * h1), colB, lwB, hlB, hwB);
+  /* RBy: from below up to the pin (reversed if negative) */
+  {
+    const yb = -0.75 - scaleF(r.RBy);
+    if (r.RBy >= 0) drawArrow(ctx, M.x(w1), M.y(yb), M.x(w1), M.y(-0.75), colB, lwB, hlB, hwB);
+    else drawArrow(ctx, M.x(w1), M.y(-0.75), M.x(w1), M.y(yb), colB, lwB, hlB, hwB);
+  }
+  /* RAx, RBx: to the left, from the pin centres */
+  if (r.RAx !== 0) drawArrow(ctx, M.x(-w1), M.y(-0.75), M.x(-w1 - scaleF(r.RAx)), M.y(-0.75), colB, lwB, hlB, hwB);
+  if (r.RBx !== 0) drawArrow(ctx, M.x(w1), M.y(-0.75), M.x(w1 - scaleF(r.RBx)), M.y(-0.75), colB, lwB, hlB, hwB);
 
   /* external force labels (18 px): values, or symbols when labels shown */
   const fpx = 18;
@@ -708,33 +728,33 @@ function draw() {
     M.x(G[0]), M.y(G[1] - scaleF(FG)), [0, 1.5]);
   /* FEy label */
   extLabel(fmtExt(FEy) + " kN",
-    (ax, ay) => drawSymbolLabel(ctx, ax, ay + 14, "F", "E, ", "y", fpx, "#000", "center"),
+    (ax, ay) => drawSymbolLabel(ctx, ax, ay + 14, "F", "E,\u2009", "y", fpx, "#000", "center"),
     M.x(E[0]), M.y(E[1] - scaleF(FEy)), [0, 1.5]);
   /* FEx label */
   if (FEx !== 0) {
     extLabel(fmtExt(FEx) + " kN",
-      (ax, ay) => drawSymbolLabel(ctx, ax + 8, ay, "F", "E,", "x", fpx, "#000", "left"),
+      (ax, ay) => drawSymbolLabel(ctx, ax + 8, ay, "F", "E,\u2009", "x", fpx, "#000", "left"),
       M.x(E[0] + scaleF(FEx)), M.y(E[1]), [-1.2, 0]);
   }
   /* RAy label */
   extLabel(fmtExt(r.RAy) + " kN",
-    (ax, ay) => drawSymbolLabel(ctx, ax, ay + 14, "R", "A, ", "y", fpx, "#000", "center"),
+    (ax, ay) => drawSymbolLabel(ctx, ax, ay + 14, "R", "A,\u2009", "y", fpx, "#000", "center"),
     M.x(-w1), M.y(-0.75 - scaleF(r.RAy)), [0, 1.5]);
   /* RAx label */
   if (r.RAx !== 0) {
     extLabel(fmtExt(r.RAx) + " kN",
-      (ax, ay) => drawSymbolLabel(ctx, ax - 8, ay, "R", "A, ", "x", fpx, "#000", "right"),
+      (ax, ay) => drawSymbolLabel(ctx, ax - 8, ay, "R", "A,\u2009", "x", fpx, "#000", "right"),
       M.x(-w1 - scaleF(r.RAx)), M.y(-0.75), [1.2, 0]);
   }
   /* RBx label */
   if (r.RBx !== 0) {
     extLabel(fmtExt(r.RBx) + " kN",
-      (ax, ay) => drawSymbolLabel(ctx, ax - 8, ay, "R", "B, ", "x", fpx, "#000", "right"),
-      M.x(w1 - scaleF(r.RBx)), M.y(-0.1 * h1), [1.2, 0]);
+      (ax, ay) => drawSymbolLabel(ctx, ax - 8, ay, "R", "B,\u2009", "x", fpx, "#000", "right"),
+      M.x(w1 - scaleF(r.RBx)), M.y(-0.75), [1.2, 0]);
   }
   /* RBy label */
   extLabel(fmtExt(r.RBy) + " kN",
-    (ax, ay) => drawSymbolLabel(ctx, ax, ay + 14, "R", "B, ", "y", fpx, "#000", "center"),
+    (ax, ay) => drawSymbolLabel(ctx, ax, ay + 14, "R", "B,\u2009", "y", fpx, "#000", "center"),
     M.x(w1), M.y(-0.75 - scaleF(r.RBy)), [0, 1.5]);
 
   /* member force value labels (17 px, rotated along member, white background) */
@@ -776,6 +796,8 @@ function draw() {
     }
   }
 
+  drawLegend();
+
   /* header text */
   ctx.textAlign = "center";
   ctx.textBaseline = "middle";
@@ -799,9 +821,37 @@ function draw() {
   }
 }
 
+/* legend in the empty lower-right corner of the main figure */
+function drawLegend() {
+  const x0 = M.x(15.2), x1 = x0 + 54, tx = x1 + 12;
+  const rows = [
+    ["compression", colC, "out"],
+    ["tension", colT, "in"],
+    ["zero-force member", "#000000", "line"],
+    ["load or reaction", colB, "arrow"]
+  ];
+  const y0 = M.y(-5.2), dy = 27;
+  ctx.font = "17px Helvetica, Arial, sans-serif";
+  ctx.textBaseline = "middle";
+  ctx.textAlign = "left";
+  rows.forEach(([txt, col, kind], i) => {
+    const y = y0 + i * dy;
+    ctx.strokeStyle = col; ctx.lineWidth = kind === "arrow" ? 6 : 4.5; ctx.lineCap = "butt";
+    if (kind === "arrow") {
+      drawArrow(ctx, x0, y, x1, y, col, 6, 15, 6);
+    } else {
+      ctx.beginPath(); ctx.moveTo(x0, y); ctx.lineTo(x1, y); ctx.stroke();
+      if (kind === "out") { arrowHead(ctx, x1, y, 0, 13, 5.5, col); arrowHead(ctx, x0, y, Math.PI, 13, 5.5, col); }
+      if (kind === "in") { arrowHead(ctx, x0 + 22, y, 0, 13, 5.5, col); arrowHead(ctx, x1 - 22, y, Math.PI, 13, 5.5, col); }
+    }
+    ctx.fillStyle = "#000000";
+    ctx.fillText(txt, tx, y + 1);
+  });
+}
+
 /* ================= Details figures ================= */
 function drawFig1() {
-  const W = 500, H = 420;
+  const W = 600, H = 500;
   const c = document.getElementById("fig1Canvas");
   const g = setupCanvas(c, W, H);
   const m = makeMapper(W, H, -24, 24, -6, 33);
@@ -821,28 +871,33 @@ function drawFig1() {
   g.stroke();
 
   /* joint dots */
-  for (const p of [[-7, -0.56], [7, -0.56], [-7, 12], [7, 12], [-7, 19], [7, 19], [-18, 26], [18, 26], [0, 12], [0, 19], [0, 26]]) {
+  for (const p of [[-7, 0], [7, 0], [-7, 12], [7, 12], [-7, 19], [7, 19], [-18, 26], [18, 26], [0, 12], [0, 19], [0, 26]]) {
     const x = m.x(p[0]), y = m.y(p[1]);
     g.fillStyle = "#000"; g.beginPath(); g.arc(x, y, 5.5, 0, 2 * Math.PI); g.fill();
     g.fillStyle = "#fff"; g.beginPath(); g.arc(x, y, 3, 0, 2 * Math.PI); g.fill();
   }
 
   /* dimension labels on the left with white background */
-  function dimLabel(txt, sub, x, y) {
+  /* e.g. "h" sub "2" + " = 12 m"; align "left" or "center" about x */
+  function dimLabel(txt, sub, val, x, y, align) {
     g.textBaseline = "middle";
-    g.font = "italic 16px Helvetica, Arial, sans-serif";
-    const wA = g.measureText(txt).width;
-    g.font = "12px Helvetica, Arial, sans-serif";
-    const wB = g.measureText(sub).width;
-    const X = m.x(x), Y = m.y(y);
+    const fI = "italic 16px Helvetica, Arial, sans-serif";
+    const fS = "12px Helvetica, Arial, sans-serif";
+    const fV = "16px Helvetica, Arial, sans-serif";
+    g.font = fI; const wA = g.measureText(txt).width;
+    g.font = fS; const wB = g.measureText(sub).width;
+    const vtxt = " = " + val + " m";
+    g.font = fV; const wC = g.measureText(vtxt).width;
+    const tot = wA + wB + wC;
+    let X = m.x(x); const Y = m.y(y);
+    if (align === "center") X -= tot / 2;
     g.fillStyle = "#fff";
-    g.fillRect(X - 2, Y - 10, wA + wB + 5, 20);
+    g.fillRect(X - 2, Y - 10, tot + 4, 20);
     g.fillStyle = "#000";
     g.textAlign = "left";
-    g.font = "italic 16px Helvetica, Arial, sans-serif";
-    g.fillText(txt, X, Y);
-    g.font = "12px Helvetica, Arial, sans-serif";
-    g.fillText(sub, X + wA, Y + 5);
+    g.font = fI; g.fillText(txt, X, Y);
+    g.font = fS; g.fillText(sub, X + wA, Y + 5);
+    g.font = fV; g.fillText(vtxt, X + wA + wB, Y);
   }
   /* height dimension lines and labels */
   g.strokeStyle = "#000"; g.lineWidth = 1;
@@ -862,13 +917,13 @@ function drawFig1() {
   g.moveTo(m.x(18), m.y(26.6)); g.lineTo(m.x(18), m.y(29.4));
   g.stroke();
   g.setLineDash([]);
-  dimLabel("h", "2", -23.4, 6);
-  dimLabel("h", "1", -23.4, 15.5);
-  dimLabel("h", "1", -23.4, 22.5);
-  dimLabel("w", "2", -13.2, 30.7);
-  dimLabel("w", "1", -4.2, 30.7);
-  dimLabel("w", "1", 2.8, 30.7);
-  dimLabel("w", "2", 11.8, 30.7);
+  dimLabel("h", "2", h2, -23.6, 6, "left");
+  dimLabel("h", "1", h1, -23.6, 15.5, "left");
+  dimLabel("h", "1", h1, -23.6, 22.5, "left");
+  dimLabel("w", "2", w2, -12.5, 30.7, "center");
+  dimLabel("w", "1", w1, -3.5, 30.7, "center");
+  dimLabel("w", "1", w1, 3.5, 30.7, "center");
+  dimLabel("w", "2", w2, 12.5, 30.7, "center");
 
   /* member numbers at member midpoints, white background */
   g.font = "14px Helvetica, Arial, sans-serif";
@@ -969,13 +1024,11 @@ function drawFig2() {
   memArrow([-7, 19], [0, 19], "out"); memArrow([0, 19], [7, 19], "out");
   memArrow([0, 19], [7, 12], "out"); memArrow([7, 12], [7, 19], "out");
   memArrow([7, 19], [18, 26], "out"); memArrow([7, 19], [0, 26], "out");
-  memArrow([7, 0], [7, 12], "out");
+  memArrow([7, 0], [7, 12], "out"); memArrow([7, 0], [0, 12], "out");
   /* inward-arrowhead members */
   memArrow([-7, 0], [0, 12], "in"); memArrow([0, 12], [7, 12], "in");
   memArrow([-7, 12], [0, 19], "in"); memArrow([-7, 19], [0, 26], "in");
   memArrow([-18, 26], [0, 26], "in"); memArrow([0, 26], [18, 26], "in");
-  /* plain line */
-  memArrow([0, 12], [7, 0], "line");
 
   /* angle arcs (Mathematica angles: CCW from +x axis; canvas y is flipped) */
   function arc(cx, cy, rad, a1, a2) {
@@ -1008,19 +1061,20 @@ function drawFig2() {
   arc(7, 0, 2, Math.PI, Math.PI - th1);
   g.beginPath(); g.moveTo(m.x(7), m.y(0)); g.lineTo(m.x(4.5), m.y(0)); g.stroke();
   thetaLabel("1", 5, 0, [1, -1]);
-  /* theta3 arcs at K (0,12), J (0,19), F (0,26) */
-  arc(0, 12, 2, Math.PI, 4.123340357836604);  thetaLabel("3", -2, 12, [1, 1.5]);
-  arc(0, 12, 2, 0, -0.9817477042468103);      thetaLabel("3", 2, 12, [-1, 1.5]);
-  arc(0, 19, 2, Math.PI, 4.123340357836604);  thetaLabel("3", -2, 19, [1, 1.5]);
-  arc(0, 19, 2, 0, -Math.PI / 4);             thetaLabel("3", 2, 19, [-1, 1.5]);
-  arc(0, 26, 2, Math.PI, 4.123340357836604);  thetaLabel("3", -2, 26, [1, 1.5]);
-  arc(0, 26, 2, 0, -Math.PI / 4);             thetaLabel("3", 2, 26, [-1, 1.5]);
+  /* theta1 arcs at K (0,12): members 10 and 9 against the horizontal members 11 and 18 */
+  arc(0, 12, 2, Math.PI, Math.PI + th1);      thetaLabel("1", -2, 12, [1, 1.5]);
+  arc(0, 12, 2, 0, -th1);                     thetaLabel("1", 2, 12, [-1, 1.5]);
+  /* theta3 arcs at J (0,19) and F (0,26) */
+  arc(0, 19, 2, Math.PI, Math.PI + th3);      thetaLabel("3", -2, 19, [1, 1.5]);
+  arc(0, 19, 2, 0, -th3);                     thetaLabel("3", 2, 19, [-1, 1.5]);
+  arc(0, 26, 2, Math.PI, Math.PI + th3);      thetaLabel("3", -2, 26, [1, 1.5]);
+  arc(0, 26, 2, 0, -th3);                     thetaLabel("3", 2, 26, [-1, 1.5]);
   /* theta2 arcs at G and E */
   arc(-18, 26, 2, -th2, 0);                   thetaLabel("2", -16, 26, [-1.2, 1]);
   arc(18, 26, 2, Math.PI, Math.PI + th2);     thetaLabel("2", 16, 26, [1.2, 1]);
 
   /* joint dots */
-  for (const p of [[-7, -0.56], [7, -0.56], [-7, 12], [7, 12], [-7, 19], [7, 19], [-18, 26], [18, 26], [0, 12], [0, 19], [0, 26]]) {
+  for (const p of [[-7, 0], [7, 0], [-7, 12], [7, 12], [-7, 19], [7, 19], [-18, 26], [18, 26], [0, 12], [0, 19], [0, 26]]) {
     const x = m.x(p[0]), y = m.y(p[1]);
     g.fillStyle = "#000"; g.beginPath(); g.arc(x, y, 5, 0, 2 * Math.PI); g.fill();
     g.fillStyle = "#fff"; g.beginPath(); g.arc(x, y, 2.8, 0, 2 * Math.PI); g.fill();
@@ -1028,11 +1082,12 @@ function drawFig2() {
 }
 
 /* ================= panel logic ================= */
-const panels = ["panelDirections", "panelDetails", "panelAbout"];
+const panels = { panelDirections: "btnDirections", panelDetails: "btnDetails", panelAbout: "btnAbout" };
 let detailsDrawn = false;
 function openPanel(id) {
-  for (const p of panels) {
+  for (const p in panels) {
     document.getElementById(p).classList.toggle("open", p === id);
+    document.getElementById(panels[p]).classList.toggle("active", p === id);
   }
   if (id === "panelDetails") {
     if (!detailsDrawn) {
@@ -1045,23 +1100,36 @@ function openPanel(id) {
     }
   }
 }
-function closePanel(id) { document.getElementById(id).classList.remove("open"); }
-
-document.getElementById("btnDirections").addEventListener("click", () => {
-  const p = document.getElementById("panelDirections");
-  p.classList.contains("open") ? closePanel("panelDirections") : openPanel("panelDirections");
-});
-document.getElementById("btnDetails").addEventListener("click", () => {
-  const p = document.getElementById("panelDetails");
-  p.classList.contains("open") ? closePanel("panelDetails") : openPanel("panelDetails");
-});
-document.getElementById("btnAbout").addEventListener("click", () => {
-  const p = document.getElementById("panelAbout");
-  p.classList.contains("open") ? closePanel("panelAbout") : openPanel("panelAbout");
-});
+function closePanel(id) {
+  document.getElementById(id).classList.remove("open");
+  document.getElementById(panels[id]).classList.remove("active");
+}
+function closeAll() { for (const p in panels) closePanel(p); }
+for (const p in panels) {
+  document.getElementById(panels[p]).addEventListener("click", () => {
+    document.getElementById(p).classList.contains("open") ? closePanel(p) : openPanel(p);
+  });
+}
 document.querySelectorAll(".close-x").forEach(b => {
   b.addEventListener("click", () => closePanel(b.dataset.close));
 });
+document.addEventListener("keydown", (e) => { if (e.key === "Escape") closeAll(); });
+document.addEventListener("pointerdown", (e) => {
+  if (!e.target.closest(".flyout") && !e.target.closest(".panel-btn")) closeAll();
+});
+
+/* ================= fit the app to the window ================= */
+const appEl = document.getElementById("app"), scaleBox = document.getElementById("scaleBox");
+let appScale = 1;
+function fitApp() {
+  appEl.style.transform = "none";
+  const W = appEl.offsetWidth, H = appEl.offsetHeight;
+  appScale = Math.max(0.45, Math.min(1, (window.innerWidth - 20) / W, (window.innerHeight - 58) / H));
+  appEl.style.transform = "scale(" + appScale + ")";
+  scaleBox.style.width = (W * appScale) + "px";
+  scaleBox.style.height = (H * appScale) + "px";
+}
+window.addEventListener("resize", fitApp);
 
 /* ================= hover: show member number ================= */
 const tip = document.getElementById("memberTip");
@@ -1073,7 +1141,7 @@ function distToSeg(px, py, x1, y1, x2, y2) {
 }
 canvas.addEventListener("mousemove", (e) => {
   const rect = canvas.getBoundingClientRect();
-  const px = e.clientX - rect.left, py = e.clientY - rect.top;
+  const px = (e.clientX - rect.left) / appScale, py = (e.clientY - rect.top) / appScale;
   let best = null, bestD = 8;   /* pick tolerance in px */
   for (const mb of members) {
     const d = distToSeg(px, py, M.x(mb.p[0][0]), M.y(mb.p[0][1]), M.x(mb.p[1][0]), M.y(mb.p[1][1]));
@@ -1099,6 +1167,7 @@ for (const id of ["FExSlider", "FEySlider", "FGSlider"]) {
 document.getElementById("labelCheck").addEventListener("change", draw);
 
 draw();
+fitApp();
 </script>
 
 <!-- BEGIN: Under Review Warning Component (Delete this entire block to remove) -->

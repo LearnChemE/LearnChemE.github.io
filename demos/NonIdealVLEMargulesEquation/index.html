@@ -6,11 +6,13 @@
 <title>Non-Ideal Vapor-Liquid Equilibrium (VLE) Modeled by the Margules Equation</title>
 <style>
   html,body{margin:0;padding:0;background:#fff;}
+  html{overflow-x:hidden;}
+  #scaler{width:900px;transform-origin:top left;}
   #app{
     font-family:Helvetica, Arial, sans-serif;
     color:#000;
     width:900px;
-    margin:8px auto;
+    margin:8px 0;
     -webkit-font-smoothing:antialiased;
   }
   .title{
@@ -43,30 +45,29 @@
     line-height:1.1;
   }
   .setter button:first-child{border-left:none;}
-  .setter button.active{
-    background:#8b1a1a;
-    color:#fff;
-  }
+  .setter button.active{background:#8b1a1a;color:#fff;}
   .setter button i{font-style:italic;}
   .spacer{width:26px;}
+  .chk{font-size:15px;display:inline-flex;align-items:center;gap:5px;cursor:pointer;}
+  .chk input{accent-color:#8b1a1a;width:15px;height:15px;margin:0;}
   .slider-row{display:flex;align-items:center;margin:5px 0 2px 0;}
   .slider-row .sym{font-style:italic;font-size:16px;width:38px;text-align:right;margin-right:8px;}
   .slider-row .sym sub{font-style:normal;font-size:12px;}
   .slider-gap{display:inline-block;width:40px;}
-  input[type=range]{
-    -webkit-appearance:none;appearance:none;
-    width:180px;background:#b9b9b9;border-radius:2px;outline:none;margin:0 10px 0 0;
-  }
   input[type="range"]{
-  --accent:#98000D;--grey:#999;--fill:50%;-webkit-appearance:none;appearance:none;height:5px;border-radius:3px;outline:none;opacity:.95;margin-bottom:.5rem;-webkit-transition:.2s;transition:opacity .2s;background:var(--grey)}
-input[type="range"]::-webkit-slider-thumb{
-  -webkit-appearance:none;appearance:none;width:15px;height:15px;border:2px solid #fff;border-radius:50%;background:var(--accent);cursor:pointer;box-shadow:0 1px 2px rgba(0,0,0,.35)}
-input[type="range"]::-moz-range-thumb{
-  width:15px;height:15px;border:2px solid #fff;border-radius:50%;background:var(--accent);cursor:pointer;box-shadow:0 1px 2px rgba(0,0,0,.35)}
-
+    --accent:#98000D;--grey:#b9b9b9;
+    -webkit-appearance:none;appearance:none;
+    width:180px;height:5px;border-radius:3px;outline:none;opacity:.95;
+    margin:0 10px .5rem 0;background:var(--grey);
+  }
+  input[type="range"]::-webkit-slider-thumb{
+    -webkit-appearance:none;appearance:none;width:15px;height:15px;border:2px solid #fff;border-radius:50%;background:var(--accent);cursor:pointer;box-shadow:0 1px 2px rgba(0,0,0,.35)}
+  input[type="range"]::-moz-range-thumb{
+    width:15px;height:15px;border:2px solid #fff;border-radius:50%;background:var(--accent);cursor:pointer;box-shadow:0 1px 2px rgba(0,0,0,.35)}
   .slider-val{font-size:15px;width:38px;display:inline-block;}
   .graphrow{position:relative;display:flex;align-items:flex-start;}
-  #plotCanvas{cursor:pointer;touch-action:none;}
+  #plotCanvas{cursor:pointer;touch-action:none;outline:none;}
+  #plotCanvas:focus-visible{box-shadow:0 0 0 2px #8b1a1a55;}
   .btncol{
     display:flex;flex-direction:column;gap:12px;
     width:140px;margin-right:14px;padding-top:40px;
@@ -83,17 +84,30 @@ input[type="range"]::-moz-range-thumb{
     border-radius:2px;
   }
   .btncol button:hover{background:#751515;}
+  .readout{
+    margin-top:10px;
+    border:1px solid #cfcfcf;
+    background:#fbfbfb;
+    padding:7px 8px;
+    font-size:13.5px;
+    line-height:1.45;
+  }
+  .readout .hd{font-weight:bold;font-size:13px;margin:4px 0 1px 0;}
+  .readout .hd:first-child{margin-top:0;}
+  .readout i sub{font-style:normal;}
+  .readout .warn{color:#b00000;}
+  .readout .dim{color:#666;}
   .panel{
     display:none;
     position:absolute;
-    left:154px;            /* just right of the button column */
+    left:154px;
     width:725px;
     box-sizing:border-box;
     border:1px solid #bdbdbd;
     background:#ffffff;
     box-shadow:0 2px 9px rgba(0,0,0,0.18);
-    padding:30px 15px 12px 15px;
-    font-size:13.5px;
+    padding:10px 15px 12px 15px;
+    font-size:14.85px;
     line-height:1.5;
     color:#1a1a1a;
     max-height:500px;
@@ -101,29 +115,27 @@ input[type="range"]::-moz-range-thumb{
     z-index:20;
   }
   .panel-close{
-    position:absolute;
-    top:5px;
-    right:8px;
-    width:24px;height:24px;
-    border:none;
-    background:transparent;
-    color:#8b1a1a;
-    font-family:Helvetica, Arial, sans-serif;
-    font-size:22px;
-    line-height:1;
-    cursor:pointer;
-    padding:0;
+    position:absolute;top:5px;right:8px;width:24px;height:24px;
+    border:none;background:transparent;color:#8b1a1a;
+    font-family:Helvetica, Arial, sans-serif;font-size:22px;line-height:1;
+    cursor:pointer;padding:0;
   }
   .panel-close:hover{color:#751515;}
-  /* each panel aligns a few px below the top of its button */
   #directions{top:44px;}
   #details{top:89px;}
   #about{top:134px;}
   .panel.show{display:block;}
   .panel p{margin:0 0 9px 0;}
   .panel p:last-child{margin-bottom:0;}
-  #directions p{margin-bottom:0;}
-  .panel .eq{font-style:italic;text-align:left;margin:7px 0 7px 12px;font-size:14px;}
+  .panel .eq{font-style:italic;text-align:left;margin:-5px 0 3px 12px;font-size:15.4px;}
+  .panel .eq + .eq{margin-top:0;}
+  .panel h3{font-size:inherit;font-weight:bold;margin:0 30px 6px 0;line-height:1.5;}
+  .panel table.symbols{margin-top:0;}
+  .panel table.symbols td{vertical-align:top;padding:1px 0;}
+  .panel table.symbols td:first-child{white-space:nowrap;padding-right:16px;}
+  .panel table{border-collapse:collapse;margin:4px 0 9px 12px;font-size:14.85px;}
+  .panel i{white-space:nowrap;}
+  .panel td,.panel th{padding:1px 12px 1px 0;text-align:left;}
   .gam{font-family:"Cambria Math","STIX Two Math","Times New Roman",Georgia,serif;font-style:normal;font-size:1.06em;}
   .panel a{color:#8b1a1a;text-decoration:none;}
   .panel a:hover{text-decoration:underline;}
@@ -132,8 +144,9 @@ input[type="range"]::-moz-range-thumb{
 </style>
 </head>
 <body>
+<div id="scaler">
 <div id="app">
-  
+
   <div class="controls">
     <div class="ctrl-row">
       <span class="ctrl-label">diagram:</span>
@@ -147,14 +160,16 @@ input[type="range"]::-moz-range-thumb{
         <button data-v="1" class="active">&nbsp;positive&nbsp;</button>
         <button data-v="2">&nbsp;negative&nbsp;</button>
       </span>
+      <span class="spacer"></span>
+      <label class="chk"><input type="checkbox" id="showIdeal"> Raoult's law (dashed)</label>
     </div>
     <div class="slider-row">
       <span class="sym">A<sub>12</sub></span>
-      <input type="range" id="A12" min="0" max="2" step="0.1" value="0">
+      <input type="range" id="A12" min="0" max="3" step="0.1" value="0" aria-label="Margules parameter A12">
       <span class="slider-val" id="A12v">0.0</span>
       <span class="slider-gap"></span>
       <span class="sym">A<sub>21</sub></span>
-      <input type="range" id="A21" min="0" max="2" step="0.1" value="0">
+      <input type="range" id="A21" min="0" max="3" step="0.1" value="0" aria-label="Margules parameter A21">
       <span class="slider-val" id="A21v">0.0</span>
     </div>
   </div>
@@ -164,131 +179,184 @@ input[type="range"]::-moz-range-thumb{
       <button data-p="directions">Directions</button>
       <button data-p="details">Details</button>
       <button data-p="about">About</button>
+      <div class="readout" id="readout"></div>
     </div>
-    <canvas id="plotCanvas"></canvas>
+    <canvas id="plotCanvas" tabindex="0" aria-label="Phase diagram. Drag the black dot, or use the arrow keys, to change composition and pressure or temperature."></canvas>
 
   <div class="panel" id="directions"><button class="panel-close" aria-label="Close">&times;</button>
-    <p><i>P-x-y</i> and <i>T-x-y</i> diagrams are generated for one mole of a binary mixture in vapor-liquid equilibrium (VLE). The <i>P-x-y</i> diagram is shown at a temperature of 110 &deg;C, and the <i>T-x-y</i> diagram is shown at a pressure of 1.6 bar. The solid blue curve represents the liquid-phase boundary (bubble point) and the solid green curve represents the vapor-phase boundary (dew point). The bar chart displays the moles of liquid (blue) and vapor (green) in equilibrium and the mole fraction of component 1 in each phase (<i>x</i><sub>1</sub> for liquid, <i>y</i><sub>1</sub> for vapor); the relative amounts are calculated using the lever rule. Click and drag the black dot on the diagrams to change the mole fraction of component 1 and the temperature (on <i>T-x-y</i> diagram) or pressure (on <i>P-x-y</i> diagram).</p>
-    <p>The non-ideal liquid mixture is modeled using the two-parameter Margules model. The interaction between the two components can be attractive (where attractive interactions between components 1 and 2 are stronger than the average of the pure-component interactions); this results in negative deviations from Raoult's law. The interaction can be repulsive (where attractive interactions between components 1 and 2 are weaker than the average of pure-component interactions); this results in positive deviations from Raoult's law. Use sliders to change the degree of interaction by changing the Margules parameters (<i>A</i><sub>12</sub> and <i>A</i><sub>21</sub>), which are used to calculate the activity coefficients. When the Margules parameters are zero, the liquid solution is ideal and the activity coefficients equal 1. When the activity coefficients deviate significantly from 1, the system has an azeotrope.</p>
+    <h3>Directions</h3>
+    <p>This simulation shows how non-ideal liquid behavior changes the phase diagrams of a binary mixture. Adjusting the Margules parameters shows how positive and negative deviations from Raoult's law shift the bubble-point and dew-point curves, how azeotropes form, and how the amounts and compositions of the liquid and vapor phases change.</p>
+    <p><i>P-x-y</i> and <i>T-x-y</i> diagrams are generated for one mole of a binary mixture in vapor-liquid equilibrium (VLE). The <i>P-x-y</i> diagram is shown at a temperature of 110 &deg;C, and the <i>T-x-y</i> diagram is shown at a pressure of 1.6 bar. The solid blue curve represents the liquid-phase boundary (bubble point) and the solid green curve represents the vapor-phase boundary (dew point). Check "Raoult's law" to overlay the ideal-solution curves (dashed) for comparison. The bar chart displays the moles of liquid (blue) and vapor (green) in equilibrium and the mole fraction of component 1 in each phase (<i>x</i><sub>1</sub> for liquid, <i>y</i><sub>1</sub> for vapor); the relative amounts are calculated using the lever rule. In the two-phase region, the dashed horizontal tie line is colored to show the lever rule: the length of the blue segment (from the black dot to the vapor composition) is proportional to the moles of liquid, and the length of the green segment (from the black dot to the liquid composition) is proportional to the moles of vapor. Click and drag the black dot on the diagrams (or click the diagram and use the arrow keys; hold Shift for larger steps) to change the mole fraction of component 1 and the temperature (on <i>T-x-y</i> diagram) or pressure (on <i>P-x-y</i> diagram). The panel at the left lists the activity coefficients, <i>K</i> factors, and relative volatility at the dot.</p>
+    <p>The non-ideal liquid mixture is modeled using the two-parameter Margules model. The interaction between the two components can be attractive (where attractive interactions between components 1 and 2 are stronger than the average of the pure-component interactions); this results in negative deviations from Raoult's law. The interaction can be repulsive (where attractive interactions between components 1 and 2 are weaker than the average of pure-component interactions); this results in positive deviations from Raoult's law. Use sliders to change the degree of interaction by changing the Margules parameters (<i>A</i><sub>12</sub> and <i>A</i><sub>21</sub>), which are used to calculate the activity coefficients. When the Margules parameters are zero, the liquid solution is ideal and the activity coefficients equal 1.</p>
+    <p>An azeotrope forms when the relative volatility <span class="gam">&alpha;</span><sub>12</sub> = <i>K</i><sub>1</sub>/<i>K</i><sub>2</sub> crosses 1 between <i>x</i><sub>1</sub> = 0 and <i>x</i><sub>1</sub> = 1. Because component 1 is the more volatile component, a maximum-pressure (minimum-boiling) azeotrope forms only when <span class="gam">&gamma;</span><sub>2</sub><sup>&infin;</sup> &gt; <i>P</i><sub>1</sub><sup>sat</sup>/<i>P</i><sub>2</sub><sup>sat</sup>, that is, when <i>A</i><sub>21</sub> &gt; ln(<i>P</i><sub>1</sub><sup>sat</sup>/<i>P</i><sub>2</sub><sup>sat</sup>) (= 0.76 at 110 &deg;C), regardless of the value of <i>A</i><sub>12</sub>. A minimum-pressure (maximum-boiling) azeotrope forms only when <i>A</i><sub>12</sub> &lt; &minus;ln(<i>P</i><sub>1</sub><sup>sat</sup>/<i>P</i><sub>2</sub><sup>sat</sup>). Large activity coefficients alone therefore do not guarantee an azeotrope. When an azeotrope exists, it is marked with an open circle.</p>
+    <p>For positive deviations, the Margules parameters can be increased to 3. For values above about 2, the liquid splits into two liquid phases over a range of compositions (shaded region). The single-liquid VLE curves are not physically valid there; a vapor-liquid-liquid equilibrium calculation would be needed.</p>
   </div>
 
   <div class="panel" id="details"><button class="panel-close" aria-label="Close">&times;</button>
+    <h3>Details</h3>
     <p>The saturation pressure of component <i>i</i> is calculated using the Antoine equation:</p>
     <p class="eq"><i>P</i><sub><i>i</i></sub><sup>sat</sup> = 10<sup>(<i>A</i><sub><i>i</i></sub> &minus; <i>B</i><sub><i>i</i></sub>/(<i>T</i> + <i>C</i><sub><i>i</i></sub>))</sup>,</p>
-    <p>where <i>P</i><sub><i>i</i></sub><sup>sat</sup> is saturation pressure (bar) of component <i>i</i> (= 1, 2), <i>A</i><sub><i>i</i></sub>, <i>B</i><sub><i>i</i></sub>, and <i>C</i><sub><i>i</i></sub> are Antoine constants, and <i>T</i> is temperature (&deg;C).</p>
+    <p>where <i>P</i><sub><i>i</i></sub><sup>sat</sup> is saturation pressure (mmHg) of component <i>i</i> (= 1, 2), <i>A</i><sub><i>i</i></sub>, <i>B</i><sub><i>i</i></sub>, and <i>C</i><sub><i>i</i></sub> are Antoine constants, and <i>T</i> is temperature (&deg;C). Pressures are converted to bar by dividing by 750. The Antoine constants are:</p>
+    <table>
+      <tr><th></th><th><i>A</i></th><th><i>B</i></th><th><i>C</i></th></tr>
+      <tr><td>component 1</td><td>6.84</td><td>1196.76</td><td>219.161</td></tr>
+      <tr><td>component 2</td><td>6.95087</td><td>1342.31</td><td>219.187</td></tr>
+    </table>
     <p>The two-parameter Margules model is used to calculate the activity coefficients for a non-ideal liquid mixture of components 1 and 2. This model fits the excess Gibbs free energy:</p>
     <p class="eq"><i>G</i><sup>E</sup>/(<i>R T</i>) = <i>x</i><sub>1</sub> <i>x</i><sub>2</sub> (<i>A</i><sub>21</sub> <i>x</i><sub>1</sub> + <i>A</i><sub>12</sub> <i>x</i><sub>2</sub>),</p>
-    <p>where <i>G</i><sup>E</sup> is excess Gibbs energy, and <i>R</i> is the ideal gas constant.</p>
+    <p>where <i>G</i><sup>E</sup> is excess Gibbs energy, and <i>R</i> is the ideal gas constant. The Margules parameters are assumed to be independent of temperature, so the same values are used at every temperature on the <i>T-x-y</i> diagram.</p>
     <p>The activity coefficients <span class="gam">&gamma;</span><sub>1</sub>, <span class="gam">&gamma;</span><sub>2</sub> are given by:</p>
     <p class="eq">ln <span class="gam">&gamma;</span><sub>1</sub> = <i>x</i><sub>2</sub><sup>2</sup> (<i>A</i><sub>12</sub> + 2 (<i>A</i><sub>21</sub> &minus; <i>A</i><sub>12</sub>) <i>x</i><sub>1</sub>),</p>
     <p class="eq">ln <span class="gam">&gamma;</span><sub>2</sub> = <i>x</i><sub>1</sub><sup>2</sup> (<i>A</i><sub>21</sub> + 2 (<i>A</i><sub>12</sub> &minus; <i>A</i><sub>21</sub>) <i>x</i><sub>2</sub>),</p>
-    <p>where <i>x</i><sub>1</sub> and <i>x</i><sub>2</sub> are the liquid mole fractions of components 1 and 2 and <i>x</i><sub>1</sub> + <i>x</i><sub>2</sub> = 1, and <i>A</i><sub>21</sub> and <i>A</i><sub>12</sub> are the Margules parameters.</p>
-    <p>The modified Raoult's law is used to calculate the bubble-point and dew-point pressures using the <i>K</i> factors:</p>
+    <p>where <i>x</i><sub>1</sub> and <i>x</i><sub>2</sub> are the liquid mole fractions of components 1 and 2 and <i>x</i><sub>1</sub> + <i>x</i><sub>2</sub> = 1, and <i>A</i><sub>21</sub> and <i>A</i><sub>12</sub> are the Margules parameters. At infinite dilution, ln <span class="gam">&gamma;</span><sub>1</sub><sup>&infin;</sup> = <i>A</i><sub>12</sub> and ln <span class="gam">&gamma;</span><sub>2</sub><sup>&infin;</sup> = <i>A</i><sub>21</sub>.</p>
+    <p>The modified Raoult's law relates the phase compositions through the <i>K</i> factors:</p>
     <p class="eq"><i>K</i><sub><i>i</i></sub> = <i>y</i><sub><i>i</i></sub>/<i>x</i><sub><i>i</i></sub> = <span class="gam">&gamma;</span><sub><i>i</i></sub> <i>P</i><sub><i>i</i></sub><sup>sat</sup>/<i>P</i>,</p>
-    <p>where <i>y</i><sub><i>i</i></sub> is the vapor mole fraction and <i>y</i><sub>1</sub> + <i>y</i><sub>2</sub> = 1, and <i>P</i> is the total pressure (bar).</p>
-    <p>Bubble-point pressure calculation:</p>
-    <p class="eq"><i>P</i> = <i>x</i><sub>1</sub> <span class="gam">&gamma;</span><sub>1</sub> <i>P</i><sub>1</sub><sup>sat</sup> + <i>x</i><sub>2</sub> <span class="gam">&gamma;</span><sub>2</sub> <i>P</i><sub>2</sub><sup>sat</sup>.</p>
-    <p>Dew-point pressure calculation:</p>
+    <p>where <i>y</i><sub><i>i</i></sub> is the vapor mole fraction and <i>y</i><sub>1</sub> + <i>y</i><sub>2</sub> = 1, and <i>P</i> is the total pressure (bar). The activity coefficients are always evaluated at the liquid composition <i>x</i><sub>1</sub>. The relative volatility is <span class="gam">&alpha;</span><sub>12</sub> = <i>K</i><sub>1</sub>/<i>K</i><sub>2</sub>.</p>
+    <p>Bubble-point pressure (liquid composition known):</p>
+    <p class="eq"><i>P</i> = <i>x</i><sub>1</sub> <span class="gam">&gamma;</span><sub>1</sub> <i>P</i><sub>1</sub><sup>sat</sup> + <i>x</i><sub>2</sub> <span class="gam">&gamma;</span><sub>2</sub> <i>P</i><sub>2</sub><sup>sat</sup>,&nbsp;&nbsp; <i>y</i><sub>1</sub> = <i>x</i><sub>1</sub> <span class="gam">&gamma;</span><sub>1</sub> <i>P</i><sub>1</sub><sup>sat</sup>/<i>P</i>.</p>
+    <p>Dew-point pressure (vapor composition known):</p>
     <p class="eq"><i>P</i> = (<i>y</i><sub>1</sub>/(<span class="gam">&gamma;</span><sub>1</sub> <i>P</i><sub>1</sub><sup>sat</sup>) + <i>y</i><sub>2</sub>/(<span class="gam">&gamma;</span><sub>2</sub> <i>P</i><sub>2</sub><sup>sat</sup>))<sup>&minus;1</sup>.</p>
+    <p>Because the activity coefficients in the dew-point equation depend on the unknown liquid composition, a dew-point calculation requires iteration. In this simulation, both curves are generated together: for each liquid composition <i>x</i><sub>1</sub>, the bubble-point pressure (or temperature) and the equilibrium vapor composition <i>y</i><sub>1</sub> are calculated. The points (<i>x</i><sub>1</sub>, <i>P</i>) form the bubble-point curve and the points (<i>y</i><sub>1</sub>, <i>P</i>) form the dew-point curve. For the <i>T-x-y</i> diagram, the bubble-point temperature is found numerically at 1.6 bar.</p>
+    <p>A single liquid phase is stable only if the Gibbs energy of mixing, &Delta;<i>G</i><sub>mix</sub>/(<i>RT</i>) = <i>x</i><sub>1</sub> ln <i>x</i><sub>1</sub> + <i>x</i><sub>2</sub> ln <i>x</i><sub>2</sub> + <i>G</i><sup>E</sup>/(<i>RT</i>), lies on its lower convex hull. Compositions where it does not (found by a common-tangent construction) separate into two liquid phases; these are shaded on the diagram.</p>
+    <h3 style="margin-top:12px">Symbols</h3>
+    <table class="symbols">
+      <tr><td><i>A</i><sub><i>i</i></sub>, <i>B</i><sub><i>i</i></sub>, <i>C</i><sub><i>i</i></sub></td><td>Antoine constants of component <i>i</i></td></tr>
+      <tr><td><i>A</i><sub>12</sub>, <i>A</i><sub>21</sub></td><td>Margules parameters (dimensionless)</td></tr>
+      <tr><td><i>G</i><sup>E</sup></td><td>excess Gibbs energy (J/mol)</td></tr>
+      <tr><td>&Delta;<i>G</i><sub>mix</sub></td><td>Gibbs energy of mixing (J/mol)</td></tr>
+      <tr><td><i>K</i><sub><i>i</i></sub></td><td><i>K</i> factor (vapor-liquid distribution ratio) of component <i>i</i></td></tr>
+      <tr><td><i>P</i></td><td>total pressure (bar)</td></tr>
+      <tr><td><i>P</i><sub><i>i</i></sub><sup>sat</sup></td><td>saturation pressure of component <i>i</i> (mmHg in the Antoine equation, bar elsewhere)</td></tr>
+      <tr><td><i>R</i></td><td>ideal gas constant (8.314 J/(mol K))</td></tr>
+      <tr><td><i>T</i></td><td>temperature (&deg;C; absolute temperature in K in <i>G</i><sup>E</sup>/(<i>RT</i>) and &Delta;<i>G</i><sub>mix</sub>/(<i>RT</i>))</td></tr>
+      <tr><td><i>x</i><sub><i>i</i></sub></td><td>mole fraction of component <i>i</i> in the liquid</td></tr>
+      <tr><td><i>y</i><sub><i>i</i></sub></td><td>mole fraction of component <i>i</i> in the vapor</td></tr>
+      <tr><td><i>z</i><sub>1</sub></td><td>overall mole fraction of component 1 (black dot)</td></tr>
+      <tr><td><span class="gam">&alpha;</span><sub>12</sub></td><td>relative volatility of component 1 to component 2</td></tr>
+      <tr><td><span class="gam">&gamma;</span><sub><i>i</i></sub></td><td>activity coefficient of component <i>i</i></td></tr>
+      <tr><td><span class="gam">&gamma;</span><sub><i>i</i></sub><sup>&infin;</sup></td><td>activity coefficient of component <i>i</i> at infinite dilution</td></tr>
+    </table>
   </div>
 
   <div class="panel" id="about"><button class="panel-close" aria-label="Close">&times;</button>
+    <h3>About</h3>
     <p>This simulation was created in the <a href="https://www.colorado.edu/chbe" target="_blank">Department of Chemical and Biological Engineering</a> at University of Colorado Boulder for <a href="http://www.learncheme.com" target="_blank">LearnChemE.com</a> by John L. Falconer using Claude AI. It is a JavaScript/HTML5 implementation of a <a href="https://demonstrations.wolfram.com/NonIdealVaporLiquidEquilibriumVLEModeledByTheMargulesEquatio/" target="_blank">Mathematica simulation</a> by Rachael L. Baumann. It was prepared with financial support from the National Science Foundation (DUE 2336987 and 2336988). Address any questions or comments to LearnChemE@gmail.com.</p>
   </div>
   </div><!-- /graphrow -->
 </div>
+</div><!-- /scaler -->
 
 <script>
 "use strict";
 /* ===================== Physics ===================== */
 const T_FIX = 110;     // P-x-y diagram temperature (deg C)
 const P_FIX = 1.6;     // T-x-y diagram pressure (bar)
+const NTAB = 400;      // composition grid for curve tables
 
 function Psat1(T){ return (1/750)*Math.pow(10, 6.84    - 1196.76/(T+219.161)); }
 function Psat2(T){ return (1/750)*Math.pow(10, 6.95087 - 1342.31/(T+219.187)); }
 function g1(x,A12,A21){ const x2=1-x; return Math.exp(x2*x2*(A12 + 2*(A21-A12)*x)); }
 function g2(x,A12,A21){ return Math.exp(x*x*(A21 + 2*(A12-A21)*(1-x))); }
 function Pbub(x,T,A12,A21){ return g1(x,A12,A21)*x*Psat1(T) + g2(x,A12,A21)*(1-x)*Psat2(T); }
-function Pdew(x,T,A12,A21){ return 1/( x/(g1(x,A12,A21)*Psat1(T)) + (1-x)/(g2(x,A12,A21)*Psat2(T)) ); }
 
-// bubble temperature: solve Pbub(x,T)=P_FIX for T (Pbub increases monotonically with T)
+// bubble temperature at P_FIX (Pbub increases monotonically with T)
 function bubbleT(x,A12,A21){
-  let lo=40, hi=220;
-  let flo=Pbub(x,lo,A12,A21)-P_FIX, fhi=Pbub(x,hi,A12,A21)-P_FIX;
-  if(flo*fhi>0){ return flo<0 ? hi : lo; }
+  let lo=0, hi=300;
   for(let k=0;k<60;k++){
-    const mid=0.5*(lo+hi), fm=Pbub(x,mid,A12,A21)-P_FIX;
-    if(Math.abs(fm)<1e-9) return mid;
-    if(flo*fm<=0){ hi=mid; fhi=fm; } else { lo=mid; flo=fm; }
+    const mid=0.5*(lo+hi);
+    if(Pbub(x,mid,A12,A21)>P_FIX) hi=mid; else lo=mid;
   }
   return 0.5*(lo+hi);
 }
 
-/* Build T-x-y tables for current parameters */
-function buildTxy(A12,A21){
-  const N=200, xe=[], Te=[], yie=[];
-  for(let i=0;i<=N;i++){
+/* Curve table: for each liquid x, the bubble value v (P or T) and the
+   equilibrium vapor y. Bubble curve = (x,v); dew curve = (y,v).
+   Activity coefficients are always evaluated at the liquid composition. */
+function buildTable(mode,A12,A21){
+  const xe=[], ve=[], ye=[];
+  for(let i=0;i<=NTAB;i++){
+    const x=i/NTAB;
+    let v,y;
+    if(mode===1){ v=Pbub(x,T_FIX,A12,A21); y=g1(x,A12,A21)*x*Psat1(T_FIX)/v; }
+    else        { v=bubbleT(x,A12,A21);    y=g1(x,A12,A21)*x*Psat1(v)/P_FIX; }
+    xe.push(x); ve.push(v); ye.push(y);
+  }
+  return {xe,ve,ye};
+}
+function bubbleAt(tab,x){ // interpolate bubble value at liquid x (uniform grid)
+  if(x<=0) return tab.ve[0];
+  if(x>=1) return tab.ve[NTAB];
+  const i=Math.min(NTAB-1,Math.floor(x*NTAB)), f=x*NTAB-i;
+  return tab.ve[i]+f*(tab.ve[i+1]-tab.ve[i]);
+}
+
+/* Azeotropes: interior points where y = x */
+function findAzeotropes(tab){
+  const out=[];
+  for(let i=1;i<NTAB-1;i++){
+    const d0=tab.ye[i]-tab.xe[i], d1=tab.ye[i+1]-tab.xe[i+1];
+    if(d0===0 || d0*d1<0){
+      const f = d0===0 ? 0 : d0/(d0-d1);
+      out.push({x: tab.xe[i]+f*(tab.xe[i+1]-tab.xe[i]), v: tab.ve[i]+f*(tab.ve[i+1]-tab.ve[i])});
+    }
+  }
+  return out;
+}
+
+/* Liquid-liquid split: compositions where dGmix/RT lies above its lower convex hull */
+function liquidSplit(A12,A21){
+  const N=2000, pts=[];
+  for(let i=1;i<N;i++){
     const x=i/N;
-    const T=bubbleT(x,A12,A21);
-    xe.push(x); Te.push(T);
-    yie.push( g1(x,A12,A21)*x*Psat1(T)/P_FIX );
+    pts.push([x, x*Math.log(x)+(1-x)*Math.log(1-x)+x*(1-x)*(A21*x+A12*(1-x))]);
   }
-  return {xe,Te,yie};
-}
-
-/* linear interpolation of Te as a function of liquid frac (xe monotone 0..1) */
-function TxOf(tab,x){
-  const {xe,Te}=tab;
-  if(x<=0) return Te[0];
-  if(x>=1) return Te[Te.length-1];
-  const idx=Math.min(Te.length-2, Math.floor(x*(xe.length-1)));
-  const x0=xe[idx], x1=xe[idx+1];
-  const f=(x-x0)/(x1-x0);
-  return Te[idx]+f*(Te[idx+1]-Te[idx]);
-}
-/* dew temp at vapor frac x: interpolate over (yie,Te) polyline, first bracketing segment */
-function TyOf(tab,x){
-  const {yie,Te}=tab;
-  for(let i=0;i<yie.length-1;i++){
-    const a=yie[i], b=yie[i+1];
-    if((x-a)*(x-b)<=0 && a!==b){
-      const f=(x-a)/(b-a);
-      return Te[i]+f*(Te[i+1]-Te[i]);
+  const hull=[];
+  for(const p of pts){
+    while(hull.length>=2){
+      const a=hull[hull.length-2], b=hull[hull.length-1];
+      if((b[0]-a[0])*(p[1]-a[1])-(b[1]-a[1])*(p[0]-a[0]) <= 0) hull.pop(); else break;
     }
+    hull.push(p);
   }
-  return TxOf(tab,x);
-}
-
-/* generic: find x in [0,1] where f(x)=target, crossing nearest to ref */
-function nearestCrossing(f,target,ref){
-  const N=600; let best=ref, bestd=Infinity, prevx=0, prevv=f(0)-target;
-  for(let i=1;i<=N;i++){
-    const x=i/N, v=f(x)-target;
-    if(prevv===0){ const d=Math.abs(prevx-ref); if(d<bestd){bestd=d;best=prevx;} }
-    if(prevv*v<0){
-      let a=prevx,b=x,fa=prevv;
-      for(let k=0;k<40;k++){ const m=0.5*(a+b), fm=f(m)-target; if(fa*fm<=0){b=m;} else {a=m;fa=fm;} }
-      const root=0.5*(a+b), d=Math.abs(root-ref);
-      if(d<bestd){ bestd=d; best=root; }
-    }
-    prevx=x; prevv=v;
-  }
-  return best;
-}
-/* crossing nearest to ref on a (frac,val) polyline */
-function nearestCrossingPoly(fracArr,valArr,target,ref){
-  let best=ref,bestd=Infinity;
-  for(let i=0;i<valArr.length-1;i++){
-    const v0=valArr[i]-target, v1=valArr[i+1]-target;
-    if(v0===0){ const d=Math.abs(fracArr[i]-ref); if(d<bestd){bestd=d;best=fracArr[i];} }
-    if(v0*v1<0){
-      const f=v0/(v0-v1);
-      const root=fracArr[i]+f*(fracArr[i+1]-fracArr[i]);
-      const d=Math.abs(root-ref);
-      if(d<bestd){bestd=d;best=root;}
+  let best=null;
+  for(let k=0;k<hull.length-1;k++){
+    const a=hull[k], b=hull[k+1];
+    if(b[0]-a[0] > 3/N){
+      // measure depth of the gap to ignore round-off
+      let dmax=0;
+      for(const p of pts){ if(p[0]>a[0]&&p[0]<b[0]){ const l=a[1]+(b[1]-a[1])*(p[0]-a[0])/(b[0]-a[0]); dmax=Math.max(dmax,p[1]-l); } }
+      if(dmax>1e-7 && (!best || b[0]-a[0]>best.hi-best.lo)) best={lo:a[0],hi:b[0]};
     }
   }
   return best;
+}
+
+/* Phase state at overall composition z and operating value v (P or T).
+   Tie lines connect a bubble point x to its own equilibrium y, so the
+   tie line is found among bubble-curve roots whose [x,y] span contains z.
+   This keeps x and y on the same side of an azeotrope. */
+function phaseState(tab,mode,z,v){
+  let best=null;
+  for(let i=0;i<NTAB;i++){
+    const a=tab.ve[i]-v, b=tab.ve[i+1]-v;
+    if(a===0 || a*b<0){
+      const f = a===0 ? 0 : a/(a-b);
+      const x=tab.xe[i]+f*(tab.xe[i+1]-tab.xe[i]);
+      const y=tab.ye[i]+f*(tab.ye[i+1]-tab.ye[i]);
+      if((x-z)*(y-z)<=0 && Math.abs(y-x)>1e-9){
+        const d=Math.abs(x-z);
+        if(!best || d<best.d) best={x,y,d};
+      }
+    }
+  }
+  if(best){
+    const L=Math.max(0,Math.min(1,(best.y-z)/(best.y-best.x)));
+    return {phase:'2', x1:best.x, y1:best.y, lever:L};
+  }
+  const vb=bubbleAt(tab,z);
+  const liquid = mode===1 ? (v>=vb) : (v<=vb);
+  return liquid ? {phase:'L', x1:z, y1:NaN, lever:1}
+                : {phase:'V', x1:NaN, y1:z, lever:0};
 }
 
 /* ===================== State ===================== */
@@ -297,18 +365,41 @@ const state = {
   OMM:1,           // 1 = positive deviation, 2 = negative
   A12:0, A21:0,
   A12p:0, A21p:0, A12n:0, A21n:0,
-  // locator positions {x, y}: y is pressure(bar) for P-x-y, temperature(C) for T-x-y
+  showIdeal:false,
+  // locator positions: y is pressure (bar) for P-x-y, temperature (C) for T-x-y
   compPp:{x:0.65,y:1.6}, compPn:{x:0.65,y:1.6},
-  compTp:{x:0.65,y:110}, compTn:{x:0.6, y:110}
+  compTp:{x:0.65,y:110}, compTn:{x:0.65,y:110}
 };
+const SLIDER = {1:{min:0,max:3}, 2:{min:-2,max:0}};
+
+let tab=null, tabKey='';
+const idealTabs={};
+function curTab(){
+  const key=state.FOB+'|'+state.A12+'|'+state.A21;
+  if(key!==tabKey){ tab=buildTable(state.FOB,state.A12,state.A21); tabKey=key; }
+  return tab;
+}
+function idealTab(){
+  if(!idealTabs[state.FOB]) idealTabs[state.FOB]=buildTable(state.FOB,0,0);
+  return idealTabs[state.FOB];
+}
 
 function ranges(){
-  // returns {xmin,xmax,ymin,ymax} for plot, and {cx0,cx1,cy0,cy1} for locator clip
-  if(state.FOB===1){ // P-x-y
-    if(state.OMM===1) return {ymin:0.93,ymax:2.67, cymin:0.93,cymax:2.67};
+  // base ranges; extended only when large positive A pushes curves off scale
+  const t=curTab();
+  if(state.FOB===1){
+    if(state.OMM===1){
+      const vmax=Math.max(...t.ve);
+      const ymax=Math.max(2.67, Math.ceil((vmax+0.12)*10)/10);
+      return {ymin:0.93,ymax, cymin:0.93,cymax:ymax};
+    }
     return {ymin:0.73,ymax:2.27, cymin:0.8,cymax:2.2};
-  } else { // T-x-y
-    if(state.OMM===1) return {ymin:90,ymax:130, cymin:90,cymax:130};
+  } else {
+    if(state.OMM===1){
+      const vmin=Math.min(...t.ve);
+      const ymin=Math.min(90, Math.floor((vmin-3)/5)*5);
+      return {ymin, ymax:130, cymin:ymin, cymax:130};
+    }
     return {ymin:90,ymax:140, cymin:90,cymax:140};
   }
 }
@@ -320,74 +411,52 @@ function curLoc(){
 /* ===================== Canvas / Rendering ===================== */
 const canvas=document.getElementById('plotCanvas');
 const ctx=canvas.getContext('2d');
-const dpr=window.devicePixelRatio||1;
-
-// layout (CSS px)
 const W=745, H=545;
-const PL={x0:72, y0:30, w:494, h:446};   // main plot frame (left)
+const PL={x0:72, y0:30, w:494, h:446};   // main plot frame
 const BAR={x0:646, y0:30, w:74, h:446};  // bar chart rectangle
+let viewScale=1;
 canvas.style.width=W+'px'; canvas.style.height=H+'px';
-canvas.width=Math.round(W*dpr); canvas.height=Math.round(H*dpr);
-ctx.scale(dpr,dpr);
+function sizeCanvas(){
+  const k=(window.devicePixelRatio||1)*viewScale;
+  canvas.width=Math.round(W*k); canvas.height=Math.round(H*k);
+  ctx.setTransform(k,0,0,k,0,0);
+}
 
 const BLUE='rgb(0,0,255)';
-const GREEN='rgb(0,153,0)';            // RGBColor[0,0.6,0]
-const BAR_BLUE='rgb(120,160,235)';     // lighter blue
-const BAR_GREEN='rgb(120,200,120)';    // lighter green
+const GREEN='rgb(0,153,0)';
+const BAR_BLUE='rgb(120,160,235)';
+const BAR_GREEN='rgb(120,200,120)';
 const GRAY='rgb(128,128,128)';
 
-function px(x){ return PL.x0 + x*PL.w; }                       // x in [0,1]
+function px(x){ return PL.x0 + x*PL.w; }
 function py(v,ymin,ymax){ return PL.y0 + (1-(v-ymin)/(ymax-ymin))*PL.h; }
 
-let txyTab=null;
-
 function compute(){
-  const A12=state.A12, A21=state.A21;
   const loc=curLoc();
-  let z1=loc.x, opVal=loc.y;
-  let x1,y1,lever;
-  if(state.FOB===1){ // P-x-y at T_FIX
-    const PxZ=Pbub(z1,T_FIX,A12,A21), PyZ=Pdew(z1,T_FIX,A12,A21);
-    x1 = (opVal>PxZ) ? z1 : nearestCrossing(x=>Pbub(x,T_FIX,A12,A21),opVal,z1);
-    y1 = (opVal<PyZ) ? z1 : nearestCrossing(x=>Pdew(x,T_FIX,A12,A21),opVal,z1);
-    if(opVal<PyZ) lever=0; else if(opVal>PxZ) lever=1; else lever=(y1-z1)/(y1-x1);
-  } else {           // T-x-y at P_FIX
-    if(!txyTab) txyTab=buildTxy(A12,A21);
-    const TxZ=TxOf(txyTab,z1), TyZ=TyOf(txyTab,z1);
-    x1 = (opVal<TxZ) ? z1 : nearestCrossingPoly(txyTab.xe,txyTab.Te,opVal,z1);
-    y1 = (opVal>TyZ) ? z1 : nearestCrossingPoly(txyTab.yie,txyTab.Te,opVal,z1);
-    if(opVal>TyZ) lever=0; else if(opVal<TxZ) lever=1; else lever=(y1-z1)/(y1-x1);
-  }
-  lever=Math.max(0,Math.min(1,lever));
-  return {z1,opVal,x1,y1,lever};
+  const z1=loc.x, opVal=loc.y;
+  return {z1, opVal, ...phaseState(curTab(),state.FOB,z1,opVal)};
 }
 
 function drawFrame(ymin,ymax,xlabel,ylabel){
-  // frame box
   ctx.strokeStyle='#000'; ctx.lineWidth=1;
   ctx.strokeRect(PL.x0+0.5,PL.y0+0.5,PL.w,PL.h);
   ctx.fillStyle='#000';
-  // (title drawn separately with italic leading symbol)
-  // x ticks
-  ctx.font='21px Helvetica, Arial, sans-serif';
+  ctx.font='16px Helvetica, Arial, sans-serif';
   ctx.textBaseline='top'; ctx.textAlign='center';
   for(let i=0;i<=5;i++){
     const xv=i/5, X=px(xv);
     ctx.beginPath();ctx.moveTo(X,PL.y0+PL.h);ctx.lineTo(X,PL.y0+PL.h-7);ctx.stroke();
     ctx.beginPath();ctx.moveTo(X,PL.y0);ctx.lineTo(X,PL.y0+7);ctx.stroke();
-    ctx.fillText(fmt1(xv), X, PL.y0+PL.h+7);
+    ctx.fillText(xv.toFixed(1), X, PL.y0+PL.h+7);
   }
-  // y ticks
   ctx.textAlign='right'; ctx.textBaseline='middle';
-  const yt=yTicks(ymin,ymax);
-  yt.forEach(v=>{
+  yTicks(ymin,ymax).forEach(v=>{
     const Y=py(v,ymin,ymax);
     ctx.beginPath();ctx.moveTo(PL.x0,Y);ctx.lineTo(PL.x0+7,Y);ctx.stroke();
     ctx.beginPath();ctx.moveTo(PL.x0+PL.w,Y);ctx.lineTo(PL.x0+PL.w-7,Y);ctx.stroke();
     ctx.fillText(ytfmt(v,ymin,ymax), PL.x0-8, Y);
   });
-  // axis labels
-  ctx.font='22px Helvetica, Arial, sans-serif';
+  ctx.font='18px Helvetica, Arial, sans-serif';
   ctx.textAlign='center'; ctx.textBaseline='top';
   ctx.fillText(xlabel, PL.x0+PL.w/2, PL.y0+PL.h+34);
   ctx.save();
@@ -396,87 +465,123 @@ function drawFrame(ymin,ymax,xlabel,ylabel){
   ctx.fillText(ylabel,0,0);
   ctx.restore();
 }
-function fmt1(v){ return (Math.round(v*10)/10).toFixed(1); }
 function yTicks(ymin,ymax){
   const span=ymax-ymin;
-  let step = span<=2 ? 0.5 : (span<=12?2:10);
-  const out=[]; let start=Math.ceil(ymin/step)*step;
+  const step = span<=2 ? 0.5 : (span<=3.5 ? 0.5 : (span<=12?2:10));
+  const out=[]; const start=Math.ceil(ymin/step-1e-9)*step;
   for(let v=start; v<=ymax+1e-9; v+=step) out.push(Math.round(v*1000)/1000);
   return out;
 }
-function ytfmt(v,ymin,ymax){
-  return (ymax-ymin<=2)? v.toFixed(1) : String(Math.round(v));
-}
+function ytfmt(v,ymin,ymax){ return (ymax-ymin<=5)? v.toFixed(1) : String(Math.round(v)); }
 
-function plotCurve(fn,ymin,ymax,color){
-  ctx.strokeStyle=color; ctx.lineWidth=2.2;
-  ctx.lineJoin='round';
-  ctx.beginPath();
-  let started=false;
-  for(let i=0;i<=300;i++){
-    const x=i/300, v=fn(x);
-    if(!isFinite(v)) {started=false;continue;}
-    const X=px(x), Y=py(v,ymin,ymax);
-    if(!started){ctx.moveTo(X,Y);started=true;} else ctx.lineTo(X,Y);
-  }
-  ctx.stroke();
-}
-function plotPoly(fracArr,valArr,ymin,ymax,color){
-  ctx.strokeStyle=color; ctx.lineWidth=2.2; ctx.lineJoin='round';
+function plotPoly(fracArr,valArr,ymin,ymax,color,dashed){
+  ctx.save();
+  ctx.strokeStyle=color; ctx.lineJoin='round';
+  if(dashed){ ctx.setLineDash([8,6]); ctx.lineWidth=1.6; ctx.globalAlpha=0.6; }
+  else ctx.lineWidth=2.2;
   ctx.beginPath();
   for(let i=0;i<fracArr.length;i++){
     const X=px(fracArr[i]), Y=py(valArr[i],ymin,ymax);
     if(i===0)ctx.moveTo(X,Y); else ctx.lineTo(X,Y);
   }
   ctx.stroke();
+  ctx.restore();
 }
 
-function clipToPlot(){ ctx.save(); ctx.beginPath(); ctx.rect(PL.x0,PL.y0,PL.w,PL.h); ctx.clip(); }
+function drawSplitRegion(split,ymin,ymax){
+  if(!split) return;
+  const X0=px(split.lo), X1=px(split.hi);
+  ctx.save();
+  ctx.fillStyle='rgba(220,60,60,0.10)';
+  ctx.fillRect(X0,PL.y0,X1-X0,PL.h);
+  ctx.strokeStyle='rgba(200,40,40,0.55)'; ctx.lineWidth=1; ctx.setLineDash([4,4]);
+  ctx.beginPath(); ctx.moveTo(X0,PL.y0); ctx.lineTo(X0,PL.y0+PL.h);
+  ctx.moveTo(X1,PL.y0); ctx.lineTo(X1,PL.y0+PL.h); ctx.stroke();
+  ctx.restore();
+}
+function drawSplitNote(split){
+  if(!split) return;
+  ctx.save();
+  ctx.font='15px Helvetica, Arial, sans-serif';
+  ctx.textAlign='center'; ctx.textBaseline='top';
+  const t='two liquid phases form for '+split.lo.toFixed(2)+' < x₁ < '+split.hi.toFixed(2)+' (VLE curves not valid)';
+  const w=ctx.measureText(t).width;
+  const cx=PL.x0+PL.w/2, cy=PL.y0+8;
+  ctx.fillStyle='rgba(255,255,255,0.9)'; ctx.fillRect(cx-w/2-4,cy-2,w+8,20);
+  ctx.fillStyle='#b00000'; ctx.fillText(t,cx,cy);
+  ctx.restore();
+}
 
 function drawTieLines(r,ymin,ymax){
-  const {z1,opVal,x1,y1}=r;
+  const {z1,opVal,x1,y1,phase}=r;
   ctx.save();
   ctx.beginPath(); ctx.rect(PL.x0,PL.y0,PL.w,PL.h); ctx.clip();
   const Yop=py(opVal,ymin,ymax), Ybot=PL.y0+PL.h;
-  if(z1===y1 || z1===x1){
-    // single dotted vertical at z1
+  if(phase!=='2'){
     ctx.setLineDash([2,4]); ctx.lineWidth=2.4;
-    ctx.strokeStyle = (z1===y1)?GREEN:BLUE;
+    ctx.strokeStyle = phase==='V' ? GREEN : BLUE;
     ctx.beginPath(); ctx.moveTo(px(z1),Ybot); ctx.lineTo(px(z1),Yop); ctx.stroke();
   } else {
-    // horizontal dashed tie lines
+    // dashed tie line, colored by the lever rule: the blue segment (z to y)
+    // is proportional to the moles of liquid, the green segment (z to x)
+    // to the moles of vapor
     ctx.setLineDash([7,5]); ctx.lineWidth=2;
     ctx.strokeStyle=BLUE;
-    ctx.beginPath(); ctx.moveTo(px(y1),Yop); ctx.lineTo(px(z1),Yop); ctx.stroke();
+    ctx.beginPath(); ctx.moveTo(px(z1),Yop); ctx.lineTo(px(y1),Yop); ctx.stroke();
     ctx.strokeStyle=GREEN;
-    ctx.beginPath(); ctx.moveTo(px(x1),Yop); ctx.lineTo(px(z1),Yop); ctx.stroke();
-    // vertical dotted drop lines
+    ctx.beginPath(); ctx.moveTo(px(z1),Yop); ctx.lineTo(px(x1),Yop); ctx.stroke();
+    // dotted drop lines
     ctx.setLineDash([2,4]); ctx.lineWidth=2.4;
     ctx.strokeStyle=BLUE;
     ctx.beginPath(); ctx.moveTo(px(x1),Ybot); ctx.lineTo(px(x1),Yop); ctx.stroke();
     ctx.strokeStyle=GREEN;
     ctx.beginPath(); ctx.moveTo(px(y1),Ybot); ctx.lineTo(px(y1),Yop); ctx.stroke();
   }
-  ctx.setLineDash([]);
   ctx.restore();
 }
 
-function drawLabelsLV(ymin,ymax){
-  // "liquid" and "vapor" gray labels with white background
-  let lq,vp;
-  if(state.FOB===1){
-    lq={x:0.1,y: state.OMM===1?2.5:2.1}; vp={x:0.9,y: state.OMM===1?1.05:0.85};
-  } else {
-    lq={x:0.1,y: state.OMM===1?93:94}; vp={x:0.9,y: state.OMM===1?126:135};
+function drawLabelsLV(ymin,ymax,split){
+  // put labels near the top/bottom edge at the x where the curves are farthest away
+  const t=curTab();
+  const span=ymax-ymin;
+  const topIsLiquid = state.FOB===1;   // liquid at high P, low T
+  const yTop=ymax-(split?0.11:0.06)*span, yBot=ymin+0.06*span;
+  const cands=[0.1,0.9,0.25,0.75,0.5];
+  function clearance(x,yv,top){
+    // distance (in y units) from label to nearest curve near x
+    let d=Infinity;
+    for(let i=0;i<=NTAB;i+=4){
+      for(const [fx,fv] of [[t.xe[i],t.ve[i]],[t.ye[i],t.ve[i]]]){
+        if(Math.abs(fx-x)<0.08) d=Math.min(d, top ? (yv-fv) : (fv-yv));
+      }
+    }
+    return d;
   }
+  function pick(yv,top){
+    let best=cands[0], bd=-Infinity;
+    for(const c of cands){ const d=clearance(c,yv,top); if(d>bd+1e-9){bd=d;best=c;} }
+    return best;
+  }
+  const topLbl = topIsLiquid?'liquid':'vapor', botLbl = topIsLiquid?'vapor':'liquid';
+  const items=[[topLbl,{x:pick(yTop,true),y:yTop}],[botLbl,{x:pick(yBot,false),y:yBot}]];
   ctx.font='22px Helvetica, Arial, sans-serif';
   ctx.textAlign='center'; ctx.textBaseline='middle';
-  [['liquid',lq],['vapor',vp]].forEach(([t,p])=>{
+  items.forEach(([txt,p])=>{
     const X=px(p.x), Y=py(p.y,ymin,ymax);
-    const w=ctx.measureText(t).width;
+    const w=ctx.measureText(txt).width;
     ctx.fillStyle='#fff'; ctx.fillRect(X-w/2-2,Y-12,w+4,24);
-    ctx.fillStyle=GRAY; ctx.fillText(t,X,Y);
+    ctx.fillStyle=GRAY; ctx.fillText(txt,X,Y);
   });
+}
+
+function drawAzeotropes(azs,ymin,ymax){
+  ctx.save();
+  azs.forEach(a=>{
+    const X=px(a.x), Y=py(a.v,ymin,ymax);
+    ctx.fillStyle='#fff'; ctx.strokeStyle='#000'; ctx.lineWidth=1.8;
+    ctx.beginPath(); ctx.arc(X,Y,5,0,2*Math.PI); ctx.fill(); ctx.stroke();
+  });
+  ctx.restore();
 }
 
 function drawDot(r,ymin,ymax){
@@ -488,56 +593,39 @@ function drawDot(r,ymin,ymax){
 function drawBar(r){
   const {x1,y1,lever,opVal}=r;
   const x0=BAR.x0, y0=BAR.y0, w=BAR.w, h=BAR.h, ybot=y0+h;
-  // liquid (blue) from 0..lever, vapor (green) lever..1
   const yLev=ybot - lever*h;
   ctx.fillStyle=BAR_BLUE; ctx.fillRect(x0, yLev, w, ybot-yLev);
   ctx.fillStyle=BAR_GREEN; ctx.fillRect(x0, y0, w, yLev-y0);
-  // labels x1 / y1
-  ctx.font='15px Helvetica, Arial, sans-serif';
-  ctx.textAlign='center'; ctx.textBaseline='middle';
-  ctx.fillStyle='#fff';
+  ctx.fillStyle='#000';
   if(lever>0.001){
     const yc=ybot-0.5*lever*h;
-    drawSubLabel('x',1,x1.toFixed(2), x0+w/2, yc);
+    if(lever*h>18) drawSubLabel('x',1,x1.toFixed(2), x0+w/2, yc);
   }
   if(1-lever>0.001){
     const yc=ybot-(lever+0.5*(1-lever))*h;
-    drawSubLabel('y',1,y1.toFixed(2), x0+w/2, yc);
+    if((1-lever)*h>18) drawSubLabel('y',1,y1.toFixed(2), x0+w/2, yc);
   }
-  // axis line + ticks on left of bar
   ctx.strokeStyle=GRAY; ctx.lineWidth=1;
   ctx.beginPath(); ctx.moveTo(x0,y0); ctx.lineTo(x0,ybot); ctx.stroke();
   for(let v=0; v<=1.0001; v+=0.05){
     const Y=ybot-v*h;
     ctx.beginPath(); ctx.moveTo(x0,Y); ctx.lineTo(x0-3,Y); ctx.stroke();
   }
-  ctx.fillStyle='#000'; ctx.font='14px Helvetica, Arial, sans-serif';
+  ctx.fillStyle='#000'; ctx.font='16px Helvetica, Arial, sans-serif';
   ctx.textAlign='right'; ctx.textBaseline='middle';
   for(let i=0;i<=5;i++){
     const v=i*0.2, Y=ybot-v*h;
     ctx.beginPath(); ctx.strokeStyle=GRAY; ctx.moveTo(x0,Y); ctx.lineTo(x0-6,Y); ctx.stroke();
-    ctx.fillText(i===5?'1.0':v.toFixed(1), x0-9, Y);
+    ctx.fillText(v.toFixed(1), x0-9, Y);
   }
-  // rotated y axis label
   ctx.save();
   ctx.translate(x0-46, y0+h/2); ctx.rotate(-Math.PI/2);
-  ctx.fillStyle='#000'; ctx.font='20px Helvetica, Arial, sans-serif';
+  ctx.fillStyle='#000'; ctx.font='18px Helvetica, Arial, sans-serif';
   ctx.textAlign='center'; ctx.textBaseline='middle';
   ctx.fillText('liquid and vapor amounts (mol)',0,0);
   ctx.restore();
-  // title above bar
-  ctx.font='15px Helvetica, Arial, sans-serif'; ctx.fillStyle='#000';
-  ctx.textAlign='center'; ctx.textBaseline='bottom';
-  let ttl = state.FOB===1
-    ? 'P = '+opVal.toFixed(2)+' bar'
-    : 'T = '+Math.round(opVal)+' \u00B0C';
-  ctx.save();
-  ctx.font='italic 15px Helvetica, Arial, sans-serif';
-  // draw with italic leading symbol
-  ctx.restore();
-  ctx.font='15px Helvetica, Arial, sans-serif';
   drawTitleItalic(state.FOB===1?'P':'T',
-    state.FOB===1?(' = '+opVal.toFixed(2)+' bar'):(' = '+Math.round(opVal)+' \u00B0C'),
+    state.FOB===1?(' = '+opVal.toFixed(2)+' bar'):(' = '+opVal.toFixed(1)+' °C'),
     x0+w/2, y0-6);
 }
 function drawSubLabel(base,sub,val,cx,cy){
@@ -549,8 +637,7 @@ function drawSubLabel(base,sub,val,cx,cy){
   ctx.font='15px Helvetica, Arial, sans-serif';
   const rest=' = '+val;
   const rW=ctx.measureText(rest).width;
-  const total=bW+sW+rW;
-  let x=cx-total/2;
+  let x=cx-(bW+sW+rW)/2;
   ctx.textAlign='left'; ctx.textBaseline='middle';
   ctx.font='italic 15px Helvetica, Arial, sans-serif';
   ctx.fillText(base,x,cy); x+=bW;
@@ -576,46 +663,101 @@ function drawTitleItalic(sym,rest,cx,cy){
   ctx.restore();
 }
 
+/* ===================== Readout panel ===================== */
+const fmtG=v=> v>=100 ? v.toFixed(0) : (v>=10 ? v.toFixed(1) : v.toFixed(3));
+function updateReadout(r,azs,split){
+  const A12=state.A12, A21=state.A21;
+  const T = state.FOB===1 ? T_FIX : r.opVal;
+  const P = state.FOB===1 ? r.opVal : P_FIX;
+  const s1=Psat1(T), s2=Psat2(T);
+  const sub=(b,i)=>'<i>'+b+'<sub>'+i+'</sub></i>';
+  const gam=(i)=>'<span class="gam">&gamma;</span><sub>'+i+'</sub>';
+  let h='<div class="hd">infinite dilution</div>';
+  h+=gam(1)+'<sup>&infin;</sup> = '+fmtG(Math.exp(A12))+'<br>';
+  h+=gam(2)+'<sup>&infin;</sup> = '+fmtG(Math.exp(A21));
+  h+='<div class="hd">at the dot</div>';
+  const phaseName={L:'liquid',V:'vapor',2:'liquid + vapor'}[r.phase];
+  h+=phaseName+'<br>';
+  if(r.phase==='V'){
+    h+='<span class="dim">no liquid present</span>';
+  } else {
+    const x=r.x1, G1=g1(x,A12,A21), G2=g2(x,A12,A21);
+    h+=sub('x',1)+' = '+x.toFixed(3)+'<br>';
+    h+=gam(1)+' = '+fmtG(G1)+'<br>'+gam(2)+' = '+fmtG(G2)+'<br>';
+    if(r.phase==='2'){
+      h+=sub('K',1)+' = '+(G1*s1/P).toFixed(3)+'<br>';
+      h+=sub('K',2)+' = '+(G2*s2/P).toFixed(3)+'<br>';
+    }
+    h+='<span class="gam">&alpha;</span><sub>12</sub> = '+(G1*s1/(G2*s2)).toFixed(3);
+  }
+  h+='<div class="hd">azeotrope</div>';
+  if(azs.length){
+    azs.forEach(a=>{
+      h+=sub('x',1)+' = '+a.x.toFixed(3)+'<br>';
+      h+= state.FOB===1 ? ('<i>P</i> = '+a.v.toFixed(3)+' bar<br>') : ('<i>T</i> = '+a.v.toFixed(1)+' &deg;C<br>');
+    });
+  } else h+='none<br>';
+  // criterion (Psat ratio at 110 C, or at the pure-component boiling points for T-x-y)
+  let crit;
+  if(state.OMM===1){
+    const Tb = state.FOB===1 ? T_FIX : bubbleT(1,0,0);
+    const L=Math.log(Psat1(Tb)/Psat2(Tb));
+    crit='needs '+sub('A',21)+' &gt; '+L.toFixed(2);
+  } else {
+    const Tb = state.FOB===1 ? T_FIX : bubbleT(0,0,0);
+    const L=Math.log(Psat1(Tb)/Psat2(Tb));
+    crit='needs '+sub('A',12)+' &lt; &minus;'+L.toFixed(2);
+  }
+  h+='<span class="dim">'+crit+'</span>';
+  if(split) h+='<div class="hd warn">liquid splits</div><span class="warn">'+split.lo.toFixed(2)+' &lt; '+sub('x',1)+' &lt; '+split.hi.toFixed(2)+'</span>';
+  document.getElementById('readout').innerHTML=h;
+}
+
 function render(){
   ctx.clearRect(0,0,W,H);
-  const A12=state.A12,A21=state.A21;
+  const t=curTab();
   const rg=ranges(); const ymin=rg.ymin, ymax=rg.ymax;
+  const loc=curLoc(); loc.y=Math.max(rg.cymin,Math.min(rg.cymax,loc.y));
   const r=compute();
+  const azs=findAzeotropes(t);
+  const split = state.OMM===1 ? liquidSplit(state.A12,state.A21) : null;
 
   if(state.FOB===1){
     drawFrame(ymin,ymax,'mole fraction of component 1','pressure (bar)');
-    drawTitleItalic('T',' = 110 \u00B0C', PL.x0+PL.w/2, PL.y0-6);
+    drawTitleItalic('T',' = 110 °C', PL.x0+PL.w/2, PL.y0-6);
   } else {
-    drawFrame(ymin,ymax,'mole fraction of component 1','temperature (\u00B0C)');
+    drawFrame(ymin,ymax,'mole fraction of component 1','temperature (°C)');
     drawTitleItalic('P',' = 1.6 bar', PL.x0+PL.w/2, PL.y0-6);
   }
 
-  // curves
-  clipToPlot();
-  if(state.FOB===1){
-    plotCurve(x=>Pbub(x,T_FIX,A12,A21),ymin,ymax,BLUE);
-    plotCurve(x=>Pdew(x,T_FIX,A12,A21),ymin,ymax,GREEN);
-  } else {
-    if(!txyTab) txyTab=buildTxy(A12,A21);
-    plotPoly(txyTab.xe,txyTab.Te,ymin,ymax,BLUE);
-    plotPoly(txyTab.yie,txyTab.Te,ymin,ymax,GREEN);
+  ctx.save(); ctx.beginPath(); ctx.rect(PL.x0,PL.y0,PL.w,PL.h); ctx.clip();
+  drawSplitRegion(split,ymin,ymax);
+  if(state.showIdeal){
+    const it=idealTab();
+    plotPoly(it.xe,it.ve,ymin,ymax,BLUE,true);
+    plotPoly(it.ye,it.ve,ymin,ymax,GREEN,true);
   }
+  plotPoly(t.xe,t.ve,ymin,ymax,BLUE,false);
+  plotPoly(t.ye,t.ve,ymin,ymax,GREEN,false);
   ctx.restore();
 
   drawTieLines(r,ymin,ymax);
-  drawLabelsLV(ymin,ymax);
+  drawLabelsLV(ymin,ymax,split);
+  drawAzeotropes(azs,ymin,ymax);
   drawDot(r,ymin,ymax);
+  drawSplitNote(split);
   drawBar(r);
+  updateReadout(r,azs,split);
 }
 
 /* ===================== Interaction ===================== */
 let dragging=false;
 function evtToData(e){
   const rect=canvas.getBoundingClientRect();
-  const mx=(e.clientX-rect.left), my=(e.clientY-rect.top);
+  const mx=(e.clientX-rect.left)*W/rect.width, my=(e.clientY-rect.top)*H/rect.height;
   const rg=ranges();
-  let x=(mx-PL.x0)/PL.w;
-  let v=rg.ymin + (1-(my-PL.y0)/PL.h)*(rg.ymax-rg.ymin);
+  const x=(mx-PL.x0)/PL.w;
+  const v=rg.ymin + (1-(my-PL.y0)/PL.h)*(rg.ymax-rg.ymin);
   return {x,v,mx,my};
 }
 function setLoc(x,v){
@@ -623,11 +765,6 @@ function setLoc(x,v){
   x=Math.max(0.001,Math.min(0.999,x));
   v=Math.max(rg.cymin,Math.min(rg.cymax,v));
   const loc=curLoc(); loc.x=x; loc.y=v;
-}
-function nearDot(mx,my){
-  const r=compute(); const rg=ranges();
-  const X=px(r.z1), Y=py(r.opVal,rg.ymin,rg.ymax);
-  return Math.hypot(mx-X,my-Y)<16;
 }
 canvas.addEventListener('pointerdown',e=>{
   const d=evtToData(e);
@@ -640,17 +777,38 @@ canvas.addEventListener('pointermove',e=>{
   if(!dragging)return;
   const d=evtToData(e); setLoc(d.x,d.v); render();
 });
-canvas.addEventListener('pointerup',e=>{dragging=false;});
-canvas.addEventListener('pointercancel',e=>{dragging=false;});
+canvas.addEventListener('pointerup',()=>{dragging=false;});
+canvas.addEventListener('pointercancel',()=>{dragging=false;});
+canvas.addEventListener('keydown',e=>{
+  const rg=ranges(), loc=curLoc();
+  const big=e.shiftKey?10:1;
+  const dv=(rg.ymax-rg.ymin)/200*big, dx=0.005*big;
+  let x=loc.x, v=loc.y;
+  if(e.key==='ArrowLeft') x-=dx;
+  else if(e.key==='ArrowRight') x+=dx;
+  else if(e.key==='ArrowUp') v+=dv;
+  else if(e.key==='ArrowDown') v-=dv;
+  else return;
+  e.preventDefault();
+  setLoc(x,v); render();
+});
 
 /* controls */
+function updateFill(el){
+  const mn=+el.min, mx=+el.max, f=(el.value-mn)/(mx-mn)*100;
+  // positive: fill from the left; negative: fill from 0 at the right toward the thumb
+  el.style.background = mn>=0
+    ? `linear-gradient(to right, var(--accent) ${f}%, var(--grey) ${f}%)`
+    : `linear-gradient(to right, var(--grey) ${f}%, var(--accent) ${f}%)`;
+}
 function syncSliders(){
   const a12=document.getElementById('A12'), a21=document.getElementById('A21');
-  if(state.OMM===1){ a12.min=0;a12.max=2; a21.min=0;a21.max=2; }
-  else { a12.min=-2;a12.max=0; a21.min=-2;a21.max=0; }
+  const s=SLIDER[state.OMM];
+  [a12,a21].forEach(el=>{ el.min=s.min; el.max=s.max; });
   a12.value=state.A12; a21.value=state.A21;
   document.getElementById('A12v').textContent=state.A12.toFixed(1);
   document.getElementById('A21v').textContent=state.A21.toFixed(1);
+  updateFill(a12); updateFill(a21);
 }
 document.getElementById('setDiagram').addEventListener('click',e=>{
   const b=e.target.closest('button'); if(!b)return;
@@ -665,27 +823,28 @@ document.getElementById('setDev').addEventListener('click',e=>{
     state.OMM=newOMM;
     if(newOMM===1){ state.A12=state.A12p; state.A21=state.A21p; }
     else { state.A12=state.A12n; state.A21=state.A21n; }
-    txyTab=null;
     syncSliders();
   }
   [...e.currentTarget.children].forEach(c=>c.classList.toggle('active',c===b));
   render();
 });
-document.getElementById('A12').addEventListener('input',e=>{
-  state.A12=parseFloat(e.target.value); document.getElementById('A12v').textContent=state.A12.toFixed(1);
-  if(state.OMM===1) state.A12p=state.A12; else state.A12n=state.A12;
-  txyTab=null; render();
+['A12','A21'].forEach(id=>{
+  document.getElementById(id).addEventListener('input',e=>{
+    const v=parseFloat(e.target.value);
+    state[id]=v; document.getElementById(id+'v').textContent=v.toFixed(1);
+    state[id+(state.OMM===1?'p':'n')]=v;
+    updateFill(e.target);
+    render();
+  });
 });
-document.getElementById('A21').addEventListener('input',e=>{
-  state.A21=parseFloat(e.target.value); document.getElementById('A21v').textContent=state.A21.toFixed(1);
-  if(state.OMM===1) state.A21p=state.A21; else state.A21n=state.A21;
-  txyTab=null; render();
+document.getElementById('showIdeal').addEventListener('change',e=>{
+  state.showIdeal=e.target.checked; render();
 });
 
 /* panels */
 document.querySelector('.btncol').addEventListener('click',e=>{
-  const b=e.target.closest('button'); if(!b)return;
-  const id=b.dataset.p; const panel=document.getElementById(id);
+  const b=e.target.closest('button'); if(!b||!b.dataset.p)return;
+  const panel=document.getElementById(b.dataset.p);
   const wasShown=panel.classList.contains('show');
   document.querySelectorAll('.panel').forEach(p=>p.classList.remove('show'));
   if(!wasShown) panel.classList.add('show');
@@ -697,8 +856,29 @@ document.querySelectorAll('.panel-close').forEach(btn=>{
   });
 });
 
+/* responsive scaling: fit the 900-px layout to the window (up to 2x for projectors) */
+const scaler=document.getElementById('scaler');
+function fit(){
+  scaler.style.transform='none';
+  const naturalH=scaler.offsetHeight+16;
+  const s=Math.max(0.35, Math.min(2, (window.innerWidth-4)/900, window.innerHeight/naturalH));
+  viewScale=s;
+  scaler.style.transform=`scale(${s})`;
+  const left=Math.max(0,(window.innerWidth-900*s)/2);
+  scaler.style.marginLeft=left+'px';
+  document.body.style.height=(naturalH*s)+'px';
+  sizeCanvas();
+  render();
+}
+window.addEventListener('resize',fit);
+// re-check when the window moves to a display with a different pixel ratio
+(function watchDPR(){
+  const mq=matchMedia(`(resolution: ${window.devicePixelRatio}dppx)`);
+  mq.addEventListener('change',()=>{ fit(); watchDPR(); },{once:true});
+})();
+
 syncSliders();
-render();
+fit();
 </script>
 </body>
 </html>

@@ -1,0 +1,579 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>The Photoelectric Effect</title>
+<script>
+window.MathJax = {
+  tex: { inlineMath: [['\\(', '\\)']], displayMath: [['\\[', '\\]']] },
+  chtml: { displayAlign: 'left', displayIndent: '2em' }
+};
+</script>
+<script async src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-chtml.js"></script>
+<style>
+  * { box-sizing: border-box; }
+  body {
+    margin: 0; padding: 45px 10px 20px 10px;
+    font-family: Helvetica, Arial, sans-serif; font-size: 17px; color: #000;
+    font-weight: normal; background: #fff;
+  }
+  #app { max-width: 1240px; margin: 0 auto; position: relative; }
+  h1 { font-size: 22px; font-weight: normal; margin: 0 0 8px 0; color: #000; }
+  #topbar { display: flex; flex-wrap: wrap; align-items: center; gap: 10px 12px; position: relative; margin: 12px 0 10px 0; }
+  #btnrow { margin-left: auto; }
+  #btnrow { display: flex; gap: 8px; flex-wrap: wrap; }
+  .tbtn {
+    background: #98000D; color: #fff; border: none; border-radius: 5px;
+    font-family: inherit; font-size: 17px; font-weight: normal;
+    padding: 6px 10px; cursor: pointer;
+  }
+  .tbtn:hover { background: #b3101e; }
+  .tbtn.active { background: #5a0008; }
+  .panel {
+    display: none; position: absolute; top: calc(100% + 6px); right: 0; z-index: 50;
+    width: min(640px, 96vw); background: #fff; border: 1px solid #888;
+    border-radius: 6px; box-shadow: 0 4px 16px rgba(0,0,0,.3);
+  }
+  .panel.open { display: block; }
+  .panel .inner { max-height: 75vh; overflow-y: auto; padding: 14px 42px 14px 18px; line-height: 1.4; }
+  .panel h2 { font-size: 18px; font-weight: normal; margin: 0 0 8px 0; color: #000; }
+  .panel p { margin: 0 0 10px 0; }
+  .panel mjx-container[display="true"] { margin: 2px 0 12px 0 !important; padding: 0 !important; }
+  .panel .close {
+    position: absolute; top: 6px; right: 8px; background: none; border: none;
+    font-size: 24px; line-height: 1; cursor: pointer; color: #000; padding: 2px 6px;
+  }
+  .panel a { color: #98000D; }
+  .panel table { border-collapse: collapse; margin: 6px 0 10px 2em; }
+  .panel td, .panel th { border: 1px solid #bbb; padding: 3px 10px; font-weight: normal; text-align: center; }
+  .sym td { border: none; text-align: left; padding: 2px 10px 2px 0; vertical-align: top; }
+  .panel table.sym { margin-left: 2em; margin-top: 0; }
+
+  #controls { display: flex; flex-wrap: wrap; gap: 10px 12px; align-items: center; }
+  .ctrl { display: flex; align-items: center; gap: 8px; }
+  .ctrl input[type=range] { width: 144.5px; margin-bottom: 0; }
+  #wlWrap { position: relative; display: inline-block; line-height: 0; }
+  #wl { position: relative; z-index: 1; }
+  #l0mark { position: absolute; top: 50%; width: 2px; height: 16px; margin-top: -8px; margin-left: -1px; background: #000; pointer-events: none; z-index: 0; }
+  #l0lab { position: absolute; top: -23px; transform: translateX(-50%); font-size: 16px; line-height: 1; color: #000; pointer-events: none; white-space: nowrap; font-family: 'Times New Roman', serif; }
+  #l0lab sub { font-family: Helvetica, Arial, sans-serif; font-size: 11px; }
+  .val { display: inline-block; min-width: 2em; text-align: left; margin-left: -2px; }
+  select { font-family: inherit; font-size: 17px; color: #000; width: auto; padding: 2px 4px; }
+
+  #main { display: flex; flex-wrap: wrap; gap: 14px; align-items: flex-start; }
+  #gbox { position: relative; }
+  #zoomLab { position: absolute; left: 10px; bottom: 8px; display: flex; align-items: center; gap: 5px; cursor: pointer; }
+  #zoomLab input { width: 16px; height: 16px; margin: 0; accent-color: #98000D; cursor: pointer; }
+  .cbox { border: 1px solid #ccc; border-radius: 6px; padding: 4px; width: fit-content; max-width: 100%; }
+  canvas { display: block; max-width: 100%; height: auto; }
+  #readouts { border-collapse: collapse; }
+  #readouts td { padding: 3px 8px; font-weight: normal; }
+  #readouts td:first-child { text-align: right; }
+  #readouts td.n { text-align: left; min-width: 3em; padding-right: 4px; }
+
+  input[type="range"]{--accent:#98000D;--grey:#999;--fill:50%;-webkit-appearance:none;appearance:none;width:100%;height:5px;border-radius:3px;outline:none;opacity:.95;margin-bottom:.5rem;-webkit-transition:.2s;transition:opacity .2s;background:var(--grey)}input[type="range"]::-webkit-slider-thumb{-webkit-appearance:none;appearance:none;width:15px;height:15px;border:2px solid #fff;border-radius:50%;background:var(--accent);cursor:pointer;box-shadow:0 1px 2px rgba(0,0,0,.35)}input[type="range"]::-moz-range-thumb{width:15px;height:15px;border:2px solid #fff;border-radius:50%;background:var(--accent);cursor:pointer;box-shadow:0 1px 2px rgba(0,0,0,.35)}
+</style>
+</head>
+<body>
+<div id="app">
+  <h1>The photoelectric effect</h1>
+  <div id="topbar">
+    <div id="controls">
+    <label class="ctrl">metal
+      <select id="metal"></select>
+    </label>
+    <div class="ctrl"><span>wavelength (nm)</span><span id="wlWrap"><input type="range" id="wl" min="50" max="700" step="1" value="550"><span id="l0mark"></span><span id="l0lab"><i>&lambda;</i><sub>0</sub></span></span><span class="val" id="wlVal">550</span></div>
+    <div class="ctrl"><span>light intensity</span><input type="range" id="inten" min="0" max="100" step="1" value="50"><span class="val" id="intVal">50</span></div>
+  </div>
+    <div id="btnrow">
+      <button class="tbtn" data-panel="pDirections">Directions</button>
+      <button class="tbtn" data-panel="pDetails">Details</button>
+      <button class="tbtn" data-panel="pAbout">About</button>
+    </div>
+
+    <div class="panel" id="pDirections">
+      <button class="close" aria-label="close">&times;</button>
+      <div class="inner">
+        <h2>Directions</h2>
+        <p>This simulation demonstrates the photoelectric effect: light shining on a metal surface (the cathode) ejects electrons only if the wavelength of the light is shorter than a threshold wavelength that depends on the metal. The ejected electrons travel to the anode, and the resulting current is measured by the ammeter. Above the threshold wavelength, no electrons are emitted no matter how intense the light is.</p>
+        <p>Select a metal from the drop-down menu. Move the wavelength slider to change the wavelength of the light (50 to 700 nm), and move the light intensity slider to change how many photons strike the metal per unit time. The wavelength slider is colored by the spectrum of visible light (380&ndash;700 nm); the dark gray part is ultraviolet, for which the light beam is drawn black. The black mark labeled <i>&lambda;</i><sub>0</sub> on the slider is the threshold wavelength for the selected metal: electrons are ejected only when the slider is to the left of this mark.</p>
+        <p>The plot shows the maximum kinetic energy of the ejected electrons versus the frequency of the light for the selected metal; the dot marks the current light frequency. Check the zoom in box to enlarge the region near the threshold frequencies and the visible range (frequencies up to 1.5 &times; 10<sup>15</sup> Hz, wavelengths down to 200 nm); at shorter wavelengths the dot is off the zoomed plot. The slope of the line is Planck's constant, and the line intercepts the frequency axis at the threshold frequency. The colored band on the frequency axis marks the visible range. The table lists the photon energy, the work function, the threshold wavelength, the maximum kinetic energy, and the relative current.</p>
+      </div>
+    </div>
+
+    <div class="panel" id="pDetails">
+      <button class="close" aria-label="close">&times;</button>
+      <div class="inner">
+        <h2>Details</h2>
+        <p>Einstein explained the photoelectric effect in 1905 by proposing that light is made of discrete photons, each with energy</p>
+        \[ E = h\nu = \frac{hc}{\lambda} \]
+        <p>An electron is ejected only if the photon energy exceeds the work function of the metal, which measures how strongly the outermost electrons are bound. Energy conservation gives</p>
+        \[ \frac{hc}{\lambda} = \Phi + KE_{\max} \]
+        <p>so the maximum kinetic energy of the ejected electrons is</p>
+        \[ KE_{\max} = h\nu - \Phi \qquad (\nu \ge \nu_0) \]
+        <p>The threshold wavelength and threshold frequency are</p>
+        \[ \lambda_0 = \frac{hc}{\Phi}, \qquad \nu_0 = \frac{\Phi}{h} \]
+        <p>with \(hc = 1240\) eV nm. Light with \(\lambda > \lambda_0\) ejects no electrons regardless of its intensity. For \(\lambda \le \lambda_0\), each absorbed photon can eject one electron, so the photocurrent increases linearly with light intensity:</p>
+        \[ I \propto \text{light intensity} \quad (\lambda \le \lambda_0), \qquad I = 0 \quad (\lambda > \lambda_0) \]
+        <p>The battery makes the anode positive relative to the cathode so all ejected electrons are collected. The current is reported on a relative scale of 0 to 100. Work functions used in the simulation:</p>
+        <table>
+          <tr><th>metal</th><th>\(\Phi\) (eV)</th><th>\(\lambda_0\) (nm)</th></tr>
+          <tbody id="wfTable"></tbody>
+        </table>
+        <p>Einstein received the 1921 Nobel Prize in Physics (awarded in 1922) for his explanation of the photoelectric effect, rather than for his theories of relativity.</p>
+        <p style="font-weight: bold; margin-bottom: 2px;">Symbols</p>
+        <table class="sym">
+          <tr><td>\(c\)</td><td>speed of light, \(2.998\times10^{8}\) m/s</td></tr>
+          <tr><td>\(E\)</td><td>photon energy (eV)</td></tr>
+          <tr><td>\(h\)</td><td>Planck's constant, \(4.136\times10^{-15}\) eV s</td></tr>
+          <tr><td>\(I\)</td><td>photocurrent (relative units)</td></tr>
+          <tr><td>\(KE_{\max}\)</td><td>maximum kinetic energy of ejected electrons (eV)</td></tr>
+          <tr><td>\(\lambda\)</td><td>wavelength of light (nm)</td></tr>
+          <tr><td>\(\lambda_0\)</td><td>threshold wavelength (nm)</td></tr>
+          <tr><td>\(\nu\)</td><td>frequency of light (Hz)</td></tr>
+          <tr><td>\(\nu_0\)</td><td>threshold frequency (Hz)</td></tr>
+          <tr><td>\(\Phi\)</td><td>work function of the metal (eV)</td></tr>
+        </table>
+      </div>
+    </div>
+
+    <div class="panel" id="pAbout">
+      <button class="close" aria-label="close">&times;</button>
+      <div class="inner">
+        <h2>About</h2>
+        <p>This simulation was created in the <a href="https://www.colorado.edu/chbe" target="_blank" rel="noopener">Department of Chemical and Biological Engineering</a> at University of Colorado Boulder for <a href="http://www.learncheme.com" target="_blank" rel="noopener">LearnChemE.com</a> by John L. Falconer using Claude AI. It is a JavaScript/HTML5 implementation of a <a href="https://demonstrations.wolfram.com/ThePhotoelectricEffect/" target="_blank" rel="noopener">Mathematica simulation</a> by S. M. Blinder. It was prepared with financial support from the National Science Foundation (DUE 2336987 and 2336988). Address any questions or comments to LearnChemE@gmail.com.</p>
+      </div>
+    </div>
+  </div>
+
+  <div id="main">
+    <div class="cbox"><canvas id="cvA"></canvas></div>
+    <div class="cbox" id="gbox"><canvas id="cvG"></canvas><label id="zoomLab"><input type="checkbox" id="zoom"> zoom in</label></div>
+    <div class="cbox">
+      <table id="readouts">
+        <tr><td>photon energy, <i>hc</i>/<i>&lambda;</i></td><td class="n" id="rE"></td><td>eV</td></tr>
+        <tr><td>work function, <i>&Phi;</i></td><td class="n" id="rPhi"></td><td>eV</td></tr>
+        <tr><td>threshold wavelength, <i>&lambda;</i><sub>0</sub></td><td class="n" id="rL0"></td><td>nm</td></tr>
+        <tr><td>maximum kinetic energy</td><td class="n" id="rKE"></td><td>eV</td></tr>
+        <tr><td>relative current</td><td class="n" id="rI"></td><td></td></tr>
+      </table>
+    </div>
+  </div>
+</div>
+
+<script>
+(function () {
+  'use strict';
+  const HC = 1240;            // eV nm
+  const H = 4.135667;         // eV per 10^15 Hz
+  const METALS = [
+    ['Ag', 4.26], ['Al', 4.28], ['Au', 5.10], ['Ca', 2.87], ['Cs', 2.14], ['Cu', 4.65],
+    ['Fe', 4.50], ['K', 2.30], ['Mg', 3.66], ['Na', 2.28], ['Zn', 4.30]
+  ];
+  const METAL_COLOR = { Au: 'rgb(255,215,0)', Cu: 'rgb(255,128,0)', K: 'rgb(217,217,217)', Na: 'rgb(217,217,217)' };
+  const CURVE = '#1f5fbf';
+  const FONT = '17px Helvetica, Arial, sans-serif';
+  const NUMFONT = '16px Helvetica, Arial, sans-serif';
+  const GLAB = '18.7px Helvetica, Arial, sans-serif';   // graph axis labels (17px + 10%)
+  const CLAB = '17.6px Helvetica, Arial, sans-serif';   // on-curve labels (16px + 10%)
+
+  // ---------- DOM ----------
+  const selM = document.getElementById('metal');
+  METALS.forEach((m, i) => { const o = document.createElement('option'); o.value = i; o.textContent = m[0]; selM.appendChild(o); });
+  selM.value = 4; // Cs
+  const wfT = document.getElementById('wfTable');
+  wfT.innerHTML = METALS.map(m => `<tr><td>${m[0]}</td><td>${m[1].toFixed(2)}</td><td>${Math.round(HC / m[1])}</td></tr>`).join('');
+  const wl = document.getElementById('wl'), inten = document.getElementById('inten');
+
+  function state() {
+    const m = METALS[+selM.value];
+    const lam = +wl.value, I0 = +inten.value;
+    const Ephot = HC / lam, phi = m[1], lam0 = HC / phi;
+    const emits = lam <= lam0;
+    return { sym: m[0], phi, lam, I0, Ephot, lam0, emits, KE: emits ? Ephot - phi : 0, cur: emits ? I0 : 0, nu: Ephot / H, nu0: phi / H };
+  }
+
+  // ---------- panels ----------
+  const btns = document.querySelectorAll('.tbtn');
+  function closeAll() { document.querySelectorAll('.panel').forEach(p => p.classList.remove('open')); btns.forEach(b => b.classList.remove('active')); }
+  btns.forEach(b => b.addEventListener('click', e => {
+    e.stopPropagation();
+    const p = document.getElementById(b.dataset.panel);
+    const wasOpen = p.classList.contains('open');
+    closeAll();
+    if (!wasOpen) {
+      p.classList.add('open'); b.classList.add('active');
+      if (window.MathJax && MathJax.typesetPromise) MathJax.typesetPromise([p]).catch(() => {});
+    }
+  }));
+  document.querySelectorAll('.panel .close').forEach(c => c.addEventListener('click', e => { e.stopPropagation(); closeAll(); }));
+  document.querySelectorAll('.panel').forEach(p => p.addEventListener('click', e => e.stopPropagation()));
+  document.addEventListener('click', closeAll);
+  document.addEventListener('keydown', e => { if (e.key === 'Escape') closeAll(); });
+
+  // ---------- canvas helpers ----------
+  // available CSS width for a canvas box
+  function availWidth() { return document.getElementById('main').clientWidth - 12; }
+  // size a canvas: cssW x cssH on screen, LW x LH logical units, hi-DPI backing store
+  function setupCanvas(cv, cssW, cssH, LW, LH) {
+    const dpr = window.devicePixelRatio || 1;
+    cv.style.width = cssW + 'px'; cv.style.height = cssH + 'px';
+    cv.width = Math.round(cssW * dpr); cv.height = Math.round(cssH * dpr);
+    const ctx = cv.getContext('2d');
+    const k = cssW / LW;
+    ctx.setTransform(dpr * k, 0, 0, dpr * k, 0, 0);
+    ctx.__fs = 1 / k;   // font multiplier so text always renders at its true pixel size
+    return ctx;
+  }
+  // scale the pixel size in a CSS font string by the canvas font multiplier
+  function F(ctx, font) {
+    const fs = ctx.__fs || 1;
+    return fs === 1 ? font : font.replace(/([\d.]+)px/, (m, n) => (parseFloat(n) * fs).toFixed(2) + 'px');
+  }
+  function text(ctx, s, x, y, align, base, font, color) {
+    ctx.font = F(ctx, font || FONT); ctx.fillStyle = color || '#000';
+    ctx.textAlign = align || 'left'; ctx.textBaseline = base || 'alphabetic';
+    ctx.fillText(s, x, y);
+  }
+  // main text with subscript, left-aligned at x, alphabetic baseline y
+  function textSub(ctx, main, sub, x, y, color, size) {
+    size = size || 16;
+    ctx.fillStyle = color || '#000'; ctx.textAlign = 'left'; ctx.textBaseline = 'alphabetic';
+    ctx.font = 'italic ' + size + 'px Times New Roman, serif';
+    ctx.fillText(main, x, y);
+    const w = ctx.measureText(main).width;
+    ctx.font = Math.round(size * 0.72) + 'px Helvetica, Arial, sans-serif';
+    ctx.fillText(sub, x + w + 1, y + size * 0.3);
+    return w + 1 + ctx.measureText(sub).width;
+  }
+  function wlRGB(w, a) {
+    if (w < 380) return `rgba(0,0,0,${a})`;
+    let r = 0, g = 0, b = 0;
+    if (w < 440) { r = -(w - 440) / 60; b = 1; }
+    else if (w < 490) { g = (w - 440) / 50; b = 1; }
+    else if (w < 510) { g = 1; b = -(w - 510) / 20; }
+    else if (w < 580) { r = (w - 510) / 70; g = 1; }
+    else if (w < 645) { r = 1; g = -(w - 645) / 65; }
+    else { r = 1; }
+    let f = 1;
+    if (w < 420) f = 0.3 + 0.7 * (w - 380) / 40;
+    else if (w > 700) f = 0.3 + 0.7 * (780 - w) / 80;
+    const c = v => Math.round(255 * Math.pow(v * f, 0.8));
+    return `rgba(${c(r)},${c(g)},${c(b)},${a})`;
+  }
+
+  // ---------- apparatus ----------
+  const cvA = document.getElementById('cvA'), cvG = document.getElementById('cvG');
+  const AX0 = 110;
+  let AW = 440, AH = 432, AF = 1, GW = 540, GH = 430;
+  let ctxA, ctxG;
+  let electrons = [];
+  const CATH_X = 392, AN_X = 172;
+
+  function drawApparatus(s) {
+    const c = ctxA;
+    c.clearRect(0, 0, AW, AH);
+    c.save(); c.translate(-AX0, 0);   // crop empty space on the left of the drawing
+    // wires
+    c.strokeStyle = '#000'; c.lineWidth = 2.5;
+    c.beginPath();
+    c.moveTo(166, 255); c.lineTo(166, 370); c.lineTo(208, 370);       // anode to ammeter
+    c.moveTo(292, 370); c.lineTo(322, 370);                            // ammeter to battery
+    c.moveTo(358, 370); c.lineTo(402, 370); c.lineTo(402, 260);        // battery to cathode
+    c.stroke();
+    // battery (positive plate on the left, toward anode)
+    c.lineWidth = 3;
+    c.beginPath();
+    c.moveTo(322, 350); c.lineTo(322, 390);
+    c.moveTo(346, 350); c.lineTo(346, 390);
+    c.stroke();
+    c.lineWidth = 5;
+    c.beginPath();
+    c.moveTo(334, 360); c.lineTo(334, 380);
+    c.moveTo(358, 360); c.lineTo(358, 380);
+    c.stroke();
+    text(c, '+', 314, 346, 'center', 'alphabetic', NUMFONT);
+    text(c, '−', 368, 346, 'center', 'alphabetic', NUMFONT);
+    // keep the battery label clear of the (possibly enlarged) ammeter
+    text(c, 'battery', Math.max(340, 250 + 48 * Math.min(AF, 1.29) + 8 + 30 * AF), 416, 'center');
+
+    // ammeter (enlarged on narrow screens so its text keeps its true size)
+    const sA = Math.min(AF, 1.29);
+    const ax = 250, ay = 370, ar = 48 * sA;
+    c.fillStyle = '#fff'; c.strokeStyle = '#000'; c.lineWidth = 2.5;
+    c.beginPath(); c.arc(ax, ay, ar, 0, 2 * Math.PI); c.fill(); c.stroke();
+    const py = ay + 12 * sA, a0 = Math.PI * 5 / 6, a1 = Math.PI / 6; // scale from 150° to 30°
+    c.lineWidth = 1.5;
+    c.beginPath(); c.arc(ax, py, 30 * sA, -a0, -a1); c.stroke();
+    for (let k = 0; k <= 10; k++) {
+      const a = -(a0 + (a1 - a0) * k / 10);
+      const r1 = (k % 5 === 0 ? 24 : 27) * sA;
+      c.beginPath();
+      c.moveTo(ax + r1 * Math.cos(a), py + r1 * Math.sin(a));
+      c.lineTo(ax + 30 * sA * Math.cos(a), py + 30 * sA * Math.sin(a));
+      c.stroke();
+    }
+    const an = -(a0 + (a1 - a0) * s.cur / 100);
+    c.strokeStyle = '#c00000'; c.lineWidth = 2.5;
+    c.beginPath(); c.moveTo(ax, py); c.lineTo(ax + 32 * sA * Math.cos(an), py + 32 * sA * Math.sin(an)); c.stroke();
+    c.fillStyle = '#000'; c.beginPath(); c.arc(ax, py, 3.5 * sA, 0, 2 * Math.PI); c.fill();
+    if (AF <= sA + 0.02) text(c, 'A', ax, ay + 34 * sA, 'center', 'alphabetic', NUMFONT);
+    text(c, '0', ax - 25 * sA, py + sA, 'center', 'top', NUMFONT);
+    text(c, '100', ax + 23 * sA, py + sA, 'center', 'top', NUMFONT);
+    text(c, 'ammeter', ax, ay + ar + 3 + 13 * AF, 'center');
+
+    // tube
+    c.fillStyle = 'rgba(215,232,245,0.55)'; c.strokeStyle = '#666'; c.lineWidth = 2;
+    roundRect(c, 120, 85, 350, 210, 40); c.fill(); c.stroke();
+
+    // anode
+    c.fillStyle = '#555'; c.fillRect(160, 125, 12, 130);
+    text(c, 'anode', Math.max(166, 140 + 23 * AF), 116, 'center');
+
+    // cathode
+    c.fillStyle = METAL_COLOR[s.sym] || 'rgb(128,128,128)'; c.strokeStyle = '#000'; c.lineWidth = 1.5;
+    c.fillRect(CATH_X, 120, 20, 140); c.strokeRect(CATH_X, 120, 20, 140);
+    text(c, 'cathode', 478, 180, 'left');
+    text(c, '(' + s.sym + ')', 478, 180 + 23 * AF, 'left');
+
+    // light beam
+    if (s.I0 > 0) {
+      c.fillStyle = wlRGB(s.lam, 0.12 + 0.75 * s.I0 / 100);
+      c.beginPath(); c.moveTo(172, 56); c.lineTo(248, 56); c.lineTo(CATH_X, 132); c.lineTo(CATH_X, 250); c.closePath(); c.fill();
+    }
+    // electrons
+    c.fillStyle = '#000'; c.strokeStyle = '#fff'; c.lineWidth = 1;
+    electrons.forEach(e => { c.beginPath(); c.arc(e.x, e.y, 3.3, 0, 2 * Math.PI); c.fill(); c.stroke(); });
+
+    // lamp
+    c.fillStyle = '#444'; roundRect(c, 150, 12, 120, 42, 6); c.fill();
+    c.fillStyle = '#ddd'; c.fillRect(168, 50, 84, 7);
+    text(c, 'light source', 282, 32, 'left', 'middle');
+    if (s.lam < 380) text(c, 'ultraviolet', 282, 56, 'left', 'middle');
+
+    if (!s.emits && s.I0 > 0) text(c, "no electrons emitted", 295, 278, 'center');
+    c.restore();
+  }
+  function roundRect(c, x, y, w, h, r) {
+    c.beginPath();
+    c.moveTo(x + r, y); c.lineTo(x + w - r, y); c.quadraticCurveTo(x + w, y, x + w, y + r);
+    c.lineTo(x + w, y + h - r); c.quadraticCurveTo(x + w, y + h, x + w - r, y + h);
+    c.lineTo(x + r, y + h); c.quadraticCurveTo(x, y + h, x, y + h - r);
+    c.lineTo(x, y + r); c.quadraticCurveTo(x, y, x + r, y); c.closePath();
+  }
+
+  // ---------- graph ----------
+  const PL = 80, PT = 20;
+  let PR = 520, PB = 350;
+  // full view and zoomed view (threshold region and visible light)
+  const VIEWS = {
+    full: { XMAX: 6, YMAX: 25, xStep: 1, xMinor: 5, xDec: 0, yStep: 5, yMinor: 5 },
+    zoom: { XMAX: 1.5, YMAX: 5, xStep: 0.5, xMinor: 5, xDec: 1, yStep: 1, yMinor: 5 }
+  };
+  let V = VIEWS.full, XMAX = V.XMAX, YMAX = V.YMAX;
+  const gx = v => PL + (PR - PL) * v / XMAX;
+  const gy = v => PB - (PB - PT) * v / YMAX;
+
+  function drawGraph(s) {
+    const c = ctxG;
+    c.clearRect(0, 0, GW, GH);
+    // visible band on frequency axis (380–700 nm)
+    const n1 = HC / 700 / H, n2 = HC / 380 / H;
+    const grad = c.createLinearGradient(gx(n1), 0, gx(n2), 0);
+    for (let k = 0; k <= 10; k++) {
+      const nu = n1 + (n2 - n1) * k / 10;
+      grad.addColorStop(k / 10, wlRGB(HC / (nu * H), 1));
+    }
+    c.fillStyle = grad; c.fillRect(gx(n1), PB + 1, gx(n2) - gx(n1), 7);
+
+    // axes box
+    c.strokeStyle = '#000'; c.lineWidth = 1.5; c.strokeRect(PL, PT, PR - PL, PB - PT);
+    // ticks
+    c.lineWidth = 1;
+    const nx = Math.round(XMAX / V.xStep), ny = Math.round(YMAX / V.yStep);
+    for (let i = 0; i <= nx; i++) {
+      const v = i * V.xStep;
+      c.beginPath(); c.moveTo(gx(v), PB); c.lineTo(gx(v), PB - 7); c.moveTo(gx(v), PT); c.lineTo(gx(v), PT + 7); c.stroke();
+      text(c, v.toFixed(V.xDec), gx(v), PB + 11, 'center', 'top', NUMFONT);
+      if (i < nx) for (let m = 1; m < V.xMinor; m++) {
+        const u = v + m * V.xStep / V.xMinor;
+        c.beginPath(); c.moveTo(gx(u), PB); c.lineTo(gx(u), PB - 4); c.moveTo(gx(u), PT); c.lineTo(gx(u), PT + 4); c.stroke();
+      }
+    }
+    for (let i = 0; i <= ny; i++) {
+      const v = i * V.yStep;
+      c.beginPath(); c.moveTo(PL, gy(v)); c.lineTo(PL + 7, gy(v)); c.moveTo(PR, gy(v)); c.lineTo(PR - 7, gy(v)); c.stroke();
+      text(c, String(v), PL - 8, gy(v), 'right', 'middle', NUMFONT);
+      if (i < ny) for (let m = 1; m < V.yMinor; m++) {
+        const u = v + m * V.yStep / V.yMinor;
+        c.beginPath(); c.moveTo(PL, gy(u)); c.lineTo(PL + 4, gy(u)); c.moveTo(PR, gy(u)); c.lineTo(PR - 4, gy(u)); c.stroke();
+      }
+    }
+    // axis labels
+    c.font = GLAB;
+    const xl1 = 'light frequency, ', xl3 = ' (10', xl5 = ' Hz)';
+    // compose x label with italic nu and superscript 15
+    c.font = GLAB; const w1 = c.measureText(xl1).width;
+    c.font = 'italic 20.9px Times New Roman, serif'; const w2 = c.measureText('ν').width;
+    c.font = GLAB; const w3 = c.measureText(xl3).width;
+    c.font = '13.2px Helvetica, Arial, sans-serif'; const w4 = c.measureText('15').width;
+    c.font = GLAB; const w5 = c.measureText(xl5).width;
+    let x0 = (PL + PR) / 2 - (w1 + w2 + w3 + w4 + w5) / 2; const yb = GH - 30;
+    text(c, xl1, x0, yb, 'left', 'alphabetic', GLAB); x0 += w1;
+    text(c, 'ν', x0, yb, 'left', 'alphabetic', 'italic 20.9px Times New Roman, serif'); x0 += w2;
+    text(c, xl3, x0, yb, 'left', 'alphabetic', GLAB); x0 += w3;
+    text(c, '15', x0, yb - 9, 'left', 'alphabetic', '13.2px Helvetica, Arial, sans-serif'); x0 += w4;
+    text(c, xl5, x0, yb, 'left', 'alphabetic', GLAB);
+    // y label: drawn horizontally, then rotated
+    // render horizontally on an offscreen canvas at full device resolution, then rotate the image
+    {
+      const label = 'maximum kinetic energy (eV)';
+      const sc = c.getTransform().a;                 // logical-to-device scale
+      c.font = GLAB;
+      const tw = Math.ceil(c.measureText(label).width) + 4, th = 26;
+      const off = document.createElement('canvas');
+      off.width = Math.ceil(tw * sc); off.height = Math.ceil(th * sc);
+      const oc = off.getContext('2d');
+      oc.setTransform(sc, 0, 0, sc, 0, 0);
+      oc.font = GLAB; oc.fillStyle = '#000'; oc.textAlign = 'left'; oc.textBaseline = 'alphabetic';
+      oc.fillText(label, 2, 19);                     // same baseline placement as the x label
+      c.save(); c.translate(40, (PT + PB) / 2); c.rotate(-Math.PI / 2);
+      c.drawImage(off, -tw / 2, -th / 2, tw, th);
+      c.restore();
+    }
+
+    // curve: KE = h nu - phi
+    c.save();
+    c.beginPath(); c.rect(PL, PT, PR - PL, PB - PT); c.clip();
+    c.strokeStyle = CURVE; c.lineWidth = 3;
+    c.beginPath(); c.moveTo(gx(0), gy(0) - 1.5); c.lineTo(gx(s.nu0), gy(0) - 1.5);
+    c.lineTo(gx(XMAX), gy(H * XMAX - s.phi)); c.stroke();
+    // threshold dashed marker
+    c.setLineDash([5, 4]); c.lineWidth = 1.5;
+    c.beginPath(); c.moveTo(gx(s.nu0), gy(0)); c.lineTo(gx(s.nu0), gy(0.2 * YMAX)); c.stroke();
+    c.setLineDash([]);
+    // current point
+    const yp = s.emits ? s.KE : 0;
+    c.beginPath(); c.arc(gx(s.nu), gy(yp) - (s.emits ? 0 : 1.5), 6, 0, 2 * Math.PI);
+    if (s.emits) { c.fillStyle = CURVE; c.fill(); }
+    else { c.fillStyle = '#fff'; c.fill(); c.strokeStyle = CURVE; c.lineWidth = 2; c.stroke(); }
+    c.restore();
+
+    // threshold label above dashed line
+    c.font = 'italic 16px Times New Roman, serif';
+    const tw = c.measureText('ν').width + 10;
+    textSub(c, 'ν', '0', gx(s.nu0) - tw / 2, gy(0.2 * YMAX) - 6, CURVE, 19.8);
+    // curve label (metal symbol) left of line, above it; slope label right of/below line
+    const ITAL = 'italic 19.8px Times New Roman, serif';
+    c.font = CLAB; const sw = c.measureText('slope = ').width;
+    c.font = ITAL; const hw = c.measureText('h').width;
+    let nuL, nuS;
+    if (V === VIEWS.full) { nuL = 4.6; nuS = 3.4; }
+    else {
+      nuL = Math.min((0.75 * YMAX + s.phi) / H, 0.965 * XMAX);
+      nuS = (0.35 * YMAX + s.phi) / H;
+    }
+    const yL = H * nuL - s.phi, yS = H * nuS - s.phi;
+    const slopeFits = gx(nuS) + 18 + sw + hw <= PR - 4 && yS > 0;
+    if (slopeFits) {
+      text(c, s.sym, gx(nuL) - 14, gy(yL) - 2, 'right', 'bottom', CLAB, CURVE);
+      text(c, 'slope = ', gx(nuS) + 18, gy(yS) + 6, 'left', 'top', CLAB, CURVE);
+      text(c, 'h', gx(nuS) + 18 + sw, gy(yS) + 5, 'left', 'top', ITAL, CURVE);
+    } else {
+      // no room to the right of the line (zoomed view, large work function): one combined label
+      c.font = CLAB; const w1 = c.measureText(s.sym + ' (slope = ').width, w3 = c.measureText(')').width;
+      const xr = gx(nuL) - 14, yb = Math.min(gy(yL) - 2, gy(0.2 * YMAX) - 30);  // stay above the ν0 label
+      text(c, s.sym + ' (slope = ', xr - w3 - hw - w1, yb, 'left', 'bottom', CLAB, CURVE);
+      text(c, 'h', xr - w3 - hw, yb + 1, 'left', 'bottom', ITAL, CURVE);
+      text(c, ')', xr - w3, yb, 'left', 'bottom', CLAB, CURVE);
+    }
+  }
+
+  // spectrum-colored wavelength track and threshold marker
+  const WMIN = 50, WMAX = 700, THUMB = 15;
+  function wlPos(lam) { const W = wl.offsetWidth; return THUMB / 2 + (lam - WMIN) / (WMAX - WMIN) * (W - THUMB); }
+  function updateWlSlider(s) {
+    const stops = [`rgb(60,60,60) 0px`, `rgb(60,60,60) ${wlPos(379).toFixed(1)}px`];
+    for (let l = 380; l <= 700; l += 20) stops.push(`${wlRGB(l, 1)} ${wlPos(l).toFixed(1)}px`);
+    wl.style.background = `linear-gradient(to right, ${stops.join(', ')})`;
+    const x = wlPos(s.lam0).toFixed(1) + 'px';
+    document.getElementById('l0mark').style.left = x;
+    document.getElementById('l0lab').style.left = x;
+  }
+
+  // ---------- readouts ----------
+  function updateReadouts(s) {
+    document.getElementById('wlVal').textContent = s.lam;
+    updateWlSlider(s);
+    document.getElementById('intVal').textContent = s.I0;
+    document.getElementById('rE').textContent = s.Ephot.toFixed(2);
+    document.getElementById('rPhi').textContent = s.phi.toFixed(2);
+    document.getElementById('rL0').textContent = Math.round(s.lam0);
+    document.getElementById('rKE').textContent = (s.emits && s.I0 > 0) ? s.KE.toFixed(2) : '\u2013';  // dash when no electrons are emitted
+    document.getElementById('rI').textContent = s.cur;
+  }
+
+  // ---------- animation ----------
+  let S = state();
+  function refresh() { S = state(); updateReadouts(S); drawGraph(S); }
+  [selM, wl, inten].forEach(el => el.addEventListener('input', refresh));
+  document.getElementById('zoom').addEventListener('change', e => {
+    V = e.target.checked ? VIEWS.zoom : VIEWS.full; XMAX = V.XMAX; YMAX = V.YMAX; refresh();
+  });
+  selM.addEventListener('change', refresh);
+
+  // time-based animation: rates are per 60 Hz reference frame, scaled by elapsed time
+  let lastT = null;
+  function step(t) {
+    const dt = lastT === null ? 1 : Math.min(4, Math.max(0, (t - lastT) / (1000 / 60)));
+    lastT = t;
+    if (S.emits && S.I0 > 0) {
+      const rate = 72 * S.I0 / 100 * dt / 60;   // 72 electrons per second at full intensity
+      let n = Math.floor(rate) + (Math.random() < rate % 1 ? 1 : 0);
+      while (n-- > 0) {
+        const ke = Math.random() * S.KE;
+        // stagger new electrons over the elapsed interval so they do not bunch up
+        const age = Math.random() * dt;
+        const v0 = 1.0 + 3.5 * Math.sqrt(ke / 22);
+        electrons.push({ x: CATH_X - 4 - v0 * age, y: 135 + Math.random() * 110, v: v0 + 0.04 * age });
+      }
+    }
+    // speed in px per reference frame, acceleration 0.04 px per frame^2
+    electrons.forEach(e => { e.x -= (e.v + 0.02 * dt) * dt; e.v += 0.04 * dt; });
+    electrons = electrons.filter(e => e.x > AN_X + 3);
+    drawApparatus(S);
+    requestAnimationFrame(step);
+  }
+
+  // line up the right side of the About button with the right side of the graph
+  function alignButtons() {
+    const tb = document.getElementById('topbar');
+    const g = cvG.parentElement.getBoundingClientRect();
+    tb.style.width = Math.max(0, g.right - tb.getBoundingClientRect().left) + 'px';
+  }
+  function resize() {
+    const avail = availWidth();
+    // apparatus: scale the diagram to fit, but keep its text at true size;
+    // widen the logical drawing if needed so the cathode label still fits on the right
+    const cssA = Math.max(240, Math.min(440, avail));
+    AW = Math.max(440, 372 / (1 - 64 / cssA));
+    const kA = cssA / AW; AF = 1 / kA;
+    AH = 370 + 48 * Math.min(AF, 1.29) + 3 + 13 * AF + 5 * AF;
+    ctxA = setupCanvas(cvA, cssA, AH * kA, AW, AH);
+    // graph: drawn 1:1 in CSS pixels; the plot area shrinks, margins and text stay the same
+    GW = Math.max(240, Math.min(540, avail));
+    GH = GW >= 540 ? 430 : Math.max(355, Math.round(GW * 0.8));
+    PR = GW - 20; PB = GH - 80;
+    ctxG = setupCanvas(cvG, GW, GH, GW, GH);
+    refresh(); drawApparatus(S);
+    alignButtons();
+  }
+  window.addEventListener('resize', resize);
+  resize();
+  document.addEventListener('visibilitychange', () => { lastT = null; });
+  requestAnimationFrame(step);
+})();
+</script>
+</body>
+</html>

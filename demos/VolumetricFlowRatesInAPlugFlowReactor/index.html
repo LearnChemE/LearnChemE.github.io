@@ -20,6 +20,7 @@ window.MathJax = {
     color: #000000;
   }
   #app {
+    position: relative;   /* panels and their buttons are positioned in here */
     width: 640px;
     margin: 10px auto;
   }
@@ -35,7 +36,7 @@ window.MathJax = {
     flex-wrap: nowrap;
   }
   .ctrl-label {
-    font-size: 16.1px;
+    font-size: 16px;
     font-weight: normal;
     margin-right: 8px;
     white-space: nowrap;
@@ -45,9 +46,9 @@ window.MathJax = {
   }
   .setter-group button {
     font-family: Helvetica, Arial, sans-serif;
-    font-size: 14px;
+    font-size: 16px;
     font-weight: normal;
-    padding: 3px 10px;
+    padding: 2px 10px;
     margin: 0;
     background: #f6f6f6;
     border: 1px solid #9a9a9a;
@@ -67,6 +68,10 @@ window.MathJax = {
     border-color: #5b87b8;
     box-shadow: inset 0 1px 2px rgba(0,0,0,0.15);
   }
+  .setter-group button:disabled { opacity: 0.45; cursor: default; }
+  #Pslider:disabled { opacity: 0.45; }
+  #Pslider:disabled::-webkit-slider-thumb { cursor: default; }
+  html, body { overflow-x: hidden; }
   .spacer15 { width: 15px; display: inline-block; }
 
   /* LearnChemE range slider */
@@ -74,19 +79,20 @@ window.MathJax = {
   input[type="range"]::-webkit-slider-thumb{-webkit-appearance:none;appearance:none;width:15px;height:15px;border:2px solid #fff;border-radius:50%;background:var(--accent);cursor:pointer;box-shadow:0 1px 2px rgba(0,0,0,.35)}
   input[type="range"]::-moz-range-thumb{width:15px;height:15px;border:2px solid #fff;border-radius:50%;background:var(--accent);cursor:pointer;box-shadow:0 1px 2px rgba(0,0,0,.35)}
   #Pslider {
-    width: 190px;
+    width: 162px;
+    flex-shrink: 0;
     margin: 0 8px;
     vertical-align: middle;
   }
 
   #Pvalue {
-    font-size: 16.1px;
+    font-size: 16px;
     display: inline-block;
     width: 30px;
   }
   .trig-btn {
     font-family: Helvetica, Arial, sans-serif;
-    font-size: 14px;
+    font-size: 16px;
     width: 34px;
     height: 26px;
     padding: 0;
@@ -97,12 +103,22 @@ window.MathJax = {
     cursor: pointer;
     color: #000;
   }
+  #speedSel {
+    font-family: Helvetica, Arial, sans-serif;
+    font-size: 16px;
+    padding: 1px 2px;
+    border: 1px solid #9a9a9a;
+    border-radius: 4px;
+    background: #f6f6f6;
+    color: #000;
+    cursor: pointer;
+  }
   .trig-btn:active { background: #e2e2e2; }
   #plotCanvas {
     display: block;
     margin: 0 auto;
     width: 600px;
-    height: 320px;
+    height: 276px;
   }
   #figWrap {
     position: relative;
@@ -110,9 +126,10 @@ window.MathJax = {
   }
   #panelButtons {
     display: flex;
+    align-items: center;
     justify-content: flex-end;
-    padding-right: 6px;
-    margin: 6px 0 8px 0;
+    padding-right: 70px;
+    margin: 32px 0 6px 0;
   }
   #panelButtons button {
     font-family: Helvetica, Arial, sans-serif;
@@ -125,6 +142,13 @@ window.MathJax = {
     padding: 8px 22px;
     margin: 0 0 0 8px;
     cursor: pointer;
+  }
+  #stoich {
+    font-size: 18px;
+    margin-right: auto;      /* sits at the left, buttons stay right */
+    padding-left: 44px;
+    padding-right: 14px;
+    white-space: nowrap;
   }
   #panelButtons button:hover { background: #7c000b; }
   .panel {
@@ -161,9 +185,11 @@ window.MathJax = {
     user-select: none;
   }
   .panel-close:hover { color: #98000D; }
+  #panelDetails p { margin: 8px 0; }
+  #panelDetails p.eq { margin: 2px 0; }
   #panelDetails mjx-container[jax="SVG"][display="true"] {
     text-align: left !important;
-    margin-left: 0 !important;
+    margin: 9px 0 9px 1em !important;   /* ~3-space indent, tight spacing */
   }
   .sym-list { margin: 0; padding: 0; list-style: none; }
   .sym-list li { margin: 2px 0; }
@@ -171,40 +197,13 @@ window.MathJax = {
 </head>
 <body>
 <div id="app">
-  <div id="controls">
-    <div class="ctrl-row">
-      <span class="ctrl-label">moles product/moles reactant</span>
-      <span class="setter-group" id="mGroup">
-        <button data-val="0.5">1/2</button>
-        <button data-val="1">1</button>
-        <button data-val="2" class="selected">2</button>
-      </span>
-      <span class="spacer15"></span>
-      <span class="ctrl-label" style="margin-left:12px;">reaction order</span>
-      <span class="setter-group" id="nGroup">
-        <button data-val="0.5">1/2</button>
-        <button data-val="1" class="selected">1</button>
-        <button data-val="2">2</button>
-      </span>
-    </div>
-    <div class="ctrl-row">
-      <span class="ctrl-label">pressure (bar)</span>
-      <input type="range" id="Pslider" min="15" max="30" step="1" value="20">
-      <span id="Pvalue">20</span>
-      <span class="ctrl-label" style="margin-left:26px;">run reaction</span>
-      <button class="trig-btn" id="playBtn" title="Play/Pause">&#9654;</button>
-      <button class="trig-btn" id="resetBtn" title="Reset">&#8635;</button>
-    </div>
-  </div>
-
-  <div id="figWrap">
   <div id="panelButtons">
+    <span id="stoich">stoichiometry: <span style="color:rgb(0,0,255)">A</span>
+      &rarr; <span id="stoichB" style="color:rgb(0,153,0)">2 B</span></span>
     <button id="btnDirections">Directions</button>
     <button id="btnDetails">Details</button>
     <button id="btnAbout">About</button>
   </div>
-
-  <canvas id="plotCanvas"></canvas>
 
   <div class="panel" id="panelDirections">
     <span class="panel-close" title="Close">&times;</span>
@@ -213,13 +212,18 @@ window.MathJax = {
     volumetric flow rate in an isothermal, constant-pressure, plug flow reactor
     by following a control volume (initially 10&nbsp;mL of A) through the
     reactor. In the gas phase reaction A&nbsp;&rarr;&nbsp;<i>m</i>&nbsp;B, the
-    reactant A is blue and the product B is green. Use the buttons to change
+    reactant A is blue and the product B is green. Reaction only takes place in the part
+    of the control volume that is inside the reactor. Use the buttons to change
     the reaction stoichiometry <i>m</i> and the reaction order. Use the slider to
     change the reactor pressure. The rate constants are chosen so that the
     initial rates are the same for all orders at 10-bar pressure. The inlet
     velocity is fixed at 1.4&nbsp;cm/s, independent of pressure, so the feed
     molar flow rates change when pressure changes. Click the "Play" button to
-    run the reaction and click the "Reset" button to start over. The volumetric
+    run the reaction and click the "Reset" button to start over. Once "Play" is
+    clicked, the stoichiometry, reaction order, and pressure cannot be changed,
+    even when the reaction is paused or has reached the reactor outlet; click
+    "Reset" to change them. Use the speed menu to make the animation run
+    slower or faster; it can be changed at any time. The volumetric
     flow rate is shown below the reactor, and the change in the 10-mL inlet
     volume is shown above the reactor.</p>
   </div>
@@ -230,31 +234,53 @@ window.MathJax = {
     <p>The molar flow rate for species \(i = (\mathrm{A}, \mathrm{B})\) through
     the reactor is related to the volumetric flow rate using the ideal gas
     law:</p>
-    <p>\[ F_i = y_i \, \frac{P \, v}{R \, T}, \]</p>
-    <p>\[ F_\mathrm{T} = \frac{P \, v}{R \, T}, \]</p>
+    <p class="eq">\[ F_i = y_i \, \frac{P \, v}{R \, T}, \]</p>
+    <p class="eq">\[ F_\mathrm{T} = \frac{P \, v}{R \, T}, \]</p>
     <p>where \(F_\mathrm{T}\) is the total molar flow rate, \(y_i\) is the
     mole fraction, \(P\) is reactor pressure, and \(v\) is the volumetric flow
     rate.</p>
-    <p>Mass balances are used to calculate the molar flow rates of A and B down
-    the reactor:</p>
-    <p>\[ \frac{dF_\mathrm{A}}{dz} = -A \, k \, C_\mathrm{A}^{\,n}, \]</p>
-    <p>\[ \frac{dF_\mathrm{B}}{dz} = m \, A \, k \, C_\mathrm{A}^{\,n}, \]</p>
+    <p>Mole balances are used to calculate the molar flow rates of A and B as
+    the control volume moves through the reactor:</p>
+    <p class="eq">\[ \frac{dF_\mathrm{A}}{dz} = -\varphi \, A \, k \, C_\mathrm{A}^{\,n}, \]</p>
+    <p class="eq">\[ \frac{dF_\mathrm{B}}{dz} = \varphi \, m \, A \, k \, C_\mathrm{A}^{\,n}, \]</p>
+    <p class="eq">\[ \varphi = \frac{V_\mathrm{R}}{V}, \]</p>
     <p>where \(n\) is the reaction order, \(m\) is the moles of B formed for
-    each mole of A reacted, \(z\) is distance down the reactor, \(A\) is the
-    cross-sectional area of the reactor, and \(C_i\) is concentration. The rate
+    each mole of A reacted, \(z\) is the distance moved by the back (upstream
+    end) of the control volume, \(A\) is the cross-sectional area of the
+    reactor, \(C_i\) is concentration, and \(\varphi\) is the fraction of the
+    control volume \(V\) that is inside the reactor (\(V_\mathrm{R}\)).
+    Reaction only takes place in the part of the control volume that is inside
+    the reactor: \(\varphi\) increases from 0 to 1 as the control volume enters
+    the reactor at \(z = 0\), equals 1 while the control volume is completely
+    inside, and decreases to 0 as it leaves; the back of the control volume
+    leaves the reactor at \(z = 15.94\) cm. The rate
     constants are chosen so the rate at the reactor inlet is the same for each
     reaction order at a pressure of 10&nbsp;bar.</p>
     <p>The concentration of A is related to molar flow rates using the ideal
     gas law:</p>
-    <p>\[ C_\mathrm{A} = \frac{F_\mathrm{A}}{F_\mathrm{A} + F_\mathrm{B}} \,
+    <p class="eq">\[ C_\mathrm{A} = \frac{F_\mathrm{A}}{F_\mathrm{A} + F_\mathrm{B}} \,
     \frac{P}{R \, T} = y_\mathrm{A} \, \frac{P}{R \, T}. \]</p>
     <p>The conversion of A is:</p>
-    <p>\[ X_\mathrm{A} = \frac{F_{\mathrm{A},0} - F_\mathrm{A}}
+    <p class="eq">\[ X_\mathrm{A} = \frac{F_{\mathrm{A},0} - F_\mathrm{A}}
     {F_{\mathrm{A},0}}, \]</p>
     <p>where \(F_{\mathrm{A},0}\) is the inlet molar flow rate of A.</p>
+    <p>Because \(m\) moles of B form for each mole of A reacted, the total
+    molar flow rate depends linearly on conversion:</p>
+    <p class="eq">\[ F_\mathrm{T} = F_{\mathrm{A},0} \left[ 1 + (m - 1) \, X_\mathrm{A} \right]. \]</p>
+    <p>At constant temperature and pressure, \(v\) is proportional to
+    \(F_\mathrm{T}\), so the volumetric flow rate also changes linearly with
+    conversion:</p>
+    <p class="eq">\[ v = v_0 \left( 1 + \varepsilon \, X_\mathrm{A} \right), \]</p>
+    <p class="eq">\[ \varepsilon = y_{\mathrm{A},0} \, \delta = m - 1, \]</p>
+    <p>where \(v_0\) = 10 mL/s, \(y_{\mathrm{A},0} = 1\) because the feed is
+    pure A, \(\delta = m - 1\) is the change in total moles per mole of A
+    reacted, and \(\varepsilon\) is the fractional change in volumetric flow
+    rate at complete conversion. The gas expands for \(m = 2\)
+    (\(\varepsilon = 1\)), contracts for \(m = 1/2\) (\(\varepsilon = -0.5\)),
+    and keeps the same volume for \(m = 1\) (\(\varepsilon = 0\)).</p>
     <p>The change in the control volume is the control volume at any location
     minus the initial control volume (\(V_0 = 10\) mL):</p>
-    <p>\[ \Delta V = V - V_0. \]</p>
+    <p class="eq">\[ \Delta V = V - V_0. \]</p>
     <p><b>Symbols</b></p>
     <ul class="sym-list">
       <li>\(A\) = reactor cross-sectional area (cm<sup>2</sup>)</li>
@@ -269,12 +295,18 @@ window.MathJax = {
       <li>\(R\) = ideal gas constant (83.14 cm<sup>3</sup>&nbsp;bar/(mol&nbsp;K))</li>
       <li>\(T\) = temperature (650 K)</li>
       <li>\(v\) = volumetric flow rate (mL/s)</li>
+      <li>\(v_0\) = inlet volumetric flow rate (10 mL/s)</li>
       <li>\(V\) = control volume (mL)</li>
       <li>\(V_0\) = initial control volume (10 mL)</li>
+      <li>\(\delta\) = change in total moles per mole of A reacted</li>
       <li>\(\Delta V\) = change in control volume (mL)</li>
+      <li>\(\varepsilon\) = fractional volume change at complete conversion</li>
+      <li>\(\varphi\) = fraction of the control volume inside the reactor</li>
       <li>\(X_\mathrm{A}\) = conversion of A</li>
       <li>\(y_i\) = mole fraction of species \(i\)</li>
-      <li>\(z\) = distance down the reactor (cm)</li>
+      <li>\(y_{\mathrm{A},0}\) = inlet mole fraction of A (1)</li>
+      <li>\(V_\mathrm{R}\) = part of the control volume inside the reactor (mL)</li>
+      <li>\(z\) = distance moved by the back of the control volume (cm)</li>
     </ul>
   </div>
 
@@ -294,6 +326,44 @@ window.MathJax = {
     questions or comments to
     LearnChemE@gmail.com.</p>
   </div>
+
+  <div id="controls">
+    <div class="ctrl-row">
+      <span class="ctrl-label">moles product/moles reactant</span>
+      <span class="setter-group" id="mGroup">
+        <button data-val="0.5">1/2</button>
+        <button data-val="1">1</button>
+        <button data-val="2" class="selected">2</button>
+      </span>
+      <span class="spacer15"></span>
+      <span class="ctrl-label" style="margin-left:12px;">reaction order</span>
+      <span class="setter-group" id="nGroup">
+        <button data-val="0.5">1/2</button>
+        <button data-val="1" class="selected">1</button>
+        <button data-val="2">2</button>
+      </span>
+    </div>
+    <div class="ctrl-row">
+      <span class="ctrl-label">pressure (bar)</span>
+      <input type="range" id="Pslider" min="10" max="30" step="1" value="20">
+      <span id="Pvalue">20</span>
+      <span class="ctrl-label" style="margin-left:14px;">run reaction</span>
+      <button class="trig-btn" id="playBtn" title="Play/Pause">&#9654;</button>
+      <button class="trig-btn" id="resetBtn" title="Reset">&#8635;</button>
+      <span class="ctrl-label" style="margin-left:14px;">speed</span>
+      <select id="speedSel">
+        <option value="0.5">0.5&times;</option>
+        <option value="1" selected>1&times;</option>
+        <option value="2">2&times;</option>
+        <option value="4">4&times;</option>
+      </select>
+    </div>
+  </div>
+
+  <div id="figWrap">
+
+  <canvas id="plotCanvas"></canvas>
+
   </div><!-- /figWrap -->
 </div>
 
@@ -322,6 +392,7 @@ window.MathJax = {
   var P = 20;         // pressure, bar
   var z = 0;          // trigger position, cm
   var playing = false;
+  var speed = 1;      // animation speed multiplier (can change while playing)
 
   // ---------- ODE solution (RK4, tabulated, interpolated) ----------
   var NSTEP = 2000;
@@ -335,17 +406,29 @@ window.MathJax = {
     var FAarr = new Float64Array(NSTEP + 1);
     var FBarr = new Float64Array(NSTEP + 1);
     FAarr[0] = FA; FBarr[0] = FB;
-    function deriv(fa, fb){
+    // z = position of the back (upstream end) of the control volume. The
+    // reactor runs from x = vin/A (where the front of the control volume
+    // starts) to x = L. Only the fraction phi of the control volume that is
+    // inside the reactor reacts.
+    var xIn = vin / A, xOut = L;
+    function phiOf(zb, fa, fb){
+      var len = (fa + fb) * R * T / P / A;     // control-volume length, cm
+      if (len <= 0) return 0;
+      var lo = Math.max(zb, xIn), hi = Math.min(zb + len, xOut);
+      return Math.max(0, hi - lo) / len;
+    }
+    function deriv(zb, fa, fb){
       var CA = (P / (R * T)) * (fa / (fa + fb));
       if (CA < 0) CA = 0;
-      var rate = A * k * Math.pow(CA, n);
+      var rate = phiOf(zb, fa, fb) * A * k * Math.pow(CA, n);
       return [-rate, m * rate];
     }
     for (var i = 0; i < NSTEP; i++){
-      var d1 = deriv(FA, FB);
-      var d2 = deriv(FA + dx/2*d1[0], FB + dx/2*d1[1]);
-      var d3 = deriv(FA + dx/2*d2[0], FB + dx/2*d2[1]);
-      var d4 = deriv(FA + dx*d3[0],  FB + dx*d3[1]);
+      var z0 = i * dx;
+      var d1 = deriv(z0,        FA, FB);
+      var d2 = deriv(z0 + dx/2, FA + dx/2*d1[0], FB + dx/2*d1[1]);
+      var d3 = deriv(z0 + dx/2, FA + dx/2*d2[0], FB + dx/2*d2[1]);
+      var d4 = deriv(z0 + dx,   FA + dx*d3[0],  FB + dx*d3[1]);
       FA += dx/6*(d1[0] + 2*d2[0] + 2*d3[0] + d4[0]);
       FB += dx/6*(d1[1] + 2*d2[1] + 2*d3[1] + d4[1]);
       if (FA < 0) FA = 0;
@@ -370,7 +453,7 @@ window.MathJax = {
   // ---------- canvas setup ----------
   var canvas = document.getElementById('plotCanvas');
   var ctx = canvas.getContext('2d');
-  var W = 600, H = 320;
+  var W = 600, H = 276;
   var dpr = window.devicePixelRatio || 1;
   canvas.width = W * dpr;
   canvas.height = H * dpr;
@@ -379,7 +462,9 @@ window.MathJax = {
   // plot range: x in [-0.3, 19.4], y in [-4, 17]
   // (top trimmed from 19 to 17 and canvas height reduced so the vertical
   //  scale is unchanged; removes blank space above the reactor)
-  var XMIN = -0.3, XMAX = 19.4, YMIN = -4, YMAX = 17;
+  // vertical scale kept at 21 plot units per 320 px; top trimmed so the
+  // readout line sits just below the controls
+  var XMIN = -0.3, XMAX = 19.4, YMAX = 14.0, YMIN = YMAX - H * 21 / 320;
   function px(x){ return (x - XMIN) / (XMAX - XMIN) * W; }
   function py(y){ return H - (y - YMIN) / (YMAX - YMIN) * H; }
 
@@ -419,7 +504,13 @@ window.MathJax = {
     return total;
   }
 
-  function fmt1(x){ return x.toFixed(1); }
+  // one decimal everywhere; round first so tiny negatives show 0.0, not
+  // -0.0, and use a true minus sign for negative values
+  function fmt1(x){
+    var r = Math.round(x * 10) / 10;
+    if (r === 0) r = 0;                 // turns -0 into 0
+    return r.toFixed(1).replace('-', '\u2212');
+  }
 
   // ---------- drawing ----------
   function draw(){
@@ -441,27 +532,49 @@ window.MathJax = {
     ctx.lineWidth = 2;
     ctx.strokeRect(rx0, ry0, rx1 - rx0, ry1 - ry0);
 
-    // random points for A (blue) and B (green) inside the control volume
-    var nA = Math.round(50000 * fT * (1 - xa));
-    var nB = Math.round(50000 * fT * xa);
+    // random points for A (blue) and B (green) inside the control volume;
+    // counts are proportional to the moles of each species in the 1-s
+    // control volume (F_i x 1 s), so the blue fraction equals y_A
+    var nA = Math.round(50000 * fAat(z));
+    var nB = Math.round(50000 * fBat(z));
     var rng = mulberry32(Math.floor(z * 977) + 1);
     var rad = 0.007 * W / 2;
+    // keep whole dots between the top and bottom walls (inset by the dot
+    // radius plus half the wall line width), and clip away the wall band so
+    // no dot is drawn on the black border, including the inlet/outlet walls
+    var yPad = (rad + 1.5) * (YMAX - YMIN) / H;     // px -> plot units
+    var yLo = yPad, ySpan = h - 2 * yPad;
+    var xPad = (rad + 1) * (XMAX - XMIN) / W;     // keep dots inside the box
+    var xLo = cvLeft + xPad, xSpan = Math.max(0, cvRight - cvLeft - 2 * xPad);
+    var wb = 1.5;                                    // half wall band, px
+    ctx.save();
+    ctx.beginPath();
+    ctx.rect(0, 0, W, H);
+    ctx.rect(rx0 - wb, ry0 - wb, rx1 - rx0 + 2 * wb, ry1 - ry0 + 2 * wb);
+    ctx.rect(rx0 + wb, ry0 + wb, rx1 - rx0 - 2 * wb, ry1 - ry0 - 2 * wb);
+    ctx.clip('evenodd');
     ctx.fillStyle = 'rgb(0,0,255)';
     for (var i = 0; i < nA; i++){
-      var xx = cvLeft + rng() * (cvRight - cvLeft);
-      var yy = rng() * h;
+      var xx = xLo + rng() * xSpan;
+      var yy = yLo + rng() * ySpan;
       ctx.beginPath();
       ctx.arc(px(xx), py(yy), rad, 0, 2 * Math.PI);
       ctx.fill();
     }
     ctx.fillStyle = 'rgb(0,153,0)';
     for (var j = 0; j < nB; j++){
-      var xb = cvLeft + rng() * (cvRight - cvLeft);
-      var yb = rng() * h;
+      var xb = xLo + rng() * xSpan;
+      var yb = yLo + rng() * ySpan;
       ctx.beginPath();
       ctx.arc(px(xb), py(yb), rad, 0, 2 * Math.PI);
       ctx.fill();
     }
+    ctx.restore();
+
+    // thin box outlining the control volume
+    ctx.strokeStyle = '#98000D';
+    ctx.lineWidth = 1.5;
+    ctx.strokeRect(px(cvLeft), py(h), px(cvRight) - px(cvLeft), py(0) - py(h));
 
     // bracket above reactor showing the volume change
     var by = h + 1.25;
@@ -500,23 +613,17 @@ window.MathJax = {
 
     // "ΔV = xx.x mL" above the bracket, raised so it clears the end ticks
     var dV = vz - vin;
-    var dVstr;
-    if (m === 1) dVstr = '0';
-    else {
-      if (Math.abs(dV) < 1e-4) dV = 0;
-      dVstr = fmt1(dV);
-    }
+    var dVstr = fmt1(dV);
     var dVy = py(by + 0.5) - 18;      // 18 px above the top of the bracket ticks
     drawRich([{t: '\u0394'}, {t: 'V', italic: true}, {t: ' = ' + dVstr + ' mL'}],
-             px(z + vin / A), dVy, 20, offFrac);
+             px(z + vin / A), dVy, 18, offFrac);
 
-    // stoichiometry / reaction-rate block, top-left
+    // stoichiometry is shown in the HTML row beside the Directions button
     var Bstr = (m === 1) ? 'B' : (m === 2 ? '2 B' : '1/2 B');
-    drawRich([{t: 'stoichiometry: '},
-              {t: 'A', color: 'rgb(0,0,255)'},
-              {t: ' \u2192 '},
-              {t: Bstr, color: 'rgb(0,153,0)'}],
-             px(1), py(15.3), 20, 'left');
+    var stB = document.getElementById('stoichB');
+    if (stB.textContent !== Bstr) stB.textContent = Bstr;
+
+    // reaction-rate line, top-left
     var kSub = (n === 0.5) ? '1/2' : String(n);
     var rateSegs = [{t: 'reaction rate = '},
                     {t: 'k', italic: true},
@@ -524,14 +631,16 @@ window.MathJax = {
                     {t: ' [A]', color: 'rgb(0,0,255)'}];
     if (n === 0.5) rateSegs.push({t: '1/2', sup: true, color: 'rgb(0,0,255)'});
     else if (n === 2) rateSegs.push({t: '2', sup: true, color: 'rgb(0,0,255)'});
-    drawRich(rateSegs, px(1), py(13.1), 20, 'left');
-
-    // control volume / conversion block, top-right
+    // one readout line: reaction rate (left), control volume (centre),
+    // conversion (right)
+    var lineY = py(13.1);
+    var convStr = fmt1(100 * xa);
+    var wL = drawRich(rateSegs, 12, lineY, 18, 'left');
+    var wR = drawRich([{t: 'conversion = ' + convStr + ' %'}],
+                      W - 12, lineY, 18, 'right');
     drawRich([{t: 'control volume = ' + fmt1(vz) + ' mL'}],
-             px(15), py(15.3), 20, 'center');
-    var convStr = (z === 0) ? '0' : fmt1(100 * xa);
-    drawRich([{t: 'conversion = ' + convStr + ' %'}],
-             px(15), py(13.1), 20, 'center');
+             (12 + wL + W - 12 - wR) / 2, lineY, 18, 'center');
+
   }
 
   // ---------- animation ----------
@@ -541,7 +650,7 @@ window.MathJax = {
     if (lastT === null) lastT = t;
     var dt = Math.min((t - lastT) / 1000, 0.05);
     lastT = t;
-    z += (vAt(z) / A) * dt;
+    z += (vAt(z) / A) * dt * speed;
     if (z >= L){
       z = L;
       playing = false;
@@ -577,6 +686,19 @@ window.MathJax = {
     draw();
   });
 
+  // settings are locked from the first Play until Reset, including while
+  // paused and at the outlet, so the solution never changes part way
+  // down the reactor
+  function setLocked(on){
+    document.querySelectorAll('#mGroup button, #nGroup button').forEach(
+      function(b){ b.disabled = on; });
+    slider.disabled = on;
+  }
+
+  document.getElementById('speedSel').addEventListener('change', function(){
+    speed = parseFloat(this.value);
+  });
+
   var playBtn = document.getElementById('playBtn');
   playBtn.addEventListener('click', function(){
     if (playing){
@@ -585,6 +707,7 @@ window.MathJax = {
     } else {
       if (z >= L) z = 0;
       playing = true;
+      setLocked(true);
       playBtn.innerHTML = '&#10074;&#10074;';
       lastT = null;
       requestAnimationFrame(frame);
@@ -595,6 +718,7 @@ window.MathJax = {
     playing = false;
     playBtn.innerHTML = '&#9654;';
     z = 0;
+    setLocked(false);
     draw();
   });
 
@@ -632,6 +756,39 @@ window.MathJax = {
       x.parentElement.style.display = 'none';
     });
   });
+  function closePanels(){
+    document.querySelectorAll('.panel').forEach(function(p){
+      p.style.display = 'none';
+    });
+  }
+  // close on Esc, or on a click/tap outside the panels and panel buttons
+  document.addEventListener('keydown', function(e){
+    if (e.key === 'Escape' || e.key === 'Esc') closePanels();
+  });
+  document.addEventListener('pointerdown', function(e){
+    if (e.target.closest('.panel') || e.target.closest('#panelButtons')) return;
+    closePanels();
+  });
+
+  // ---------- small screens: scale the whole 640-px app to fit ----------
+  var app = document.getElementById('app');
+  function fitToScreen(){
+    app.style.transform = '';
+    app.style.marginBottom = '';
+    app.style.marginLeft = '';
+    var avail = document.documentElement.clientWidth - 8;
+    var s = Math.min(1, avail / app.offsetWidth);
+    if (s < 1){
+      app.style.transformOrigin = 'top left';
+      app.style.transform = 'scale(' + s + ')';
+      app.style.marginLeft = '4px';
+      // remove the blank space the unscaled layout box would leave below
+      app.style.marginBottom = (10 - app.offsetHeight * (1 - s)) + 'px';
+    }
+  }
+  window.addEventListener('resize', fitToScreen);
+  window.addEventListener('orientationchange', fitToScreen);
+  fitToScreen();
 
   // ---------- init ----------
   solveODE();
