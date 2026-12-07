@@ -1,0 +1,873 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Solid-Solid-Liquid Equilibrium with a Peritectic Compound</title>
+<style>
+  html,body{margin:0;padding:0;background:#fff;}
+  *{box-sizing:border-box;}
+  #app{
+    font-family:Helvetica, Arial, sans-serif;
+    color:#000;
+    width:100%;
+    max-width:990px;
+    margin:8px auto;
+    padding:6px 10px 14px 10px;
+  }
+  .topbar{position:relative;display:flex;flex-wrap:wrap;align-items:center;justify-content:flex-start;gap:8px 36px;margin:0 4px 8px 4px;}
+  .controls{flex:0 0 auto;min-width:0;}
+  .ctrlrow{display:flex;align-items:center;margin:5px 0;font-size:17.25px;}
+  .ctrllabel{width:172px;text-align:right;padding-right:10px;white-space:nowrap;}
+  .valbox{
+    display:inline-block;min-width:46px;text-align:center;
+    border:1px solid #c8c8c8;border-radius:3px;background:#fbfbfb;
+    padding:1px 6px;margin-right:10px;font-size:16.1px;
+    width:60px;font-family:Helvetica, Arial, sans-serif;color:#000;
+  }
+  .valbox:focus{outline:none;border-color:#8b1a1a;background:#fff;}
+  input[type=range]{
+    -webkit-appearance:none;appearance:none;height:4px;background:#bdbdbd;
+    border-radius:2px;outline:none;flex:0 0 143px;width:143px;margin:0 4px;
+  }
+  input[type=range]::-webkit-slider-thumb{
+    -webkit-appearance:none;appearance:none;width:14px;height:14px;border-radius:50%;
+    background:#5f6368;border:1px solid #3c4043;cursor:pointer;margin-top:0;
+  }
+  input[type=range]::-moz-range-thumb{
+    width:14px;height:14px;border-radius:50%;background:#5f6368;border:1px solid #3c4043;cursor:pointer;
+  }
+  .tabbtn,.ctlbtn{
+    font-family:Helvetica, Arial, sans-serif;
+    background:#8b1a1a;color:#fff;border:1px solid #6e1414;border-radius:4px;
+    padding:4px 12px;font-size:14px;cursor:pointer;
+  }
+  .tabbtn{padding:5px 15px;font-size:17px;}
+  .tabbtn:hover,.ctlbtn:hover{background:#751515;}
+  /* selected button: pale background with dark red text and a thick dark red outline */
+  .tabbtn.active,.ctlbtn.active,.tabbtn.active:hover,.ctlbtn.active:hover{
+    background:#f6dede;color:#6e1414;border-color:#6e1414;box-shadow:inset 0 0 0 1.5px #6e1414;}
+  .ctlbtn{display:inline-flex;align-items:center;justify-content:center;
+    padding:0;width:40px;height:31px;}
+  .ctlbtn svg{width:15px;height:15px;fill:currentColor;display:block;}
+  .plots{position:relative;display:flex;justify-content:center;align-items:flex-start;gap:2px;margin:4px 0;}
+  .plots canvas{display:block;min-width:0;height:auto;max-width:100%;}
+  #phase{flex:0 1 508px;width:508px;}
+  #bars{flex:0 1 470px;width:470px;align-self:flex-end;margin-bottom:6px;}
+  #phase{touch-action:none;}
+  #tempread{position:absolute;transform:translateX(-50%);white-space:nowrap;line-height:1;
+    pointer-events:none;color:#000;font-family:Helvetica, Arial, sans-serif;}
+  #phase.dragging{cursor:grabbing;}
+  .btnbar{display:flex;flex-direction:column;align-items:flex-start;gap:8px;flex:0 0 auto;}
+  .btnrow{display:flex;flex-wrap:wrap;align-items:center;justify-content:flex-start;gap:10px;}
+  .panel{
+    position:absolute;box-sizing:border-box;z-index:5;
+    border:1px solid #c0c0c0;border-radius:4px;background:#fcfcfc;
+    padding:12px 34px 12px 16px;font-size:13.5px;line-height:1.5;
+    box-shadow:0 2px 8px rgba(0,0,0,0.15);
+    display:none;max-height:75vh;overflow-y:auto;
+  }
+  .panel.show{display:block;}
+  .panel h4{margin:0 0 6px 0;font-size:13.5px;font-weight:bold;}
+  .panel p{margin:7px 0;}
+  .closebtn{
+    position:sticky;float:right;top:0;margin:-6px -26px 0 0;
+    background:none;border:none;padding:0 4px;
+    font-size:22px;line-height:1;color:#555;cursor:pointer;
+  }
+  .closebtn:hover{color:#000;}
+  .eq{margin:7px 0;padding-left:0.84em;font-style:italic;}
+
+  @media (max-width:760px){
+    #app{padding:4px 6px 10px 6px;margin:4px auto;}
+    .plots{flex-wrap:wrap;gap:8px;}
+    #phase,#bars{flex:0 1 100%;}
+    #phase{max-width:508px;}
+    #bars{max-width:400px;align-self:center;margin-bottom:0;}
+    .ctrlrow{font-size:16.1px;}
+    .controls{flex:1 1 100%;}
+    .ctrllabel{width:auto;min-width:96px;padding-right:6px;}
+    .valbox{margin-right:6px;}
+    input[type=range]{height:6px;}
+    input[type=range]::-webkit-slider-thumb{width:20px;height:20px;}
+    input[type=range]::-moz-range-thumb{width:20px;height:20px;}
+    .btnbar{gap:6px;flex:1 1 100%;min-width:0;align-items:flex-start;}
+    .btnrow{gap:6px;justify-content:flex-start;}
+    input[type=range]{flex:1 1 auto;width:auto;max-width:none;}
+    .tabbtn{padding:5px 11px;font-size:15px;}
+    .ctlbtn{width:36px;height:29px;}
+  }
+  @media (max-width:420px){
+    .btnbar{gap:5px;}
+    .btnrow{gap:5px;}
+    .tabbtn{padding:4px 8px;font-size:13.5px;}
+    .ctlbtn{width:32px;height:27px;}
+    .ctlbtn svg{width:13px;height:13px;}
+    .panel{padding:10px 32px 10px 12px;font-size:13px;}
+    .panel h4{font-size:13px;}
+  }
+  .panel a{color:#8b1a1a;text-decoration:none;}
+  .panel a:hover{text-decoration:underline;}
+  sub,sup{font-size:0.72em;}
+  ol{margin:6px 0 6px 22px;padding:0;}
+  ol li{margin:4px 0;}
+</style>
+</head>
+<body>
+<div id="app">
+  <div class="topbar">
+  <div class="controls">
+    <div class="ctrlrow">
+      <span class="ctrllabel" id="zblabel">mole fraction B</span>
+      <input class="valbox" id="zbval" type="text" inputmode="decimal" value="0.50" aria-label="mole fraction value">
+      <input type="range" id="zb" min="0.01" max="0.99" step="0.01" value="0.50">
+    </div>
+    <div class="ctrlrow">
+      <span class="ctrllabel" id="heatlabel">heat added (kJ)</span>
+      <input class="valbox" id="heatval" type="text" inputmode="decimal" value="0" aria-label="heat added value">
+      <input type="range" id="heat" min="0" max="240" step="1" value="0">
+    </div>
+  </div>
+
+  <div class="btnbar">
+    <div class="btnrow">
+      <button class="tabbtn" data-panel="directions">Directions</button>
+      <button class="tabbtn" data-panel="details">Details</button>
+      <button class="tabbtn" data-panel="about">About</button>
+    </div>
+    <div class="btnrow">
+      <button class="ctlbtn" id="play" aria-label="heat" title="heat: add heat">
+      <svg viewBox="0 0 16 16"><path d="M3 1.5 L14 8 L3 14.5 Z"/></svg></button>
+      <button class="ctlbtn" id="cool" aria-label="cool" title="cool: remove heat">
+      <svg viewBox="0 0 16 16"><path d="M13 1.5 L2 8 L13 14.5 Z"/></svg></button>
+      <button class="ctlbtn" id="pause" aria-label="pause" title="pause">
+      <svg viewBox="0 0 16 16"><rect x="2.5" y="1.5" width="4" height="13"/><rect x="9.5" y="1.5" width="4" height="13"/></svg></button>
+      <button class="ctlbtn" id="resetheat" aria-label="reset heat to zero" title="reset: heat added to zero">
+      <svg viewBox="0 0 16 16"><path d="M8 2.2a5.8 5.8 0 1 1-5.6 7.3l1.9-.5A3.8 3.8 0 1 0 8 4.2c-1 0-1.9.4-2.6 1L7.2 7H2V1.8l2 2A5.8 5.8 0 0 1 8 2.2z"/></svg></button>
+      <button class="tabbtn" id="sysbtn">Na&ndash;K system</button>
+    </div>
+  </div>
+
+  <div class="panel" id="directions" role="dialog" aria-label="Directions">
+    <button class="closebtn" aria-label="close" title="close">&times;</button>
+    <h4>Directions</h4>
+    <p>This simulation shows the phase behavior of a binary system of A and B that forms a
+    solid compound, A<sub>2</sub>B<sub>3</sub>, that melts incongruently. Instead of melting
+    to a liquid with its own composition, solid A<sub>2</sub>B<sub>3</sub> decomposes at the
+    peritectic temperature (320&nbsp;&deg;C) into solid B and a liquid that is richer in A
+    (<i>x</i><sub>B</sub> = 0.42). The diagram also has a eutectic (200&nbsp;&deg;C,
+    <i>x</i><sub>B</sub> = 0.25) between solid A and solid A<sub>2</sub>B<sub>3</sub>. The
+    solids are immiscible. The Na&ndash;K system button (below the About button) switches between this
+    generic system and a real system, sodium&ndash;potassium (described at the end).</p>
+
+    <p>At the selected temperature and overall mole fraction of B (the black point on the
+    <i>T</i>&ndash;mole fraction diagram), the relative amounts of the four possible phases
+    are shown in the bar graph. For solid A<sub>2</sub>B<sub>3</sub>, the relative amount is
+    the moles of A plus the moles of B in that phase, not the moles of the compound. The mole
+    fraction of B in each phase that is present is shown above its bar. Move the black point
+    with the mole fraction and heat added sliders, by typing a value in the box next to a
+    slider (press Enter to apply), or by clicking or dragging on the phase diagram.</p>
+
+    <p>When heat is added, the temperature increases except on the two horizontal lines. On the
+    eutectic line (200&nbsp;&deg;C) solid A, solid A<sub>2</sub>B<sub>3</sub>, and liquid with
+    <i>x</i><sub>B</sub> = 0.25 are in equilibrium, and heat melts solid A and
+    A<sub>2</sub>B<sub>3</sub> into liquid. On the peritectic line (320&nbsp;&deg;C)
+    solid A<sub>2</sub>B<sub>3</sub>, solid B, and liquid with <i>x</i><sub>B</sub> = 0.42 are
+    in equilibrium, and heat converts the compound into solid B plus liquid
+    (A<sub>2</sub>B<sub>3</sub>(s) &rarr; B(s) + liquid). Mole balances give the relative
+    amounts on these lines. Note that pure A<sub>2</sub>B<sub>3</sub>
+    (<i>x</i><sub>B</sub> = 0.60) does not melt at a single temperature: at 320&nbsp;&deg;C it
+    forms solid B and liquid, and it is completely liquid only above the liquidus. The heat
+    added includes the heat of fusion of the liquid that forms and a separate heat to decompose
+    the compound, so the length of each pause depends on how much liquid forms and how much
+    compound is consumed (see Details).</p>
+
+    <p>In the two-phase regions the relative amounts are found from the lever rule, and the mole
+    fraction of B in the liquid is shown by a vertical blue dashed line.</p>
+
+    <p>Click heat (&#9654;) to add heat at a constant rate. The black point moves up the diagram
+    and pauses on the eutectic and peritectic lines while heat is added at constant temperature.
+    Click cool (&#9664;) to remove heat at the same rate; the point moves down and the changes
+    run in reverse. If cool is clicked when no heat has been added, cooling starts from the
+    all-liquid state. While the point is on the eutectic or peritectic line, a label at the top
+    of the diagram shows the reaction taking place. The arrow follows the direction of the
+    change: on heating, A<sub>2</sub>B<sub>3</sub>(s) &rarr; B(s) + liquid at the peritectic;
+    on cooling, B(s) + liquid &rarr; A<sub>2</sub>B<sub>3</sub>(s). Click pause to stop; heat
+    or cool continues from where it stopped. Reset (&#8634;) sets the heat added back to zero.
+    Moving the heat slider or clicking on the diagram also stops the animation.</p>
+
+    <p><b>Na&ndash;K system.</b> Sodium and potassium form the compound Na<sub>2</sub>K
+    (<i>x</i><sub>Na</sub> = 0.667), which decomposes at 6.9&nbsp;&deg;C into solid Na and a
+    liquid with <i>x</i><sub>Na</sub> = 0.58. The K&ndash;Na<sub>2</sub>K eutectic is at
+    &minus;12.6&nbsp;&deg;C and <i>x</i><sub>Na</sub> &asymp; 0.32; this is the composition of
+    the NaK alloy used as a liquid-metal coolant. Here A is K, B is Na, the compound is
+    Na<sub>2</sub>K, and the heat added is per mole of mixture (kJ/mol). Pure Na<sub>2</sub>K
+    lies between slider steps; <i>x</i><sub>Na</sub> = 0.67 is the closest setting.</p>
+  </div>
+
+  <div class="panel" id="details" role="dialog" aria-label="Details">
+    <button class="closebtn" aria-label="close" title="close">&times;</button>
+    <h4>Details</h4>
+    <p>In a two-phase region the lever rule gives the relative amounts of the phases. In the
+    liquid&nbsp;+&nbsp;solid B region, for example:</p>
+    <p class="eq"><i>r</i><sub>liquid</sub> = (1 &minus; <i>z</i><sub>B</sub>) /
+      (1 &minus; <i>x</i><sub>B</sub>) ,</p>
+    <p class="eq"><i>r</i><sub>solid B</sub> = 1 &minus; <i>r</i><sub>liquid</sub> =
+      (<i>z</i><sub>B</sub> &minus; <i>x</i><sub>B</sub>) / (1 &minus; <i>x</i><sub>B</sub>) ,</p>
+    <p>and in the liquid&nbsp;+&nbsp;solid A<sub>2</sub>B<sub>3</sub> region (below the
+    peritectic temperature):</p>
+    <p class="eq"><i>r</i><sub>liquid</sub> = (<i>x</i><sub>C</sub> &minus; <i>z</i><sub>B</sub>) /
+      (<i>x</i><sub>C</sub> &minus; <i>x</i><sub>B</sub>) ,</p>
+    <p>where <i>x</i><sub>C</sub> is the mole fraction of B in the compound (0.6 for
+    A<sub>2</sub>B<sub>3</sub>, 0.667 for Na<sub>2</sub>K).</p>
+
+    <p>On the peritectic line, three phases are present and the relative amounts are found from
+    mole balances. For example, for the generic system with <i>z</i><sub>B</sub> = 0.8 and a
+    liquid fraction of 0.1:</p>
+    <ol>
+      <li>Mole fraction of B in each phase: 0.6 in solid A<sub>2</sub>B<sub>3</sub>, 1 in solid
+        B, and <i>x</i><sub>P</sub> = 0.42 in the liquid.</li>
+      <li>Basis: 1 mol total, so <i>L</i> = 0.1.</li>
+      <li>Total mole balance: 1 = <i>S</i><sub>C</sub> + <i>S</i><sub>B</sub> + 0.1.</li>
+      <li>Mole balance on B: 0.8 = 0.6&thinsp;<i>S</i><sub>C</sub> +
+        1&thinsp;<i>S</i><sub>B</sub> + 0.42(0.1).</li>
+      <li>Solving: <i>S</i><sub>C</sub> = 0.355, <i>S</i><sub>B</sub> = 0.545,
+        <i>L</i> = 0.100.</li>
+    </ol>
+    <p>The same approach is used on the eutectic line, with solid A (<i>x</i><sub>B</sub> = 0),
+    the compound (<i>x</i><sub>C</sub>), and liquid (<i>x</i><sub>E</sub>).</p>
+
+    <p>The heat added is found from an energy balance with equal heat capacities for all phases,
+    a heat of fusion for each mole of liquid formed, and a separate heat of decomposition for
+    each mole (of A plus B) of compound that is consumed:</p>
+    <p class="eq"><i>Q</i> = <i>C<sub>p</sub></i>(<i>T</i> &minus; <i>T</i><sub>0</sub>) +
+      &Delta;<i>H</i><sub>fus</sub>&thinsp;<i>L</i> +
+      &Delta;<i>H</i><sub>dec</sub>&thinsp;(<i>S</i><sub>C,0</sub> &minus; <i>S</i><sub>C</sub>) ,</p>
+    <p>where <i>S</i><sub>C,0</sub> is the amount of compound in the initial solid. The heat of
+    decomposition is the enthalpy of the reaction compound(s) &rarr; pure solids. On the
+    peritectic line, heat both forms liquid and consumes compound, so the pause is longer for
+    compositions with more compound. Since <i>L</i> increases and <i>S</i><sub>C</sub>
+    decreases as <i>T</i> increases, <i>T</i> is found from <i>Q</i> by bisection.</p>
+    <p>Generic system: <i>C<sub>p</sub></i> = 0.3&nbsp;kJ/K,
+    &Delta;<i>H</i><sub>fus</sub> = 100&nbsp;kJ, &Delta;<i>H</i><sub>dec</sub> = 40&nbsp;kJ
+    (per mole of total material), <i>T</i><sub>0</sub> = 150&nbsp;&deg;C.</p>
+    <p>Na&ndash;K system: melting points 63.5&nbsp;&deg;C (K) and 97.8&nbsp;&deg;C (Na); eutectic
+    &minus;12.6&nbsp;&deg;C at <i>x</i><sub>Na</sub> &asymp; 0.32; peritectic 6.9&nbsp;&deg;C
+    with liquid at <i>x</i><sub>Na</sub> = 0.58. <i>C<sub>p</sub></i> = 0.030&nbsp;kJ/(mol&nbsp;K)
+    and &Delta;<i>H</i><sub>fus</sub> = 2.5&nbsp;kJ/mol (close to the values for Na, 2.60, and
+    K, 2.33&nbsp;kJ/mol); &Delta;<i>H</i><sub>dec</sub> = 1.0&nbsp;kJ/mol is an assumed value
+    for illustration; <i>T</i><sub>0</sub> = &minus;40&nbsp;&deg;C. The invariant points and
+    melting points are experimental values; the liquidus curves between them are smooth
+    curves drawn through those points, and the heat of mixing of the liquid is neglected.</p>
+
+    <p>This simulation assumes equilibrium is reached at every point. In real systems the
+    peritectic reaction is slow: on cooling, the compound that forms from solid B and liquid
+    coats the B crystals, and B atoms must then diffuse through this solid shell for the
+    reaction to continue. Unless cooling is very slow, some solid B remains unreacted and the
+    final solid is not at equilibrium. Early studies of the Na&ndash;K system reported that the
+    reaction forming Na<sub>2</sub>K never went to completion on cooling.</p>
+
+    <p>Symbols:<br>
+    <i>C<sub>p</sub></i> = heat capacity (kJ/K)<br>
+    &Delta;<i>H</i><sub>dec</sub> = heat of decomposition of the compound (kJ)<br>
+    &Delta;<i>H</i><sub>fus</sub> = heat of fusion (kJ)<br>
+    <i>L</i> = relative amount of liquid<br>
+    <i>Q</i> = heat added (kJ)<br>
+    <i>r</i> = relative amount of a phase<br>
+    <i>S</i> = relative amount of a solid phase (subscript C = compound)<br>
+    <i>S</i><sub>C,0</sub> = initial relative amount of compound<br>
+    <i>T</i> = temperature (&deg;C)<br>
+    <i>T</i><sub>0</sub> = initial temperature (&deg;C)<br>
+    <i>x</i><sub>B</sub> = mole fraction of B in the liquid<br>
+    <i>x</i><sub>C</sub> = mole fraction of B in the compound<br>
+    <i>x</i><sub>E</sub> = liquid mole fraction of B at the eutectic<br>
+    <i>x</i><sub>P</sub> = liquid mole fraction of B at the peritectic<br>
+    <i>z</i><sub>B</sub> = overall mole fraction of B</p>
+  </div>
+
+  <div class="panel" id="about" role="dialog" aria-label="About">
+    <button class="closebtn" aria-label="close" title="close">&times;</button>
+    <h4>About</h4>
+    <p>This simulation was created in the
+    <a href="https://www.colorado.edu/chbe" target="_blank">Department of Chemical and Biological
+    Engineering</a> at University of Colorado Boulder for
+    <a href="http://www.learncheme.com" target="_blank">LearnChemE.com</a> by John L. Falconer
+    using Claude AI. It was prepared with financial support from the National Science Foundation
+    (DUE 2336987 and 2336988). Address any questions or comments to LearnChemE@gmail.com.</p>
+  </div>
+  </div>
+
+  <div class="plots">
+    <div id="tempread" aria-live="off"></div>
+    <canvas id="phase" width="508" height="552"></canvas>
+    <canvas id="bars" width="470" height="440"></canvas>
+  </div>
+</div>
+<script>
+"use strict";
+/* ===================== Systems ===================== */
+// Each system: components A (x = 0) and B (x = 1) and a compound with mole fraction B = xC that
+// melts incongruently (decomposes at Tp into solid B + liquid of composition xP).
+// Liquidus shape factors: f1 uses a1, f2 uses b2 (< 2), f3 uses c3 (< 2) so every branch is monotonic.
+const SYSTEMS={
+  generic:{
+    A:'A', B:'B', comp:[['A','n'],['2','sub'],['B','n'],['3','sub']],
+    TA:400, TB:600, xE:0.25, Te:200, xP:0.42, Tp:320, xC:0.6,
+    a1:0.55, b2:1.5, c3:1.6,
+    T0:150, cp:0.3, dHf:100, dHd:40,
+    Hmax:240, Hstep:1, Hdec:0, Hunit:'kJ',
+    YMIN:100, YMAX:700, yticks:[100,200,300,400,500,600,700],
+    labels:{liquid:[0.5,620], solidAC:[0.385,172], solidCB:[0.80,258,234],
+            LA:[0.085,256,232], LC:[0.475,257,233], LB:[0.82,420,396],
+            eut:[0.11,187], per:[0.895,333]}
+  },
+  NaK:{
+    A:'K', B:'Na', comp:[['Na','n'],['2','sub'],['K','n']],
+    TA:63.5, TB:97.8, xE:0.32, Te:-12.6, xP:0.58, Tp:6.9, xC:2/3,
+    a1:0.55, b2:1.5, c3:1.6,
+    T0:-40, cp:0.030, dHf:2.5, dHd:1.0,
+    Hmax:7, Hstep:0.05, Hdec:2, Hunit:'kJ/mol',
+    YMIN:-40, YMAX:120, yticks:[-40,-20,0,20,40,60,80,100,120],
+    labels:{liquid:[0.5,94], solidAC:[0.40,-28], solidCB:[0.835,-11,-17.4],
+            LA:[0.09,24,17.6], LC:[0.565,0.8,-5.6], LB:[0.84,45,38.6],
+            eut:[0.11,-16.8], per:[0.895,11.2]}
+  }
+};
+let sysKey='generic', SYS=SYSTEMS.generic;
+let TA,TB,xE,Te,xP,Tp,xC,T0,cp,dHf,dHd,YMIN,YMAX;
+function loadSystem(key){
+  sysKey=key; SYS=SYSTEMS[key];
+  ({TA,TB,xE,Te,xP,Tp,xC,T0,cp,dHf,dHd,YMIN,YMAX}=SYS);
+  pathCache.clear();
+}
+
+/* ===================== Physics ===================== */
+function f1(x){const s=x/xE, a=SYS.a1; return TA-(TA-Te)*(a*s+(1-a)*s*s);}
+function f2(x){const s=(x-xE)/(xP-xE), b=SYS.b2; return Te+(Tp-Te)*(b*s-(b-1)*s*s);}
+function f3(x){const s=(x-xP)/(1-xP), c=SYS.c3; return Tp+(TB-Tp)*(c*s-(c-1)*s*s);}
+function branch(i){return i===1?{f:f1,lo:0,hi:xE}:i===2?{f:f2,lo:xE,hi:xP}:{f:f3,lo:xP,hi:1};}
+function invL(i,T){
+  // liquid composition on liquidus branch i at temperature T (bisection; each branch is monotonic)
+  const q=branch(i); let a=q.lo, b=q.hi;
+  const fa=q.f(a), fb=q.f(b), inc=fb>fa;
+  if(inc? T<=fa : T>=fa) return a;
+  if(inc? T>=fb : T<=fb) return b;
+  for(let k=0;k<50;k++){const m=0.5*(a+b); if((q.f(m)<T)===inc) a=m; else b=m;}
+  return 0.5*(a+b);
+}
+const clip=(v,lo,hi)=>Math.max(lo,Math.min(hi,v));
+
+// relative amounts (moles of A + B in each phase) in region 'tag' at temperature T, liquid fraction L
+function amounts(tag,z,T,L){
+  let A=0,B=0,C=0,xL=-1;
+  switch(tag){
+    case 'AC': C=z/xC; A=1-C; L=0; break;
+    case 'CB': C=(1-z)/(1-xC); B=1-C; L=0; break;
+    case 'eut': C=(z-xE*L)/xC; A=1-L-C; xL=xE; break;
+    case 'LA': A=1-L; xL=invL(1,T); break;
+    case 'LC': C=1-L; xL=invL(2,T); break;
+    case 'per': C=(1-z-L*(1-xP))/(1-xC); B=1-L-C; xL=xP; break;
+    case 'LB': B=1-L; xL=invL(3,T); break;
+    case 'liq': L=1; xL=z; break;
+  }
+  return {A:clip(A,0,1),B:clip(B,0,1),C:clip(C,0,1),L:clip(L,0,1),xL};
+}
+// initial (all-solid) amount of compound
+const C0=z=> z<xC-1e-9 ? z/xC : (1-z)/(1-xC);
+// heat added: sensible heat + heat of fusion of the liquid formed + heat to decompose compound
+function heatQ(tag,z,T,L){
+  const m=amounts(tag,z,T,L);
+  return cp*(T-T0)+dHf*m.L+dHd*(C0(z)-m.C);
+}
+
+/* Heating path for overall composition z: a list of segments.
+   'T' segment: T rises from T1 to T2, liquid fraction L(T) from the lever rule.
+   'P' segment: three-phase line at fixed T, liquid fraction rises from L1 to L2.
+   L rises and the compound amount falls along the path, so Q increases monotonically. */
+const pathCache=new Map();
+function buildPath(z){
+  if(pathCache.has(z)) return pathCache.get(z);
+  const S=[];
+  const LLC=T=>(xC-z)/(xC-invL(2,T)), LLB=T=>(1-z)/(1-invL(3,T));
+  if(z<xC-1e-9){
+    S.push({k:'T',tag:'AC',T1:T0,T2:Te,L:()=>0});
+    S.push({k:'P',tag:'eut',T:Te,L1:0,L2: z<=xE ? z/xE : (xC-z)/(xC-xE)});
+    if(z<xE)      S.push({k:'T',tag:'LA',T1:Te,T2:f1(z),L:T=>z/invL(1,T)});
+    else if(z<xP) S.push({k:'T',tag:'LC',T1:Te,T2:f2(z),L:LLC});
+    else{
+      S.push({k:'T',tag:'LC',T1:Te,T2:Tp,L:LLC});
+      S.push({k:'P',tag:'per',T:Tp,L1:(xC-z)/(xC-xP),L2:(1-z)/(1-xP)});
+      S.push({k:'T',tag:'LB',T1:Tp,T2:f3(z),L:LLB});
+    }
+  }else{
+    S.push({k:'T',tag:'CB',T1:T0,T2:Tp,L:()=>0});
+    S.push({k:'P',tag:'per',T:Tp,L1:0,L2:(1-z)/(1-xP)});
+    S.push({k:'T',tag:'LB',T1:Tp,T2:f3(z),L:LLB});
+  }
+  const last=S[S.length-1];
+  S.push({k:'T',tag:'liq',T1:last.k==='T'?last.T2:last.T,T2:Infinity,L:()=>1});
+  for(const s of S){
+    if(s.k==='T'){
+      s.h=T=>heatQ(s.tag,z,T,clip(s.L(T),0,1));
+      s.H1=s.h(s.T1); s.H2=(s.T2===Infinity)?Infinity:s.h(s.T2);
+    }else{ s.H1=heatQ(s.tag,z,s.T,s.L1); s.H2=heatQ(s.tag,z,s.T,s.L2); }
+  }
+  pathCache.set(z,S);
+  return S;
+}
+
+const PRESENT={AC:['A','C'],CB:['C','B'],eut:['A','C','L'],LA:['A','L'],LC:['C','L'],
+               per:['C','B','L'],LB:['B','L'],liq:['L']};
+
+function compute(z,H){
+  const S=buildPath(z);
+  let seg=S[S.length-1];
+  for(const s of S){ if(H<=s.H2){seg=s;break;} }
+  let T,L;
+  if(seg.k==='P'){
+    T=seg.T;
+    L=(seg.H2>seg.H1)? seg.L1+(seg.L2-seg.L1)*(H-seg.H1)/(seg.H2-seg.H1) : seg.L2;
+  }else if(seg.tag==='liq'){
+    T=seg.T1+(H-seg.H1)/cp; L=1;
+  }else{
+    let a=seg.T1,b=seg.T2;
+    if(H<=seg.H1) T=a; else{
+      for(let k=0;k<44;k++){const m=0.5*(a+b); if(seg.h(m)<H) a=m; else b=m;}
+      T=0.5*(a+b);
+    }
+    L=clip(seg.L(T),0,1);
+  }
+  const m=amounts(seg.tag,z,T,L);
+  return {T,a:m.A,b:m.B,ab:m.C,liq:m.L,xL:m.xL,tag:seg.tag,present:PRESENT[seg.tag]};
+}
+
+/* ===================== Colors ===================== */
+const COL = {
+  A:  {fill:'rgb(229,153,153)', stroke:'rgb(150,0,0)',  text:'rgb(191,0,0)'},
+  B:  {fill:'rgb(153,204,153)', stroke:'rgb(0,110,0)',  text:'rgb(0,128,0)'},
+  AB: {fill:'rgb(242,185,128)', stroke:'rgb(200,100,0)',text:'rgb(204,102,0)'},
+  L:  {fill:'rgb(153,153,204)', stroke:'rgb(0,0,150)',  text:'rgb(0,0,128)'}
+};
+const REG = {
+  liquid:'rgba(0,0,128,0.30)',
+  yellow:'rgba(255,255,0,0.50)',
+  cyan:'rgba(0,230,230,0.30)',
+  gray:'rgb(211,211,211)'
+};
+
+/* ===================== Phase diagram ===================== */
+const phaseCv=document.getElementById('phase');
+const pctx=phaseCv.getContext('2d');
+const PD={x0:64,y0:20,w:430,h:472};
+const XMIN=0,XMAX=1;
+function PX(x){return PD.x0+(x-XMIN)/(XMAX-XMIN)*PD.w;}
+function PY(T){return PD.y0+(YMAX-T)/(YMAX-YMIN)*PD.h;}
+
+function setupHiDPI(cv,ctx,wCSS,hCSS){
+  const dpr=window.devicePixelRatio||1;
+  cv.width=wCSS*dpr; cv.height=hCSS*dpr;
+  ctx.setTransform(dpr,0,0,dpr,0,0);
+}
+
+function curvePts(fn,xa,xb,N){const p=[];for(let k=0;k<=N;k++){const x=xa+(xb-xa)*k/N;p.push([x,fn(x)]);}return p;}
+function fillPoly(pts,color){
+  pctx.beginPath(); pctx.moveTo(PX(pts[0][0]),PY(pts[0][1]));
+  for(let k=1;k<pts.length;k++) pctx.lineTo(PX(pts[k][0]),PY(pts[k][1]));
+  pctx.closePath(); pctx.fillStyle=color; pctx.fill();
+}
+function liquidusPts(){
+  return [...curvePts(f1,0,xE,60),...curvePts(f2,xE,xP,40),...curvePts(f3,xP,1,80)];
+}
+const minus=t=>String(t).replace('-','−');
+function drawPhaseStatic(){
+  pctx.clearRect(0,0,phaseCv.width,phaseCv.height);
+  pctx.fillStyle='#fff';pctx.fillRect(0,0,520,560);
+  fillPoly([[0,YMAX],...liquidusPts(),[1,YMAX]],REG.liquid);
+  fillPoly([[0,Te],...curvePts(f1,0,xE,60)],REG.yellow);
+  fillPoly([...curvePts(f2,xE,xP,40),[xC,Tp],[xC,Te]],REG.cyan);
+  fillPoly([...curvePts(f3,xP,1,80),[1,Tp]],REG.yellow);
+  pctx.fillStyle=REG.gray;
+  pctx.fillRect(PX(0),PY(Te),PX(xC)-PX(0),PY(YMIN)-PY(Te));
+  pctx.fillRect(PX(xC),PY(Tp),PX(1)-PX(xC),PY(YMIN)-PY(Tp));
+
+  pctx.strokeStyle='#000'; pctx.lineWidth=2.2; pctx.lineJoin='round';
+  pctx.beginPath();
+  liquidusPts().forEach((p,k)=>{ if(k===0) pctx.moveTo(PX(p[0]),PY(p[1])); else pctx.lineTo(PX(p[0]),PY(p[1])); });
+  pctx.stroke();
+  pctx.beginPath();pctx.moveTo(PX(0),PY(Te));pctx.lineTo(PX(xC),PY(Te));pctx.stroke();
+  pctx.beginPath();pctx.moveTo(PX(xP),PY(Tp));pctx.lineTo(PX(1),PY(Tp));pctx.stroke();
+  pctx.beginPath();pctx.moveTo(PX(xC),PY(YMIN));pctx.lineTo(PX(xC),PY(Tp));pctx.stroke();
+
+  pctx.lineWidth=1.1;pctx.strokeStyle='#000';
+  pctx.strokeRect(PD.x0,PD.y0,PD.w,PD.h);
+  pctx.fillStyle='#000';pctx.font='18px Helvetica, Arial, sans-serif';
+  pctx.textAlign='center';pctx.textBaseline='top';
+  for(const t of [0,0.2,0.4,0.6,0.8,1.0]){const px=PX(t);pctx.beginPath();pctx.moveTo(px,PD.y0+PD.h);pctx.lineTo(px,PD.y0+PD.h-6);pctx.stroke();
+    pctx.fillText(t.toFixed(1),px,PD.y0+PD.h+5);}
+  pctx.textAlign='right';pctx.textBaseline='middle';
+  for(const t of SYS.yticks){const py=PY(t);pctx.beginPath();pctx.moveTo(PD.x0,py);pctx.lineTo(PD.x0+6,py);pctx.stroke();
+    pctx.fillText(minus(t),PD.x0-6,py);}
+  pctx.textAlign='center';pctx.textBaseline='alphabetic';
+  pctx.font='21px Helvetica, Arial, sans-serif';
+  pctx.fillText('mole fraction '+SYS.B,PD.x0+PD.w/2,PD.y0+PD.h+48);
+  pctx.save();
+  pctx.translate(17,PD.y0+PD.h/2);pctx.rotate(-Math.PI/2);
+  pctx.fillText('temperature (°C)',0,0);pctx.restore();
+
+  drawRegionLabels();
+}
+
+// one-line label; parts can have different colors and subscripts; centered at (xd,Td)
+function label(parts,xd,Td,baseFont){
+  const subFont=baseFont.replace(/(\d+)px/,(m,n)=>Math.round(n*0.72)+'px');
+  const sz=parseInt(baseFont);
+  pctx.textAlign='left';pctx.textBaseline='middle';
+  let total=0;
+  for(const p of parts){pctx.font=(p.type==='sub')?subFont:baseFont;total+=pctx.measureText(p.t).width;}
+  let cx=PX(xd)-total/2;const y=PY(Td);
+  for(const p of parts){
+    pctx.fillStyle=p.c; pctx.font=(p.type==='sub')?subFont:baseFont;
+    pctx.fillText(p.t,cx,(p.type==='sub')?y+sz*0.20:y);
+    cx+=pctx.measureText(p.t).width;
+  }
+}
+const N_=(t,c)=>({t,type:'n',c});
+const compParts=(c,prefix)=>[N_(prefix+SYS.comp[0][0],c),...SYS.comp.slice(1).map(([t,ty])=>({t,type:ty,c}))];
+function drawRegionLabels(){
+  const bf='15px Helvetica, Arial, sans-serif', g=SYS.labels;
+  const sA='solid '+SYS.A, sB='solid '+SYS.B;
+  label([N_('liquid',COL.L.text)],g.liquid[0],g.liquid[1],bf);
+  label([N_(sA+' + ',COL.A.text),...compParts(COL.AB.text,'solid ')],g.solidAC[0],g.solidAC[1],bf);
+  label([N_(sB+' +',COL.B.text)],g.solidCB[0],g.solidCB[1],bf);
+  label(compParts(COL.AB.text,'solid '),g.solidCB[0],g.solidCB[2],bf);
+  label([N_('liquid +',COL.L.text)],g.LA[0],g.LA[1],bf);
+  label([N_(sA,COL.A.text)],g.LA[0],g.LA[2],bf);
+  label([N_('liquid +',COL.L.text)],g.LC[0],g.LC[1],bf);
+  label(compParts(COL.AB.text,'solid '),g.LC[0],g.LC[2],bf);
+  label([N_('liquid +',COL.L.text)],g.LB[0],g.LB[1],bf);
+  label([N_(sB,COL.B.text)],g.LB[0],g.LB[2],bf);
+  label([N_('eutectic','#000')],g.eut[0],g.eut[1],bf);
+  label([N_('peritectic','#000')],g.per[0],g.per[1],bf);
+}
+
+function dot(x,T,fill,stroke){
+  pctx.beginPath();pctx.arc(PX(x),PY(T),5.5,0,2*Math.PI);
+  pctx.fillStyle=fill;pctx.fill();
+  pctx.lineWidth=1.4;pctx.strokeStyle=stroke;pctx.stroke();
+}
+function dashLine(x1,T1,x2,T2,color){
+  pctx.save();pctx.setLineDash([5,4]);pctx.lineWidth=1.8;pctx.strokeStyle=color;
+  pctx.beginPath();pctx.moveTo(PX(x1),PY(T1));pctx.lineTo(PX(x2),PY(T2));pctx.stroke();
+  pctx.restore();
+}
+
+// reaction on a three-phase line; arrow direction follows heating (+1) or cooling (-1)
+let lastDir=1;
+function reactionLabel(tag,dir){
+  const bf='15px Helvetica, Arial, sans-serif';
+  const sol=(name,c)=>[N_(name,c),N_('(s)',c)];
+  const comp=c=>[...compParts(c,''),N_('(s)',c)];
+  const k=N_, sp=t=>k(t,'#000');
+  const A=sol(SYS.A,COL.A.text), B=sol(SYS.B,COL.B.text), C=comp(COL.AB.text), L=[k('liquid',COL.L.text)];
+  let parts;
+  if(tag==='per') parts= dir>0 ? [sp('peritectic:  '),...C,sp(' \u2192 '),...B,sp(' + '),...L]
+                               : [sp('peritectic:  '),...B,sp(' + '),...L,sp(' \u2192 '),...C];
+  else            parts= dir>0 ? [sp('eutectic:  '),...A,sp(' + '),...C,sp(' \u2192 '),...L]
+                               : [sp('eutectic:  '),...L,sp(' \u2192 '),...A,sp(' + '),...C];
+  // white box at the top of the plot
+  const subFont='11px Helvetica, Arial, sans-serif';
+  let w=0;
+  for(const p of parts){pctx.font=p.type==='sub'?subFont:bf; w+=pctx.measureText(p.t).width;}
+  const cx=PD.x0+PD.w/2, cy=PD.y0+24, bw=w+16, bh=26;
+  pctx.fillStyle='#fff'; pctx.strokeStyle='#888'; pctx.lineWidth=1;
+  pctx.fillRect(cx-bw/2,cy-bh/2,bw,bh); pctx.strokeRect(cx-bw/2,cy-bh/2,bw,bh);
+  label(parts,(cx-PD.x0)/PD.w,YMAX-(cy-PD.y0)/PD.h*(YMAX-YMIN),bf);
+}
+
+function drawPhaseDynamic(z,res){
+  drawPhaseStatic();
+  const T=res.T, pr=res.present;
+  const showLiq = pr.includes('L') && res.tag!=='liq';
+  const showA=pr.includes('A'), showB=pr.includes('B'), showC=pr.includes('C');
+  pctx.save();
+  pctx.beginPath();pctx.rect(PD.x0,PD.y0,PD.w,PD.h);pctx.clip();
+  if(showLiq){
+    dashLine(res.xL,T,res.xL,YMIN,COL.L.stroke);
+    dashLine(z,T,res.xL,T,COL.L.stroke);
+  }
+  dashLine(z,T,z,YMIN,'#000');
+  if(showA) dashLine(z,T,0,T,COL.A.stroke);
+  if(showB) dashLine(z,T,1,T,COL.B.stroke);
+  if(showC) dashLine(z,T,xC,T,COL.AB.stroke);
+  pctx.restore();
+  if(showA) dot(0,T,COL.A.fill,COL.A.stroke);
+  if(showB) dot(1,T,COL.B.fill,COL.B.stroke);
+  if(showC) dot(xC,T,COL.AB.fill,COL.AB.stroke);
+  if(showLiq) dot(res.xL,T,COL.L.fill,COL.L.stroke);
+  dot(z,T,'#000','#000');
+  if(res.tag==='eut'||res.tag==='per') reactionLabel(res.tag,lastDir);
+}
+
+/* ===================== Bar chart ===================== */
+const barCv=document.getElementById('bars');
+const bctx=barCv.getContext('2d');
+const BD={x0:56,y0:26,w:400,h:354};
+const BYMAX=1.1;
+function BBY(v){return BD.y0+(BYMAX-v)/BYMAX*BD.h;}
+
+function drawBars(res){
+  bctx.clearRect(0,0,barCv.width,barCv.height);
+  bctx.fillStyle='#fff';bctx.fillRect(0,0,480,560);
+  bctx.fillStyle='#000';bctx.textAlign='center';bctx.textBaseline='alphabetic';
+  bctx.font='16px Helvetica, Arial, sans-serif';
+  bctx.fillText('relative amounts',BD.x0+BD.w/2,20);
+  bctx.strokeStyle='#000';bctx.lineWidth=1.1;
+  bctx.beginPath();
+  bctx.moveTo(BD.x0,BD.y0);bctx.lineTo(BD.x0,BD.y0+BD.h);bctx.lineTo(BD.x0+BD.w,BD.y0+BD.h);
+  bctx.stroke();
+  bctx.font='18px Helvetica, Arial, sans-serif';
+  bctx.textAlign='right';bctx.textBaseline='middle';
+  for(const t of [0,0.2,0.4,0.6,0.8,1.0]){
+    const py=BBY(t);bctx.beginPath();bctx.moveTo(BD.x0,py);bctx.lineTo(BD.x0+6,py);bctx.stroke();
+    bctx.fillText(t.toFixed(1),BD.x0-6,py);
+  }
+  const vals=[res.a,res.b,res.ab,res.liq].map(v=>Math.max(0,Math.round(v*1000)/1000));
+  const keys=['A','B','C','L'];
+  const xs=[0,1,xC,res.xL];
+  const fills=[COL.A.fill,COL.B.fill,COL.AB.fill,COL.L.fill];
+  const strokes=[COL.A.stroke,COL.B.stroke,COL.AB.stroke,COL.L.stroke];
+  const n=4, slot=BD.w/n, bw=slot*0.52;
+  for(let i=0;i<n;i++){
+    const cx=BD.x0+slot*(i+0.5), v=vals[i];
+    if(v>0.0005){
+      const top=BBY(v), bot=BBY(0);
+      bctx.fillStyle=fills[i];bctx.fillRect(cx-bw/2,top,bw,bot-top);
+      bctx.strokeStyle=strokes[i];bctx.lineWidth=1;bctx.strokeRect(cx-bw/2,top,bw,bot-top);
+    }
+    if(res.present.includes(keys[i]) && xs[i]>=0) drawXBlabel(cx,BBY(v)-9,xs[i]);
+    drawBarName(cx,BD.y0+BD.h+24,i);
+  }
+}
+
+function drawXBlabel(cx,y,val){
+  // "x_B = value" above the bar (the bar name already identifies the phase)
+  const bf='italic 15px Helvetica, Arial, sans-serif', nf='15px Helvetica, Arial, sans-serif',
+        subF='11px Helvetica, Arial, sans-serif';
+  bctx.fillStyle='#000';bctx.textBaseline='alphabetic';bctx.textAlign='left';
+  const parts=[{t:'x',type:'i'},{t:SYS.B,type:'sub'},{t:' = '+val.toFixed(2),type:'n'}];
+  const fontOf=p=>p.type==='i'?bf:p.type==='n'?nf:subF;
+  let total=0;
+  for(const p of parts){bctx.font=fontOf(p); total+=bctx.measureText(p.t).width;}
+  let x=cx-total/2;
+  for(const p of parts){
+    bctx.font=fontOf(p); bctx.fillText(p.t,x,p.type==='sub'?y+4:y);
+    x+=bctx.measureText(p.t).width;
+  }
+}
+
+function drawBarName(cx,y,i){
+  const bf='19.5px Helvetica, Arial, sans-serif', subF='13.5px Helvetica, Arial, sans-serif';
+  bctx.fillStyle='#000';bctx.textBaseline='alphabetic';
+  if(i!==2){bctx.textAlign='center';bctx.font=bf;
+    bctx.fillText(['solid '+SYS.A,'solid '+SYS.B,'','liquid'][i],cx,y);return;}
+  const parts=[{t:'solid '+SYS.comp[0][0],type:'n'},...SYS.comp.slice(1).map(([t,type])=>({t,type}))];
+  bctx.textAlign='left';
+  let total=0;
+  for(const p of parts){bctx.font=(p.type==='n')?bf:subF;total+=bctx.measureText(p.t).width;}
+  let x=cx-total/2;
+  for(const p of parts){
+    bctx.font=(p.type==='n')?bf:subF; bctx.fillText(p.t,x,p.type==='n'?y:y+4);
+    x+=bctx.measureText(p.t).width;
+  }
+}
+
+/* ===================== Wiring ===================== */
+const zbEl=document.getElementById('zb'), heatEl=document.getElementById('heat');
+const zbVal=document.getElementById('zbval'), heatVal=document.getElementById('heatval');
+const tempEl=document.getElementById('tempread');
+function showTemp(T){ tempEl.innerHTML='<i>T</i> = '+minus(T.toFixed(1))+' &deg;C'; placeTemp(); }
+function placeTemp(){
+  const sc=phaseCv.clientWidth/508;
+  tempEl.style.fontSize=(17.6*sc)+'px';
+  tempEl.style.left=(phaseCv.offsetLeft+(PD.x0+PD.w/2)*sc)+'px';
+  const plotsR=tempEl.parentElement.getBoundingClientRect();
+  const above=Math.max(...[...document.querySelectorAll('.topbar input[type=range], .topbar .valbox, .btnbar button')]
+                      .map(e=>e.getBoundingClientRect().bottom)) - plotsR.top;
+  const frameTop=phaseCv.offsetTop+PD.y0*sc;
+  const h=tempEl.offsetHeight;
+  tempEl.style.top=(above+Math.max(0,frameTop-above-h)/3)+'px';
+}
+window.addEventListener('resize',placeTemp);
+let prevH=0;
+function render(){
+  const z=parseFloat(zbEl.value), H=parseFloat(heatEl.value);
+  if(H>prevH+1e-9) lastDir=1; else if(H<prevH-1e-9) lastDir=-1;
+  prevH=H;
+  if(document.activeElement!==zbVal) zbVal.value=z.toFixed(2);
+  if(document.activeElement!==heatVal) heatVal.value=H.toFixed(SYS.Hdec);
+  const res=compute(z,H);
+  drawPhaseDynamic(z,res);
+  showTemp(res.T);
+  drawBars(res);
+}
+zbEl.addEventListener('input',render);
+heatEl.addEventListener('input',()=>{stopPlay();render();});
+// typed values: applied on Enter or when the box loses focus; clipped to the slider range and step
+function applyBox(box,slider){
+  const dec = slider===heatEl ? SYS.Hdec : 2;
+  const v=parseFloat(box.value);
+  if(isFinite(v)){
+    const lo=parseFloat(slider.min), hi=parseFloat(slider.max), st=parseFloat(slider.step);
+    slider.value=(Math.round(clip(v,lo,hi)/st)*st).toFixed(dec);
+    if(slider===heatEl) stopPlay();
+  }
+  box.value=parseFloat(slider.value).toFixed(dec);
+  render();
+}
+for(const [box,slider] of [[zbVal,zbEl],[heatVal,heatEl]]){
+  box.addEventListener('change',()=>applyBox(box,slider));
+  box.addEventListener('keydown',e=>{ if(e.key==='Enter'){ applyBox(box,slider); box.blur(); } });
+  box.addEventListener('focus',()=>box.select());
+}
+
+/* ---------- play / pause ---------- */
+const playBtn=document.getElementById('play'), pauseBtn=document.getElementById('pause');
+const PLAY_TIME=16;            // seconds to add the full range of heat (15 kJ/s for the generic system)
+let playing=false, playH=0, lastT=0, rafId=0, playDir=1;
+const coolBtn=document.getElementById('cool');
+const snapH=H=>(Math.round(H/SYS.Hstep)*SYS.Hstep).toFixed(SYS.Hdec);
+function stepPlay(t){
+  if(!playing) return;
+  const dt=Math.min(0.1,(t-lastT)/1000); lastT=t;
+  const Hmax=SYS.Hmax;
+  playH=clip(playH+playDir*(Hmax/PLAY_TIME)*dt,0,Hmax);
+  heatEl.value=snapH(playH);
+  render();
+  if((playDir>0 && playH>=Hmax) || (playDir<0 && playH<=0)){stopPlay();return;}
+  rafId=requestAnimationFrame(stepPlay);
+}
+function startPlay(dir){
+  stopPlay();
+  playDir=dir; lastDir=dir;
+  playH=parseFloat(heatEl.value);
+  // heating from the top or cooling from the bottom starts over from the other end
+  if(dir>0 && playH>=SYS.Hmax-1e-9){playH=0; heatEl.value='0'; prevH=0; render();}
+  if(dir<0 && playH<=1e-9){playH=SYS.Hmax; heatEl.value=snapH(SYS.Hmax); prevH=SYS.Hmax; render();}
+  playing=true; (dir>0?playBtn:coolBtn).classList.add('active');
+  lastT=performance.now();
+  rafId=requestAnimationFrame(stepPlay);
+}
+function stopPlay(){ playing=false; cancelAnimationFrame(rafId); playBtn.classList.remove('active'); coolBtn.classList.remove('active'); pauseBtn.classList.remove('active'); }
+playBtn.addEventListener('click',()=>startPlay(1));
+coolBtn.addEventListener('click',()=>startPlay(-1));
+// pause stays marked as selected until something else changes the state
+pauseBtn.addEventListener('click',()=>{ const was=playing; stopPlay(); if(was) pauseBtn.classList.add('active'); });
+document.getElementById('resetheat').addEventListener('click',()=>{ stopPlay(); heatEl.value='0'; render(); });
+
+/* ---------- click or drag on the phase diagram ---------- */
+// z snaps to slider steps and heat to the heat slider step. A vertical position maps to the heat
+// giving the closest temperature; on a three-phase line (constant T over a range of heat) a
+// +/- BAND px strip around the line is spread over that range: the higher in the strip, the more heat.
+const BAND=7;
+function canvasXY(e){
+  const r=phaseCv.getBoundingClientRect();
+  return {x:(e.clientX-r.left)*508/r.width, y:(e.clientY-r.top)*552/r.height};
+}
+function inPlot(p){ return p.x>=PD.x0-8 && p.x<=PD.x0+PD.w+8 && p.y>=PD.y0-8 && p.y<=PD.y0+PD.h+8; }
+function setFromCanvas(p){
+  const zmin=parseFloat(zbEl.min), zmax=parseFloat(zbEl.max), zstep=parseFloat(zbEl.step);
+  let z=XMIN+(p.x-PD.x0)/PD.w*(XMAX-XMIN);
+  z=parseFloat((Math.round(clip(z,zmin,zmax)/zstep)*zstep).toFixed(2));
+  const nH=Math.round(SYS.Hmax/SYS.Hstep);
+  const Ts=[];
+  for(let k=0;k<=nH;k++) Ts.push(compute(z,k*SYS.Hstep).T);
+  let best=0, k=0, done=false;
+  while(k<Ts.length && !done){
+    let j=k; while(j+1<Ts.length && Math.abs(Ts[j+1]-Ts[k])<1e-6) j++;
+    if(j>k){
+      const yp=PY(Ts[k]);
+      if(Math.abs(p.y-yp)<=BAND){ best=k+Math.round((yp+BAND-p.y)/(2*BAND)*(j-k)); done=true; }
+    }
+    k=j+1;
+  }
+  if(!done){
+    let d=Infinity;
+    for(let i=0;i<Ts.length;i++){const dd=Math.abs(PY(Ts[i])-p.y); if(dd<d-1e-9){d=dd;best=i;}}
+  }
+  zbEl.value=z.toFixed(2); heatEl.value=(best*SYS.Hstep).toFixed(SYS.Hdec);
+  render();
+}
+let dragging=false;
+phaseCv.addEventListener('pointerdown',e=>{
+  const p=canvasXY(e); if(!inPlot(p)) return;
+  stopPlay();
+  dragging=true; phaseCv.setPointerCapture(e.pointerId); phaseCv.classList.add('dragging');
+  setFromCanvas(p); e.preventDefault();
+});
+phaseCv.addEventListener('pointermove',e=>{
+  const p=canvasXY(e);
+  if(dragging){setFromCanvas(p);return;}
+  phaseCv.style.cursor=inPlot(p)?'crosshair':'default';
+});
+function endDrag(e){
+  if(!dragging) return;
+  dragging=false; phaseCv.classList.remove('dragging');
+  if(phaseCv.hasPointerCapture(e.pointerId)) phaseCv.releasePointerCapture(e.pointerId);
+}
+phaseCv.addEventListener('pointerup',endDrag);
+phaseCv.addEventListener('pointercancel',endDrag);
+
+/* ---------- system toggle: generic <-> Na-K ---------- */
+const sysBtn=document.getElementById('sysbtn');
+function setSystem(key){
+  stopPlay();
+  loadSystem(key);
+  document.getElementById('zblabel').textContent='mole fraction '+SYS.B;
+  document.getElementById('heatlabel').textContent='heat added ('+SYS.Hunit+')';
+  heatEl.max=String(SYS.Hmax); heatEl.step=String(SYS.Hstep); heatEl.value='0'; prevH=0; lastDir=1;
+  sysBtn.textContent = key==='generic' ? 'Na–K system' : 'generic system';
+  sysBtn.title = key==='generic' ? 'show the real Na–K system' : 'show the generic A–B system';
+  document.body.classList.toggle('nak',key==='NaK');
+  render();
+}
+sysBtn.addEventListener('click',()=>setSystem(sysKey==='generic'?'NaK':'generic'));
+
+/* ---------- panels ---------- */
+const tabbtns=document.querySelectorAll('.tabbtn[data-panel]');
+const btnbar=document.querySelector('.btnbar');
+const topbar=document.querySelector('.topbar');
+function placePanel(b,panel){
+  const W=topbar.clientWidth;
+  const top=btnbar.offsetTop+btnbar.offsetHeight+6;
+  let width=Math.round(0.78*W), left=W-width;
+  if(W<600){left=0;width=W;}
+  panel.style.left=left+'px'; panel.style.top=top+'px'; panel.style.width=width+'px';
+}
+function closePanels(){
+  document.querySelectorAll('.panel').forEach(p=>p.classList.remove('show'));
+  tabbtns.forEach(x=>x.classList.remove('active'));
+}
+tabbtns.forEach(b=>b.addEventListener('click',()=>{
+  const panel=document.getElementById(b.dataset.panel);
+  const isShown=panel.classList.contains('show');
+  closePanels();
+  if(!isShown){panel.classList.add('show');b.classList.add('active');placePanel(b,panel);panel.scrollTop=0;}
+}));
+document.querySelectorAll('.closebtn').forEach(c=>c.addEventListener('click',closePanels));
+document.addEventListener('keydown',e=>{if(e.key==='Escape'||e.key==='Esc')closePanels();});
+document.addEventListener('pointerdown',e=>{
+  if(!document.querySelector('.panel.show'))return;
+  if(e.target.closest('.panel, .tabbtn'))return;
+  closePanels();
+});
+window.addEventListener('resize',()=>{
+  const b=document.querySelector('.tabbtn.active');
+  if(b)placePanel(b,document.getElementById(b.dataset.panel));
+});
+
+setupHiDPI(phaseCv,pctx,508,552);
+setupHiDPI(barCv,bctx,470,440);
+setSystem('generic');
+</script>
+</body>
+</html>

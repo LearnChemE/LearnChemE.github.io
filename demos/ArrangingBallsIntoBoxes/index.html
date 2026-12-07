@@ -1,3 +1,6 @@
+<!DOCTYPE html>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Arranging Balls into Boxes</title>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Source+Sans+3:wght@400;600;700&family=Source+Code+Pro:wght@500&display=swap">
 <script>
@@ -21,15 +24,11 @@
   :root{
     --bg:#fff;
     --card-bg:#ffffff;
-    --header-bg:#fbfbfc;
     --text:#232528;
-    --text-muted:#6a6e75;
     --border:#d7dade;
     --border-strong:#b9bec5;
-    --accent:#d9730d;
     --accent-soft:#fbe6d0;
     --accent-ink:#7a3d05;
-    --track:#dfe2e6;
     --panel-bg:#ffffff;
     --panel-shadow:rgba(20,22,26,0.22);
     --frame-bg:#fafafb;
@@ -40,46 +39,6 @@
     --topbtn-bg-hover:#a41f24;
     --topbtn-bg-active:#8a191e;
     --topbtn-text:#ffffff;
-  }
-  /* @media (prefers-color-scheme: dark){
-    :root:not([data-theme="light"]){
-      --bg:#000000;
-      --card-bg:#1c1e21;
-      --header-bg:#202225;
-      --text:#e8e9eb;
-      --text-muted:#a3a8b0;
-      --border:#34373c;
-      --border-strong:#484c53;
-      --accent:#e8934a;
-      --accent-soft:#3c2b16;
-      --accent-ink:#f6c894;
-      --track:#3a3d42;
-      --panel-bg:#232629;
-      --panel-shadow:rgba(0,0,0,0.55);
-      --frame-bg:#202225;
-      --toggle-off-bg:#28292c;
-      --toggle-off-border:#45484e;
-      --focus-ring:#5a8fd6;
-    }
-  } */
-  :root[data-theme="dark"]{
-    --bg:#000000;
-    --card-bg:#1c1e21;
-    --header-bg:#202225;
-    --text:#e8e9eb;
-    --text-muted:#a3a8b0;
-    --border:#34373c;
-    --border-strong:#484c53;
-    --accent:#e8934a;
-    --accent-soft:#3c2b16;
-    --accent-ink:#f6c894;
-    --track:#3a3d42;
-    --panel-bg:#232629;
-    --panel-shadow:rgba(0,0,0,0.55);
-    --frame-bg:#202225;
-    --toggle-off-bg:#28292c;
-    --toggle-off-border:#45484e;
-    --focus-ring:#5a8fd6;
   }
 
   *{box-sizing:border-box;}
@@ -100,30 +59,17 @@
     box-shadow:0 1px 3px rgba(0,0,0,0.08), 0 10px 30px rgba(0,0,0,0.06);
     overflow:hidden;
   }
-  header{
-    background:var(--header-bg);
-    border-bottom:1px solid var(--border);
-    padding:16px 20px 14px;
-  }
-  h1{
-    margin:0 0 12px;
-    font-size:1.32rem;
-    font-weight:700;
-    text-align:center;
-    letter-spacing:0.01em;
-    text-wrap:balance;
-  }
   .btn-row{
     display:flex;
-    justify-content:center;
-    gap:8px;
+    gap:6px;
     flex-wrap:wrap;
+    margin-left:auto;          /* push to the right end of the "balls:" line */
   }
   .top-btn{
     font-family:inherit;
-    font-size:0.989rem;
+    font-size:0.902rem;
     font-weight:400;
-    padding:6px 16px;
+    padding:5px 12px;
     border-radius:5px;
     border:1px solid var(--topbtn-bg-active);
     background:var(--topbtn-bg);
@@ -160,14 +106,12 @@
   }
 
 input[type="range"]{
-    flex:1 1 auto; margin-top:0.7em;
-    --accent:#98000D;--grey:#999;--fill:50%;-webkit-appearance:none;appearance:none;width:210px;height:5px;border-radius:3px;outline:none;opacity:.95;margin-bottom:.5rem;-webkit-transition:.2s;transition:opacity .2s;background:var(--grey)}
+    flex:1 1 auto; min-width:0; margin-top:0.7em;
+    --accent:#98000D;--grey:#999;-webkit-appearance:none;appearance:none;width:210px;touch-action:pan-y;height:5px;border-radius:3px;outline:none;opacity:.95;margin-bottom:.5rem;-webkit-transition:.2s;transition:opacity .2s;background:var(--grey)}
 input[type="range"]::-webkit-slider-thumb{
     -webkit-appearance:none;appearance:none;width:15px;height:15px;border:2px solid #fff;border-radius:50%;background:var(--accent);cursor:pointer;box-shadow:0 1px 2px rgba(0,0,0,.35)}
 input[type="range"]::-moz-range-thumb{
     width:15px;height:15px;border:2px solid #fff;border-radius:50%;background:var(--accent);cursor:pointer;box-shadow:0 1px 2px rgba(0,0,0,.35)}
-
-
 
   .value-box{
     min-width:2.4em;
@@ -194,12 +138,11 @@ input[type="range"]::-moz-range-thumb{
   .toggle-line{
     display:flex;
     align-items:center;
-    gap:8px;
+    gap:8px 26px;
     flex-wrap:wrap;
     font-size:0.946rem;
   }
   .toggle-line .tag{ color:var(--text); margin-right:2px; }
-  .toggle-line .spacer{ width:18px; }
   .tag-group{
     display:flex;
     align-items:center;
@@ -212,23 +155,27 @@ input[type="range"]::-moz-range-thumb{
     border-radius:5px;
     overflow:hidden;
   }
-  .seg button{
+  .seg button, .tog-btn{
     font-family:inherit;
     font-size:0.902rem;
-    font-weight:600;
+    font-weight:400;
     padding:5px 12px;
     border:none;
     background:var(--toggle-off-bg);
     color:var(--text);
     cursor:pointer;
-    border-right:1px solid var(--toggle-off-border);
   }
+  .seg button{ border-right:1px solid var(--toggle-off-border); white-space:nowrap; }
   .seg button:last-child{ border-right:none; }
-  .seg button:hover{ filter:brightness(0.97); }
-  .seg button:focus-visible{ outline:2px solid var(--focus-ring); outline-offset:-2px; }
-  .seg button[aria-pressed="true"]{
+  .seg button:hover, .tog-btn:hover{ filter:brightness(0.97); }
+  .seg button:focus-visible, .tog-btn:focus-visible{ outline:2px solid var(--focus-ring); outline-offset:-2px; }
+  .seg button[aria-pressed="true"], .tog-btn[aria-pressed="true"]{
     background:var(--accent-soft);
     color:var(--accent-ink);
+  }
+  .tog-btn{
+    border:1px solid var(--toggle-off-border);
+    border-radius:5px;
   }
 
   .framed{
@@ -243,13 +190,21 @@ input[type="range"]::-moz-range-thumb{
     flex-wrap:wrap;
     gap:6px;
   }
-  #boxesFrame{ min-height:76px; }
+  #boxesFrame{ min-height:76px; width:fit-content; max-width:100%; }
 
   .ball{
     width:24px; height:24px;
     border-radius:50%;
     flex:0 0 auto;
     box-shadow:inset -3px -3px 6px rgba(0,0,0,0.35), inset 2px 2px 4px rgba(255,255,255,0.55);
+    display:flex;
+    align-items:center;
+    justify-content:center;
+    font-size:11.5px;
+    line-height:1;
+    color:#fff;
+    text-shadow:0 0 2px rgba(0,0,0,0.85), 0 0 1px rgba(0,0,0,0.9);
+    font-variant-numeric:tabular-nums;
   }
   .box3d{
     width:48px; height:48px;
@@ -272,10 +227,128 @@ input[type="range"]::-moz-range-thumb{
     min-height:2.2em;
   }
   .solution-text mjx-container{ color:var(--text); }
+  .solution-text .eq-formula,
+  .solution-text .eq-value{ display:inline-block; max-width:100%; vertical-align:middle; }
   .solution-text .eq-value{
-    font-family:"Source Sans 3", "Helvetica Neue", Helvetica, Arial, sans-serif;
+    overflow-wrap:anywhere;
     font-variant-numeric:tabular-nums;
-    font-weight:600;
+    font-weight:400;
+  }
+  .solution-text .eq-eq{ vertical-align:middle; }
+  .solution-text .eq-eq[hidden]{ display:none; }
+
+  .stat-note{
+    font-size:0.96rem;
+    line-height:1.45;
+    margin:10px 4px 0;
+    padding:8px 12px;
+    border-left:3px solid var(--topbtn-bg);
+    background:var(--frame-bg);
+  }
+  .stat-note[hidden]{ display:none; }
+
+  .extra-row{
+    display:flex;
+    gap:8px;
+    flex-wrap:wrap;
+    margin:14px 4px 0;
+  }
+  .extra-section{
+    margin:10px 4px 0;
+    padding:12px;
+    border:1px solid var(--border);
+    border-radius:6px;
+    background:var(--frame-bg);
+    font-size:0.96rem;
+    line-height:1.45;
+  }
+  .extra-section[hidden]{ display:none; }
+  .extra-section p{ margin:0 0 8px; }
+
+  /* arrangements */
+  .arr-grid{
+    display:flex;
+    flex-wrap:wrap;
+    gap:8px;
+    margin-top:6px;
+  }
+  .arr-card{
+    display:inline-flex;
+    flex-direction:column;
+    align-items:center;
+    gap:3px;
+    padding:5px;
+    background:#fff;
+    border:1px solid var(--border);
+    border-radius:5px;
+  }
+  .arr-boxes{ display:flex; gap:4px; align-items:stretch; }
+  .mbox{
+    min-width:26px;
+    min-height:26px;
+    max-width:66px;
+    padding:3px;
+    border-radius:4px;
+    border:2px solid;
+    display:flex;
+    flex-wrap:wrap;
+    align-content:center;
+    justify-content:center;
+    gap:2px;
+  }
+  .mball{
+    width:15px; height:15px;
+    border-radius:50%;
+    display:flex;
+    align-items:center;
+    justify-content:center;
+    font-size:9px;
+    line-height:1;
+    color:#fff;
+    text-shadow:0 0 2px rgba(0,0,0,0.9);
+    box-shadow:inset -1.5px -1.5px 3px rgba(0,0,0,0.3);
+  }
+  .mcount{ font-size:11px; align-self:center; }
+  .stars-bars{
+    font-family:"Source Code Pro", ui-monospace, monospace;
+    font-size:12px;
+    letter-spacing:1px;
+    color:var(--text);
+  }
+
+  /* comparison table */
+  .cmp-wrap{ overflow-x:auto; }
+  table.cmp{
+    border-collapse:collapse;
+    width:100%;
+    font-size:0.94rem;
+  }
+  table.cmp th, table.cmp td{
+    border:1px solid var(--border-strong);
+    padding:5px 7px;
+    text-align:center;
+    font-weight:400;
+  }
+  table.cmp thead th{ background:#fff; }
+  table.cmp tbody th{ text-align:left; background:#fff; line-height:1.25; }
+  table.cmp td{ padding:0; background:#fff; height:1px; }
+  table.cmp td button{
+    width:100%;
+    height:100%;
+    font:inherit;
+    font-variant-numeric:tabular-nums;
+    padding:6px 6px;
+    border:none;
+    background:#fff;
+    color:var(--text);
+    cursor:pointer;
+    white-space:nowrap;
+  }
+  table.cmp td button:hover{ background:#f3f4f6; }
+  table.cmp td button[aria-pressed="true"]{
+    background:var(--accent-soft);
+    color:var(--accent-ink);
+    box-shadow:inset 0 0 0 2px var(--topbtn-bg);
   }
 
   /* overlay panels: sized to their own content (see resizeBodyForPanel in JS),
@@ -296,18 +369,17 @@ input[type="range"]::-moz-range-thumb{
     margin:0 0 10px;
     font-size:1.05rem;
     font-weight:700;
-    color:var(--accent-ink);
+    color:var(--text);
   }
+  /* section headings: same font and size as the panel text, just bold */
   .panel h3{
-    margin:16px 0 6px;
-    font-size:0.9rem;
+    margin:14px 0 6px;
+    font-size:0.94rem;
     font-weight:700;
-    letter-spacing:0.04em;
-    text-transform:uppercase;
-    color:var(--text-muted);
+    color:var(--text);
   }
   .panel p{ margin:0 0 10px; line-height:1.55; font-size:0.94rem; }
-  .panel p.ref{ font-size:0.86rem; color:var(--text-muted); }
+  .panel p.ref{ font-size:0.86rem; }
   .panel a{ color:var(--accent-ink); }
   .panel-close{
     position:absolute;
@@ -324,38 +396,75 @@ input[type="range"]::-moz-range-thumb{
   .panel-close:hover{ background:var(--accent-soft); color:var(--accent-ink); }
   .panel-close:focus-visible{ outline:2px solid var(--focus-ring); }
 
-  /* Left-justify displayed equations inside the Details panel only */
+  /* Left-justify displayed equations inside the Details panel only,
+     indented about 3 spaces, with little space above and below */
   #panel-details mjx-container[display="true"]{
     text-align:left !important;
-    margin:4px 0 0 !important;
+    margin:0 0 0 0.75em !important;
   }
   .eq-list{
     display:flex;
     flex-direction:column;
-    gap:12px;
-    margin:6px 0 4px;
+    gap:8px;
+    margin:4px 0 4px;
   }
+  .panel p.eq-group{
+    font-size:0.94rem;
+    font-style:italic;
+    margin:6px 0 -2px;
+  }
+  .sym-list{
+    display:grid;
+    grid-template-columns:auto 1fr;
+    gap:6px 14px;
+    margin:4px 0 0 0.75em;
+    font-size:0.94rem;
+    line-height:1.45;
+    align-items:baseline;
+  }
+  .sym-list dt{ margin:0; white-space:nowrap; }
+  .sym-list dd{ margin:0; }
   .eq-item{ margin:0; }
-  .eq-case{
+  .panel p.eq-case{
     font-size:0.84rem;
-    color:var(--text-muted);
+    color:var(--text);
     margin:0;
   }
+  .stat-list{
+    margin:0 0 10px 0.75em;
+    padding-left:1.1em;
+    font-size:0.94rem;
+    line-height:1.5;
+  }
 
-  @media (max-width:480px){
-    .controls-row{ flex-direction:column; gap:10px; }
+  @media (max-width:600px){
+    body{ padding:10px 6px 24px; }
+    .sim-body{ padding:12px 12px 16px; }
+    .controls-row{ flex-direction:column; gap:4px; margin-bottom:10px; }
+    .toggle-rows{ padding:10px; }
+    .toggle-line{ gap:8px 10px; }
+    .tag-group{ flex-wrap:wrap; gap:4px 8px; }
+    .seg button, .tog-btn{ padding:6px 10px; }
+    .framed{ padding:8px; gap:5px; min-height:44px; }
+    #boxesFrame{ min-height:56px; }
+    .ball{ width:21px; height:21px; font-size:10px; }
+    .box3d{ width:36px; height:36px; }
+    .problem-text{ font-size:1.02rem; margin:10px 2px 4px; }
+    .solution-text{ font-size:1.02rem; }
+    .stat-note, .extra-section{ font-size:0.9rem; }
+    table.cmp{ font-size:0.8rem; }
+    table.cmp th{ padding:4px 5px; }
+    table.cmp td button{ padding:5px 3px; }
+    .panel{ padding:14px 40px 16px 14px; }
+    .panel p{ font-size:0.92rem; }
+  }
+  @media (max-width:380px){
+    .top-btn{ padding:5px 9px; font-size:0.86rem; }
+    .seg button, .tog-btn{ padding:6px 8px; font-size:0.86rem; }
   }
 </style>
 
 <div class="sim-card">
-  <header>
-    <div class="btn-row" role="group" aria-label="Simulation information">
-      <button class="top-btn" id="btn-directions" aria-pressed="false">Directions</button>
-      <button class="top-btn" id="btn-details" aria-pressed="false">Details</button>
-      <button class="top-btn" id="btn-about" aria-pressed="false">About</button>
-    </div>
-  </header>
-
   <div class="sim-body" id="simBody">
 
     <div class="controls-row">
@@ -380,7 +489,13 @@ input[type="range"]::-moz-range-thumb{
             <button data-val="false" aria-pressed="false">indistinguishable</button>
           </div>
         </div>
-        <span class="spacer"></span>
+        <div class="btn-row" id="btnRow" role="group" aria-label="Simulation information">
+          <button class="top-btn" id="btn-directions" aria-pressed="false">Directions</button>
+          <button class="top-btn" id="btn-details" aria-pressed="false">Details</button>
+          <button class="top-btn" id="btn-about" aria-pressed="false">About</button>
+        </div>
+      </div>
+      <div class="toggle-line">
         <div class="tag-group">
           <span class="tag">boxes:</span>
           <div class="seg" id="seg-boxes">
@@ -388,12 +503,12 @@ input[type="range"]::-moz-range-thumb{
             <button data-val="false" aria-pressed="false">indistinguishable</button>
           </div>
         </div>
-        <span class="spacer"></span>
         <div class="tag-group">
-          <span class="tag">empty boxes allowed:</span>
-          <div class="seg" id="seg-empty">
-            <button data-val="true" aria-pressed="true">yes</button>
-            <button data-val="false" aria-pressed="false">no</button>
+          <span class="tag">balls per box:</span>
+          <div class="seg" id="seg-mode">
+            <button data-val="any" aria-pressed="true">any number</button>
+            <button data-val="surj" aria-pressed="false">at least one</button>
+            <button data-val="inj" aria-pressed="false">at most one</button>
           </div>
         </div>
       </div>
@@ -403,58 +518,110 @@ input[type="range"]::-moz-range-thumb{
     <div class="framed" id="boxesFrame"></div>
 
     <div class="problem-text" id="problemText"></div>
-    <div class="solution-text" id="solutionText"></div>
+    <div class="solution-text" id="solutionText"><span class="eq-formula"></span><span class="eq-eq" hidden>&nbsp;=&nbsp;</span><span class="eq-value"></span></div>
+    <div class="stat-note" id="statNote" hidden></div>
+
+    <div class="extra-row">
+      <button class="tog-btn" id="btn-arrange" aria-pressed="false" aria-controls="arrangeSection">show arrangements</button>
+      <button class="tog-btn" id="btn-compare" aria-pressed="false" aria-controls="compareSection">compare all cases</button>
+    </div>
+    <div class="extra-section" id="arrangeSection" hidden></div>
+    <div class="extra-section" id="compareSection" hidden></div>
 
     <div class="panel" id="panel-directions" hidden>
       <button class="panel-close" aria-label="Close Directions">&times;</button>
       <h2>Directions</h2>
-      <p>This simulation provides the answers to a variety of questions of the type, In how many ways can <em>r</em> balls be placed into <em>n</em> boxes? You can vary the number of balls and the number of boxes. Options include distinguishable or indistinguishable balls, distinguishable or indistinguishable boxes, and whether or not empty boxes are permitted.</p>
+      <p>This simulation answers questions of the type: &ldquo;In how many ways can <em>r</em> balls be placed into <em>n</em> boxes?&rdquo; The answer depends on whether the balls are distinguishable (numbered and colored) or indistinguishable (identical), whether the boxes are distinguishable (different colors) or indistinguishable, and how many balls each box can hold.</p>
+      <p>Use the sliders to set the numbers of balls and boxes, and the buttons to choose the options. For balls per box, &ldquo;any number&rdquo; allows empty boxes, &ldquo;at least one&rdquo; does not allow empty boxes, and &ldquo;at most one&rdquo; allows no more than one ball in a box. The number of arrangements and the equation used to calculate it are shown below the balls and boxes.</p>
+      <p>Click &ldquo;show arrangements&rdquo; to draw every distinct arrangement when there are 100 or fewer, or one example arrangement when there are more. Click &ldquo;compare all cases&rdquo; to see the counts for all twelve combinations of options; click a number in the table to select that case.</p>
     </div>
 
     <div class="panel" id="panel-details" hidden>
       <button class="panel-close" aria-label="Close Details">&times;</button>
       <h2>Details</h2>
-      <p>Notation follows Martin's text [1]. In particular, \(\Pi(r,n)\) stands for the number of integer partitions of \(r\) into exactly \(n\) parts.</p>
+      <p>Notation follows Martin's text [1]. The symbols are defined at the end of this panel.</p>
 
-      <h3>Equations Used</h3>
-      <p>For \(r\) balls placed into \(n\) boxes, the count depends on which of the eight combinations of options is selected:</p>
+      <h3>Equations used</h3>
+      <p>For \(r\) balls placed into \(n\) boxes, the count depends on which of the twelve combinations of options is selected:</p>
       <div class="eq-list">
+        <p class="eq-group">Any number of balls per box (empty boxes allowed)</p>
         <div class="eq-item">
-          <p class="eq-case">Distinguishable balls, distinguishable boxes, empty boxes allowed</p>
+          <p class="eq-case">Distinguishable balls, distinguishable boxes</p>
           \[ n^r \]
         </div>
         <div class="eq-item">
-          <p class="eq-case">Distinguishable balls, distinguishable boxes, empty boxes not allowed</p>
-          \[ \sum_{k=0}^{n} (-1)^k \binom{n}{k}(n-k)^r \]
-        </div>
-        <div class="eq-item">
-          <p class="eq-case">Distinguishable balls, indistinguishable boxes, empty boxes not allowed</p>
-          \[ S(r,n) = \frac{1}{n!}\sum_{k=0}^{n} (-1)^k \binom{n}{k}(n-k)^r \]
-        </div>
-        <div class="eq-item">
-          <p class="eq-case">Distinguishable balls, indistinguishable boxes, empty boxes allowed</p>
+          <p class="eq-case">Distinguishable balls, indistinguishable boxes</p>
           \[ \sum_{k=1}^{n} S(r,k) \]
         </div>
         <div class="eq-item">
-          <p class="eq-case">Indistinguishable balls, distinguishable boxes, empty boxes allowed</p>
+          <p class="eq-case">Indistinguishable balls, distinguishable boxes</p>
           \[ \left(\!\!\binom{n}{r}\!\!\right) = \binom{n+r-1}{r} \]
         </div>
         <div class="eq-item">
-          <p class="eq-case">Indistinguishable balls, distinguishable boxes, empty boxes not allowed</p>
+          <p class="eq-case">Indistinguishable balls, indistinguishable boxes</p>
+          \[ \sum_{k=1}^{n} \Pi(r,k) = \Pi(r+n,\,n) \]
+        </div>
+
+        <p class="eq-group">At least one ball per box (empty boxes not allowed)</p>
+        <div class="eq-item">
+          <p class="eq-case">Distinguishable balls, distinguishable boxes</p>
+          \[ \sum_{k=0}^{n} (-1)^k \binom{n}{k}(n-k)^r = n!\,S(r,n) \]
+        </div>
+        <div class="eq-item">
+          <p class="eq-case">Distinguishable balls, indistinguishable boxes</p>
+          \[ S(r,n) = \frac{1}{n!}\sum_{k=0}^{n} (-1)^k \binom{n}{k}(n-k)^r \]
+        </div>
+        <div class="eq-item">
+          <p class="eq-case">Indistinguishable balls, distinguishable boxes</p>
           \[ \left(\!\!\binom{n}{r-n}\!\!\right) = \binom{r-1}{n-1} \]
         </div>
         <div class="eq-item">
-          <p class="eq-case">Indistinguishable balls, indistinguishable boxes, empty boxes not allowed</p>
+          <p class="eq-case">Indistinguishable balls, indistinguishable boxes</p>
           \[ \Pi(r,n) \]
         </div>
+
+        <p class="eq-group">At most one ball per box</p>
         <div class="eq-item">
-          <p class="eq-case">Indistinguishable balls, indistinguishable boxes, empty boxes allowed</p>
-          \[ \sum_{k=1}^{n} \Pi(r,k) \]
+          <p class="eq-case">Distinguishable balls, distinguishable boxes</p>
+          \[ \frac{n!}{(n-r)!} \]
+        </div>
+        <div class="eq-item">
+          <p class="eq-case">Distinguishable or indistinguishable balls, indistinguishable boxes</p>
+          \[ 1 \]
+        </div>
+        <div class="eq-item">
+          <p class="eq-case">Indistinguishable balls, distinguishable boxes</p>
+          \[ \binom{n}{r} \]
         </div>
       </div>
+      <p>The identity \(\sum_{k=1}^{n}\Pi(r,k)=\Pi(r+n,n)\) holds because adding one ball to each of the \(n\) boxes turns a partition of \(r\) into at most \(n\) parts into a partition of \(r+n\) into exactly \(n\) parts. When the condition cannot be met (fewer balls than boxes with at least one ball per box, or more balls than boxes with at most one ball per box), the count is 0.</p>
+
+      <h3>Connection to statistical mechanics</h3>
+      <p>If the balls are particles (or quanta of energy) and the boxes are quantum states, three of the cases are the standard counts of statistical mechanics:</p>
+      <ul class="stat-list">
+        <li>Maxwell&ndash;Boltzmann: distinguishable particles, any number per state, \(\Omega = n^r\)</li>
+        <li>Bose&ndash;Einstein: indistinguishable particles, any number per state, \(\Omega = \binom{n+r-1}{r}\); this is also the count of \(r\) energy quanta among \(n\) oscillators in an Einstein solid</li>
+        <li>Fermi&ndash;Dirac: indistinguishable particles, at most one per state (Pauli exclusion), \(\Omega = \binom{n}{r}\)</li>
+      </ul>
+      <p>The number of arrangements is the multiplicity \(\Omega\), and the entropy is \(S = k_B \ln \Omega\).</p>
 
       <h3>References</h3>
       <p class="ref">[1] G.&nbsp;E. Martin, <em>Counting: The Art of Enumerative Combinatorics</em>, New York: Springer-Verlag, 2001.</p>
+
+      <h3>Symbols</h3>
+      <dl class="sym-list">
+        <dt>\(r\)</dt><dd>number of balls</dd>
+        <dt>\(n\)</dt><dd>number of boxes</dd>
+        <dt>\(k\)</dt><dd>summation index</dd>
+        <dt>\(n!\)</dt><dd>\(n\) factorial, \(n(n-1)\cdots(2)(1)\), with \(0! = 1\)</dd>
+        <dt>\(\dbinom{n}{k}\)</dt><dd>binomial coefficient, \(n!/[k!\,(n-k)!]\): the number of ways to choose \(k\) of \(n\) items</dd>
+        <dt>\(\left(\!\!\dbinom{n}{r}\!\!\right)\)</dt><dd>multiset coefficient: the number of ways to choose \(r\) items from \(n\) types when repeats are allowed</dd>
+        <dt>\(S(r,n)\)</dt><dd>Stirling number of the second kind: the number of ways to split \(r\) distinguishable balls into exactly \(n\) nonempty groups</dd>
+        <dt>\(\Pi(r,n)\)</dt><dd>number of partitions of the integer \(r\) into exactly \(n\) positive parts</dd>
+        <dt>\(\Omega\)</dt><dd>multiplicity: the number of arrangements (microstates)</dd>
+        <dt>\(S\)</dt><dd>entropy (written without arguments, to distinguish it from \(S(r,n)\)), J/K</dd>
+        <dt>\(k_B\)</dt><dd>Boltzmann constant, \(1.381\times10^{-23}\) J/K</dd>
+      </dl>
     </div>
 
     <div class="panel" id="panel-about" hidden>
@@ -470,18 +637,29 @@ input[type="range"]::-moz-range-thumb{
 (function(){
   "use strict";
 
-  /* ---------- MathJax helper (safe regardless of load timing) ---------- */
-  function typeset(el){
+  /* ---------- MathJax: one typeset at a time ----------
+     MathJax recommends that typeset calls not overlap, so every call goes
+     through a single promise chain. mjReady() waits until MathJax has loaded;
+     if it never loads (no connection), queued work simply never runs and the
+     page still shows the plain-text answer. */
+  let mjChain = Promise.resolve();
+  function mjReady(){
     return new Promise(function(resolve){
-      function attempt(){
-        if(window.MathJax && MathJax.typesetPromise){
-          MathJax.typesetPromise([el]).catch(function(){}).then(resolve);
+      (function attempt(){
+        if(window.MathJax && MathJax.typesetPromise && MathJax.startup && MathJax.startup.promise){
+          MathJax.startup.promise.then(resolve);
         } else {
           setTimeout(attempt, 60);
         }
-      }
-      attempt();
+      })();
     });
+  }
+  function queueMJ(job){
+    mjChain = mjChain.then(mjReady).then(job).catch(function(){});
+    return mjChain;
+  }
+  function typeset(el){
+    return queueMJ(function(){ return MathJax.typesetPromise([el]); });
   }
 
   /* ---------- exact combinatorics (BigInt) ---------- */
@@ -524,6 +702,35 @@ input[type="range"]::-moz-range-thumb{
     }
     return P;
   }
+  function fallingFactorial(n, r){
+    if(r > n) return 0n;
+    let v = 1n;
+    for(let i = 0; i < r; i++) v *= BigInt(n - i);
+    return v;
+  }
+
+  /* mode: "any" (empty boxes allowed), "surj" (at least one ball per box),
+     "inj" (at most one ball per box) */
+  function isImpossible(r, n, mode){
+    return (mode === "surj" && r < n) || (mode === "inj" && r > n);
+  }
+  function count(r, n, dBalls, dBoxes, mode){
+    if(isImpossible(r, n, mode)) return 0n;
+    if(mode === "inj"){
+      if(!dBoxes) return 1n;
+      return dBalls ? fallingFactorial(n, r) : binomial(n, r);
+    }
+    if(dBalls && dBoxes) return mode === "any" ? BigInt(n) ** BigInt(r) : surjections(r, n);
+    if(!dBalls && dBoxes) return mode === "any" ? binomial(n + r - 1, r) : binomial(r - 1, n - 1);
+    if(dBalls && !dBoxes){
+      const S = stirling2Table(r, n);
+      if(mode === "surj") return S[r][n];
+      let v = 0n; for(let k = 1; k <= n; k++) v += S[r][k]; return v;
+    }
+    const P = partitionsTable(r, n);
+    if(mode === "surj") return P[r][n];
+    let v = 0n; for(let k = 1; k <= n; k++) v += P[r][k]; return v;
+  }
 
   function formatWithCommas(bi){
     let s = bi.toString();
@@ -536,82 +743,78 @@ input[type="range"]::-moz-range-thumb{
     }
     return neg + out;
   }
+  /* compact form for the comparison table: commas up to 9 digits,
+     otherwise 3 significant figures times a power of ten (HTML) */
+  function formatCompact(bi){
+    const s = bi.toString();
+    if(s.length <= 9) return formatWithCommas(bi);
+    let mant = Math.round(Number(s.slice(0, 4)) / 10) / 100;   // e.g. 1.33
+    let exp = s.length - 1;
+    if(mant >= 10){ mant = mant / 10; exp += 1; }
+    return mant.toFixed(2) + "&thinsp;&times;&thinsp;10<sup>" + exp + "</sup>";
+  }
+  function lnBig(bi){
+    const s = bi.toString();
+    if(s.length <= 15) return Math.log(Number(bi));
+    return Math.log(Number(s.slice(0, 15))) + (s.length - 15) * Math.LN10;
+  }
 
   /* Wrap a substituted numeric literal in \text{...} so MathJax renders it
      with the page font (see chtml.mtextInheritFont above) instead of the
      math font -- matching the plain-text answer after the equals sign. */
   function t(x){ return "\\text{" + x + "}"; }
 
-  function computeCase(r, n, distBalls, distBoxes, emptyAllowed){
-    if(distBalls && distBoxes && emptyAllowed){
-      const value = BigInt(n) ** BigInt(r);
-      return {
-        problem: "The number of ways to place " + r + " distinguishable balls into " + n + " distinguishable boxes if empty boxes are allowed is",
-        formula: t(n) + "^{" + t(r) + "}",
-        value: value
-      };
-    }
-    if(distBalls && distBoxes && !emptyAllowed){
-      const value = surjections(r, n);
-      return {
-        problem: "The number of ways to place " + r + " distinguishable balls into " + n + " distinguishable boxes if empty boxes are not allowed is",
-        formula: "\\sum_{k=0}^{" + t(n) + "} (-1)^k \\binom{" + t(n) + "}{k}(" + t(n) + "-k)^{" + t(r) + "}",
-        value: value
-      };
-    }
-    if(distBalls && !distBoxes && !emptyAllowed){
-      const S = stirling2Table(r, n);
-      const value = S[r][n];
-      return {
-        problem: "The number of ways to place " + r + " distinguishable balls into " + n + " indistinguishable boxes if empty boxes are not allowed is",
-        formula: "\\frac{1}{" + t(n) + "!}\\sum_{k=0}^{" + t(n) + "} (-1)^k \\binom{" + t(n) + "}{k}(" + t(n) + "-k)^{" + t(r) + "} = S(" + t(r) + "," + t(n) + ")",
-        value: value
-      };
-    }
-    if(distBalls && !distBoxes && emptyAllowed){
-      const S = stirling2Table(r, n);
-      let value = 0n;
-      for(let k = 1; k <= n; k++) value += S[r][k];
-      return {
-        problem: "The number of ways to place " + r + " distinguishable balls into " + n + " indistinguishable boxes if empty boxes are allowed is",
-        formula: "\\sum_{k=1}^{" + t(n) + "} S(" + t(r) + ",k)",
-        value: value
-      };
-    }
-    if(!distBalls && distBoxes && emptyAllowed){
-      const value = binomial(n + r - 1, r);
-      return {
-        problem: "The number of ways to place " + r + " indistinguishable balls into " + n + " distinguishable boxes if empty boxes are allowed is",
-        formula: "\\left(\\!\\!\\binom{" + t(n) + "}{" + t(r) + "}\\!\\!\\right) = \\binom{" + t(n + "+" + r + "-1") + "}{" + t(r) + "}",
-        value: value
-      };
-    }
-    if(!distBalls && distBoxes && !emptyAllowed){
-      const value = binomial(r - 1, n - 1);
-      return {
-        problem: "The number of ways to place " + r + " indistinguishable balls into " + n + " distinguishable boxes if empty boxes are not allowed is",
-        formula: "\\left(\\!\\!\\binom{" + t(n) + "}{" + t(r + "-" + n) + "}\\!\\!\\right) = \\binom{" + t(r + "-1") + "}{" + t(n + "-1") + "}",
-        value: value
-      };
-    }
-    if(!distBalls && !distBoxes && !emptyAllowed){
-      const P = partitionsTable(r, n);
-      const value = P[r][n];
-      return {
-        problem: "The number of ways to place " + r + " indistinguishable balls into " + n + " indistinguishable boxes if empty boxes are not allowed is",
-        formula: "\\Pi(" + t(r) + "," + t(n) + ")",
-        value: value
-      };
-    }
-    // !distBalls && !distBoxes && emptyAllowed
-    const P = partitionsTable(r, n);
-    let value = 0n;
-    for(let k = 1; k <= n; k++) value += P[r][k];
-    return {
-      problem: "The number of ways to place " + r + " indistinguishable balls into " + n + " indistinguishable boxes if empty boxes are allowed is",
-      formula: "\\sum_{k=1}^{" + t(n) + "} \\Pi(" + t(r) + ",k) = \\Pi(" + t(r + "+" + n) + ",\\," + t(n) + ")",
-      value: value
+  function computeCase(r, n, dBalls, dBoxes, mode){
+    const ballWord = (dBalls ? "distinguishable " : "indistinguishable ") + (r === 1 ? "ball" : "balls");
+    const boxWord = (dBoxes ? "distinguishable " : "indistinguishable ") + (n === 1 ? "box" : "boxes");
+    const condition = mode === "any" ? "if empty boxes are allowed"
+                    : mode === "surj" ? "if empty boxes are not allowed"
+                    : "if each box can hold at most one ball";
+    const res = {
+      problem: "The number of ways to place " + r + " " + ballWord + " into " + n + " " + boxWord + " " + condition + " is",
+      value: count(r, n, dBalls, dBoxes, mode),
+      tex: null,
+      plain: null
     };
+
+    if(isImpossible(r, n, mode)){
+      res.plain = mode === "surj" ? "impossible: fewer balls than boxes" : "impossible: more balls than boxes";
+      return res;
+    }
+
+    if(mode === "any"){
+      if(dBalls && dBoxes){
+        res.tex = t(n) + "^{" + t(r) + "}";
+      } else if(dBalls && !dBoxes){
+        res.tex = "\\sum_{k=1}^{" + t(n) + "} S(" + t(r) + ",k)";
+      } else if(!dBalls && dBoxes){
+        res.tex = "\\left(\\!\\!\\dbinom{" + t(n) + "}{" + t(r) + "}\\!\\!\\right) = \\dbinom{" + t(n + "+" + r + "-1") + "}{" + t(r) + "}" +
+                  " = \\dbinom{" + t(n + r - 1) + "}{" + t(r) + "}";
+      } else {
+        res.tex = "\\sum_{k=1}^{" + t(n) + "} \\Pi(" + t(r) + ",k) = \\Pi(" + t(r + "+" + n) + ",\\," + t(n) + ")" +
+                  " = \\Pi(" + t(r + n) + ",\\," + t(n) + ")";
+      }
+    } else if(mode === "surj"){
+      if(dBalls && dBoxes){
+        res.tex = "\\sum_{k=0}^{" + t(n) + "} (-1)^k \\dbinom{" + t(n) + "}{k}(" + t(n) + "-k)^{" + t(r) + "}";
+      } else if(dBalls && !dBoxes){
+        res.tex = "\\dfrac{1}{" + t(n) + "!}\\sum_{k=0}^{" + t(n) + "} (-1)^k \\dbinom{" + t(n) + "}{k}(" + t(n) + "-k)^{" + t(r) + "} = S(" + t(r) + "," + t(n) + ")";
+      } else if(!dBalls && dBoxes){
+        res.tex = "\\left(\\!\\!\\dbinom{" + t(n) + "}{" + t(r + "-" + n) + "}\\!\\!\\right) = \\dbinom{" + t(r + "-1") + "}{" + t(n + "-1") + "}" +
+                  " = \\dbinom{" + t(r - 1) + "}{" + t(n - 1) + "}";
+      } else {
+        res.tex = "\\Pi(" + t(r) + "," + t(n) + ")";
+      }
+    } else { // inj
+      if(!dBoxes){
+        res.plain = r === 1 ? "only one way: the ball goes into a box" : "only one way: each ball goes alone into a box";
+      } else if(dBalls){
+        res.tex = "\\dfrac{" + t(n) + "!}{(" + t(n + "-" + r) + ")!} = \\dfrac{" + t(n) + "!}{" + t(n - r) + "!}";
+      } else {
+        res.tex = "\\dbinom{" + t(n) + "}{" + t(r) + "}";
+      }
+    }
+    return res;
   }
 
   /* ---------- visuals ---------- */
@@ -620,18 +823,44 @@ input[type="range"]::-moz-range-thumb{
     const hue = (i * 137.508) % 360;
     return "hsl(" + hue.toFixed(1) + ", 62%, 54%)";
   }
+  function ballBackground(c){
+    return "radial-gradient(circle at 32% 28%, " + lighten(c) + ", " + c + " 65%)";
+  }
+  function lighten(hex, amt){
+    // lighten an hsl() or hex color by mixing toward white
+    if(amt === undefined) amt = 0.45;
+    if(hex.indexOf("hsl") === 0){
+      const m = hex.match(/hsl\(([\d.]+),\s*([\d.]+)%,\s*([\d.]+)%\)/);
+      if(m) return "hsl(" + m[1] + ", " + m[2] + "%, " + Math.min(82, parseFloat(m[3]) + 22) + "%)";
+      return hex;
+    }
+    const n = parseInt(hex.slice(1), 16);
+    let r = (n >> 16) & 255, g = (n >> 8) & 255, b = n & 255;
+    r = Math.round(r + (255 - r) * amt);
+    g = Math.round(g + (255 - g) * amt);
+    b = Math.round(b + (255 - b) * amt);
+    return "rgb(" + r + "," + g + "," + b + ")";
+  }
 
   const ballsFrame = document.getElementById("ballsFrame");
   const boxesFrame = document.getElementById("boxesFrame");
   const problemText = document.getElementById("problemText");
   const solutionText = document.getElementById("solutionText");
+  const eqFormula = solutionText.querySelector(".eq-formula");
+  const eqEq = solutionText.querySelector(".eq-eq");
+  const eqValue = solutionText.querySelector(".eq-value");
+  const statNote = document.getElementById("statNote");
+  const arrangeSection = document.getElementById("arrangeSection");
+  const compareSection = document.getElementById("compareSection");
+  const btnArrange = document.getElementById("btn-arrange");
+  const btnCompare = document.getElementById("btn-compare");
 
   const ballsSlider = document.getElementById("ballsSlider");
   const boxesSlider = document.getElementById("boxesSlider");
   const ballsValue = document.getElementById("ballsValue");
   const boxesValue = document.getElementById("boxesValue");
 
-  const state = { r: 10, n: 4, distBalls: true, distBoxes: true, emptyAllowed: true };
+  const state = { r: 10, n: 4, distBalls: true, distBoxes: true, mode: "any" };
 
   function renderBalls(){
     ballsFrame.innerHTML = "";
@@ -641,7 +870,8 @@ input[type="range"]::-moz-range-thumb{
       const d = document.createElement("div");
       d.className = "ball";
       const c = state.distBalls ? ballColor(i) : fixedColor;
-      d.style.background = "radial-gradient(circle at 32% 28%, " + lighten(c) + ", " + c + " 65%)";
+      d.style.background = ballBackground(c);
+      if(state.distBalls) d.textContent = i + 1;   // number the distinguishable balls
       frag.appendChild(d);
     }
     ballsFrame.appendChild(frag);
@@ -659,49 +889,400 @@ input[type="range"]::-moz-range-thumb{
     }
     boxesFrame.appendChild(frag);
   }
-  function lighten(hex){
-    // simple lighten for hsl() or hex strings by mixing toward white
-    if(hex.indexOf("hsl") === 0){
-      const m = hex.match(/hsl\(([\d.]+),\s*([\d.]+)%,\s*([\d.]+)%\)/);
-      if(m) return "hsl(" + m[1] + ", " + m[2] + "%, " + Math.min(82, parseFloat(m[3]) + 22) + "%)";
-      return hex;
+
+  /* ---------- solution line ----------
+     The value and the typeset formula are swapped in together once MathJax
+     has finished, so the raw TeX is never shown. Before MathJax is ready
+     (or if it never loads) only the number is shown. A token discards
+     results from renders that have since been superseded. */
+  let solToken = 0;
+  let mathShown = false;
+  function updateSolution(res){
+    const my = ++solToken;
+    const valueText = formatWithCommas(res.value);
+    if(!res.tex){
+      if(window.MathJax && MathJax.typesetClear) MathJax.typesetClear([eqFormula]);
+      eqFormula.textContent = res.plain || "";
+      eqFormula.style.fontSize = "";
+      eqEq.hidden = !res.plain;
+      eqValue.textContent = valueText;
+      mathShown = false;
+      return;
     }
-    const n = parseInt(hex.slice(1), 16);
-    let r = (n >> 16) & 255, g = (n >> 8) & 255, b = n & 255;
-    r = Math.round(r + (255 - r) * 0.45);
-    g = Math.round(g + (255 - g) * 0.45);
-    b = Math.round(b + (255 - b) * 0.45);
-    return "rgb(" + r + "," + g + "," + b + ")";
+    if(!mathShown){
+      // nothing typeset on screen yet: show just the number for now
+      eqFormula.textContent = "";
+      eqEq.hidden = true;
+      eqValue.textContent = valueText;
+    }
+    queueMJ(function(){
+      if(my !== solToken) return;
+      const holder = document.createElement("span");
+      holder.textContent = "\\(" + res.tex + "\\)";
+      holder.style.cssText = "position:absolute;visibility:hidden;left:-9999px;top:0;";
+      solutionText.appendChild(holder);
+      return MathJax.typesetPromise([holder]).then(function(){
+        if(my !== solToken){ MathJax.typesetClear([holder]); holder.remove(); return; }
+        MathJax.typesetClear([eqFormula]);
+        eqFormula.innerHTML = "";
+        while(holder.firstChild) eqFormula.appendChild(holder.firstChild);
+        holder.remove();
+        eqEq.hidden = false;
+        eqValue.textContent = valueText;
+        mathShown = true;
+        fitFormula();
+      });
+    });
   }
 
+  /* On very narrow screens a long formula could be wider than the card.
+     Instead of a scrollbar, shrink just the formula until it fits. */
+  function fitFormula(){
+    eqFormula.style.fontSize = "";
+    if(!mathShown) return;
+    const avail = solutionText.clientWidth;
+    const need = eqFormula.scrollWidth;
+    if(need > avail) eqFormula.style.fontSize = (Math.floor(avail / need * 100) - 1) + "%";
+  }
+  window.addEventListener("resize", fitFormula);
+
+  /* ---------- statistical-mechanics note ---------- */
+  function updateStatNote(res){
+    const s = state;
+    let name = null, desc = "";
+    if(s.distBoxes && s.distBalls && s.mode === "any"){
+      name = "Maxwell&ndash;Boltzmann";
+      desc = s.r + " distinguishable " + (s.r === 1 ? "particle" : "particles") + " in " + s.n + (s.n === 1 ? " state" : " states");
+    } else if(s.distBoxes && !s.distBalls && s.mode === "any"){
+      name = "Bose&ndash;Einstein";
+      desc = s.r + " indistinguishable " + (s.r === 1 ? "particle" : "particles") + " (bosons, or energy quanta in an Einstein solid) in " + s.n + (s.n === 1 ? " state" : " states");
+    } else if(s.distBoxes && !s.distBalls && s.mode === "inj"){
+      name = "Fermi&ndash;Dirac";
+      desc = s.r + " indistinguishable " + (s.r === 1 ? "fermion" : "fermions") + " in " + s.n + (s.n === 1 ? " state" : " states") + ", at most one per state";
+    }
+    if(!name){ statNote.hidden = true; return; }
+    let txt = "Statistical mechanics: this is the " + name + " count for " + desc + ". Multiplicity &Omega; = " + formatWithCommas(res.value);
+    if(res.value > 0n) txt += ", so S/k<sub>B</sub> = ln&nbsp;&Omega; = " + lnBig(res.value).toFixed(2);
+    statNote.innerHTML = txt + ".";
+    statNote.hidden = false;
+  }
+
+  /* ---------- arrangements ---------- */
+  const ARR_LIMIT = 100;
+
+  function sortGroups(groups){
+    return groups.slice().sort(function(a, b){
+      if(b.length !== a.length) return b.length - a.length;
+      if(!a.length) return 0;
+      return a[0] - b[0];
+    });
+  }
+  function pad(groups, n){
+    const g = groups.slice();
+    while(g.length < n) g.push([]);
+    return g;
+  }
+  function countsToGroups(counts){
+    let id = 0;
+    return counts.map(function(c){ const g = []; for(let i = 0; i < c; i++) g.push(id++); return g; });
+  }
+
+  /* every distinct arrangement, each as an array of n groups of ball indices */
+  function enumerate(r, n, dBalls, dBoxes, mode){
+    const out = [];
+    if(isImpossible(r, n, mode)) return out;
+    if(dBalls && dBoxes){
+      const groups = Array.from({length: n}, function(){ return []; });
+      (function rec(i, empties){
+        if(i === r){
+          if(mode === "surj" && empties > 0) return;
+          out.push(groups.map(function(g){ return g.slice(); }));
+          return;
+        }
+        if(mode === "surj" && empties > r - i) return;
+        for(let j = 0; j < n; j++){
+          if(mode === "inj" && groups[j].length) continue;
+          const wasEmpty = groups[j].length === 0;
+          groups[j].push(i);
+          rec(i + 1, empties - (wasEmpty ? 1 : 0));
+          groups[j].pop();
+        }
+      })(0, n);
+    } else if(dBalls && !dBoxes){
+      const blocks = [];
+      (function rec(i){
+        if(i === r){
+          if(mode === "surj" && blocks.length < n) return;
+          out.push(pad(sortGroups(blocks.map(function(b){ return b.slice(); })), n));
+          return;
+        }
+        if(mode === "surj" && blocks.length + (r - i) < n) return;
+        if(mode !== "inj"){
+          for(let b = 0; b < blocks.length; b++){
+            blocks[b].push(i); rec(i + 1); blocks[b].pop();
+          }
+        }
+        if(blocks.length < n){
+          blocks.push([i]); rec(i + 1); blocks.pop();
+        }
+      })(0);
+    } else if(!dBalls && dBoxes){
+      const minC = mode === "surj" ? 1 : 0;
+      const maxC = mode === "inj" ? 1 : r;
+      const counts = new Array(n).fill(0);
+      (function rec(j, left){
+        if(j === n - 1){
+          if(left >= minC && left <= maxC){ counts[j] = left; out.push(countsToGroups(counts)); }
+          return;
+        }
+        for(let c = minC; c <= Math.min(maxC, left); c++){
+          counts[j] = c; rec(j + 1, left - c);
+        }
+      })(0, r);
+    } else {
+      const parts = [];
+      (function rec(left, maxPart){
+        if(left === 0){
+          if(mode === "surj" && parts.length < n) return;
+          const counts = parts.slice();
+          while(counts.length < n) counts.push(0);
+          out.push(countsToGroups(counts));
+          return;
+        }
+        if(parts.length === n) return;
+        const top = Math.min(maxPart, left, mode === "inj" ? 1 : left);
+        for(let p = top; p >= 1; p--){
+          parts.push(p); rec(left - p, p); parts.pop();
+        }
+      })(r, r);
+    }
+    return out;
+  }
+
+  function shuffle(a){
+    for(let i = a.length - 1; i > 0; i--){
+      const j = Math.floor(Math.random() * (i + 1));
+      const tmp = a[i]; a[i] = a[j]; a[j] = tmp;
+    }
+    return a;
+  }
+  /* one random arrangement that satisfies the condition */
+  function randomArrangement(r, n, dBalls, dBoxes, mode){
+    if(isImpossible(r, n, mode)) return null;
+    const box = new Array(r);
+    if(mode === "inj"){
+      const perm = shuffle(Array.from({length: n}, function(_, i){ return i; }));
+      for(let i = 0; i < r; i++) box[i] = perm[i];
+    } else if(mode === "surj"){
+      const order = shuffle(Array.from({length: r}, function(_, i){ return i; }));
+      const firstBoxes = shuffle(Array.from({length: n}, function(_, i){ return i; }));
+      order.forEach(function(ball, idx){
+        box[ball] = idx < n ? firstBoxes[idx] : Math.floor(Math.random() * n);
+      });
+    } else {
+      for(let i = 0; i < r; i++) box[i] = Math.floor(Math.random() * n);
+    }
+    let groups = Array.from({length: n}, function(){ return []; });
+    box.forEach(function(b, ball){ groups[b].push(ball); });
+    if(!dBoxes) groups = sortGroups(groups);
+    if(!dBalls) groups = countsToGroups(groups.map(function(g){ return g.length; }));
+    return groups;
+  }
+
+  function makeCard(groups, dBalls, dBoxes, showStarsBars){
+    const card = document.createElement("div");
+    card.className = "arr-card";
+    const row = document.createElement("div");
+    row.className = "arr-boxes";
+    groups.forEach(function(g, j){
+      const c = dBoxes ? boxColors[j % boxColors.length] : boxColors[0];
+      const mb = document.createElement("div");
+      mb.className = "mbox";
+      mb.style.borderColor = c;
+      mb.style.background = lighten(c, 0.8);
+      const drawn = g.length > 12 ? g.slice(0, 1) : g;
+      drawn.forEach(function(ball){
+        const b = document.createElement("div");
+        b.className = "mball";
+        const bc = dBalls ? ballColor(ball) : ballColor(0);
+        b.style.background = ballBackground(bc);
+        if(dBalls) b.textContent = ball + 1;
+        mb.appendChild(b);
+      });
+      if(g.length > 12){
+        const s = document.createElement("span");
+        s.className = "mcount";
+        s.textContent = "×" + g.length;
+        mb.appendChild(s);
+      }
+      row.appendChild(mb);
+    });
+    card.appendChild(row);
+    if(showStarsBars){
+      const sb = document.createElement("div");
+      sb.className = "stars-bars";
+      sb.textContent = groups.map(function(g){ return "●".repeat(g.length); }).join("|");
+      card.appendChild(sb);
+    }
+    return card;
+  }
+
+  function arrangementExplanation(){
+    const s = state, out = [];
+    if(!s.distBalls) out.push("The balls are identical, so an arrangement is set only by how many balls are in each box.");
+    else out.push("The numbers identify the balls.");
+    if(!s.distBoxes) out.push("The boxes are identical, so arrangements that differ only by swapping the contents of boxes count once (boxes are drawn with the fullest first).");
+    if(!s.distBalls && s.distBoxes && s.mode === "any"){
+      out.push("Stars and bars: each arrangement is a row of " + s.r + " balls (●) and " + (s.n - 1) + (s.n === 2 ? " bar" : " bars") + " (|) that separate the boxes. The count is the number of ways to choose which " + s.r + " of the " + (s.n + s.r - 1) + " positions hold balls.");
+    }
+    if(!s.distBalls && s.distBoxes && s.mode === "surj"){
+      out.push("Stars and bars: with no empty boxes, the " + (s.n - 1) + (s.n === 2 ? " bar" : " bars") + " must go in different gaps among the " + (s.r - 1) + (s.r === 2 ? " gap" : " gaps") + " between balls, so the count is the number of ways to choose " + (s.n - 1) + " of those gaps.");
+    }
+    if(s.distBalls && s.distBoxes && s.mode === "inj"){
+      out.push("Ball 1 can go into any of the " + s.n + " boxes, ball 2 into any of the remaining " + (s.n - 1) + ", and so on.");
+    }
+    return out.join(" ");
+  }
+
+  function renderArrangements(){
+    if(arrangeSection.hidden) return;
+    const s = state;
+    const total = count(s.r, s.n, s.distBalls, s.distBoxes, s.mode);
+    const starsBars = !s.distBalls && s.distBoxes && s.mode !== "inj" && s.r <= 24;
+    arrangeSection.innerHTML = "";
+    const p = document.createElement("p");
+    const grid = document.createElement("div");
+    grid.className = "arr-grid";
+
+    if(total === 0n){
+      p.textContent = "No arrangement is possible: " + (s.mode === "surj"
+        ? "there are fewer balls than boxes, so at least one box would be empty."
+        : "there are more balls than boxes, so some box would hold more than one ball.");
+      arrangeSection.appendChild(p);
+      return;
+    }
+    const explain = document.createElement("p");
+    explain.textContent = arrangementExplanation();
+
+    if(total <= BigInt(ARR_LIMIT)){
+      const all = enumerate(s.r, s.n, s.distBalls, s.distBoxes, s.mode);
+      p.textContent = total === 1n ? "There is 1 arrangement:" : "All " + all.length + " arrangements:";
+      all.forEach(function(g){ grid.appendChild(makeCard(g, s.distBalls, s.distBoxes, starsBars)); });
+      arrangeSection.appendChild(explain);
+      arrangeSection.appendChild(p);
+      arrangeSection.appendChild(grid);
+    } else {
+      p.textContent = "There are " + formatWithCommas(total) + " arrangements, too many to draw (the limit is " + ARR_LIMIT + "). Here is one of them:";
+      const g = randomArrangement(s.r, s.n, s.distBalls, s.distBoxes, s.mode);
+      grid.appendChild(makeCard(g, s.distBalls, s.distBoxes, starsBars));
+      const again = document.createElement("button");
+      again.className = "tog-btn";
+      again.textContent = "another example";
+      again.style.marginTop = "8px";
+      again.addEventListener("click", function(){
+        grid.innerHTML = "";
+        grid.appendChild(makeCard(randomArrangement(s.r, s.n, s.distBalls, s.distBoxes, s.mode), s.distBalls, s.distBoxes, starsBars));
+      });
+      arrangeSection.appendChild(explain);
+      arrangeSection.appendChild(p);
+      arrangeSection.appendChild(grid);
+      arrangeSection.appendChild(again);
+    }
+  }
+
+  /* ---------- comparison table ---------- */
+  const COMBOS = [
+    { b: true,  x: true,  label: "dist. balls,<br>dist. boxes" },
+    { b: true,  x: false, label: "dist. balls,<br>indist. boxes" },
+    { b: false, x: true,  label: "indist. balls,<br>dist. boxes" },
+    { b: false, x: false, label: "indist. balls,<br>indist. boxes" }
+  ];
+  const MODES = [
+    { m: "any",  label: "any number" },
+    { m: "surj", label: "at least one" },
+    { m: "inj",  label: "at most one" }
+  ];
+  function renderComparison(){
+    if(compareSection.hidden) return;
+    const s = state;
+    let html = "<p>Number of ways to place " + s.r + " " + (s.r === 1 ? "ball" : "balls") + " into " + s.n + " " + (s.n === 1 ? "box" : "boxes") +
+      " (dist. = distinguishable, indist. = indistinguishable). Click a number to select that case.</p>";
+    html += "<div class=\"cmp-wrap\"><table class=\"cmp\"><thead><tr><th></th>";
+    MODES.forEach(function(md){ html += "<th scope=\"col\">" + md.label + "<br>per box</th>"; });
+    html += "</tr></thead><tbody>";
+    COMBOS.forEach(function(cb, ci){
+      html += "<tr><th scope=\"row\">" + cb.label + "</th>";
+      MODES.forEach(function(md){
+        const v = count(s.r, s.n, cb.b, cb.x, md.m);
+        const sel = (cb.b === s.distBalls && cb.x === s.distBoxes && md.m === s.mode);
+        html += "<td><button data-combo=\"" + ci + "\" data-mode=\"" + md.m + "\" aria-pressed=\"" + sel + "\">" + formatCompact(v) + "</button></td>";
+      });
+      html += "</tr>";
+    });
+    html += "</tbody></table></div>";
+    compareSection.innerHTML = html;
+  }
+  compareSection.addEventListener("click", function(e){
+    const btn = e.target.closest("button[data-combo]");
+    if(!btn) return;
+    const cb = COMBOS[parseInt(btn.dataset.combo, 10)];
+    state.distBalls = cb.b;
+    state.distBoxes = cb.x;
+    state.mode = btn.dataset.mode;
+    syncSegs();
+    render();
+  });
+
+  /* ---------- main render ---------- */
   function render(){
     ballsValue.textContent = state.r;
     boxesValue.textContent = state.n;
     renderBalls();
     renderBoxes();
-    const result = computeCase(state.r, state.n, state.distBalls, state.distBoxes, state.emptyAllowed);
+    const result = computeCase(state.r, state.n, state.distBalls, state.distBoxes, state.mode);
     problemText.textContent = result.problem;
-    solutionText.innerHTML = "<span class=\"eq-formula\">\\(" + result.formula + "\\)</span>" +
-      "<span class=\"eq-value\"> = " + formatWithCommas(result.value) + "</span>";
-    typeset(solutionText);
+    updateSolution(result);
+    updateStatNote(result);
+    renderArrangements();
+    renderComparison();
+    if(openPanel) resizeBodyForPanel();
   }
 
   ballsSlider.addEventListener("input", function(){ state.r = parseInt(ballsSlider.value, 10); render(); });
   boxesSlider.addEventListener("input", function(){ state.n = parseInt(boxesSlider.value, 10); render(); });
 
-  function wireSeg(id, key){
-    const seg = document.getElementById(id);
-    seg.querySelectorAll("button").forEach(function(btn){
-      btn.addEventListener("click", function(){
-        state[key] = (btn.dataset.val === "true");
-        seg.querySelectorAll("button").forEach(function(b){ b.setAttribute("aria-pressed", b === btn ? "true" : "false"); });
-        render();
+  const segDefs = [
+    { id: "seg-balls", key: "distBalls", parse: function(v){ return v === "true"; } },
+    { id: "seg-boxes", key: "distBoxes", parse: function(v){ return v === "true"; } },
+    { id: "seg-mode",  key: "mode",      parse: function(v){ return v; } }
+  ];
+  function syncSegs(){
+    segDefs.forEach(function(d){
+      document.getElementById(d.id).querySelectorAll("button").forEach(function(b){
+        b.setAttribute("aria-pressed", d.parse(b.dataset.val) === state[d.key] ? "true" : "false");
       });
     });
   }
-  wireSeg("seg-balls", "distBalls");
-  wireSeg("seg-boxes", "distBoxes");
-  wireSeg("seg-empty", "emptyAllowed");
+  segDefs.forEach(function(d){
+    document.getElementById(d.id).querySelectorAll("button").forEach(function(btn){
+      btn.addEventListener("click", function(){
+        state[d.key] = d.parse(btn.dataset.val);
+        syncSegs();
+        render();
+      });
+    });
+  });
+
+  function wireSection(btn, section, renderFn){
+    btn.addEventListener("click", function(){
+      const show = section.hidden;
+      section.hidden = !show;
+      btn.setAttribute("aria-pressed", show ? "true" : "false");
+      renderFn();
+    });
+  }
+  wireSection(btnArrange, arrangeSection, renderArrangements);
+  wireSection(btnCompare, compareSection, renderComparison);
 
   /* ---------- info panels ---------- */
   const simBody = document.getElementById("simBody");
@@ -717,14 +1298,18 @@ input[type="range"]::-moz-range-thumb{
   };
   let openPanel = null;
 
-  /* Panels are absolutely positioned (so they overlay the controls instead of
-     pushing them around), which means they don't naturally add height to
-     sim-body. Instead of letting a panel scroll internally, measure its own
-     content height and grow sim-body to match, so the whole card gets taller
-     and everything is visible with no scrollbar. */
+  /* Panels are absolutely positioned so they overlay the controls; they open
+     just below the Directions/Details/About buttons, so the buttons stay
+     visible and clickable (clicking the active one again closes its panel).
+     Instead of scrolling inside a panel, sim-body grows to fit it. The button
+     row can wrap on small screens, so the offset is measured each time. */
+  const btnRow = document.getElementById("btnRow");
   function resizeBodyForPanel(){
     if(!openPanel){ simBody.style.minHeight = ""; return; }
-    simBody.style.minHeight = panels[openPanel].scrollHeight + "px";
+    const panel = panels[openPanel];
+    const top = btnRow.getBoundingClientRect().bottom - simBody.getBoundingClientRect().top + 8;
+    panel.style.top = top + "px";
+    simBody.style.minHeight = (top + panel.offsetHeight + 12) + "px";
   }
 
   function closeAll(){
@@ -735,13 +1320,17 @@ input[type="range"]::-moz-range-thumb{
     openPanel = null;
     resizeBodyForPanel();
   }
+  let detailsTypeset = false;
   function openPanelByKey(key){
     closeAll();
     panels[key].hidden = false;
     topButtons[key].setAttribute("aria-pressed", "true");
     openPanel = key;
     resizeBodyForPanel();
-    if(key === "details") typeset(panels.details).then(resizeBodyForPanel);
+    if(key === "details" && !detailsTypeset){
+      detailsTypeset = true;
+      typeset(panels.details).then(resizeBodyForPanel);
+    }
   }
   Object.keys(topButtons).forEach(function(key){
     topButtons[key].addEventListener("click", function(){
@@ -752,7 +1341,14 @@ input[type="range"]::-moz-range-thumb{
     panels[key].querySelector(".panel-close").addEventListener("click", closeAll);
   });
   document.addEventListener("keydown", function(e){
-    if(e.key === "Escape") closeAll();
+    if(e.key === "Escape" && openPanel) closeAll();
+  });
+  /* Click (or tap) anywhere outside the open panel closes it. Clicks on the
+     top buttons are left to their own toggle handlers. */
+  document.addEventListener("click", function(e){
+    if(!openPanel) return;
+    if(e.target.closest(".panel") || e.target.closest(".top-btn")) return;
+    closeAll();
   });
   window.addEventListener("resize", function(){
     if(openPanel) resizeBodyForPanel();

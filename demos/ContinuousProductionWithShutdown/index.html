@@ -14,112 +14,148 @@ window.MathJax = {
 <script src="https://cdnjs.cloudflare.com/ajax/libs/mathjax/3.2.2/es5/tex-svg.min.js" async></script>
 <style>
   html, body { margin: 0; padding: 0; }
-  body { font-family: Helvetica, Arial, sans-serif; color: #222; padding: 16px; }
+  body { font-family: Helvetica, Arial, sans-serif; color: #000; font-size: 17px; padding: 16px; }
   #app { position: relative; width: 100%; max-width: 880px; margin: 0 auto; }
-  .title { font-size: 21px; font-weight: bold; margin-bottom: 3px; }
-  .subtitle { font-size: 15.6px; color: #555; margin-bottom: 12px; }
-  .btnrow { margin-bottom: 14px; display: flex; flex-wrap: wrap; gap: 6px; }
+  .subtitle { font-size: 17px; color: #000; margin-bottom: 12px; }
+  .btnrow { margin-bottom: 14px; display: flex; flex-wrap: wrap; gap: 6px; align-items: center; }
   .infobtn {
     background: #98000D; color: #fff; border: none; padding: 7px 14px;
-    margin-right: 0; font-family: Helvetica, Arial, sans-serif; font-size: 14.95px;
+    font-family: Helvetica, Arial, sans-serif; font-size: 17px; font-weight: normal;
     cursor: pointer; border-radius: 3px; -webkit-appearance: none; appearance: none;
     touch-action: manipulation;
   }
   .infobtn:hover { background: #7a000a; }
-  .infobtn.active { background: #5f0008; box-shadow: inset 0 0 0 2px rgba(255,255,255,0.55); }
-  .infobtn sup { font-size: 9px; }
-  .ck4-label {
-    display: inline-flex; align-items: center; gap: 6px; padding: 7px 8px;
-    font-size: 14.95px; color: #222; cursor: pointer; user-select: none;
-  }
-  .ck4-label input[type=checkbox] { width: 16px; height: 16px; accent-color: #98000D; cursor: pointer; margin: 0; }
+  .infobtn.active { background: #4a0006; box-shadow: inset 0 0 0 2px rgba(255,255,255,0.7); }
+  .infobtn sup { font-size: 11px; }
+
   .layout { display: flex; gap: 22px; align-items: flex-start; flex-wrap: wrap; }
-  .controls { width: 250px; padding-top: 6px; }
-  .slider-group { margin-bottom: 22px; }
-  .slider-label { font-size: 15px; margin-bottom: 6px; }
-  .slider-label .nm { font-weight: normal; }
-  .slider-val { color: #98000D; font-weight: normal; }
-  input[type=range] { width: 100%; accent-color: #98000D; margin: 0; }
-  .rangerow { display: flex; justify-content: space-between; font-size: 12.65px; color: #888; margin-top: 2px; }
-  canvas { display: block; max-width: 100%; height: auto; }
+  .controls { width: 260px; padding-top: 6px; }
+  .slider-group { margin-bottom: 8px; }
+  .slider-label { display: block; font-size: 17px; margin-bottom: 6px; cursor: pointer; }
+  .slider-box { width: 85%; }
+  .rangerow { display: flex; justify-content: space-between; font-size: 16.5px; color: #000; margin-top: -2px; line-height: 1.1; }
+
+  /* LearnChemE range slider */
+  input[type="range"]{--accent:#98000D;--grey:#999;--fill:50%;-webkit-appearance:none;appearance:none;width:100%;height:5px;border-radius:3px;outline:none;opacity:.95;margin-bottom:.5rem;-webkit-transition:.2s;transition:opacity .2s;background:var(--grey)}
+  input[type="range"]::-webkit-slider-thumb{-webkit-appearance:none;appearance:none;width:15px;height:15px;border:2px solid #fff;border-radius:50%;background:var(--accent);cursor:pointer;box-shadow:0 1px 2px rgba(0,0,0,.35)}
+  input[type="range"]::-moz-range-thumb{width:15px;height:15px;border:2px solid #fff;border-radius:50%;background:var(--accent);cursor:pointer;box-shadow:0 1px 2px rgba(0,0,0,.35)}
+
+  .opts { margin: 4px 0 14px 0; }
+  .ck { display: flex; align-items: center; gap: 7px; padding: 3px 0; font-size: 17px;
+    cursor: pointer; user-select: none; }
+  .ck input { width: 16px; height: 16px; accent-color: #98000D; cursor: pointer; margin: 0; }
+  .ck.disabled { color: #999; cursor: default; }
+  .note { font-size: 17px; color: #000; line-height: 1.45; margin-top: 8px; }
+
+  .plotwrap { flex: 1 1 560px; max-width: 560px; min-width: 0; }
+  canvas { display: block; width: 100%; height: auto; aspect-ratio: 560 / 430; touch-action: pan-y; }
+
+  /* Flyout panels: overlays below the button row; buttons never move */
   .panel {
-    position: relative; width: 100%; max-width: 620px;
-    box-sizing: border-box; background: #fff;
-    border: 1px solid #999; box-shadow: 0 3px 10px rgba(0,0,0,0.15);
-    padding: 18px 22px 20px 22px; font-size: 13.5px; line-height: 1.55;
-    display: none; border-radius: 5px; margin-bottom: 16px;
+    position: absolute; left: 0; z-index: 20; width: 620px; max-width: calc(100% - 4px);
+    box-sizing: border-box; background: #fff; border: 1px solid #999;
+    box-shadow: 0 3px 10px rgba(0,0,0,0.18); border-radius: 5px;
+    display: none; padding: 16px 8px 16px 22px; font-size: 17px; line-height: 1.5;
   }
-  .panel h3 { margin: 0 0 10px 0; font-size: 16px; }
+  .panel .pbody { max-height: 68vh; overflow-y: auto; padding-right: 22px; }
+  .panel h3 { margin: 0 0 4px 0; font-size: 17px; color: #000; }
+  .panel p { margin: 0 0 10px 0; }
+  .panel p.pre-eq { margin-bottom: 2px; }
   .closebtn {
-    position: absolute; top: 8px; right: 12px; cursor: pointer; font-size: 20px;
-    color: #666; border: none; background: none; line-height: 1;
+    position: absolute; top: 6px; right: 10px; cursor: pointer; font-size: 22px;
+    color: #666; border: none; background: none; line-height: 1; z-index: 2;
   }
   .closebtn:hover { color: #98000D; }
   .panel a { color: #98000D; }
-  mjx-container[display="true"] { margin: 0.35em 0 !important; text-align: left !important; }
+  .sym { margin: 2px 0; }
+  mjx-container[display="true"] { margin: 0.35em 0 0.35em 0.8em !important; text-align: left !important; }
+  #panel-details .first-eq mjx-container[display="true"] { margin-top: 0 !important; }
+  #panel-details .last-eq mjx-container[display="true"] { margin-top: 0.1em !important; margin-bottom: 0 !important; }
   #chainEq mjx-container[display="true"] { margin: 0 !important; text-align: center !important; }
 </style>
 </head>
 <body>
 <div id="app">
-  <!-- <div class="title">Continuous isotope production with shutdown</div> -->
-  <div class="subtitle">&rarr; Isotope&nbsp;1 &rarr; Isotope&nbsp;2 &rarr; Isotope&nbsp;3 &rarr; Isotope&nbsp;4 (stable)</div>
+  <div class="subtitle">production &rarr; isotope&nbsp;1 &rarr; isotope&nbsp;2 &rarr; isotope&nbsp;3 &rarr; isotope&nbsp;4 (stable)</div>
 
-  <div class="btnrow">
-    <button class="infobtn" onclick="togglePanel('directions')">Directions</button>
-    <button class="infobtn" onclick="togglePanel('details')">Details</button>
-    <button class="infobtn" onclick="togglePanel('about')">About</button>
+  <div class="btnrow" id="btnrow">
+    <button class="infobtn" id="btn-directions" onclick="togglePanel('directions')">Directions</button>
+    <button class="infobtn" id="btn-details" onclick="togglePanel('details')">Details</button>
+    <button class="infobtn" id="btn-about" onclick="togglePanel('about')">About</button>
     <button class="infobtn" id="exampleBtn" onclick="showExample()">Example: <sup>211</sup>Pb chain</button>
-    <label class="ck4-label"><input type="checkbox" id="ck4"> Isotope 4</label>
     <button class="infobtn" id="backBtn" onclick="goBack()" style="display:none;">Go back</button>
   </div>
 
   <!-- Directions -->
   <div id="panel-directions" class="panel">
-    <button class="closebtn" onclick="togglePanel('directions')">&times;</button>
+    <button class="closebtn" onclick="togglePanel('directions')" aria-label="close">&times;</button>
+    <div class="pbody">
     <h3>Directions</h3>
-    <p>Isotope&nbsp;1 is continuously produced and it then undergoes radioactive decay.
+    <p>Isotope&nbsp;1 is continuously produced, and it then undergoes radioactive decay.
     The decay products build up and, if radioactive, later decay with time. In this
     simulation isotope&nbsp;1 decays to isotope&nbsp;2, which decays to isotope&nbsp;3,
     which decays to the stable isotope&nbsp;4. The half-lives of the three decay processes
-    are selected with the sliders. The production rate of isotope&nbsp;1 is fixed at 30
-    particles per minute. For a constant production rate, the number of isotopes&nbsp;1,
-    2, and&nbsp;3 would reach a steady-state; in this simulation, however, the production
-    rate of isotope&nbsp;1 is shut off after a time selected by a slider. Because isotope&nbsp;4 is stable,
-    the number of isotope&nbsp;4 particles would continuously increase if the production
-    rate were not shut off; by default it is not shown in the graph so that the behavior
-    of the other isotopes can be more readily observed, but it can be added to the plot
-    with the Isotope&nbsp;4 checkbox.</p>
-    <p>Select the Example button to see the decay chain for <sup>211</sup>Pb, continuously
-    produced at 20 particles per minute.</p>
+    are selected with sliders. The production rate of isotope&nbsp;1 is fixed at 30
+    particles per minute. For a constant production rate, the numbers of isotopes&nbsp;1,
+    2, and&nbsp;3 would reach steady state; in this simulation, however, production of
+    isotope&nbsp;1 is shut off at a time selected with a slider. The shaded region of the
+    graph is the period of production, and the dashed vertical line marks when production stops.</p>
+    <p>Because isotope&nbsp;4 is stable, the number of isotope&nbsp;4 particles increases as long as
+    isotope&nbsp;1 is produced. By default it is not shown so that the behavior of the other
+    isotopes can be more readily observed; check "isotope&nbsp;4" to add it to the graph.</p>
+    <p>Select "activity" to plot the
+    decay rate (decays/min) of each isotope instead of its number of particles. Move the
+    mouse over the graph (or tap it) to read the values at that time.</p>
+    <p style="margin-bottom:0;">Select the Example button to see the decay chain for <sup>211</sup>Pb,
+    continuously produced at 20 particles per minute.</p>
+    </div>
   </div>
 
   <!-- Details -->
   <div id="panel-details" class="panel">
-    <button class="closebtn" onclick="togglePanel('details')">&times;</button>
+    <button class="closebtn" onclick="togglePanel('details')" aria-label="close">&times;</button>
+    <div class="pbody">
     <h3>Details</h3>
-    <p>The number of particles of each isotope is found by numerically integrating the
-    coupled first-order rate equations (RK4), starting from zero particles of isotope&nbsp;1:</p>
-    $$\frac{dN_1}{dt} = P - \lambda_1 N_1$$
-    <p style="margin:2px 0 10px 0;">\(P\) = production rate of isotope&nbsp;1</p>
+    <p class="pre-eq">The number of particles of each isotope is found by numerically integrating (RK4) the
+    coupled first-order rate equations, starting with no particles of any isotope:</p>
+    <div class="first-eq">$$\frac{dN_1}{dt} = P(t) - \lambda_1 N_1$$</div>
+    $$P(t) = \begin{cases} P, & t < t_{sd} \\ 0, & t \ge t_{sd} \end{cases}$$
     $$\frac{dN_2}{dt} = \lambda_1 N_1 - \lambda_2 N_2$$
     $$\frac{dN_3}{dt} = \lambda_2 N_2 - \lambda_3 N_3$$
     $$\frac{dN_4}{dt} = \lambda_3 N_3$$
-    <p>The decay constant of each step is obtained from its half-life:</p>
+    <p class="pre-eq">The decay constant of each step is obtained from its half-life:</p>
     $$\lambda_i = \frac{\ln 2}{(t_{1/2})_i}$$
-    <p style="margin-bottom:0;">Here \(N_i\) is the number of particles of isotope&nbsp;\(i\),
-    \(\lambda_i\) is the decay constant (min<sup>&minus;1</sup>), \((t_{1/2})_i\) is the
-    half-life (min), and \(P\) is the production rate of isotope&nbsp;1 (30 particles/min).
-    Because isotope&nbsp;1 is continuously produced and isotope&nbsp;4 is stable, the total
-    \(N_1+N_2+N_3+N_4\) increases with time, but the increase stops when the production
-    rate of isotope&nbsp;1 is shut off.</p>
+    <p class="pre-eq">The activity of an isotope is its decay rate:</p>
+    $$A_i = \lambda_i N_i$$
+    <p class="pre-eq">If production were never shut off, isotopes&nbsp;1, 2, and&nbsp;3 would reach steady state,
+    where each isotope decays as fast as it is formed, so every activity equals the production rate:</p>
+    $$A_{i,ss} = \lambda_i N_{i,ss} = P$$
+    <div class="last-eq">$$N_{i,ss} = \frac{P}{\lambda_i} = \frac{P\,(t_{1/2})_i}{\ln 2}$$</div>
+    <p>Thus at steady state the number of particles of each isotope is proportional to its
+    half-life.
+    Because isotope&nbsp;4 is stable, the total \(N_1+N_2+N_3+N_4\) increases as \(Pt\) during
+    production and stays constant at \(P\,t_{sd}\) after production stops.</p>
+    <p>In the <sup>211</sup>Pb example, <sup>211</sup>Bi also decays by &beta;<sup>&minus;</sup>
+    to <sup>211</sup>Po (a 0.28% branch), which then rapidly &alpha;-decays to <sup>207</sup>Pb;
+    this minor branch is neglected.</p>
+    <p style="margin:12px 0 4px 0; font-weight:bold;">Symbols</p>
+    <div class="sym">\(A_i\) = activity of isotope&nbsp;\(i\) (decays/min)</div>
+    <div class="sym">\(N_i\) = number of particles of isotope&nbsp;\(i\)</div>
+    <div class="sym">\(N_{i,ss}\) = steady-state number of particles of isotope&nbsp;\(i\)</div>
+    <div class="sym">\(P\) = production rate of isotope&nbsp;1 (30 particles/min; 20 particles/min in the example)</div>
+    <div class="sym">\(t\) = time (min)</div>
+    <div class="sym">\(t_{sd}\) = time at which production is shut down (min)</div>
+    <div class="sym">\((t_{1/2})_i\) = half-life of isotope&nbsp;\(i\) (min)</div>
+    <div class="sym">\(\lambda_i\) = decay constant of isotope&nbsp;\(i\) (min<sup>&minus;1</sup>)</div>
+    </div>
   </div>
 
   <!-- About -->
   <div id="panel-about" class="panel">
-    <button class="closebtn" onclick="togglePanel('about')">&times;</button>
+    <button class="closebtn" onclick="togglePanel('about')" aria-label="close">&times;</button>
+    <div class="pbody">
     <h3>About</h3>
-    <p>This simulation was created in the
+    <p style="margin-bottom:0;">This simulation was created in the
     <a href="https://www.colorado.edu/chbe" target="_blank">Department of Chemical and
     Biological Engineering</a> at University of Colorado Boulder for
     <a href="http://www.learncheme.com" target="_blank">LearnChemE.com</a>
@@ -128,46 +164,56 @@ window.MathJax = {
     the National Science Foundation (DUE 2336987 and 2336988). Address any questions or
     comments to
     <a href="mailto:LearnChemE@gmail.com">LearnChemE@gmail.com</a>.</p>
+    </div>
   </div>
 
   <div class="layout">
     <div class="controls">
       <div class="slider-group" id="grp-s1">
-        <div class="slider-label"><span class="nm">Isotope 1 half-life:</span>
-          <span class="slider-val" id="v1">30</span> min</div>
-        <input type="range" id="s1" min="10" max="50" step="1" value="30">
-        <div class="rangerow"><span>10</span><span>50</span></div>
+        <label class="slider-label" for="s1">isotope 1 half-life: <span id="v1">30</span> min</label>
+        <div class="slider-box">
+          <input type="range" id="s1" min="10" max="50" step="1" value="30">
+          <div class="rangerow" aria-hidden="true"><span>10</span><span>50</span></div>
+        </div>
       </div>
       <div class="slider-group" id="grp-s2">
-        <div class="slider-label"><span class="nm">Isotope 2 half-life:</span>
-          <span class="slider-val" id="v2">5</span> min</div>
-        <input type="range" id="s2" min="1" max="10" step="0.5" value="5">
-        <div class="rangerow"><span>1</span><span>10</span></div>
+        <label class="slider-label" for="s2">isotope 2 half-life: <span id="v2">5</span> min</label>
+        <div class="slider-box">
+          <input type="range" id="s2" min="1" max="10" step="0.5" value="5">
+          <div class="rangerow" aria-hidden="true"><span>1</span><span>10</span></div>
+        </div>
       </div>
       <div class="slider-group" id="grp-s3">
-        <div class="slider-label"><span class="nm">Isotope 3 half-life:</span>
-          <span class="slider-val" id="v3">10</span> min</div>
-        <input type="range" id="s3" min="2" max="20" step="0.5" value="10">
-        <div class="rangerow"><span>2</span><span>20</span></div>
+        <label class="slider-label" for="s3">isotope 3 half-life: <span id="v3">10</span> min</label>
+        <div class="slider-box">
+          <input type="range" id="s3" min="2" max="20" step="0.5" value="10">
+          <div class="rangerow" aria-hidden="true"><span>2</span><span>20</span></div>
+        </div>
       </div>
       <div class="slider-group" id="grp-sSD">
-        <div class="slider-label"><span class="nm">Time to shut down:</span>
-          <span class="slider-val" id="vSD">75</span> min</div>
-        <input type="range" id="sSD" min="25" max="125" step="1" value="75">
-        <div class="rangerow"><span>25</span><span>125</span></div>
+        <label class="slider-label" for="sSD">Time to shut down: <span id="vSD">75</span> min</label>
+        <div class="slider-box">
+          <input type="range" id="sSD" min="25" max="125" step="1" value="75">
+          <div class="rangerow" aria-hidden="true"><span>25</span><span>125</span></div>
+        </div>
       </div>
-      <div style="font-size:15px; color:#555; line-height:1.5; margin-top:4px;">
-        At&nbsp;<i>t</i>&nbsp;=&nbsp;0 there are no particles of isotopes&nbsp;1, 2, 3,
-        and&nbsp;4.
+
+      <div class="opts">
+        <label class="ck"><input type="radio" name="mode" id="modeN" value="number" checked> number of particles</label>
+        <label class="ck"><input type="radio" name="mode" id="modeA" value="activity"> activity</label>
+        <label class="ck" id="ck4lbl"><input type="checkbox" id="ck4"> isotope 4</label>
       </div>
+
+      <div class="note" id="prodNote">Production rate of isotope&nbsp;1: 30&nbsp;particles/min</div>
+      <div class="note">No isotope particles are present at&nbsp;<i>t</i>&nbsp;=&nbsp;0</div>
     </div>
 
-    <div>
-      <div id="chainEq" style="display:none; max-width:560px; width:100%; text-align:center;
+    <div class="plotwrap">
+      <div id="chainEq" style="display:none; width:100%; text-align:center;
                   overflow-x:auto; overflow-y:hidden; margin:0 0 8px 0; font-size:20px;">
         \[ {}^{211}_{82}\text{Pb}\ \xrightarrow{\;\beta^-\;}\ {}^{211}_{83}\text{Bi}\ \xrightarrow{\;\alpha\;}\ {}^{207}_{81}\text{Tl}\ \xrightarrow{\;\beta^-\;}\ {}^{207}_{82}\text{Pb} \]
       </div>
-      <canvas id="plot" width="560" height="430"></canvas>
+      <canvas id="plot" width="560" height="430" role="img" aria-label="graph"><p id="plotAlt">Graph of the number of particles of each isotope versus time.</p></canvas>
     </div>
   </div>
 </div>
@@ -177,6 +223,9 @@ window.MathJax = {
   "use strict";
 
   // ---------- Canvas / hi-DPI ----------
+  // Only the backing store is sized here; the displayed size comes from CSS
+  // (width:100%, max 560px, fixed aspect ratio) so the plot scales without
+  // distortion on small screens.
   const canvas = document.getElementById('plot');
   const ctx = canvas.getContext('2d');
   const CSS_W = 560, CSS_H = 430;
@@ -184,99 +233,88 @@ window.MathJax = {
     const dpr = window.devicePixelRatio || 1;
     canvas.width  = Math.round(CSS_W * dpr);
     canvas.height = Math.round(CSS_H * dpr);
-    canvas.style.width  = CSS_W + 'px';
-    canvas.style.height = CSS_H + 'px';
     ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
   }
   setupHiDPI();
 
-  // Plot geometry (CSS px) - margins widen slightly in the larger-font example view
-  const M = { l: 66, r: 18, t: 18, b: 54 };
-  let PW = CSS_W - M.l - M.r;   // plot width
-  let PH = CSS_H - M.t - M.b;   // plot height
-  // Y-axis max is no longer fixed at 1000: with continuous production the
-  // steady-state levels of isotopes 1-3 and the ever-growing isotope 4 can
-  // exceed 1000, so the axis is rescaled each draw to fit the current curves.
-  let YMAX = 1000;
-  let YSTEP = 200;
-
-  // The axis max scales continuously with the data (a fixed 15% headroom
-  // above the tallest curve) instead of snapping to the next "nice" round
-  // number - that snapping was what made the axis appear to jump in sudden
-  // steps as the sliders moved. Gridline spacing is still restricted to a
-  // fixed set (100/200/500) chosen by how large the curves currently are,
-  // so the tick labels stay tidy even though the axis top does not.
-  function niceYAxis(maxVal){
-    if (!(maxVal > 0)) return { ymax: 1000, step: 200 };
-    const ymax = maxVal * 1.15;
-    let step;
-    if (ymax <= 800) step = 100;
-    else if (ymax <= 2000) step = 200;
-    else step = 500;
-    return { ymax: ymax, step: step };
-  }
-
+  // Plot geometry (CSS px); margins grow with the font scale fs
+  const M = { l: 72, r: 18, t: 18, b: 55 };
+  let PW = CSS_W - M.l - M.r;
+  let PH = CSS_H - M.t - M.b;
   function relayout(fs){
-    M.l = (fs > 1) ? 78 : 66;
-    M.b = (fs > 1) ? 62 : 54;
+    M.l = (fs > 1) ? 84 : 72;
+    M.b = Math.round(22 + 33 * fs);
     PW = CSS_W - M.l - M.r;
     PH = CSS_H - M.t - M.b;
   }
 
+  let YMAX = 1000, YSTEP = 200;
+  // Tick spacing from {1, 2, 2.5, 5} x 10^k (2.5 only for k >= 1 so labels stay whole numbers)
+  function niceStep(ymax){
+    const raw = ymax / 6;
+    const k = Math.floor(Math.log10(raw));
+    const b = Math.pow(10, k);
+    const mults = (k >= 1) ? [1, 2, 2.5, 5, 10] : [1, 2, 5, 10];
+    for (let i = 0; i < mults.length; i++) if (mults[i] * b >= raw) return mults[i] * b;
+    return 10 * b;
+  }
+
   const colors = ['#1f77b4', '#ff7f0e', '#2ca02c', '#9467bd'];
 
-  // ---------- Physics: RK4 integration of the Bateman chain ----------
-  // Isotope 1 is continuously produced at rate P (particles/min) in addition
-  // to decaying, so its rate equation gains a +P source term. Production is
-  // shut off (P -> 0) once t reaches tShutdown, so deriv() takes the
-  // production rate to use at the current instant as a parameter rather
-  // than a fixed constant.
-  function deriv(N, l, Peff){
-    return [
-      Peff - l[0]*N[0],
-       l[0]*N[0] - l[1]*N[1],
-       l[1]*N[1] - l[2]*N[2],
-       l[2]*N[2]
-    ];
+  // Fixed time axis for every setting
+  const TMAX = 250;
+  const XSTEP = 50;
+  const NSTEPS = 2000;           // dt = 0.125 min, so whole-minute times fall on grid points
+  const SD_MAX = 125;            // largest shut-down time on the slider
+
+  // ---------- Physics: RK4 integration of the chain ----------
+  function deriv(N, l, P){
+    return [ P - l[0]*N[0], l[0]*N[0] - l[1]*N[1], l[1]*N[1] - l[2]*N[2], l[2]*N[2] ];
   }
-  function integrate(hl1, hl2, hl3, P, N1_0, tmax, tShutdown){
+  function rk4(N, l, P, h){
+    const k1 = deriv(N, l, P);
+    const a = N.map(function(v, j){ return v + 0.5*h*k1[j]; });
+    const k2 = deriv(a, l, P);
+    const b = N.map(function(v, j){ return v + 0.5*h*k2[j]; });
+    const k3 = deriv(b, l, P);
+    const c = N.map(function(v, j){ return v + h*k3[j]; });
+    const k4 = deriv(c, l, P);
+    return N.map(function(v, j){ return v + h/6*(k1[j] + 2*k2[j] + 2*k3[j] + k4[j]); });
+  }
+  // Production is P for t < tSD and 0 afterwards. A step that straddles tSD is split
+  // at tSD so the discontinuity in P is integrated exactly (total stays at P*tSD).
+  function integrate(hl1, hl2, hl3, P, tmax, tSD){
     const l = [Math.LN2/hl1, Math.LN2/hl2, Math.LN2/hl3];
-    const nsteps = 2000;
-    const dt = tmax / nsteps;
-    let N = [N1_0, 0, 0, 0];
-    const T = new Float64Array(nsteps+1);
-    const Y = [new Float64Array(nsteps+1), new Float64Array(nsteps+1),
-               new Float64Array(nsteps+1), new Float64Array(nsteps+1)];
-    for (let s=0; s<4; s++) Y[s][0] = N[s];
-    for (let i=0; i<nsteps; i++){
-      const t0 = i*dt;
-      const P0    = (t0        < tShutdown) ? P : 0;
-      const Phalf = (t0+0.5*dt < tShutdown) ? P : 0;
-      const P1    = (t0+dt     < tShutdown) ? P : 0;
-      const k1 = deriv(N, l, P0);
-      const a  = [N[0]+0.5*dt*k1[0], N[1]+0.5*dt*k1[1], N[2]+0.5*dt*k1[2], N[3]+0.5*dt*k1[3]];
-      const k2 = deriv(a, l, Phalf);
-      const b  = [N[0]+0.5*dt*k2[0], N[1]+0.5*dt*k2[1], N[2]+0.5*dt*k2[2], N[3]+0.5*dt*k2[3]];
-      const k3 = deriv(b, l, Phalf);
-      const c  = [N[0]+dt*k3[0], N[1]+dt*k3[1], N[2]+dt*k3[2], N[3]+dt*k3[3]];
-      const k4 = deriv(c, l, P1);
-      N = [
-        N[0] + dt/6*(k1[0]+2*k2[0]+2*k3[0]+k4[0]),
-        N[1] + dt/6*(k1[1]+2*k2[1]+2*k3[1]+k4[1]),
-        N[2] + dt/6*(k1[2]+2*k2[2]+2*k3[2]+k4[2]),
-        N[3] + dt/6*(k1[3]+2*k2[3]+2*k3[3]+k4[3])
-      ];
-      T[i+1] = (i+1)*dt;
-      for (let s=0; s<4; s++) Y[s][i+1] = Math.max(0, N[s]);
+    const dt = tmax / NSTEPS;
+    let N = [0, 0, 0, 0];
+    const T = new Float64Array(NSTEPS+1);
+    const Y = [new Float64Array(NSTEPS+1), new Float64Array(NSTEPS+1),
+               new Float64Array(NSTEPS+1), new Float64Array(NSTEPS+1)];
+    const eps = 1e-9;
+    for (let i = 0; i < NSTEPS; i++){
+      const t0 = i*dt, t1 = (i+1)*dt;
+      if (t0 < tSD - eps && tSD < t1 - eps){
+        N = rk4(N, l, P, tSD - t0);
+        N = rk4(N, l, 0, t1 - tSD);
+      } else {
+        N = rk4(N, l, (t0 < tSD - eps) ? P : 0, dt);
+      }
+      T[i+1] = t1;
+      for (let s = 0; s < 4; s++) Y[s][i+1] = Math.max(0, N[s]);
     }
-    return { T, Y, tmax };
+    // Activities A_i = lambda_i N_i (isotope 4 is stable)
+    const A = [0, 1, 2].map(function(s){
+      const arr = new Float64Array(NSTEPS+1);
+      for (let i = 0; i <= NSTEPS; i++) arr[i] = l[s] * Y[s][i];
+      return arr;
+    });
+    return { T: T, Y: Y, A: A, l: l, dt: dt, tmax: tmax };
   }
 
   // ---------- Rotated y-axis label ----------
-  // Primary: render horizontally to an offscreen canvas, then rotate the bitmap
-  // (keeps font weight uniform). Fallback: direct rotated text - used if the
-  // offscreen drawImage path fails on a given browser (e.g. some iOS Safari builds).
-  var _offLabel = null;
+  // Rendered horizontally to an offscreen canvas, then rotated (uniform weight);
+  // falls back to direct rotated text if drawImage fails on a browser.
+  let _offLabel = null;
   function drawYAxisLabel(text, cx, cy, fontPx){
     const font = fontPx + 'px Helvetica, Arial, sans-serif';
     try {
@@ -292,7 +330,7 @@ window.MathJax = {
       octx.setTransform(dpr, 0, 0, dpr, 0, 0);
       octx.clearRect(0, 0, w, h);
       octx.font = font;
-      octx.fillStyle = '#222';
+      octx.fillStyle = '#000';
       octx.textBaseline = 'middle';
       octx.textAlign = 'center';
       octx.fillText(text, w/2, h/2);
@@ -306,7 +344,7 @@ window.MathJax = {
       ctx.translate(cx, cy);
       ctx.rotate(-Math.PI/2);
       ctx.font = font;
-      ctx.fillStyle = '#222';
+      ctx.fillStyle = '#000';
       ctx.textAlign = 'center';
       ctx.textBaseline = 'middle';
       ctx.fillText(text, 0, 0);
@@ -314,56 +352,266 @@ window.MathJax = {
     }
   }
 
+  // ---------- Text helpers (isotope labels with real superscripts) ----------
+  // A label is a plain string or an isotope object {mass, sym}; the mass number is
+  // drawn smaller and raised (Unicode superscripts render unevenly on iOS).
+  function labelFonts(fontPx, bold){
+    const w = bold ? 'bold ' : '';
+    return { main: w + fontPx + 'px Helvetica, Arial, sans-serif',
+             sup:  w + (fontPx*0.66) + 'px Helvetica, Arial, sans-serif' };
+  }
+  function measureLabel(label, fontPx, bold){
+    const f = labelFonts(fontPx, bold);
+    if (typeof label === 'string'){ ctx.font = f.main; return ctx.measureText(label).width; }
+    ctx.font = f.sup;  const wm = ctx.measureText(label.mass).width;
+    ctx.font = f.main; const ws = ctx.measureText(label.sym).width;
+    return wm + 1 + ws;
+  }
+  // Draws left-aligned at x with the main text vertically centred on y.
+  function drawLabel(label, x, y, color, fontPx, bold, halo){
+    const f = labelFonts(fontPx, bold);
+    ctx.textAlign = 'left';
+    ctx.textBaseline = 'middle';
+    ctx.lineJoin = 'round';
+    ctx.lineWidth = 4;
+    ctx.strokeStyle = 'rgba(255,255,255,0.92)';
+    function put(txt, xx, yy){
+      if (halo) ctx.strokeText(txt, xx, yy);
+      ctx.fillStyle = color; ctx.fillText(txt, xx, yy);
+    }
+    if (typeof label === 'string'){ ctx.font = f.main; put(label, x, y); return; }
+    ctx.font = f.sup;  const wm = ctx.measureText(label.mass).width;
+    put(label.mass, x, y - fontPx*0.30);
+    ctx.font = f.main; put(label.sym, x + wm + 1, y);
+  }
+  // Label box geometry: height and where the text centre sits inside the box
+  function labelBoxH(label, fontPx){ return (typeof label === 'string') ? fontPx*1.05 : fontPx*1.15; }
+  function labelTextY(label, top, fontPx){
+    return (typeof label === 'string') ? top + fontPx*0.525 : top + fontPx*0.64;
+  }
+
+  // ---------- Collision-aware label placement ----------
+  // Curves are rasterised (3 px thick) into occupancy grids with integral images, so
+  // each candidate box costs O(1) to test. Each label is placed near its own curve,
+  // off every curve, away from other curves, and clear of labels already placed.
+  const GW = CSS_W, GH = CSS_H;
+  function makeGrid(){ return new Uint8Array(GW*GH); }
+  function markPt(g, x, y){
+    const xi = Math.round(x), yi = Math.round(y);
+    for (let dy = -1; dy <= 1; dy++) for (let dx = -1; dx <= 1; dx++){
+      const xx = xi+dx, yy = yi+dy;
+      if (xx >= 0 && xx < GW && yy >= 0 && yy < GH) g[yy*GW+xx] = 1;
+    }
+  }
+  function rasterLine(g, x0, y0, x1, y1){
+    const n = Math.max(1, Math.ceil(Math.max(Math.abs(x1-x0), Math.abs(y1-y0)) * 2));
+    for (let k = 0; k <= n; k++) markPt(g, x0 + (x1-x0)*k/n, y0 + (y1-y0)*k/n);
+  }
+  function integral(g){
+    const I = new Int32Array((GW+1)*(GH+1));
+    for (let y = 0; y < GH; y++){
+      let row = 0;
+      for (let x = 0; x < GW; x++){
+        row += g[y*GW+x];
+        I[(y+1)*(GW+1)+(x+1)] = I[y*(GW+1)+(x+1)] + row;
+      }
+    }
+    return I;
+  }
+  function boxSum(I, x0, y0, x1, y1){
+    x0 = Math.max(0, Math.floor(x0)); y0 = Math.max(0, Math.floor(y0));
+    x1 = Math.min(GW, Math.ceil(x1));  y1 = Math.min(GH, Math.ceil(y1));
+    if (x1 <= x0 || y1 <= y0) return 0;
+    const W1 = GW+1;
+    return I[y1*W1+x1] - I[y0*W1+x1] - I[y1*W1+x0] + I[y0*W1+x0];
+  }
+  function boxesOverlap(a, b, pad){
+    return a.x < b.x + b.w + pad && b.x < a.x + a.w + pad &&
+           a.y < b.y + b.h + pad && b.y < a.y + a.h + pad;
+  }
+
+  function placeLabels(series, labels, prefs, order, reserved, obstacleLines, fontPx){
+    const curveI = series.map(function(data){
+      const g = makeGrid();
+      let px = xpix(sol_T[0]), py = ypix(data[0]);
+      for (let i = 1; i < data.length; i++){
+        const x = xpix(sol_T[i]), y = ypix(data[i]);
+        rasterLine(g, px, py, x, y); px = x; py = y;
+      }
+      return integral(g);
+    });
+    const og = makeGrid();
+    obstacleLines.forEach(function(L){ rasterLine(og, L[0], L[1], L[2], L[3]); });
+    const obsI = integral(og);
+
+    // Labels are placed greedily, but every placement order is tried and the order
+    // with the lowest total cost is kept, so one label cannot take another's best spot.
+    function perms(a){
+      if (a.length <= 1) return [a.slice()];
+      const r = [];
+      a.forEach(function(v, i){
+        perms(a.slice(0, i).concat(a.slice(i+1))).forEach(function(p){ r.push([v].concat(p)); });
+      });
+      return r;
+    }
+    let bestOut = null, bestTotal = Infinity;
+    perms(order).forEach(function(ord){
+      const res = placeInOrder(ord);
+      if (res.total < bestTotal){ bestTotal = res.total; bestOut = res.out; }
+    });
+    return bestOut;
+
+    function placeInOrder(ord){
+    const placed = reserved.slice();
+    const out = [];
+    let total = 0;
+    ord.forEach(function(s){
+      const data = series[s];
+      const lab = labels[s];
+      const w = measureLabel(lab, fontPx, true);
+      const h = labelBoxH(lab, fontPx);
+      const len = data.length;
+      let best = null, bestCost = Infinity;
+      // Direct labels sit 5-22 px from the curve; when a curve is too crowded, a label
+      // may sit farther away (36-80 px) joined to its curve by a short leader line.
+      const GAPS = [{ g: 5 }, { g: 12 }, { g: 22 },
+                    { g: 36, lead: true }, { g: 55, lead: true }, { g: 80, lead: true }];
+      const MARGINS = [3, 6, 10, 15, 21, 28];
+      function othersSum(x0, y0, x1, y1){
+        let t = 0;
+        for (let c = 0; c < curveI.length; c++) if (c !== s) t += boxSum(curveI[c], x0, y0, x1, y1);
+        return t;
+      }
+      for (let fr = 0.02; fr <= 0.97; fr += 0.01){
+        const idx = Math.round(fr*(len-1));
+        const px = xpix(sol_T[idx]), py = ypix(data[idx]);
+        GAPS.forEach(function(G){
+          const gap = G.g;
+          [-1, 1].forEach(function(side){
+            (G.lead ? [0.5, 0.15, 0.85] : [-1, 0, 1]).forEach(function(al){
+              // direct: box left of / centred on / right of the point;
+              // leader: the point sits at fraction al across the box width
+              const bx = G.lead ? px - al*w
+                       : (al === 0) ? px - w/2 : (al === 1) ? px + 4 : px - w - 4;
+              const by = (side < 0) ? py - gap - h : py + gap;
+              if (bx < M.l+3 || bx + w > M.l+PW-3 || by < M.t+3 || by + h > M.t+PH-3) return;
+              const box = { x: bx, y: by, w: w, h: h };
+              let cost = 0;
+              for (let p = 0; p < placed.length; p++)
+                if (boxesOverlap(box, placed[p], 4)){ cost += 1e6; break; }
+              for (let c = 0; c < curveI.length; c++)
+                cost += 1000 * boxSum(curveI[c], bx-2, by-2, bx+w+2, by+h+2);
+              cost += 60 * boxSum(obsI, bx-4, by-2, bx+w+4, by+h+2);
+              if (G.lead){
+                // leader runs vertically from the curve point to the near edge of the box
+                const y0 = (side < 0) ? by + h : py + 3, y1 = (side < 0) ? py - 3 : by;
+                cost += 1200 + 150 * othersSum(px-1, y0, px+1, y1);
+                // a leader must point where its curve is distinguishable from the others
+                if (othersSum(px-5, py-5, px+5, py+5) > 0) cost += 8000;
+                cost += 1000 * boxSum(curveI[s], px-1, y0, px+1, y1 - 0);
+                box.lead = { x: px, y0: (side < 0) ? by + h + 1 : py + 3, y1: (side < 0) ? py - 3 : by - 1 };
+                const seg = { x: px - 2, y: Math.min(box.lead.y0, box.lead.y1), w: 4,
+                              h: Math.abs(box.lead.y1 - box.lead.y0) };
+                for (let p = 0; p < placed.length; p++)
+                  if (boxesOverlap(seg, placed[p], 2)){ cost += 1e6; break; }
+                box.seg = seg;
+              } else {
+                // label only where its curve is distinguishable from the others
+                if (othersSum(px-5, py-5, px+5, py+5) > 0) cost += 8000;
+                // the nearest curve to a direct label must be its own curve
+                let decided = false;
+                for (let k = 0; k < MARGINS.length && !decided; k++){
+                  const m = MARGINS[k];
+                  const own = boxSum(curveI[s], bx-m, by-m, bx+w+m, by+h+m);
+                  const oth = othersSum(bx-m, by-m, bx+w+m, by+h+m);
+                  if (own > 0 || oth > 0){
+                    decided = true;
+                    if (own === 0) cost += 4000;
+                    else if (oth > 0) cost += 1500;
+                  }
+                }
+                if (!decided) cost += 5000;
+              }
+              cost += 1500 * Math.abs(fr - prefs[s]) + 3 * gap;
+              if (cost < bestCost){ bestCost = cost; best = box; }
+            });
+          });
+        });
+      }
+      if (!best){   // should not happen; fall back to the top-left corner
+        best = { x: M.l+6, y: M.t+6 + out.length*h, w: w, h: h };
+      }
+      placed.push(best);
+      if (best.seg) placed.push(best.seg);   // later labels must not cover this leader
+      out[s] = best;
+      total += bestCost;
+    });
+    return { out: out, total: total };
+    }
+  }
+
   // ---------- Drawing ----------
-  function xpix(t, tmax){ return M.l + (t / tmax) * PW; }
+  let sol_T = null;
+  function xpix(t){ return M.l + (t / TMAX) * PW; }
   function ypix(n){ return M.t + (1 - n / YMAX) * PH; }
 
-  function draw(sol, step, labels, fs){
-    fs = fs || 1;
-    relayout(fs);
-    const tmax = sol.tmax;
-    ctx.clearRect(0, 0, CSS_W, CSS_H);
+  let lastSol = null, cfg = null, placements = null, hoverIdx = null;
 
-    // Isotope 4 is only plotted (and only counted toward the y-axis range)
-    // when the "Isotope 4" checkbox is checked - by default its unbounded
-    // growth is excluded so it doesn't stretch the axis and squeeze the
-    // other curves toward the bottom.
-    const showIso4 = !!(ck4 && ck4.checked);
-    const nCurves = showIso4 ? 4 : 3;
-    let maxVal = 0;
-    for (let s=0; s<nCurves; s++){
-      const arr = sol.Y[s];
-      for (let i=0; i<arr.length; i++) if (arr[i] > maxVal) maxVal = arr[i];
+  function argmax(arr){ let m = 0; for (let i = 1; i < arr.length; i++) if (arr[i] > arr[m]) m = i; return m; }
+
+  function paint(recomputeLabels){
+    const sol = lastSol, c = cfg, fs = c.fs;
+    relayout(fs);
+    sol_T = sol.T;
+    const activity = (c.mode === 'activity');
+    const nCurves = activity ? 3 : (c.showIso4 ? 4 : 3);
+    const series = [];
+    for (let s = 0; s < nCurves; s++) series.push(activity ? sol.A[s] : sol.Y[s]);
+
+    // y-axis set by steady-state values (not by the current curves), so it changes only
+    // with the half-lives and moving the shut-down slider visibly changes the curves.
+    const ss = [0, 1, 2].map(function(s){ return c.P / sol.l[s]; });
+    let raw;
+    if (activity) raw = c.P;
+    else {
+      raw = Math.max(ss[0], ss[1], ss[2]);
+      if (c.showIso4) raw = Math.max(raw, c.P * SD_MAX);
     }
-    const yInfo = niceYAxis(maxVal);
-    YMAX = yInfo.ymax;
-    YSTEP = yInfo.step;
+    YMAX = raw * 1.15;
+    YSTEP = niceStep(YMAX);
+
+    ctx.clearRect(0, 0, CSS_W, CSS_H);
+    ctx.setLineDash([]);
+
+    // Production period shading
+    const xSD = xpix(c.tSD);
+    ctx.fillStyle = '#f1f1f1';
+    ctx.fillRect(M.l, M.t, xSD - M.l, PH);
 
     // Grid + y ticks
-    ctx.strokeStyle = '#e6e6e6';
+    const tickFont = (16 * fs) + 'px Helvetica, Arial, sans-serif';
+    ctx.strokeStyle = '#e2e2e2';
     ctx.lineWidth = 1;
-    ctx.fillStyle = '#444';
-    ctx.font = (14.4 * fs) + 'px Helvetica, Arial, sans-serif';
+    ctx.font = tickFont;
+    ctx.fillStyle = '#000';
     ctx.textAlign = 'right';
     ctx.textBaseline = 'middle';
-    for (let n=0; n<=YMAX; n+=YSTEP){
+    let maxTickW = 0;
+    for (let n = 0; n <= YMAX + 1e-9; n += YSTEP){
       const y = ypix(n);
       ctx.beginPath(); ctx.moveTo(M.l, y); ctx.lineTo(M.l+PW, y); ctx.stroke();
-      ctx.fillText(n, M.l-8, y);
+      ctx.fillText(String(n), M.l-8, y);
+      maxTickW = Math.max(maxTickW, ctx.measureText(String(n)).width);
     }
-
-    // x ticks at multiples of the chosen spacing (10/20/30/40/50 min).
-    // tmax is continuous, so the last tick may fall short of the right edge.
+    // x ticks
     ctx.textAlign = 'center';
     ctx.textBaseline = 'top';
-    const nt = Math.floor(tmax / step);
-    for (let k=0; k<=nt; k++){
-      const t = k * step;
-      const x = xpix(t, tmax);
-      ctx.strokeStyle = '#e6e6e6';
+    for (let t = 0; t <= TMAX + 1e-9; t += XSTEP){
+      const x = xpix(t);
+      ctx.strokeStyle = '#e2e2e2';
       ctx.beginPath(); ctx.moveTo(x, M.t); ctx.lineTo(x, M.t+PH); ctx.stroke();
-      ctx.fillStyle = '#444';
-      ctx.fillText(t, x, M.t+PH+6);
+      ctx.fillStyle = '#000';
+      ctx.fillText(String(t), x, M.t+PH+6);
     }
 
     // Axis box
@@ -371,110 +619,161 @@ window.MathJax = {
     ctx.lineWidth = 1.2;
     ctx.strokeRect(M.l, M.t, PW, PH);
 
-    // Curves (isotope 4 drawn only when its checkbox is checked)
+    const obstacleLines = [];
+    const reserved = [];
+    const annFont = 16 * fs;
+
+    // Shut-down marker
+    ctx.strokeStyle = '#555';
+    ctx.lineWidth = 1.5;
+    ctx.setLineDash([6, 4]);
+    ctx.beginPath(); ctx.moveTo(xSD, M.t); ctx.lineTo(xSD, M.t+PH); ctx.stroke();
+    ctx.setLineDash([]);
+    obstacleLines.push([xSD, M.t, xSD, M.t+PH]);
+
+    // Curves
     ctx.lineWidth = 2.2;
-    for (let s=0; s<nCurves; s++){
+    for (let s = 0; s < nCurves; s++){
       ctx.strokeStyle = colors[s];
       ctx.beginPath();
-      const Ys = sol.Y[s];
-      for (let i=0; i<sol.T.length; i++){
-        const x = xpix(sol.T[i], tmax);
-        const y = ypix(Ys[i]);
-        if (i===0) ctx.moveTo(x, y); else ctx.lineTo(x, y);
+      const Ys = series[s];
+      for (let i = 0; i < sol.T.length; i++){
+        const x = xpix(sol.T[i]), y = ypix(Ys[i]);
+        if (i === 0) ctx.moveTo(x, y); else ctx.lineTo(x, y);
       }
       ctx.stroke();
     }
 
+    // Annotations (drawn after curves, with halo; reserved so curve labels avoid them)
+    const pTxt = 'production stops';
+    const pW = measureLabel(pTxt, annFont, false);
+    const pBox = { x: xSD + 6, y: M.t + 5, w: pW, h: annFont*1.05 };
+    drawLabel(pTxt, pBox.x, labelTextY(pTxt, pBox.y, annFont), '#333', annFont, false, true);
+    reserved.push(pBox);
     // Axis titles
-    ctx.fillStyle = '#222';
-    ctx.font = (16.8 * fs) + 'px Helvetica, Arial, sans-serif';
+    const axFont = 17 * fs;
+    ctx.fillStyle = '#000';
+    ctx.font = axFont + 'px Helvetica, Arial, sans-serif';
     ctx.textAlign = 'center';
     ctx.textBaseline = 'top';
-    ctx.fillText('time (min)', M.l + PW/2, M.t + PH + 30 * fs);
-    drawYAxisLabel('number of particles', 15, M.t + PH/2, 16.8 * fs);
+    ctx.fillText('time (min)', M.l + PW/2, M.t + PH + 6 + 16*fs + 8);
+    const yTitle = activity ? 'activity (decays/min)' : 'number of particles';
+    drawYAxisLabel(yTitle, Math.max(axFont*0.6, M.l - 8 - maxTickW - 6 - axFont*0.55), M.t + PH/2, axFont);
 
-    // Labels placed directly on the curves (no separate legend)
-    const len = sol.T.length;
-    const clampX = function(x){ return Math.max(M.l+2, Math.min(M.l+PW-2, x)); };
-    // Center-aligned labels need extra margin so the full text (not just its
-    // anchor point) stays inside the plot instead of running off the edge.
-    const clampXC = function(x){ return Math.max(M.l+48, Math.min(M.l+PW-48, x)); };
-    const clampY = function(y){ return Math.max(M.t+10, Math.min(M.t+PH-8, y)); };
-    function argmax(arr){ let m=0; for (let i=1;i<arr.length;i++) if (arr[i]>arr[m]) m=i; return m; }
-    // With continuous production, isotopes 2 and 3 no longer peak and decay
-    // away - they rise monotonically toward a steady state, so their true
-    // max sits at (or right next to) the last time point. Placing a label
-    // there runs it off the right edge, so fall back to a fixed interior
-    // position whenever the "peak" is really just the end of the window.
-    function peakOrFallback(arr, fallbackFrac){
-      const m = argmax(arr);
-      if (m > 0.9*(len-1)) return Math.round(fallbackFrac*(len-1));
-      return m;
+    // On-curve labels
+    const labelFs = 16 * fs;
+    if (recomputeLabels || !placements){
+      const len = sol.T.length;
+      const prefs = [0.10, argmax(series[1])/(len-1), argmax(series[2])/(len-1), 0.75];
+      const order = [1, 2, 0, 3].filter(function(s){ return s < nCurves; });
+      placements = placeLabels(series, c.labels, prefs, order, reserved, obstacleLines, labelFs);
+    }
+    for (let s = 0; s < nCurves; s++){
+      const b = placements[s];
+      if (!b) continue;
+      if (b.lead){
+        ctx.strokeStyle = colors[s];
+        ctx.lineWidth = 1.2;
+        ctx.beginPath(); ctx.moveTo(b.lead.x, b.lead.y0); ctx.lineTo(b.lead.x, b.lead.y1); ctx.stroke();
+      }
+      drawLabel(c.labels[s], b.x, labelTextY(c.labels[s], b.y, labelFs), colors[s], labelFs, true, true);
     }
 
-    // Curve-label font: scales with fs, plus a net extra 3.5% in the example (211Pb)
-    // view (15% up for the larger example plot, then reduced 10% per request).
-    const labelFs = 16.8 * fs * (fs > 1 ? 1.035 : 1);
-
-    // Curve 1 (blue): on the descending curve, upper-left region
-    let iA = Math.round(0.12*(len-1));
-    drawCurveLabel(labels[0], clampX(xpix(sol.T[iA],tmax)+6),
-                   clampY(ypix(sol.Y[0][iA]) - 12*fs), colors[0], 'left', labelFs);
-
-    // Curve 4 (purple): below the rising curve, right region - only when shown
-    if (showIso4){
-      let iD = Math.round(0.66*(len-1));
-      drawCurveLabel(labels[3], clampXC(xpix(sol.T[iD],tmax)),
-                     clampY(ypix(sol.Y[3][iD]) + 16*fs), colors[3], 'center', labelFs);
-    }
-
-    // Curve 3 (green): above its peak (or, if it only plateaus, an interior point)
-    let iC = peakOrFallback(sol.Y[2], 0.58);
-    drawCurveLabel(labels[2], clampXC(xpix(sol.T[iC],tmax)),
-                   clampY(ypix(sol.Y[2][iC]) - 13*fs), colors[2], 'center', labelFs);
-
-    // Curve 2 (orange): above its peak (or, if it only plateaus, an interior point)
-    let iB = peakOrFallback(sol.Y[1], 0.38);
-    drawCurveLabel(labels[1], clampXC(xpix(sol.T[iB],tmax)),
-                   clampY(ypix(sol.Y[1][iB]) - 13*fs), colors[1], 'center', labelFs);
+    if (hoverIdx !== null) drawReadout(sol, series, nCurves, activity, fs);
+    if (recomputeLabels) updateAltText(sol, series, nCurves, activity, ss);
   }
 
-  // ---------- On-curve label with white halo for legibility ----------
-  // `label` is either a plain string, or an isotope object {mass, sym} whose mass
-  // number is drawn as a smaller, raised superscript (uniform size on all browsers).
-  function drawCurveLabel(label, x, y, color, align, fontPx){
-    fontPx = fontPx || 14;
-    const halo = 'rgba(255,255,255,0.92)';
-    ctx.textBaseline = 'middle';
-    ctx.lineJoin = 'round';
-    ctx.lineWidth = 3.5;
+  // Text alternative for screen readers, describing the current graph
+  function nameOf(label){ return (typeof label === 'string') ? label : label.mass + label.sym; }
+  function updateAltText(sol, series, nCurves, activity, ss){
+    const c = cfg;
+    const qty = activity ? 'activity (decays/min)' : 'number of particles';
+    let txt = 'Graph of ' + qty + ' versus time from 0 to ' + TMAX + ' min. Production of ' +
+              nameOf(c.labels[0]) + ' at ' + c.P + ' particles/min stops at ' + c.tSD + ' min. ';
+    for (let s = 0; s < nCurves; s++){
+      const i = argmax(series[s]);
+      const v = series[s][i];
+      const nm = nameOf(c.labels[s]);
+      txt += nm.charAt(0).toUpperCase() + nm.slice(1) + ' reaches a maximum of ' + (activity ? v.toFixed(1) : Math.round(v)) +
+             ' at ' + Math.round(sol.T[i]) + ' min' +
+             '. ';
+    }
+    canvas.setAttribute('aria-label', txt);
+    const alt = document.getElementById('plotAlt');
+    if (alt) alt.textContent = txt;
+  }
 
-    if (typeof label === 'string'){
-      ctx.font = 'bold ' + fontPx + 'px Helvetica, Arial, sans-serif';
-      ctx.textAlign = align;
-      ctx.strokeStyle = halo; ctx.strokeText(label, x, y);
-      ctx.fillStyle = color;  ctx.fillText(label, x, y);
+  // ---------- Hover / tap readout ----------
+  function drawReadout(sol, series, nCurves, activity, fs){
+    const i = hoverIdx;
+    const x = xpix(sol.T[i]);
+    ctx.strokeStyle = '#777';
+    ctx.lineWidth = 1;
+    ctx.beginPath(); ctx.moveTo(x, M.t); ctx.lineTo(x, M.t+PH); ctx.stroke();
+    for (let s = 0; s < nCurves; s++){
+      ctx.fillStyle = colors[s];
+      ctx.beginPath(); ctx.arc(x, ypix(series[s][i]), 3.5, 0, 2*Math.PI); ctx.fill();
+    }
+    const f = 16 * fs;
+    const lineH = f * 1.35;
+    const lines = [{ label: 't = ' + Math.round(sol.T[i]) + ' min', color: '#000', value: null }];
+    for (let s = 0; s < nCurves; s++){
+      const v = series[s][i];
+      lines.push({ label: cfg.labels[s], color: colors[s],
+                   value: activity ? v.toFixed(1) : String(Math.round(v)) });
+    }
+    ctx.font = f + 'px Helvetica, Arial, sans-serif';
+    let w = 0;
+    lines.forEach(function(L){
+      const lw = measureLabel(L.label, f, false) +
+                 (L.value !== null ? (ctx.font = f + 'px Helvetica, Arial, sans-serif', ctx.measureText(': ' + L.value).width) : 0);
+      w = Math.max(w, lw);
+    });
+    const pad = 7;
+    const bw = w + 2*pad, bh = lines.length*lineH + 2*pad - (lineH - f);
+    let bx = x + 10;
+    if (bx + bw > M.l + PW - 3) bx = x - 10 - bw;
+    bx = Math.max(M.l + 3, bx);
+    const by = M.t + 26*fs;
+    ctx.fillStyle = 'rgba(255,255,255,0.94)';
+    ctx.strokeStyle = '#999';
+    ctx.lineWidth = 1;
+    ctx.fillRect(bx, by, bw, bh);
+    ctx.strokeRect(bx, by, bw, bh);
+    lines.forEach(function(L, k){
+      const yy = by + pad + f/2 + k*lineH;
+      drawLabel(L.label, bx + pad, yy, L.color, f, false, false);
+      if (L.value !== null){
+        const lw = measureLabel(L.label, f, false);
+        ctx.font = f + 'px Helvetica, Arial, sans-serif';
+        ctx.fillStyle = '#000';
+        ctx.textAlign = 'left';
+        ctx.fillText(': ' + L.value, bx + pad + lw, yy);
+      }
+    });
+  }
+
+  function hoverFromEvent(e){
+    if (!lastSol) return;
+    const rect = canvas.getBoundingClientRect();
+    const x = (e.clientX - rect.left) * CSS_W / rect.width;
+    const y = (e.clientY - rect.top) * CSS_H / rect.height;
+    if (x < M.l || x > M.l + PW || y < M.t || y > M.t + PH){
+      if (e.pointerType === 'mouse' && hoverIdx !== null){ hoverIdx = null; paint(false); }
       return;
     }
-
-    // Isotope: superscript mass number followed by element symbol
-    const mainFont = 'bold ' + fontPx + 'px Helvetica, Arial, sans-serif';
-    const supFont  = 'bold ' + (fontPx * 0.66) + 'px Helvetica, Arial, sans-serif';
-    ctx.font = supFont;  const wMass = ctx.measureText(label.mass).width;
-    ctx.font = mainFont; const wSym  = ctx.measureText(label.sym).width;
-    const gap = 1;
-    const total = wMass + gap + wSym;
-    let sx = (align === 'left') ? x : (align === 'right') ? x - total : x - total/2;
-    const supY = y - fontPx * 0.30;
-
-    ctx.textAlign = 'left';
-    ctx.font = supFont;
-    ctx.strokeStyle = halo; ctx.strokeText(label.mass, sx, supY);
-    ctx.fillStyle = color;  ctx.fillText(label.mass, sx, supY);
-    ctx.font = mainFont;
-    ctx.strokeStyle = halo; ctx.strokeText(label.sym, sx + wMass + gap, y);
-    ctx.fillStyle = color;  ctx.fillText(label.sym, sx + wMass + gap, y);
+    const t = Math.max(0, Math.min(TMAX, Math.round((x - M.l) / PW * TMAX)));
+    const idx = Math.round(t / lastSol.dt);
+    if (idx !== hoverIdx){ hoverIdx = idx; paint(false); }
   }
+  canvas.addEventListener('pointermove', hoverFromEvent);
+  canvas.addEventListener('pointerdown', hoverFromEvent);
+  canvas.addEventListener('pointerleave', function(e){
+    if (e.pointerType === 'mouse' && hoverIdx !== null){ hoverIdx = null; paint(false); }
+  });
+  document.addEventListener('pointerdown', function(e){
+    if (e.target !== canvas && hoverIdx !== null && e.pointerType !== 'mouse'){ hoverIdx = null; paint(false); }
+  });
 
   // ---------- State + wiring ----------
   const s1 = document.getElementById('s1');
@@ -486,33 +785,26 @@ window.MathJax = {
   const v3 = document.getElementById('v3');
   const vSD = document.getElementById('vSD');
   const ck4 = document.getElementById('ck4');
+  const ck4lbl = document.getElementById('ck4lbl');
+    const modeA = document.getElementById('modeA');
+  const prodNote = document.getElementById('prodNote');
 
-  // Production rate of isotope 1 is fixed (no longer a slider).
-  const P_FIXED = 30;
+  const P_FIXED = 30;            // production rate of isotope 1 (particles/min)
 
   function fmt(x){ return Number.isInteger(x) ? String(x) : x.toFixed(1); }
 
-  // Fixed time axis: 0-175 min for every slider combination (and the pictured
-  // example), so the x-axis no longer zooms in/out as the half-life sliders move.
-  const TMAX = 175;
-  const XSTEP = 25;
-
-  // Generic labels (slider mode) and the specific isotopes of the pictured chain.
-  // Isotope labels are structured so the mass number can be drawn as a proper
-  // superscript on the canvas (Unicode superscript glyphs render inconsistently
-  // across fonts/browsers, e.g. iOS Safari sizes them unevenly).
-  const GENERIC_LABELS = ['Isotope 1', 'Isotope 2', 'Isotope 3', 'Isotope 4'];
+  const GENERIC_LABELS = ['isotope 1', 'isotope 2', 'isotope 3', 'isotope 4'];
   const EXAMPLE_LABELS = [
     { mass: '211', sym: 'Pb' },
     { mass: '211', sym: 'Bi' },
     { mass: '207', sym: 'Tl' },
     { mass: '207', sym: 'Pb' }
   ];
-  const EXAMPLE_HL = { hl1: 36.1, hl2: 2.15, hl3: 4.79 };
-  const EXAMPLE_P = 20; // 211Pb production rate for the pictured example (particles/min)
+  // Evaluated half-lives (ENSDF/NNDC): 211Pb 36.1 min, 211Bi 2.14 min, 207Tl 4.77 min
+  const EXAMPLE_HL = { hl1: 36.1, hl2: 2.14, hl3: 4.77 };
+  const EXAMPLE_P = 20;          // 211Pb production rate in the example (particles/min)
 
   const chainEq    = document.getElementById('chainEq');
-  const controls   = document.querySelector('.controls');
   const grpS1      = document.getElementById('grp-s1');
   const grpS2      = document.getElementById('grp-s2');
   const grpS3      = document.getElementById('grp-s3');
@@ -520,102 +812,85 @@ window.MathJax = {
   const backBtn    = document.getElementById('backBtn');
   let exampleMode = false;
 
-  function render(hl1, hl2, hl3, P, N1_0, labels, fs, tShutdown){
-    const sol = integrate(hl1, hl2, hl3, P, N1_0, TMAX, tShutdown);
-    draw(sol, XSTEP, labels, fs);
-  }
-
-  function updateShutdownLabel(){
-    vSD.textContent = fmt(parseFloat(sSD.value));
-  }
-
-  // Slider-driven exploration (generic labels, half-life sliders shown, chain hidden).
-  // Isotope 1 starts at zero - all four isotopes build up from nothing as
-  // isotope 1 is continuously produced (at the fixed rate) until the
-  // shut-down slider's time is reached.
-  function update(){
-    exampleMode = false;
-    controls.style.display = '';
-    grpS1.style.display = '';
-    grpS2.style.display = '';
-    grpS3.style.display = '';
-    chainEq.style.display = 'none';
-    exampleBtn.classList.remove('active');
-    backBtn.style.display = 'none';
-    const hl1 = parseFloat(s1.value);
-    const hl2 = parseFloat(s2.value);
-    const hl3 = parseFloat(s3.value);
+  function render(){
     const tSD = parseFloat(sSD.value);
-    v1.textContent = fmt(hl1);
-    v2.textContent = fmt(hl2);
-    v3.textContent = fmt(hl3);
-    updateShutdownLabel();
-    render(hl1, hl2, hl3, P_FIXED, 0, GENERIC_LABELS, 1, tSD);
-  }
-
-  // Pictured example: fixed real half-lives, isotope labels, chain shown, half-life
-  // sliders hidden (the shut-down slider stays visible), and the whole graph
-  // rendered 20% larger. 211Pb starts at zero and is continuously produced at
-  // EXAMPLE_P particles/min until the shut-down slider's time is reached.
-  window.showExample = function(){
-    exampleMode = true;
-    controls.style.display = '';
-    grpS1.style.display = 'none';
-    grpS2.style.display = 'none';
-    grpS3.style.display = 'none';
-    chainEq.style.display = 'block';
-    exampleBtn.classList.add('active');
-    backBtn.style.display = '';
-    const tSD = parseFloat(sSD.value);
-    updateShutdownLabel();
-    render(EXAMPLE_HL.hl1, EXAMPLE_HL.hl2, EXAMPLE_HL.hl3, EXAMPLE_P, 0, EXAMPLE_LABELS, 1.2, tSD);
-    if (window.MathJax && window.MathJax.typesetPromise){
-      window.MathJax.typesetPromise([chainEq]);
-    }
-  };
-
-  // Return to the slider case
-  window.goBack = function(){ update(); };
-
-  function redraw(){
-    const tSD = parseFloat(sSD.value);
+    vSD.textContent = fmt(tSD);
+    const activity = modeA.checked;
+    ck4.disabled = activity;                     // isotope 4 is stable: no activity
+    ck4lbl.classList.toggle('disabled', activity);
+    let hl1, hl2, hl3, P, labels, fs;
     if (exampleMode){
-      render(EXAMPLE_HL.hl1, EXAMPLE_HL.hl2, EXAMPLE_HL.hl3, EXAMPLE_P, 0, EXAMPLE_LABELS, 1.2, tSD);
+      hl1 = EXAMPLE_HL.hl1; hl2 = EXAMPLE_HL.hl2; hl3 = EXAMPLE_HL.hl3;
+      P = EXAMPLE_P; labels = EXAMPLE_LABELS; fs = 1.2;
+      prodNote.innerHTML = 'Production rate of <sup>211</sup>Pb: ' + P + '&nbsp;particles/min';
     } else {
-      render(parseFloat(s1.value), parseFloat(s2.value), parseFloat(s3.value),
-             P_FIXED, 0, GENERIC_LABELS, 1, tSD);
+      hl1 = parseFloat(s1.value); hl2 = parseFloat(s2.value); hl3 = parseFloat(s3.value);
+      v1.textContent = fmt(hl1); v2.textContent = fmt(hl2); v3.textContent = fmt(hl3);
+      P = P_FIXED; labels = GENERIC_LABELS; fs = 1;
+      prodNote.innerHTML = 'Production rate of isotope&nbsp;1: ' + P + '&nbsp;particles/min';
     }
+    lastSol = integrate(hl1, hl2, hl3, P, TMAX, tSD);
+    cfg = { P: P, tSD: tSD, labels: labels, fs: fs,
+            mode: activity ? 'activity' : 'number',
+            showIso4: ck4.checked && !activity };
+    paint(true);
   }
 
-  // ---------- Panels (defined before the first draw so buttons always work) ----------
-  window.togglePanel = function(name){
-    const ids = ['directions','details','about'];
-    ids.forEach(function(id){
-      const el = document.getElementById('panel-'+id);
-      if (id === name){
-        el.style.display = (el.style.display === 'block') ? 'none' : 'block';
-      } else {
-        el.style.display = 'none';
-      }
-    });
-    if (window.MathJax && window.MathJax.typesetPromise){
-      window.MathJax.typesetPromise();
-    }
+  function setExampleUI(on){
+    exampleMode = on;
+    grpS1.style.display = on ? 'none' : '';
+    grpS2.style.display = on ? 'none' : '';
+    grpS3.style.display = on ? 'none' : '';
+    chainEq.style.display = on ? 'block' : 'none';
+    exampleBtn.classList.toggle('active', on);
+    backBtn.style.display = on ? '' : 'none';
+  }
+
+  // Pictured example: real half-lives, isotope labels, chain shown, half-life sliders
+  // hidden (shut-down slider stays), fonts 20% larger.
+  window.showExample = function(){
+    setExampleUI(true);
+    render();
+    if (window.MathJax && window.MathJax.typesetPromise) window.MathJax.typesetPromise([chainEq]);
   };
+  window.goBack = function(){ setExampleUI(false); render(); };
 
-  s1.addEventListener('input', update);
-  s2.addEventListener('input', update);
-  s3.addEventListener('input', update);
-  sSD.addEventListener('input', function(){
-    updateShutdownLabel();
-    redraw();
-  });
-  ck4.addEventListener('change', redraw);
-  window.addEventListener('resize', function(){
-    try { setupHiDPI(); redraw(); } catch (e) {}
+  // ---------- Panels: overlays below the button row ----------
+  const PANELS = ['directions', 'details', 'about'];
+  const btnrow = document.getElementById('btnrow');
+  function closeAllPanels(){
+    PANELS.forEach(function(id){
+      document.getElementById('panel-'+id).style.display = 'none';
+      document.getElementById('btn-'+id).classList.remove('active');
+    });
+  }
+  window.togglePanel = function(name){
+    const el = document.getElementById('panel-'+name);
+    const wasOpen = el.style.display === 'block';
+    closeAllPanels();
+    if (wasOpen) return;
+    el.style.top = (btnrow.offsetTop + btnrow.offsetHeight + 2) + 'px';
+    el.style.display = 'block';
+    document.getElementById('btn-'+name).classList.add('active');
+    if (window.MathJax && window.MathJax.typesetPromise) window.MathJax.typesetPromise([el]);
+  };
+  document.addEventListener('keydown', function(e){ if (e.key === 'Escape') closeAllPanels(); });
+  document.addEventListener('pointerdown', function(e){
+    const t = e.target;
+    if (t.closest && (t.closest('.panel') || t.closest('.infobtn'))) return;
+    closeAllPanels();
   });
 
-  try { update(); } catch (e) {}
+  s1.addEventListener('input', render);
+  s2.addEventListener('input', render);
+  s3.addEventListener('input', render);
+  sSD.addEventListener('input', render);
+  ck4.addEventListener('change', render);
+  document.getElementById('modeN').addEventListener('change', render);
+  modeA.addEventListener('change', render);
+  window.addEventListener('resize', function(){ setupHiDPI(); if (lastSol) paint(false); });
+
+  try { render(); } catch (e) { console.error('Simulation failed to start:', e); }
 })();
 </script>
 </body>

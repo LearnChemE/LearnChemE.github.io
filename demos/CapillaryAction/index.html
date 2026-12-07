@@ -4,203 +4,225 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Capillary Action</title>
+<script>
+window.MathJax = {
+  tex: { inlineMath: [['\\(','\\)']], displayMath: [['\\[','\\]']] },
+  chtml: { displayAlign: 'left', displayIndent: '1.5em' }
+};
+</script>
+<script defer src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-chtml.js"></script>
 <style>
-  :root{
-    --darkred:#8a1c1c;
-    --darkred-hover:#a82626;
-    --panel-border:#9a9a9a;
-    --panel-bg:#f4f4f4;
-    --ink:#1a1a1a;
-  }
-  html,body{margin:0;padding:0;background:#ffffff;}
+  :root{ --red:#98000D; --red-hover:#b3000f; --red-active:#5f0008; }
+  html,body{margin:0;padding:0;background:#fff;}
   body{
     font-family:Helvetica, Arial, sans-serif;
-    color:var(--ink);
+    font-size:17px;
+    color:#000;
     -webkit-font-smoothing:antialiased;
   }
-  .wrap{
-    max-width:760px;
-    margin:14px auto;
-    padding:0 12px 28px;
-  }
-  .title{
-    font-size:23px;
-    font-weight:700;
-    text-align:center;
-    margin:2px 0 14px;
-    letter-spacing:.2px;
-  }
-  /* ---- controls ---- */
-  .controls{
-    display:grid;
-    grid-template-columns:1fr 1fr;
-    column-gap:34px;
-    row-gap:14px;
-    margin:0 4px 14px;
-  }
-  .ctrl{display:flex;flex-direction:column;gap:4px;}
-  .ctrl .lab{font-size:14.5px;color:#222;}
-  .ctrl .row{display:flex;align-items:center;gap:10px;}
-  .ctrl .val{
-    font-size:14.5px;
-    min-width:74px;
-    text-align:left;
-    font-variant-numeric:tabular-nums;
-    color:#111;
-  }
-  input[type=range]{
-    -webkit-appearance:none;
-    appearance:none;
-    flex:1;
-    height:18px;
-    background:transparent;
-    cursor:pointer;
-    margin:0;
-  }
-  input[type=range]::-webkit-slider-runnable-track{
-    height:3px;background:#9a9a9a;border-radius:2px;
-  }
-  input[type=range]::-moz-range-track{
-    height:3px;background:#9a9a9a;border-radius:2px;
-  }
-  input[type=range]::-webkit-slider-thumb{
-    -webkit-appearance:none;appearance:none;
-    width:13px;height:13px;margin-top:-5px;border-radius:50%;
-    background:#5b6b8c;border:1px solid #3d4a63;
-  }
-  input[type=range]::-moz-range-thumb{
-    width:13px;height:13px;border-radius:50%;
-    background:#5b6b8c;border:1px solid #3d4a63;
-  }
-  input[type=range]:focus{outline:none;}
-  input[type=range]:focus-visible::-webkit-slider-thumb{box-shadow:0 0 0 3px rgba(91,107,140,.35);}
+  .wrap{max-width:920px;margin:0 auto;padding:14px 12px 20px;}
 
-  /* ---- figure ---- */
-  .figwrap{text-align:center;margin:6px 0 16px;}
-  canvas{background:#ffffff;}
-
-  /* ---- buttons / panels ---- */
-  .actions{position:relative; margin:2px 4px 12px; min-height:132px;}
-  .btnstack{display:inline-flex; flex-direction:column; gap:8px; align-items:stretch; width:max-content;}
+  /* ---- top bar: buttons + drop-downs ---- */
+  .topbar{display:flex;flex-wrap:wrap;align-items:center;gap:10px 28px;margin-bottom:12px;}
+  .btnzone{position:relative;}
+  .btnrow{display:flex;gap:8px;}
   .btn{
-    font-family:inherit;
-    font-size:17.25px;
-    color:#fff;
-    background:var(--darkred);
-    border:none;
-    border-radius:4px;
-    padding:8px 23px;
-    cursor:pointer;
-    text-align:center;
-    transition:background .12s ease;
+    font-family:inherit;font-size:17px;font-weight:400;color:#fff;
+    background:var(--red);border:none;border-radius:4px;
+    padding:7px 16px;cursor:pointer;transition:background .12s ease;
   }
-  .btn:hover{background:var(--darkred-hover);}
-  .btn.active{background:#5e1010;box-shadow:inset 0 0 0 2px rgba(255,255,255,.25);}
+  .btn:hover{background:var(--red-hover);}
+  .btn.active{background:var(--red-active);box-shadow:inset 0 0 0 2px rgba(255,255,255,.3);}
+  .selects{display:flex;flex-wrap:wrap;align-items:center;gap:8px 22px;}
+  .selects label{display:flex;align-items:center;gap:8px;}
+  select{
+    font-family:inherit;font-size:17px;color:#000;background:#fff;
+    border:1px solid #999;border-radius:3px;padding:2px 4px;width:auto;
+  }
+
+  /* ---- sliders ---- */
+  .controls{display:grid;grid-template-columns:1fr 1fr;column-gap:32px;row-gap:8px;margin:0 0 10px;}
+  .ctrl{display:flex;align-items:center;gap:10px;}
+  .ctrl label{min-width:11.6em;white-space:nowrap;}
+  .ctrl .val{min-width:3.4em;font-variant-numeric:tabular-nums;}
+  .ctrl.disabled{opacity:.4;}
+  input[type="range"]{--accent:#98000D;--grey:#999;--fill:50%;-webkit-appearance:none;appearance:none;width:100%;height:5px;border-radius:3px;outline:none;opacity:.95;margin-bottom:.5rem;-webkit-transition:.2s;transition:opacity .2s;background:var(--grey)}
+  input[type="range"]::-webkit-slider-thumb{-webkit-appearance:none;appearance:none;width:15px;height:15px;border:2px solid #fff;border-radius:50%;background:var(--accent);cursor:pointer;box-shadow:0 1px 2px rgba(0,0,0,.35)}
+  input[type="range"]::-moz-range-thumb{width:15px;height:15px;border:2px solid #fff;border-radius:50%;background:var(--accent);cursor:pointer;box-shadow:0 1px 2px rgba(0,0,0,.35)}
+  .ctrl input[type="range"]{flex:1;min-width:80px;margin:0;}
+  input[type="range"]:disabled{cursor:default;}
+
+  /* ---- figure + plot ---- */
+  .main{display:flex;flex-wrap:wrap;justify-content:center;align-items:flex-start;gap:12px 24px;}
+  .left,.right{flex:0 1 440px;min-width:0;}
+  canvas{display:block;background:#fff;}
+  .readouts{margin-top:10px;line-height:1.5;}
+  .readouts .force{display:grid;grid-template-columns:auto 1fr;column-gap:10px;row-gap:3px;align-items:center;margin:2px 0 0 1em;}
+  .readouts .barcell{display:flex;align-items:center;gap:8px;white-space:nowrap;}
+  .readouts .bar{height:12px;border-radius:2px;flex:0 0 auto;}
+  .readouts .note{color:var(--red);margin-top:6px;}
+  .readouts sub{font-size:.75em;}
+
+  /* ---- panels ---- */
   .panel{
-    display:none;
-    position:absolute;
-    border:1px solid var(--panel-border);
-    background:var(--panel-bg);
-    border-radius:4px;
-    padding:14px 18px;
-    font-size:14.5px;
-    line-height:1.5;
-    color:#222;
-    box-shadow:0 3px 12px rgba(0,0,0,.16);
-    z-index:5;
+    display:none;position:absolute;top:calc(100% + 6px);left:0;z-index:20;
+    width:max-content;max-width:min(620px, calc(100vw - 30px));
+    border:1px solid #9a9a9a;background:#f4f4f4;border-radius:4px;
+    box-shadow:0 3px 12px rgba(0,0,0,.18);
   }
   .panel.show{display:block;}
+  .panel .pbody{padding:14px 34px 14px 18px;max-height:70vh;overflow-y:auto;line-height:1.45;}
+  .panel h3{font-size:17px;font-weight:700;margin:0 0 8px;color:#000;}
   .panel p{margin:0 0 9px;}
   .panel p:last-child{margin-bottom:0;}
-  .panel a{color:#8a1c1c;}
-  .eq{font-style:italic;font-size:15.5px;margin:6px 0;text-align:center;}
-  .eq .frac{display:inline-block;vertical-align:middle;text-align:center;}
-  .eq .frac .num{display:block;border-bottom:1px solid #333;padding:0 6px;}
-  .eq .frac .den{display:block;padding:0 6px;}
-  sub{font-size:.75em;}
+  .panel a{color:var(--red);}
+  .panel .close{
+    position:absolute;top:6px;right:8px;z-index:1;
+    background:none;border:none;padding:0 4px;
+    font-family:inherit;font-size:22px;line-height:1;color:#444;cursor:pointer;
+  }
+  .panel .close:hover{color:#000;}
+  mjx-container[display="true"]{margin:.5em 0 !important;}
+
+  /* ---- small screens ---- */
+  @media (max-width:720px){
+    .controls{grid-template-columns:1fr;}
+    .ctrl label{min-width:10.8em;}
+  }
 </style>
 </head>
 <body>
 <div class="wrap">
+
+  <div class="topbar">
+    <div class="btnzone">
+      <div class="btnrow">
+        <button class="btn" data-panel="directions">Directions</button>
+        <button class="btn" data-panel="details">Details</button>
+        <button class="btn" data-panel="about">About</button>
+      </div>
+
+      <div class="panel" id="directions" role="dialog" aria-label="Directions">
+        <button class="close" aria-label="Close">&times;</button>
+        <div class="pbody">
+          <h3>Directions</h3>
+          <p>This simulation shows how far a liquid rises or falls in a narrow glass tube dipped into a beaker
+             of the liquid. A liquid that wets the glass (contact angle below 90&deg;, such as water) climbs the
+             tube until the weight of the raised column balances the upward pull of surface tension, and a concave
+             meniscus forms. A liquid that does not wet the glass (contact angle above 90&deg;, such as mercury)
+             is pushed down instead, and a convex meniscus forms.</p>
+          <p>Pick a liquid from the drop-down menu, or set the surface tension, contact angle, liquid density
+             and tube radius with the sliders. Select &ldquo;three radii&rdquo; to compare tubes of three sizes
+             in the same beaker. The plot shows how the capillary rise depends on tube radius for the current
+             liquid, and the values below it compare the surface-tension force with the weight of the liquid column.</p>
+          <p>When a column is too tall or too deep to fit in the figure, it is drawn with a break, and the value
+             of <i>h</i> shown is still the full height.</p>
+        </div>
+      </div>
+
+      <div class="panel" id="details" role="dialog" aria-label="Details">
+        <button class="close" aria-label="Close">&times;</button>
+        <div class="pbody">
+          <h3>Details</h3>
+          <p>At equilibrium, the surface-tension force that pulls on the liquid where the meniscus meets the
+             tube wall balances the weight of the raised column of liquid:</p>
+          \[ 2\pi r\gamma\cos\theta = \pi r^2 \rho g h \]
+          <p>which gives the capillary rise (Jurin&rsquo;s law):</p>
+          \[ h = \frac{2\gamma\cos\theta}{\rho g r} \]
+          <p>The same result follows from the pressure difference across the curved meniscus (the Young&ndash;Laplace
+             equation), which equals the hydrostatic pressure of the column:</p>
+          \[ \Delta P = \frac{2\gamma\cos\theta}{r} = \rho g h \]
+          <p>When the contact angle is greater than 90&deg;, cos&nbsp;&theta; is negative, so <i>h</i> is negative
+             (a capillary depression).</p>
+          <p>Jurin&rsquo;s law assumes the meniscus is part of a sphere. That is a good approximation when the tube
+             radius is small compared with the capillary length</p>
+          \[ \ell_c = \sqrt{\frac{\gamma}{\rho g}} \]
+          <p>that is, when the Bond number is small:</p>
+          \[ Bo = \frac{\rho g r^2}{\gamma} = \left(\frac{r}{\ell_c}\right)^2 \ll 1 \]
+          <p>In the figure, the meniscus in the tube is drawn as a spherical cap with radius
+             <i>r</i>/|cos&nbsp;&theta;|. The liquid surface outside the tube is approximated by an exponential
+             profile that rises (or falls) a height \( \ell_c\sqrt{2(1-\sin\theta)} \) at each wall. The rise
+             <i>h</i> is measured from the flat level of the liquid in the beaker to the bottom of a concave meniscus
+             (or the top of a convex meniscus).</p>
+          <p>where<br>
+             \(h\) = capillary rise (m); negative for a depression<br>
+             \(\gamma\) = liquid&ndash;vapor surface tension (N/m)<br>
+             \(\theta\) = contact angle, measured through the liquid between the tube wall and the liquid surface<br>
+             \(\rho\) = liquid density (kg/m&sup3;)<br>
+             \(g\) = gravitational acceleration (9.81 m/s&sup2;)<br>
+             \(r\) = tube radius (m); the slider sets it in mm<br>
+             \(\Delta P\) = pressure difference across the meniscus (Pa)<br>
+             \(\ell_c\) = capillary length (m)<br>
+             \(Bo\) = Bond number (dimensionless)</p>
+        </div>
+      </div>
+
+      <div class="panel" id="about" role="dialog" aria-label="About">
+        <button class="close" aria-label="Close">&times;</button>
+        <div class="pbody">
+          <h3>About</h3>
+          <p>This simulation was created in the
+             <a href="https://www.colorado.edu/chbe" target="_blank" rel="noopener">Department of Chemical and Biological Engineering</a>
+             at University of Colorado Boulder for
+             <a href="http://www.learncheme.com" target="_blank" rel="noopener">LearnChemE.com</a>
+             by John L. Falconer using Claude AI. It is a JavaScript/HTML5
+             implementation of a
+             <a href="https://demonstrations.wolfram.com/CapillaryAction/" target="_blank" rel="noopener">Mathematica simulation</a>
+             by S. M. Blinder. It was prepared with financial support from the National Science Foundation
+             (DUE 2336987 and 2336988). Address any questions or comments to LearnChemE@gmail.com.</p>
+        </div>
+      </div>
+    </div>
+
+    <div class="selects">
+      <label>liquid
+        <select id="liquid">
+          <option value="water" selected>water</option>
+          <option value="ethanol">ethanol</option>
+          <option value="acetone">acetone</option>
+          <option value="glycerol">glycerol</option>
+          <option value="mercury">mercury</option>
+          <option value="custom">custom</option>
+        </select>
+      </label>
+      <label>tubes
+        <select id="tubes">
+          <option value="1" selected>one tube</option>
+          <option value="3">three radii</option>
+        </select>
+      </label>
+    </div>
+  </div>
+
   <div class="controls">
     <div class="ctrl">
-      <div class="lab">surface tension (N/m)</div>
-      <div class="row">
-        <input id="s-gamma" type="range" min="0" max="0.1" step="0.001" value="0.073">
-        <span class="val" id="v-gamma"></span>
-      </div>
+      <label for="s-gamma">surface tension (N/m)</label>
+      <input id="s-gamma" type="range" min="0.01" max="0.5" step="0.001" value="0.073">
+      <span class="val" id="v-gamma"></span>
     </div>
-
     <div class="ctrl">
-      <div class="lab">contact angle (&deg;)</div>
-      <div class="row">
-        <input id="s-theta" type="range" min="10" max="90" step="1" value="20">
-        <span class="val" id="v-theta"></span>
-      </div>
+      <label for="s-theta">contact angle (&deg;)</label>
+      <input id="s-theta" type="range" min="0" max="150" step="1" value="20">
+      <span class="val" id="v-theta"></span>
     </div>
-
     <div class="ctrl">
-      <div class="lab">liquid density (kg/m&sup3;)</div>
-      <div class="row">
-        <input id="s-rho" type="range" min="500" max="2000" step="100" value="1000">
-        <span class="val" id="v-rho"></span>
-      </div>
+      <label for="s-rho">liquid density (kg/m&sup3;)</label>
+      <input id="s-rho" type="range" min="500" max="14000" step="10" value="1000">
+      <span class="val" id="v-rho"></span>
     </div>
-
-    <div class="ctrl">
-      <div class="lab">capillary radius (mm)</div>
-      <div class="row">
-        <input id="s-r" type="range" min="0.1" max="5" step="0.1" value="1">
-        <span class="val" id="v-r"></span>
-      </div>
+    <div class="ctrl" id="c-r">
+      <label for="s-r">tube radius (mm)</label>
+      <input id="s-r" type="range" min="0.1" max="3" step="0.1" value="1">
+      <span class="val" id="v-r"></span>
     </div>
   </div>
 
-  <div class="actions" id="actions">
-    <div class="btnstack">
-      <button class="btn" data-panel="directions">Directions</button>
-      <button class="btn" data-panel="details">Details</button>
-      <button class="btn" data-panel="about">About</button>
+  <div class="main">
+    <div class="left"><canvas id="fig" aria-label="beaker with capillary tube"></canvas></div>
+    <div class="right">
+      <canvas id="plot" aria-label="capillary rise versus tube radius"></canvas>
+      <div class="readouts" id="readouts"></div>
     </div>
-
-    <div class="panel" id="directions">
-      <p>Liquids (such as water, which has a density of 1000&nbsp;kg/m&sup3;) that wet glass climb upward
-         on the surfaces of their containers until the effects of surface tension and gravity balance.
-         A concave meniscus forms. Change the surface tension, the contact angle, the liquid density,
-         and the capillary radius with the sliders. The capillary rise increases sharply as the tube narrows.</p>
-    </div>
-
-    <div class="panel" id="details">
-      <p>The capillary rise is given by</p>
-      <div class="eq">
-        <i>h</i> =
-        <span class="frac">
-          <span class="num">2&thinsp;&gamma;&thinsp;cos&thinsp;&theta;</span>
-          <span class="den">&rho;&thinsp;<i>g</i>&thinsp;<i>r</i></span>
-        </span>
-      </div>
-      <p>where &gamma; = the solid&ndash;liquid surface tension (N/m),<br>
-         &theta; = the contact angle for the meniscus (measured upward from the vertical wall),<br>
-         &rho; = liquid density (kg/m&sup3;),<br>
-         <i>g</i> = the gravitational acceleration (9.81&nbsp;m/s&sup2;),<br>
-         <i>r</i> = capillary radius (mm).</p>
-    </div>
-
-    <div class="panel" id="about">
-      <p>This simulation was created in the
-         <a href="https://www.colorado.edu/chbe" target="_blank" rel="noopener">Department of Chemical and Biological Engineering</a>
-         at University of Colorado Boulder for
-         <a href="http://www.learncheme.com" target="_blank" rel="noopener">LearnChemE.com</a>
-         by John L. Falconer using Claude AI. It is a JavaScript/HTML5 implementation of a
-         <a href="https://demonstrations.wolfram.com/CapillaryAction/" target="_blank" rel="noopener">Mathematica simulation</a>
-         by S. M. Blinder. It was prepared with financial support from the National Science Foundation
-         (DUE 2336987 and 2336988) in collaboration with Washington State University. Address any questions
-         or comments to LearnChemE@gmail.com.</p>
-    </div>
-  </div>
-
-  <div class="figwrap">
-    <canvas id="fig"></canvas>
   </div>
 </div>
 
@@ -208,190 +230,212 @@
 (function(){
   "use strict";
   const g = 9.81;
+  const $ = id => document.getElementById(id);
+  const rad = d => d*Math.PI/180;
 
-  // ---------- canvas / coordinate setup ----------
-  const cv = document.getElementById('fig');
-  const ctx = cv.getContext('2d');
-  const CSSW = 460, CSSH = 500;
-  function setupHiDPI(){
-    const dpr = window.devicePixelRatio || 1;
-    cv.width  = Math.round(CSSW*dpr);
-    cv.height = Math.round(CSSH*dpr);
-    cv.style.width  = CSSW+'px';
-    cv.style.height = CSSH+'px';
-    ctx.setTransform(dpr,0,0,dpr,0,0);
+  // ---------- controls ----------
+  const els  = { gamma:$('s-gamma'), theta:$('s-theta'), rho:$('s-rho'), r:$('s-r') };
+  const vals = { gamma:$('v-gamma'), theta:$('v-theta'), rho:$('v-rho'), r:$('v-r') };
+  const liquidSel = $('liquid'), tubesSel = $('tubes');
+  // property values near 20 °C; contact angles are typical values on laboratory glass
+  const PRESETS = {
+    water:    { gamma:0.073, theta:20,  rho:1000  },
+    ethanol:  { gamma:0.022, theta:0,   rho:790   },
+    acetone:  { gamma:0.024, theta:0,   rho:790   },
+    glycerol: { gamma:0.063, theta:20,  rho:1260  },
+    mercury:  { gamma:0.485, theta:140, rho:13530 }
+  };
+  const MULTI_TUBES = [ {cx:-10, r:0.5}, {cx:-1.5, r:1.0}, {cx:8.5, r:2.0} ];
+
+  function params(){
+    return {
+      gamma: parseFloat(els.gamma.value),
+      theta: parseFloat(els.theta.value),
+      rho:   parseFloat(els.rho.value),
+      r:     parseFloat(els.r.value),
+      multi: tubesSel.value === '3'
+    };
   }
-  setupHiDPI();
 
-  // data window (mm). Equal scale in x and y.
-  const yTop = 24, yBottom = -7;
-  const s = CSSH/(yTop - yBottom);          // px per mm (same in x and y)
-  const originX = CSSW/2;
-  const xHalf = (CSSW/s)/2;                  // half-width visible (mm)
-  const xCont = Math.min(13, xHalf-1.2);     // beaker inner wall position (mm)
-  const yBeakerBottom = -6;                  // inner bottom of beaker
-  const yBeakerTop    = 7;                    // top of beaker walls
-
-  function X(xmm){ return originX + xmm*s; }
-  function Y(ymm){ return (yTop - ymm)*s; }
-
-  // colors
-  const C_FILL    = '#cfe8f6';
-  const C_SURFACE = '#4a90c4';
-  const C_GLASS   = '#3a3a3a';
-  const C_DIM     = '#222';
-
-  // ---------- physics ----------
-  function rise_mm(gamma, thetaDeg, rho, r_mm){
-    // h(mm) = 2 gamma cos(theta) / (rho g r)  with r in mm, rho in kg/m^3, output mm
-    const th = thetaDeg*Math.PI/180;
-    return (2e6 * gamma * Math.cos(th)) / (rho * g * r_mm);
+  // ---------- physics (lengths in mm) ----------
+  function jurin(P, r){ return 2e6*P.gamma*Math.cos(rad(P.theta))/(P.rho*g*r); }
+  function capLength(P){ return 1000*Math.sqrt(P.gamma/(P.rho*g)); }
+  // height of the meniscus edge (at the wall) relative to its centre, signed
+  function menDepth(r, theta){
+    const c = Math.cos(rad(theta));
+    if (Math.abs(c) < 1e-6) return 0;
+    return r*(1 - Math.sin(rad(theta)))/c;
   }
-  function capLength_mm(gamma, rho){
-    return 1000*Math.sqrt(gamma/(rho*g));   // mm
-  }
-  // outer reservoir surface: physical meniscus against a vertical wall.
-  // wall climb  = kappa^-1 * sqrt(2(1 - sin theta));  decay length = kappa^-1.
-  function yResRaw(x, theta, capL, r){
-    const th = theta*Math.PI/180;
-    const rise = capL*Math.sqrt(2*Math.max(0, 1 - Math.sin(th)));
-    const decay = capL;                              // capillary length (mm)
-    let y = 0;
-    const dCont = xCont - Math.abs(x);               // distance to container wall
-    y += rise*Math.exp(-Math.max(dCont,0)/decay);
-    const dTube = Math.abs(x) - r;                   // distance to outer tube wall
-    y += rise*Math.exp(-Math.max(dTube,0)/decay);
-    return y;
-  }
-  // The undisturbed reservoir level (bottom of the reservoir meniscus) is the
-  // lowest point of the surface, midway between the tube and container walls.
-  // Shift the surface so that level sits at y = 0, so the capillary rise h is
-  // measured from the bottom of the reservoir meniscus to the bottom of the
-  // tube meniscus.
-  function yRes(x, theta, capL, r){
-    const xm = (r + xCont)/2;
-    const base = yResRaw(xm, theta, capL, r);
-    return yResRaw(x, theta, capL, r) - base;
+  // spherical-cap meniscus; x measured from the tube axis, hc = height at the axis
+  function menY(x, r, theta, hc){
+    const c = Math.cos(rad(theta));
+    if (Math.abs(c) < 1e-6) return hc;
+    const R = r/Math.abs(c);
+    return hc + Math.sign(c)*(R - Math.sqrt(Math.max(0, R*R - x*x)));
   }
 
   // ---------- formatting ----------
-  function sig3(x){
-    if (!(x > 5e-3)) return '0';
-    const d = Math.floor(Math.log10(x)) + 1;   // integer-digit count
-    const decimals = Math.max(0, 3 - d);
-    return x.toFixed(decimals);
+  function sig3(v){
+    const a = Math.abs(v);
+    if (!(a >= 1e-6)) return '0';
+    const d = Math.floor(Math.log10(a)) + 1;
+    const s = d <= 0 ? Number(a.toPrecision(3)).toString() : a.toFixed(Math.max(0, 3 - d));
+    return (v < 0 ? '−' : '') + s;
   }
 
+  // ---------- hi-DPI, responsive canvases ----------
+  function Surface(canvas, W, H){
+    const ctx = canvas.getContext('2d');
+    const o = { canvas, ctx, W, H };
+    o.resize = function(){
+      const pw = canvas.parentElement.clientWidth || W;
+      const cssW = Math.min(W, pw), cssH = cssW*H/W;
+      const dpr = window.devicePixelRatio || 1;
+      canvas.style.width = cssW + 'px';
+      canvas.style.height = cssH + 'px';
+      canvas.width = Math.round(cssW*dpr);
+      canvas.height = Math.round(cssH*dpr);
+      const k = (cssW/W)*dpr;
+      ctx.setTransform(k,0,0,k,0,0);
+    };
+    return o;
+  }
+  const FIG  = Surface($('fig'),  440, 460);
+  const PLOT = Surface($('plot'), 440, 290);
+
   // ---------- drawing helpers ----------
-  function arrowHead(x,y,ang,size){
+  const FONT = 'Helvetica, Arial, sans-serif';
+  const C_FILL = '#cfe8f6', C_SURFACE = '#4a90c4', C_GLASS = '#3a3a3a', C_DIM = '#000';
+
+  function arrowHead(ctx, x, y, ang, size){
     ctx.beginPath();
-    ctx.moveTo(x,y);
+    ctx.moveTo(x, y);
     ctx.lineTo(x - size*Math.cos(ang - Math.PI/7), y - size*Math.sin(ang - Math.PI/7));
     ctx.lineTo(x - size*Math.cos(ang + Math.PI/7), y - size*Math.sin(ang + Math.PI/7));
     ctx.closePath();
     ctx.fill();
   }
-  function labelBox(text, cx, cy, fontPx){
-    ctx.font = fontPx + 'px Helvetica, Arial, sans-serif';
+  function textBox(ctx, text, cx, cy, px, align){
+    ctx.font = px + 'px ' + FONT;
     ctx.textBaseline = 'middle';
-    ctx.textAlign = 'center';
     const w = ctx.measureText(text).width;
-    const padX = 5, padY = 3, h = fontPx + 5;
+    const left = align === 'left' ? cx : align === 'right' ? cx - w : cx - w/2;
+    const padX = 4, h = px + 6;
     ctx.fillStyle = 'rgba(255,255,255,0.92)';
-    ctx.fillRect(cx - w/2 - padX, cy - h/2 - padY, w + 2*padX, h + 2*padY);
+    ctx.fillRect(left - padX, cy - h/2, w + 2*padX, h);
     ctx.fillStyle = C_DIM;
-    ctx.fillText(text, cx, cy);
+    ctx.textAlign = 'left';
+    ctx.fillText(text, left, cy);
+    return { x0:left - padX, x1:left + w + padX, y0:cy - h/2, y1:cy + h/2 };
+  }
+  function measure(ctx, text, px){ ctx.font = px + 'px ' + FONT; return ctx.measureText(text).width; }
+
+  // ---------- beaker figure ----------
+  const yTop = 25.8, yBottom = -14.2;                 // data window (mm)
+  const s = FIG.H/(yTop - yBottom);                   // px per mm, same in x and y
+  const xCont = 17;                                   // beaker inner wall (mm)
+  const yBeakerBottom = -13.6, yBeakerTop = 12, tubeBottom = -9;
+  const maxEdge = yTop - 3.2, minEdge = tubeBottom + 1.4;   // limits before a column is broken
+  const X = x => FIG.W/2 + x*s;
+  const Y = y => (yTop - y)*s;
+
+  function tubeGeom(P, t){
+    const h = jurin(P, t.r);
+    const edge = h + menDepth(t.r, P.theta);
+    let shift = 0;
+    if (edge > maxEdge) shift = edge - maxEdge;
+    else if (edge < minEdge) shift = edge - minEdge;
+    return { cx:t.cx, r:t.r, h, shift, hD:h - shift, edgeD:edge - shift };
   }
 
-  // ---------- main draw ----------
-  function draw(){
-    const gamma = parseFloat(els.gamma.value);
-    const theta = parseFloat(els.theta.value);
-    const rho   = parseFloat(els.rho.value);
-    const r     = parseFloat(els.r.value);
-
-    const th    = theta*Math.PI/180;
-    const cosT  = Math.cos(th), sinT = Math.sin(th);
-    const h     = rise_mm(gamma, theta, rho, r);
-    const capL  = capLength_mm(gamma, rho);
-
-    // meniscus geometry (arc, radius = r/cosT)
-    const flat = cosT < 1e-4;
-    const secT = flat ? Infinity : 1/cosT;
-    const yc   = flat ? h : h + r*secT;          // arc center height
-    const R    = flat ? 0 : r*secT;              // arc radius
-    function meniscus(x){
-      if (flat) return h;
-      return yc - Math.sqrt(Math.max(0, R*R - x*x));
+  function makeReservoir(P, tubes, lc){
+    const c = Math.cos(rad(P.theta));
+    const A = (c >= 0 ? 1 : -1)*lc*Math.sqrt(2*Math.max(0, 1 - Math.sin(rad(P.theta))));
+    const raw = x => {
+      let y = A*Math.exp(-Math.max(xCont - Math.abs(x), 0)/lc);
+      for (const t of tubes) y += A*Math.exp(-Math.max(Math.abs(x - t.cx) - t.r, 0)/lc);
+      return y;
+    };
+    // gaps of free liquid surface between walls
+    const gaps = [];
+    let xp = -xCont;
+    for (const t of tubes){ gaps.push([xp, t.cx - t.r]); xp = t.cx + t.r; }
+    gaps.push([xp, xCont]);
+    // the flat (undisturbed) level is the point of the free surface farthest from any wall
+    let base = null;
+    for (const [a,b] of gaps){
+      for (let i = 0; i <= 100; i++){
+        const v = raw(a + (b - a)*i/100);
+        if (base === null || Math.abs(v) < Math.abs(base)) base = v;
+      }
     }
-    const edge = flat ? h : (h + r*(1 - sinT)/cosT);  // meniscus height at wall
-    const offscale = (edge > yTop - 1.0);
+    const f = x => Math.min(yBeakerTop - 0.3, Math.max(yBeakerBottom + 2, raw(x) - base));
+    return { f, gaps };
+  }
 
-    // clear
-    ctx.clearRect(0,0,CSSW,CSSH);
+  // two wavy lines across [xl, xr] centred on y (px); the column between tube walls is blanked
+  function drawBreak(ctx, xl, xr, tubeL, tubeR, yc, blankColumn){
+    if (blankColumn){
+      ctx.fillStyle = '#fff';
+      ctx.fillRect(tubeL, yc - 8, tubeR - tubeL, 16);
+    }
+    ctx.strokeStyle = '#333';
+    ctx.lineWidth = 1.5;
+    const w = xr - xl, waves = Math.max(2, Math.round(w/10));
+    for (const off of [-6, 6]){
+      ctx.beginPath();
+      for (let i = 0; i <= 48; i++){
+        const t = i/48, px = xl + w*t, py = yc + off + 2.6*Math.sin(t*waves*2*Math.PI);
+        if (i === 0) ctx.moveTo(px, py); else ctx.lineTo(px, py);
+      }
+      ctx.stroke();
+    }
+  }
+
+  function drawFigure(P){
+    const ctx = FIG.ctx;
+    const lc = capLength(P);
+    const tubes = P.multi ? MULTI_TUBES : [ {cx:0, r:P.r} ];
+    const geo = tubes.map(t => tubeGeom(P, t));
+    const res = makeReservoir(P, tubes, lc);
+    const yR = res.f;
+
+    ctx.clearRect(0, 0, FIG.W, FIG.H);
     ctx.fillStyle = '#fff';
-    ctx.fillRect(0,0,CSSW,CSSH);
+    ctx.fillRect(0, 0, FIG.W, FIG.H);
 
-    // ----- liquid fill -----
+    // ----- top boundary of the liquid -----
+    const pts = [];
+    const N = 70, M = 50;
+    geo.forEach((t, k) => {
+      const [a, b] = res.gaps[k];
+      for (let i = 0; i <= N; i++){ const x = a + (b - a)*i/N; pts.push([x, yR(x)]); }
+      pts.push([t.cx - t.r, t.edgeD]);
+      for (let i = 0; i <= M; i++){
+        const x = -t.r + 2*t.r*i/M;
+        pts.push([t.cx + x, menY(x, t.r, P.theta, t.hD)]);
+      }
+      pts.push([t.cx + t.r, t.edgeD]);
+    });
+    const [a, b] = res.gaps[res.gaps.length - 1];
+    for (let i = 0; i <= N; i++){ const x = a + (b - a)*i/N; pts.push([x, yR(x)]); }
+
+    // fill
     ctx.beginPath();
     ctx.moveTo(X(-xCont), Y(yBeakerBottom));
-    ctx.lineTo(X(-xCont), Y(yRes(-xCont, theta, capL, r)));
-    const N = 80;
-    for (let i=0;i<=N;i++){
-      const x = -xCont + (xCont - r)*(i/N);
-      ctx.lineTo(X(x), Y(yRes(x, theta, capL, r)));
-    }
-    // climb inside tube + meniscus (or fill to top if offscale)
-    if (offscale){
-      ctx.lineTo(X(-r), Y(yTop));
-      ctx.lineTo(X(r),  Y(yTop));
-    } else {
-      ctx.lineTo(X(-r), Y(edge));
-      const M = 60;
-      for (let i=0;i<=M;i++){
-        const x = -r + 2*r*(i/M);
-        ctx.lineTo(X(x), Y(meniscus(x)));
-      }
-      ctx.lineTo(X(r), Y(edge));
-    }
-    for (let i=0;i<=N;i++){
-      const x = r + (xCont - r)*(i/N);
-      ctx.lineTo(X(x), Y(yRes(x, theta, capL, r)));
-    }
+    for (const [x, y] of pts) ctx.lineTo(X(x), Y(y));
     ctx.lineTo(X(xCont), Y(yBeakerBottom));
     ctx.closePath();
     ctx.fillStyle = C_FILL;
     ctx.fill();
-
-    // ----- air/liquid surface line -----
+    // surface line
     ctx.strokeStyle = C_SURFACE;
     ctx.lineWidth = 1.6;
     ctx.beginPath();
-    ctx.moveTo(X(-xCont), Y(yRes(-xCont, theta, capL, r)));
-    for (let i=0;i<=N;i++){
-      const x = -xCont + (xCont - r)*(i/N);
-      ctx.lineTo(X(x), Y(yRes(x, theta, capL, r)));
-    }
+    pts.forEach(([x, y], i) => i ? ctx.lineTo(X(x), Y(y)) : ctx.moveTo(X(x), Y(y)));
     ctx.stroke();
-    ctx.beginPath();
-    ctx.moveTo(X(r), Y(yRes(r, theta, capL, r)));
-    for (let i=0;i<=N;i++){
-      const x = r + (xCont - r)*(i/N);
-      ctx.lineTo(X(x), Y(yRes(x, theta, capL, r)));
-    }
-    ctx.stroke();
-    if (!offscale){
-      ctx.beginPath();
-      const M = 60;
-      for (let i=0;i<=M;i++){
-        const x = -r + 2*r*(i/M);
-        const px = X(x), py = Y(meniscus(x));
-        if (i===0) ctx.moveTo(px,py); else ctx.lineTo(px,py);
-      }
-      ctx.stroke();
-    }
 
-    // ----- beaker walls -----
+    // ----- beaker -----
     ctx.strokeStyle = C_GLASS;
     ctx.lineWidth = 3;
     ctx.lineJoin = 'round';
@@ -402,188 +446,369 @@
     ctx.lineTo(X(xCont),  Y(yBeakerTop));
     ctx.stroke();
 
-    // ----- capillary tube walls (clip to plot top) -----
-    ctx.lineWidth = 2;
-    ctx.beginPath();
-    ctx.moveTo(X(-r), Y(-3.5));
-    ctx.lineTo(X(-r), Y(yTop));
-    ctx.moveTo(X(r),  Y(-3.5));
-    ctx.lineTo(X(r),  Y(yTop));
-    ctx.stroke();
-
-    // ----- break symbol when off-scale -----
-    if (offscale){
-      const yb = yTop - 3.2;          // break centre (mm)
-      const bandPx = 16;              // half band thickness (px)
-      const x0 = X(-r), x1 = X(r);
-      const yc0 = Y(yb);
-      // white band to "cut" the column
-      ctx.save();
-      ctx.fillStyle = '#fff';
-      ctx.beginPath();
-      ctx.moveTo(x0, yc0 - bandPx);
-      ctx.lineTo(x1, yc0 - bandPx);
-      ctx.lineTo(x1, yc0 + bandPx);
-      ctx.lineTo(x0, yc0 + bandPx);
-      ctx.closePath();
-      ctx.fill();
-      ctx.restore();
-      // two wavy edges (≈)
-      ctx.strokeStyle = C_SURFACE;
-      ctx.lineWidth = 1.6;
-      const widthPx = x1 - x0;
-      const waves = Math.max(2, Math.round(widthPx/9));
-      for (const off of [-7, 7]){
-        ctx.beginPath();
-        const steps = 40;
-        for (let i=0;i<=steps;i++){
-          const t = i/steps;
-          const px = x0 + widthPx*t;
-          const py = yc0 + off + 3.2*Math.sin(t*waves*2*Math.PI);
-          if (i===0) ctx.moveTo(px,py); else ctx.lineTo(px,py);
-        }
-        ctx.stroke();
-      }
-      // re-stroke tube walls over the band so they stay continuous
+    // ----- tubes -----
+    function tubeWalls(){
       ctx.strokeStyle = C_GLASS;
       ctx.lineWidth = 2;
       ctx.beginPath();
-      ctx.moveTo(X(-r), yc0 - bandPx); ctx.lineTo(X(-r), yc0 + bandPx);
-      ctx.moveTo(X(r),  yc0 - bandPx); ctx.lineTo(X(r),  yc0 + bandPx);
+      for (const t of geo){
+        ctx.moveTo(X(t.cx - t.r), Y(tubeBottom)); ctx.lineTo(X(t.cx - t.r), 0);
+        ctx.moveTo(X(t.cx + t.r), Y(tubeBottom)); ctx.lineTo(X(t.cx + t.r), 0);
+      }
       ctx.stroke();
     }
+    tubeWalls();
 
-    // =========== DIMENSIONS ===========
-    const FIG_LABEL = 19.5;   // 50% larger than the previous 13px
-    ctx.fillStyle = C_DIM;
-    ctx.strokeStyle = C_DIM;
-
-    // ---- diameter (horizontal, across tube, below surface) ----
-    const yDia = -3.0;
-    const dy = Y(yDia);
-    const dxl = X(-r), dxr = X(r);
-    ctx.lineWidth = 1.2;
-    ctx.beginPath();
-    ctx.moveTo(dxl, dy); ctx.lineTo(dxr, dy);
-    ctx.stroke();
-    const aS = 6;
-    if (dxr - dxl > 14){
-      arrowHead(dxl, dy, Math.PI, aS);
-      arrowHead(dxr, dy, 0, aS);
-    } else {
-      // tube too narrow: arrows pointing inward from outside
-      ctx.beginPath(); ctx.moveTo(dxl-12, dy); ctx.lineTo(dxl, dy);
-      ctx.moveTo(dxr+12, dy); ctx.lineTo(dxr, dy); ctx.stroke();
-      arrowHead(dxl, dy, 0, aS);
-      arrowHead(dxr, dy, Math.PI, aS);
-    }
-    labelBox('diameter = ' + (2*r).toFixed(1) + ' mm', originX, dy + 28, FIG_LABEL);
-
-    // ---- reservoir reference line (y = 0) ----
+    // ----- reference level y = 0 -----
     ctx.strokeStyle = '#888';
     ctx.lineWidth = 1;
-    ctx.setLineDash([4,3]);
+    ctx.setLineDash([4, 3]);
     ctx.beginPath();
-    ctx.moveTo(X(r), Y(0)); ctx.lineTo(X(xCont-0.3), Y(0));
+    if (P.multi){
+      ctx.moveTo(X(-xCont + 0.3), Y(0)); ctx.lineTo(X(xCont - 0.3), Y(0));
+    }
     ctx.stroke();
     ctx.setLineDash([]);
-    ctx.strokeStyle = C_DIM;
 
-    // ---- height (vertical) ----
-    const xDim = Math.min(r + 2.6, xCont - 2.2);
-    const hx = X(xDim);
-    if (!offscale){
-      const y0 = Y(0), yh = Y(h);
-      // leader at meniscus bottom
-      ctx.strokeStyle = '#888';
-      ctx.lineWidth = 1;
-      ctx.setLineDash([4,3]);
-      ctx.beginPath();
-      ctx.moveTo(X(0), yh); ctx.lineTo(hx+4, yh);
-      ctx.stroke();
-      ctx.setLineDash([]);
-      // double arrow
-      ctx.strokeStyle = C_DIM; ctx.lineWidth = 1.2;
-      ctx.beginPath(); ctx.moveTo(hx, y0); ctx.lineTo(hx, yh); ctx.stroke();
-      if (y0 - yh > 16){
-        arrowHead(hx, y0, Math.PI/2, aS);
-        arrowHead(hx, yh, -Math.PI/2, aS);
-      }
-      labelBox('h = ' + sig3(h) + ' mm', hx + 50, (y0+yh)/2, FIG_LABEL);
+    if (P.multi) drawMultiLabels(ctx, P, geo, yR);
+    else drawSingleDims(ctx, P, geo[0], yR, tubeWalls);
+  }
+
+  // y (mm) for the break band of a shifted column
+  function breakY(t, yR){
+    const wall = (yR(t.cx - t.r - 0.01) + yR(t.cx + t.r + 0.01))/2;
+    return (wall + t.hD)/2;
+  }
+
+  function drawSingleDims(ctx, P, t, yR, tubeWalls){
+    const FS = 17;
+    const hText = 'h = ' + sig3(t.h) + ' mm';
+    const wText = measure(ctx, hText, FS);
+    const tubeL = X(t.cx - t.r), tubeR = X(t.cx + t.r);
+    // put the dimension line right of the tube unless the label would not fit
+    let side = 1, ax = tubeR + 18;
+    if (ax + 8 + wText + 6 > X(xCont) - 4){ side = -1; ax = tubeL - 18; }
+    const y0 = Y(0), yh = Y(t.hD);
+    const broken = t.shift !== 0;
+    const ybPx = broken ? Y(breakY(t, yR)) : null;
+
+    // dashed leaders: flat level and meniscus centre
+    ctx.strokeStyle = '#888';
+    ctx.lineWidth = 1;
+    ctx.setLineDash([4, 3]);
+    ctx.beginPath();
+    const wallX = side > 0 ? tubeR : tubeL;
+    ctx.moveTo(wallX, y0); ctx.lineTo(side > 0 ? X(xCont - 0.3) : X(-xCont + 0.3), y0);
+    if (Math.abs(y0 - yh) > 1){ ctx.moveTo(X(t.cx), yh); ctx.lineTo(ax + side*6, yh); }
+    ctx.stroke();
+    ctx.setLineDash([]);
+
+    // break symbol (column and dimension line)
+    if (broken){
+      const xl = Math.min(tubeL, ax) - 10, xr = Math.max(tubeR, ax) + 10;
+      drawBreak(ctx, xl, xr, tubeL + 1, tubeR - 1, ybPx, t.shift > 0);
+      tubeWalls();
+    }
+
+    // dimension line for h
+    ctx.strokeStyle = C_DIM; ctx.fillStyle = C_DIM; ctx.lineWidth = 1.2;
+    const len = Math.abs(y0 - yh), aS = 7;
+    let labelY;
+    if (len < 1){
+      labelY = y0 - 16;
     } else {
-      // off-scale: arrow up near break with value
-      const yb = Y(yTop - 3.2);
-      ctx.strokeStyle = C_DIM; ctx.lineWidth = 1.2;
-      ctx.beginPath(); ctx.moveTo(hx, Y(0)); ctx.lineTo(hx, yb-4); ctx.stroke();
-      arrowHead(hx, yb-4, -Math.PI/2, aS);
-      labelBox('h = ' + sig3(h) + ' mm', hx + 50, yb + 20, FIG_LABEL);
+      const dir = Math.sign(y0 - yh);   // +1 when the meniscus is above the flat level
+      ctx.beginPath();
+      if (broken){
+        ctx.moveTo(ax, y0); ctx.lineTo(ax, ybPx + dir*9);
+        ctx.moveTo(ax, ybPx - dir*9); ctx.lineTo(ax, yh);
+      } else {
+        ctx.moveTo(ax, y0); ctx.lineTo(ax, yh);
+      }
+      if (len >= 28){
+        ctx.stroke();
+        arrowHead(ctx, ax, y0, dir > 0 ? Math.PI/2 : -Math.PI/2, aS);
+        arrowHead(ctx, ax, yh, dir > 0 ? -Math.PI/2 : Math.PI/2, aS);
+      } else {
+        // short: arrows outside pointing in
+        ctx.moveTo(ax, y0); ctx.lineTo(ax, y0 + dir*14);
+        ctx.moveTo(ax, yh); ctx.lineTo(ax, yh - dir*14);
+        ctx.stroke();
+        arrowHead(ctx, ax, y0, dir > 0 ? -Math.PI/2 : Math.PI/2, aS);
+        arrowHead(ctx, ax, yh, dir > 0 ? Math.PI/2 : -Math.PI/2, aS);
+      }
+      if (len >= 40){
+        if (broken){
+          const segA = Math.abs(y0 - ybPx), segB = Math.abs(ybPx - yh);
+          labelY = segA > segB ? (y0 + ybPx)/2 : (ybPx + yh)/2;
+        } else labelY = (y0 + yh)/2;
+      } else {
+        labelY = Math.min(y0, yh) - 30;
+      }
+    }
+    labelY = Math.max(14, Math.min(FIG.H - 14, labelY));
+    textBox(ctx, hText, side > 0 ? ax + 8 : ax - 8, labelY, FS, side > 0 ? 'left' : 'right');
+
+    // diameter, below the tube
+    const yb = Y(tubeBottom), yd = yb + 12;
+    ctx.strokeStyle = C_DIM; ctx.fillStyle = C_DIM; ctx.lineWidth = 1;
+    ctx.beginPath();
+    ctx.moveTo(tubeL, yb + 2); ctx.lineTo(tubeL, yd + 5);
+    ctx.moveTo(tubeR, yb + 2); ctx.lineTo(tubeR, yd + 5);
+    ctx.stroke();
+    ctx.lineWidth = 1.2;
+    ctx.beginPath();
+    if (tubeR - tubeL > 18){
+      ctx.moveTo(tubeL, yd); ctx.lineTo(tubeR, yd); ctx.stroke();
+      arrowHead(ctx, tubeL, yd, Math.PI, 6);
+      arrowHead(ctx, tubeR, yd, 0, 6);
+    } else {
+      ctx.moveTo(tubeL - 14, yd); ctx.lineTo(tubeR + 14, yd); ctx.stroke();
+      arrowHead(ctx, tubeL, yd, 0, 6);
+      arrowHead(ctx, tubeR, yd, Math.PI, 6);
+    }
+    textBox(ctx, 'diameter = ' + (2*t.r).toFixed(1) + ' mm', X(t.cx), yd + 23, FS, 'center');
+  }
+
+  function drawMultiLabels(ctx, P, geo, yR){
+    const FS = 16;
+    // break symbols
+    for (const t of geo){
+      if (t.shift !== 0){
+        const tubeL = X(t.cx - t.r), tubeR = X(t.cx + t.r);
+        drawBreak(ctx, tubeL - 10, tubeR + 10, tubeL + 1, tubeR - 1, Y(breakY(t, yR)), t.shift > 0);
+      }
+    }
+    ctx.strokeStyle = C_GLASS; ctx.lineWidth = 2;
+    ctx.beginPath();
+    for (const t of geo){
+      ctx.moveTo(X(t.cx - t.r), Y(tubeBottom)); ctx.lineTo(X(t.cx - t.r), 0);
+      ctx.moveTo(X(t.cx + t.r), Y(tubeBottom)); ctx.lineTo(X(t.cx + t.r), 0);
+    }
+    ctx.stroke();
+
+    // h labels above each column, stepped up if they would overlap
+    const boxes = [];
+    for (const t of geo){
+      const text = 'h = ' + sig3(t.h) + ' mm';
+      const w = measure(ctx, text, FS) + 8, hgt = FS + 6;
+      let cy = t.h >= 0 ? Y(Math.max(t.edgeD, yR(t.cx + t.r + 0.01))) - 16
+                        : Y(Math.max(0, yR(t.cx + t.r + 0.01))) - 18;
+      let cx = Math.max(w/2 + 2, Math.min(FIG.W - w/2 - 2, X(t.cx)));
+      for (let guard = 0; guard < 6; guard++){
+        const hit = boxes.find(bx => Math.abs(bx.cx - cx) < (bx.w + w)/2 + 4 && Math.abs(bx.cy - cy) < hgt + 2);
+        if (!hit) break;
+        cy = hit.cy - hgt - 4;
+      }
+      cy = Math.max(hgt/2 + 1, cy);
+      boxes.push({cx, cy, w});
+      textBox(ctx, text, cx, cy, FS, 'center');
+    }
+    // diameters below each tube
+    for (const t of geo){
+      textBox(ctx, 'd = ' + (2*t.r).toFixed(1) + ' mm', X(t.cx), Y(tubeBottom) + 18, FS, 'center');
     }
   }
 
-  // ---------- value displays ----------
-  const els = {
-    gamma: document.getElementById('s-gamma'),
-    theta: document.getElementById('s-theta'),
-    rho:   document.getElementById('s-rho'),
-    r:     document.getElementById('s-r')
-  };
-  const vals = {
-    gamma: document.getElementById('v-gamma'),
-    theta: document.getElementById('v-theta'),
-    rho:   document.getElementById('v-rho'),
-    r:     document.getElementById('v-r')
-  };
+  // ---------- h versus r plot ----------
+  function niceStep(span, n){
+    const raw = span/n, p = Math.pow(10, Math.floor(Math.log10(raw))), f = raw/p;
+    return (f < 1.5 ? 1 : f < 3 ? 2 : f < 7 ? 5 : 10)*p;
+  }
+  function tickText(v, step){
+    const dec = Math.max(0, -Math.floor(Math.log10(step) + 1e-9));
+    const s = Math.abs(v) < step*1e-6 ? (0).toFixed(dec) : Math.abs(v).toFixed(dec);
+    return (v < -step*1e-6 ? '−' : '') + s;
+  }
+
+  // y-axis label: draw the text horizontally on an offscreen canvas, exactly like the
+  // x-axis label, then rotate that image 90 degrees onto the plot
+  function drawYLabel(ctx, text, cx, cy, px){
+    const k = ctx.getTransform().a;                 // device pixels per logical pixel
+    const off = document.createElement('canvas');
+    const octx = off.getContext('2d');
+    octx.font = px + 'px ' + FONT;
+    const w = Math.ceil(octx.measureText(text).width) + 4, h = Math.ceil(px*1.4);
+    off.width = Math.ceil(w*k); off.height = Math.ceil(h*k);
+    octx.scale(k, k);
+    octx.font = px + 'px ' + FONT;
+    octx.fillStyle = '#000';
+    octx.textAlign = 'center';
+    octx.textBaseline = 'middle';
+    octx.fillText(text, w/2, h/2);
+    ctx.save();
+    ctx.translate(cx, cy);
+    ctx.rotate(-Math.PI/2);
+    ctx.drawImage(off, -w/2, -h/2, w, h);
+    ctx.restore();
+  }
+
+  function drawPlot(P){
+    const ctx = PLOT.ctx, W = PLOT.W, H = PLOT.H;
+    const mL = 70, mR = 16, mT = 14, mB = 54;
+    const pw = W - mL - mR, ph = H - mT - mB;
+    ctx.clearRect(0, 0, W, H);
+    ctx.fillStyle = '#fff'; ctx.fillRect(0, 0, W, H);
+
+    const rMin = 0.1, rMax = 3;
+    const hEnd = jurin(P, rMin);
+    let y0, y1;
+    if (Math.abs(hEnd) < 1e-3){ y0 = -1; y1 = 1; }
+    else if (hEnd > 0){ y0 = 0; y1 = hEnd; }
+    else { y0 = hEnd; y1 = 0; }
+    const ystep = niceStep(y1 - y0, 5);
+    y0 = Math.floor(y0/ystep + 1e-9)*ystep;
+    y1 = Math.ceil(y1/ystep - 1e-9)*ystep;
+    if (y1 === y0) y1 = y0 + ystep;
+    const px = r => mL + (r/rMax)*pw;
+    const py = h => mT + (y1 - h)/(y1 - y0)*ph;
+
+    // axes box
+    ctx.strokeStyle = '#000'; ctx.lineWidth = 1;
+    ctx.strokeRect(mL, mT, pw, ph);
+    ctx.font = '16px ' + FONT; ctx.fillStyle = '#000';
+    // x ticks
+    ctx.textAlign = 'center'; ctx.textBaseline = 'top';
+    for (let r = 0; r <= rMax + 1e-9; r += 0.5){
+      const x = px(r);
+      ctx.beginPath(); ctx.moveTo(x, mT + ph); ctx.lineTo(x, mT + ph - 5); ctx.stroke();
+      ctx.fillText(r.toFixed(1), x, mT + ph + 5);
+    }
+    // y ticks
+    ctx.textAlign = 'right'; ctx.textBaseline = 'middle';
+    for (let v = y0; v <= y1 + ystep*1e-6; v += ystep){
+      const y = py(v);
+      ctx.beginPath(); ctx.moveTo(mL, y); ctx.lineTo(mL + 5, y); ctx.stroke();
+      ctx.fillText(tickText(v, ystep), mL - 6, y);
+    }
+    // zero line when it is inside the box
+    if (y0 < 0 && y1 > 0){
+      ctx.strokeStyle = '#999'; ctx.setLineDash([4, 3]);
+      ctx.beginPath(); ctx.moveTo(mL, py(0)); ctx.lineTo(mL + pw, py(0)); ctx.stroke();
+      ctx.setLineDash([]);
+    }
+    // axis labels
+    ctx.font = '17px ' + FONT; ctx.fillStyle = '#000';
+    ctx.textAlign = 'center'; ctx.textBaseline = 'alphabetic';
+    ctx.fillText('tube radius (mm)', mL + pw/2, H - 8);
+    drawYLabel(ctx, 'capillary rise h (mm)', 18, mT + ph/2, 17);
+
+    // curve
+    ctx.save();
+    ctx.beginPath(); ctx.rect(mL, mT, pw, ph); ctx.clip();
+    ctx.strokeStyle = '#1f4e9c'; ctx.lineWidth = 2;
+    ctx.beginPath();
+    for (let i = 0; i <= 300; i++){
+      const r = rMin + (rMax - rMin)*i/300, x = px(r), y = py(jurin(P, r));
+      if (i === 0) ctx.moveTo(x, y); else ctx.lineTo(x, y);
+    }
+    ctx.stroke();
+    ctx.restore();
+
+    // on-curve label
+    const hl = jurin(P, 2.0);
+    if (Math.abs(hEnd) >= 1e-3){
+      ctx.font = '16px ' + FONT; ctx.fillStyle = '#1f4e9c';
+      ctx.textAlign = 'center';
+      ctx.textBaseline = hl >= 0 ? 'bottom' : 'top';
+      ctx.fillText('h ∝ 1/r', px(2.0), py(hl) + (hl >= 0 ? -8 : 8));
+    }
+
+    // current tube(s)
+    const rs = P.multi ? MULTI_TUBES.map(t => t.r) : [P.r];
+    ctx.fillStyle = '#98000D';
+    for (const r of rs){
+      ctx.beginPath(); ctx.arc(px(r), py(jurin(P, r)), 5, 0, 2*Math.PI); ctx.fill();
+    }
+  }
+
+  // ---------- readouts ----------
+  function readouts(P){
+    const lc = capLength(P);
+    let html = 'capillary length <i>&#8467;</i><sub>c</sub> = ' + sig3(lc) + ' mm<br>';
+    let maxBo;
+    if (!P.multi){
+      const r = P.r, h = jurin(P, r);
+      const Bo = (r/lc)*(r/lc); maxBo = Bo;
+      const dP = 2*P.gamma*Math.cos(rad(P.theta))/(r*1e-3);           // Pa
+      const F = 2*Math.PI*(r*1e-3)*P.gamma*Math.cos(rad(P.theta))*1e3; // mN, + = up
+      const Wt = Math.PI*Math.pow(r*1e-3, 2)*P.rho*g*(h*1e-3)*1e3;     // mN
+      const Fmax = 2*Math.PI*3e-3*P.gamma*Math.abs(Math.cos(rad(P.theta)))*1e3;
+      const bw = v => (Fmax > 1e-9 ? 170*Math.abs(v)/Fmax : 0).toFixed(1) + 'px';
+      const dirF = Math.abs(F) < 5e-6 ? '' : (F > 0 ? ' up' : ' down');
+      const dirW = Math.abs(Wt) < 5e-6 ? '' : (Wt > 0 ? ' down' : ' up');
+      html += 'Bond number <i>Bo</i> = ' + sig3(Bo) + '<br>';
+      html += 'pressure difference across meniscus &Delta;<i>P</i> = ' + sig3(Math.abs(dP)) + ' Pa<br>';
+      html += 'forces on the liquid column:';
+      html += '<div class="force">' +
+        '<span>surface tension</span><span class="barcell"><span class="bar" style="width:' + bw(F) + ';background:#1f4e9c"></span>' + sig3(Math.abs(F)) + ' mN' + dirF + '</span>' +
+        '<span>' + (h >= 0 ? 'column weight' : 'hydrostatic') + '</span><span class="barcell"><span class="bar" style="width:' + bw(Wt) + ';background:#98000D"></span>' + sig3(Math.abs(Wt)) + ' mN' + dirW + '</span>' +
+        '</div>';
+    } else {
+      maxBo = 0;
+      for (const t of MULTI_TUBES){
+        const Bo = (t.r/lc)*(t.r/lc); maxBo = Math.max(maxBo, Bo);
+        html += 'radius ' + t.r.toFixed(1) + ' mm: <i>h</i> = ' + sig3(jurin(P, t.r)) + ' mm, <i>Bo</i> = ' + sig3(Bo) + '<br>';
+      }
+    }
+    if (maxBo > 0.25){
+      html += '<div class="note">' + (P.multi ? 'The largest tube radius' : 'The tube radius') + ' is not small compared with the capillary length, so the real ' +
+              'meniscus is flatter than the spherical shape drawn, and Jurin&rsquo;s law is only approximate.</div>';
+    }
+    $('readouts').innerHTML = html;
+  }
+
+  // ---------- refresh ----------
   function updateVals(){
     vals.gamma.textContent = parseFloat(els.gamma.value).toFixed(3);
-    vals.theta.textContent = parseFloat(els.theta.value).toFixed(0) + '\u00B0';
+    vals.theta.textContent = parseFloat(els.theta.value).toFixed(0) + '°';
     vals.rho.textContent   = parseFloat(els.rho.value).toFixed(0);
     vals.r.textContent     = parseFloat(els.r.value).toFixed(1);
   }
-  function refresh(){ updateVals(); draw(); }
-  Object.values(els).forEach(el=>{
-    el.addEventListener('input', refresh);
+  function refresh(){
+    const P = params();
+    els.r.disabled = P.multi;
+    $('c-r').classList.toggle('disabled', P.multi);
+    updateVals();
+    drawFigure(P);
+    drawPlot(P);
+    readouts(P);
+  }
+  ['gamma','theta','rho'].forEach(k => els[k].addEventListener('input', () => { liquidSel.value = 'custom'; refresh(); }));
+  els.r.addEventListener('input', refresh);
+  liquidSel.addEventListener('change', () => {
+    const p = PRESETS[liquidSel.value];
+    if (p){ els.gamma.value = p.gamma; els.theta.value = p.theta; els.rho.value = p.rho; }
+    refresh();
   });
+  tubesSel.addEventListener('change', refresh);
 
   // ---------- panels ----------
-  const actions = document.getElementById('actions');
-  const stack   = actions.querySelector('.btnstack');
-  const btns    = document.querySelectorAll('.btn');
-  let activeBtn = null, activePanel = null;
-
-  function positionPanel(btn, panel){
-    const aRect = actions.getBoundingClientRect();
-    const bRect = btn.getBoundingClientRect();
-    const sRect = stack.getBoundingClientRect();
-    const left  = (sRect.right - aRect.left) + 12;   // just right of the button column
-    const top   = (bRect.top   - aRect.top) + 4;     // a few px below the button's top
-    panel.style.left  = left + 'px';
-    panel.style.top   = top + 'px';
-    panel.style.right = '4px';                        // fill to the right edge
+  const btns = document.querySelectorAll('.btn');
+  const panels = document.querySelectorAll('.panel');
+  function closePanels(){
+    panels.forEach(p => p.classList.remove('show'));
+    btns.forEach(b => b.classList.remove('active'));
   }
-
-  btns.forEach(b=>{
-    b.addEventListener('click', ()=>{
-      const id = b.dataset.panel;
-      const panel = document.getElementById(id);
-      const isOpen = panel.classList.contains('show');
-      document.querySelectorAll('.panel').forEach(p=>p.classList.remove('show'));
-      btns.forEach(x=>x.classList.remove('active'));
-      if (!isOpen){
-        panel.classList.add('show');
-        b.classList.add('active');
-        activeBtn = b; activePanel = panel;
-        positionPanel(b, panel);
-      } else {
-        activeBtn = null; activePanel = null;
-      }
-    });
+  btns.forEach(b => b.addEventListener('click', () => {
+    const panel = $(b.dataset.panel);
+    const wasOpen = panel.classList.contains('show');
+    closePanels();
+    if (!wasOpen){
+      panel.classList.add('show');
+      b.classList.add('active');
+      if (window.MathJax && MathJax.typesetPromise) MathJax.typesetPromise([panel]).catch(()=>{});
+    }
+  }));
+  document.querySelectorAll('.panel .close').forEach(c => c.addEventListener('click', closePanels));
+  document.addEventListener('keydown', e => { if (e.key === 'Escape') closePanels(); });
+  document.addEventListener('pointerdown', e => {
+    if (!e.target.closest('.panel') && !e.target.closest('.btn')) closePanels();
   });
 
-  window.addEventListener('resize', ()=>{
-    setupHiDPI(); draw();
-    if (activeBtn && activePanel) positionPanel(activeBtn, activePanel);
-  });
-  refresh();
+  function resizeAll(){ FIG.resize(); PLOT.resize(); refresh(); }
+  window.addEventListener('resize', resizeAll);
+  resizeAll();
 })();
 </script>
 </body>

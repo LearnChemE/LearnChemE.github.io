@@ -1,0 +1,695 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Batch Radioactive Decay</title>
+<style>
+  html, body { margin: 0; padding: 0; }
+  body { font-family: Helvetica, Arial, sans-serif; color: #222; padding: 16px; }
+  #app { position: relative; width: 100%; max-width: 880px; margin: 0 auto; }
+  h1.title { font-size: 21px; font-weight: bold; margin: 0 0 3px 0; }
+  .subtitle { font-size: 13px; color: #555; margin-bottom: 12px; }
+  .btnrow { margin-bottom: 14px; display: flex; flex-wrap: wrap; gap: 6px; }
+  .infobtn {
+    background: #98000D; color: #fff; border: none; padding: 7px 14px;
+    font-family: Helvetica, Arial, sans-serif; font-size: 16px;
+    cursor: pointer; border-radius: 3px; -webkit-appearance: none; appearance: none;
+    touch-action: manipulation;
+  }
+  .infobtn:hover { background: #7a000a; }
+  .infobtn:focus { outline: none; }
+  .infobtn:focus-visible { outline: 2px solid #5f0008; outline-offset: 2px; }
+  .infobtn.active { background: #5f0008; box-shadow: inset 0 0 0 2px rgba(255,255,255,0.55); }
+  .infobtn sup { font-size: 9px; }
+  .layout { display: flex; gap: 22px; align-items: flex-start; flex-wrap: wrap; }
+  .controls { width: 212px; padding-top: 6px; }
+  .slider-group { margin-bottom: 13px; }
+  .slider-label { display: block; font-size: 15px; margin-bottom: 1px; }
+  .slider-val { color: #000; font-size: 1.15em; }
+  /* Fully custom slider so it looks identical in every browser / preview pane */
+  input[type=range] {
+    -webkit-appearance: none; appearance: none;
+    width: 100%; margin: 4px 0 6px 0; background: transparent; cursor: pointer;
+    --pct: 50%;
+  }
+  input[type=range]::-webkit-slider-runnable-track {
+    height: 6px; border-radius: 3px;
+    background: linear-gradient(to right, #98000D 0 var(--pct), #d9d9d9 var(--pct) 100%);
+  }
+  input[type=range]::-webkit-slider-thumb {
+    -webkit-appearance: none; appearance: none; margin-top: -6px;
+    width: 18px; height: 18px; border-radius: 50%;
+    background: #98000D; border: 2px solid #fff; box-shadow: 0 1px 2px rgba(0,0,0,0.35);
+  }
+  input[type=range]::-moz-range-track { height: 6px; border-radius: 3px; background: #d9d9d9; }
+  input[type=range]::-moz-range-progress { height: 6px; border-radius: 3px; background: #98000D; }
+  input[type=range]::-moz-range-thumb {
+    width: 18px; height: 18px; border: 2px solid #fff; border-radius: 50%;
+    background: #98000D; box-shadow: 0 1px 2px rgba(0,0,0,0.35);
+  }
+  input[type=range]:focus { outline: none; }
+  input[type=range]:focus-visible::-webkit-slider-thumb { box-shadow: 0 0 0 3px rgba(152,0,13,0.25); }
+  input[type=range]:focus-visible::-moz-range-thumb { box-shadow: 0 0 0 3px rgba(152,0,13,0.25); }
+  .rangerow { display: flex; justify-content: space-between; font-size: 15px; color: #000; margin-top: 2px; }
+  .note { font-size: 15px; color: #555; line-height: 1.5; margin-top: 4px; }
+
+  .plotcol { display: flex; flex-direction: column; }
+  .plotbar { font-size: 13px; color: #333; margin-bottom: 6px; }
+  .plotbar label { cursor: pointer; user-select: none; }
+  .plotbar input { vertical-align: -2px; accent-color: #98000D; }
+  canvas { display: block; width: 560px; max-width: 100%; aspect-ratio: 560 / 430; }
+
+  /* Chain equation above the example graph (plain HTML/CSS, no external engine) */
+  #chainEq { margin: 0 0 8px 0; overflow-x: auto; max-width: 560px; }
+  .chain {
+    font-family: Georgia, 'Times New Roman', serif; color: #222;
+    display: inline-flex; align-items: center; flex-wrap: nowrap; gap: 2px;
+  }
+  .nuc { display: inline-flex; align-items: center; font-size: 26px; }
+  .nuc .pre {
+    display: inline-flex; flex-direction: column; align-items: flex-end;
+    font-size: 0.5em; line-height: 1.0; margin-right: 1px;
+  }
+  .rx { display: inline-flex; flex-direction: column; align-items: center; margin: 0 8px; line-height: 1; }
+  .rx .lbl { font-size: 14px; }
+  .rx .lbl sup { font-size: 10px; }
+  .rx .arr { font-size: 26px; line-height: 0.7; margin-top: 2px; }
+
+  /* Info panels */
+  .panel {
+    position: absolute; top: 46px; left: 0; width: 470px; max-width: calc(100vw - 36px);
+    box-sizing: border-box; background: #fff;
+    border: 1px solid #999; box-shadow: 0 6px 22px rgba(0,0,0,0.22);
+    padding: 18px 22px 20px 22px; font-size: 13.5px; line-height: 1.55;
+    display: none; z-index: 20; border-radius: 5px;
+  }
+  .panel h3 { margin: 0 0 2px 0; font-size: 16px; }
+  .panel h3 + p { margin-top: 4px; }
+  .symhead { margin: 12px 0 2px 0; }
+  .symlist { margin: 2px 0 0 0; padding-left: 20px; }
+  .symlist li { margin: 2px 0; }
+  .symlist .sym { font-family: Georgia, 'Times New Roman', serif; }
+  .closebtn {
+    position: absolute; top: 8px; right: 12px; cursor: pointer; font-size: 20px;
+    color: #666; border: none; background: none; line-height: 1;
+  }
+  .closebtn:hover { color: #98000D; }
+  .panel a { color: #98000D; }
+
+  /* Plain HTML/CSS equations in the panels */
+  .eq {
+    font-family: Georgia, 'Times New Roman', serif; font-size: 18px;
+    display: flex; flex-wrap: wrap; align-items: center; gap: 6px; margin: 12px 0;
+  }
+  .eq i { font-style: italic; }
+  .frac { display: inline-flex; flex-direction: column; text-align: center; margin: 0 2px; }
+  .frac .n { border-bottom: 1px solid currentColor; padding: 0 5px 1px 5px; }
+  .frac .d { padding: 1px 5px 0 5px; }
+  .where { margin: 0 8px; font-family: Helvetica, Arial, sans-serif; font-size: 14px; color: #444; }
+</style>
+</head>
+<body>
+<div id="app">
+  <h1 class="title">Batch Radioactive Decay of a Four-Isotope Chain</h1>
+  <div class="subtitle">isotope&nbsp;1 &rarr; isotope&nbsp;2 &rarr; isotope&nbsp;3 &rarr; isotope&nbsp;4 (stable)</div>
+
+  <div class="btnrow">
+    <button class="infobtn" id="btn-directions" onclick="togglePanel('directions')">Directions</button>
+    <button class="infobtn" id="btn-details" onclick="togglePanel('details')">Details</button>
+    <button class="infobtn" id="btn-about" onclick="togglePanel('about')">About</button>
+    <button class="infobtn" id="exampleBtn" onclick="showExample()">Example: <sup>211</sup>Pb chain</button>
+    <button class="infobtn" id="backBtn" onclick="goBack()" style="display:none;">Go back</button>
+  </div>
+
+  <div class="layout">
+    <div class="controls">
+      <div class="slider-group">
+        <label class="slider-label" for="s1">isotope 1 half-life:
+          <span class="slider-val" id="v1">30</span> min</label>
+        <input type="range" id="s1" min="10" max="50" step="1" value="30">
+        <div class="rangerow"><span>10</span><span>50</span></div>
+      </div>
+      <div class="slider-group">
+        <label class="slider-label" for="s2">isotope 2 half-life:
+          <span class="slider-val" id="v2">5</span> min</label>
+        <input type="range" id="s2" min="1" max="10" step="0.5" value="5">
+        <div class="rangerow"><span>1</span><span>10</span></div>
+      </div>
+      <div class="slider-group">
+        <label class="slider-label" for="s3">isotope 3 half-life:
+          <span class="slider-val" id="v3">10</span> min</label>
+        <input type="range" id="s3" min="2" max="20" step="0.5" value="10">
+        <div class="rangerow"><span>2</span><span>20</span></div>
+      </div>
+      <div class="note">
+        At&nbsp;<i>t</i>&nbsp;=&nbsp;0 there are 1000 atoms of isotope&nbsp;1 and
+        none of isotopes&nbsp;2, 3, and&nbsp;4.
+      </div>
+    </div>
+
+    <div class="plotcol">
+      <div class="plotbar">
+        <label><input type="checkbox" id="logToggle"> Log scale (<i>y</i>&#8209;axis)</label>
+      </div>
+      <div id="chainEq" style="display:none;">
+        <span class="chain">
+          <span class="nuc"><span class="pre"><span>211</span><span>82</span></span>Pb</span>
+          <span class="rx"><span class="lbl">&beta;<sup>&minus;</sup></span><span class="arr">&#10230;</span></span>
+          <span class="nuc"><span class="pre"><span>211</span><span>83</span></span>Bi</span>
+          <span class="rx"><span class="lbl">&alpha;</span><span class="arr">&#10230;</span></span>
+          <span class="nuc"><span class="pre"><span>207</span><span>81</span></span>Tl</span>
+          <span class="rx"><span class="lbl">&beta;<sup>&minus;</sup></span><span class="arr">&#10230;</span></span>
+          <span class="nuc"><span class="pre"><span>207</span><span>82</span></span>Pb</span>
+        </span>
+      </div>
+      <canvas id="plot" width="560" height="430" role="img"
+              aria-label="Graph of the number of atoms of isotopes 1 through 4 versus time."></canvas>
+    </div>
+  </div>
+
+  <!-- Directions -->
+  <div id="panel-directions" class="panel">
+    <button class="closebtn" onclick="togglePanel('directions')">&times;</button>
+    <h3>Directions</h3>
+    <p>Batch decay is the radioactive decay of a given amount of pure parent material.
+    The decay products build up and, if radioactive, will later decay with time. In this
+    simulation isotope&nbsp;1 decays to isotope&nbsp;2, which decays to isotope&nbsp;3,
+    which decays to the stable isotope&nbsp;4. The half-lives of the three decay processes
+    are selected with the sliders.</p>
+    <p>For the decay of isotope&nbsp;1,</p>
+    <div class="eq">
+      <span class="frac"><span class="n"><i>dN</i><sub>1</sub></span><span class="d"><i>dt</i></span></span>
+      <span>=</span>
+      <span>&minus;<i>&lambda;</i><sub>1</sub><i>N</i><sub>1</sub></span>
+      <span class="where">where</span>
+      <span><i>&lambda;</i><sub>1</sub></span>
+      <span>=</span>
+      <span class="frac"><span class="n">ln&nbsp;2</span><span class="d">(<i>t</i><sub>1/2</sub>)<sub>1</sub></span></span>
+    </div>
+    <p>Select the Example button to see the decay chain for <sup>211</sup>Pb.</p>
+  </div>
+
+  <!-- Details -->
+  <div id="panel-details" class="panel">
+    <button class="closebtn" onclick="togglePanel('details')">&times;</button>
+    <h3>Details</h3>
+    <p>The number of atoms of each isotope is found by numerically integrating the
+    coupled first-order rate equations (RK4), starting from 1000 atoms of isotope&nbsp;1:</p>
+    <div class="eq">
+      <span class="frac"><span class="n"><i>dN</i><sub>1</sub></span><span class="d"><i>dt</i></span></span>
+      <span>=</span><span>&minus;<i>&lambda;</i><sub>1</sub><i>N</i><sub>1</sub></span>
+    </div>
+    <div class="eq">
+      <span class="frac"><span class="n"><i>dN</i><sub>2</sub></span><span class="d"><i>dt</i></span></span>
+      <span>=</span><span><i>&lambda;</i><sub>1</sub><i>N</i><sub>1</sub> &minus; <i>&lambda;</i><sub>2</sub><i>N</i><sub>2</sub></span>
+    </div>
+    <div class="eq">
+      <span class="frac"><span class="n"><i>dN</i><sub>3</sub></span><span class="d"><i>dt</i></span></span>
+      <span>=</span><span><i>&lambda;</i><sub>2</sub><i>N</i><sub>2</sub> &minus; <i>&lambda;</i><sub>3</sub><i>N</i><sub>3</sub></span>
+    </div>
+    <div class="eq">
+      <span class="frac"><span class="n"><i>dN</i><sub>4</sub></span><span class="d"><i>dt</i></span></span>
+      <span>=</span><span><i>&lambda;</i><sub>3</sub><i>N</i><sub>3</sub></span>
+    </div>
+    <p>The decay constant of each step is obtained from its half-life:</p>
+    <div class="eq">
+      <span><i>&lambda;</i><sub><i>i</i></sub></span>
+      <span>=</span>
+      <span class="frac"><span class="n">ln&nbsp;2</span><span class="d">(<i>t</i><sub>1/2</sub>)<sub><i>i</i></sub></span></span>
+    </div>
+    <p>Because isotope&nbsp;4 is stable, the total
+    <i>N</i><sub>1</sub>&thinsp;+&thinsp;<i>N</i><sub>2</sub>&thinsp;+&thinsp;<i>N</i><sub>3</sub>&thinsp;+&thinsp;<i>N</i><sub>4</sub>
+    stays constant at 1000.</p>
+    <p class="symhead"><b>Symbols</b></p>
+    <ul class="symlist">
+      <li><span class="sym"><i>N<sub>i</sub></i></span> = number of atoms of isotope&nbsp;<i>i</i></li>
+      <li><span class="sym"><i>&lambda;<sub>i</sub></i></span> = decay constant of isotope&nbsp;<i>i</i> (min<sup>&minus;1</sup>)</li>
+      <li><span class="sym">(<i>t</i><sub>1/2</sub>)<sub><i>i</i></sub></span> = half-life of isotope&nbsp;<i>i</i> (min)</li>
+      <li><span class="sym"><i>t</i></span> = time (min)</li>
+    </ul>
+  </div>
+
+  <!-- About -->
+  <div id="panel-about" class="panel">
+    <button class="closebtn" onclick="togglePanel('about')">&times;</button>
+    <h3>About</h3>
+    <p>This simulation was created in the
+    <a href="https://www.colorado.edu/chbe" target="_blank">Department of Chemical and
+    Biological Engineering</a> at University of Colorado Boulder for
+    <a href="http://www.learncheme.com" target="_blank">LearnChemE.com</a> using
+    Claude AI by John&nbsp;L.&nbsp;Falconer in collaboration with
+    Martha&nbsp;A.&nbsp;Grover. It was prepared with financial support from
+    the National Science Foundation (DUE 2336987 and 2336988). Address any questions or
+    comments to
+    <a href="mailto:LearnChemE@gmail.com">LearnChemE@gmail.com</a>.</p>
+  </div>
+</div>
+
+<script>
+(function(){
+  "use strict";
+
+  // ---------- Canvas / hi-DPI ----------
+  const canvas = document.getElementById('plot');
+  const ctx = canvas.getContext('2d');
+  const CSS_W = 560, CSS_H = 430;
+  function setupHiDPI(){
+    // Backing store scales with device pixels for crispness; CSS controls the
+    // displayed size (width + aspect-ratio), so the shape is preserved on phones.
+    const dpr = window.devicePixelRatio || 1;
+    canvas.width  = Math.round(CSS_W * dpr);
+    canvas.height = Math.round(CSS_H * dpr);
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+  }
+  setupHiDPI();
+
+  // Plot geometry (CSS px); left/bottom margins widen in the larger-font example view.
+  const M = { l: 66, r: 18, t: 18, b: 54 };
+  let PW = CSS_W - M.l - M.r;
+  let PH = CSS_H - M.t - M.b;
+  const YMAX = 1000;
+  const YMIN_LOG = 1;           // floor for the log axis (atoms)
+  let logMode = false;
+
+  function relayout(fs){
+    M.l = (fs > 1) ? 78 : 66;
+    M.b = (fs > 1) ? 62 : 54;
+    PW = CSS_W - M.l - M.r;
+    PH = CSS_H - M.t - M.b;
+  }
+
+  const colors = ['#1f77b4', '#ff7f0e', '#2ca02c', '#9467bd'];
+
+  // ---------- Physics: RK4 integration of the Bateman chain ----------
+  function deriv(N, l){
+    return [
+      -l[0]*N[0],
+       l[0]*N[0] - l[1]*N[1],
+       l[1]*N[1] - l[2]*N[2],
+       l[2]*N[2]
+    ];
+  }
+  function integrate(hl1, hl2, hl3, tmax){
+    const l = [Math.LN2/hl1, Math.LN2/hl2, Math.LN2/hl3];
+    const nsteps = 2000;
+    const dt = tmax / nsteps;
+    let N = [1000, 0, 0, 0];
+    const T = new Float64Array(nsteps+1);
+    const Y = [new Float64Array(nsteps+1), new Float64Array(nsteps+1),
+               new Float64Array(nsteps+1), new Float64Array(nsteps+1)];
+    for (let s=0; s<4; s++) Y[s][0] = N[s];
+    for (let i=0; i<nsteps; i++){
+      const k1 = deriv(N, l);
+      const a  = [N[0]+0.5*dt*k1[0], N[1]+0.5*dt*k1[1], N[2]+0.5*dt*k1[2], N[3]+0.5*dt*k1[3]];
+      const k2 = deriv(a, l);
+      const b  = [N[0]+0.5*dt*k2[0], N[1]+0.5*dt*k2[1], N[2]+0.5*dt*k2[2], N[3]+0.5*dt*k2[3]];
+      const k3 = deriv(b, l);
+      const c  = [N[0]+dt*k3[0], N[1]+dt*k3[1], N[2]+dt*k3[2], N[3]+dt*k3[3]];
+      const k4 = deriv(c, l);
+      N = [
+        N[0] + dt/6*(k1[0]+2*k2[0]+2*k3[0]+k4[0]),
+        N[1] + dt/6*(k1[1]+2*k2[1]+2*k3[1]+k4[1]),
+        N[2] + dt/6*(k1[2]+2*k2[2]+2*k3[2]+k4[2]),
+        N[3] + dt/6*(k1[3]+2*k2[3]+2*k3[3]+k4[3])
+      ];
+      T[i+1] = (i+1)*dt;
+      for (let s=0; s<4; s++) Y[s][i+1] = Math.max(0, N[s]);
+    }
+    return { T, Y, tmax };
+  }
+
+  // ---------- Rotated y-axis label ----------
+  // Render horizontally to a reused offscreen canvas, then rotate the bitmap so
+  // the font weight stays uniform. Falls back to direct rotated text if the
+  // offscreen path fails on a given browser.
+  var _offLabel = null;
+  function drawYAxisLabel(text, cx, cy, fontPx){
+    const font = fontPx + 'px Helvetica, Arial, sans-serif';
+    try {
+      const dpr = window.devicePixelRatio || 1;
+      if (!_offLabel) _offLabel = document.createElement('canvas');
+      const off = _offLabel;
+      const octx = off.getContext('2d');
+      octx.font = font;
+      const w = Math.ceil(octx.measureText(text).width) + 4;
+      const h = Math.ceil(fontPx * 1.5);
+      off.width = Math.max(1, Math.round(w * dpr));
+      off.height = Math.max(1, Math.round(h * dpr));
+      octx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      octx.clearRect(0, 0, w, h);
+      octx.font = font;
+      octx.fillStyle = '#222';
+      octx.textBaseline = 'middle';
+      octx.textAlign = 'center';
+      octx.fillText(text, w/2, h/2);
+      ctx.save();
+      ctx.translate(cx, cy);
+      ctx.rotate(-Math.PI/2);
+      ctx.drawImage(off, -w/2, -h/2, w, h);
+      ctx.restore();
+    } catch (e) {
+      ctx.save();
+      ctx.translate(cx, cy);
+      ctx.rotate(-Math.PI/2);
+      ctx.font = font;
+      ctx.fillStyle = '#222';
+      ctx.textAlign = 'center';
+      ctx.textBaseline = 'middle';
+      ctx.fillText(text, 0, 0);
+      ctx.restore();
+    }
+  }
+
+  // ---------- Coordinate mapping ----------
+  function xpix(t, tmax){ return M.l + (t / tmax) * PW; }
+  function ypix(n){
+    if (logMode){
+      const nn = Math.max(YMIN_LOG, Math.min(YMAX, n));
+      const f = Math.log(nn / YMIN_LOG) / Math.log(YMAX / YMIN_LOG);
+      return M.t + (1 - f) * PH;
+    }
+    return M.t + (1 - n / YMAX) * PH;
+  }
+
+  function draw(sol, step, labels, fs){
+    fs = fs || 1;
+    relayout(fs);
+    const tmax = sol.tmax;
+    ctx.clearRect(0, 0, CSS_W, CSS_H);
+    ctx.lineWidth = 1;
+
+    // ---- y gridlines + ticks ----
+    ctx.font = (14.4 * fs) + 'px Helvetica, Arial, sans-serif';
+    ctx.textAlign = 'right';
+    ctx.textBaseline = 'middle';
+    if (logMode){
+      // minor decade subdivisions
+      ctx.strokeStyle = '#f1f1f1';
+      for (let k=0; k<3; k++){
+        for (let m=2; m<=9; m++){
+          const n = m * Math.pow(10, k);
+          if (n > YMAX) break;
+          const y = ypix(n);
+          ctx.beginPath(); ctx.moveTo(M.l, y); ctx.lineTo(M.l+PW, y); ctx.stroke();
+        }
+      }
+      // major decades
+      [1, 10, 100, 1000].forEach(function(n){
+        const y = ypix(n);
+        ctx.strokeStyle = '#e0e0e0';
+        ctx.beginPath(); ctx.moveTo(M.l, y); ctx.lineTo(M.l+PW, y); ctx.stroke();
+        ctx.fillStyle = '#444';
+        ctx.fillText(n, M.l-8, y);
+      });
+    } else {
+      ctx.strokeStyle = '#e6e6e6';
+      ctx.fillStyle = '#444';
+      for (let n=0; n<=YMAX; n+=200){
+        const y = ypix(n);
+        ctx.beginPath(); ctx.moveTo(M.l, y); ctx.lineTo(M.l+PW, y); ctx.stroke();
+        ctx.fillText(n, M.l-8, y);
+      }
+    }
+
+    // ---- x ticks at multiples of the chosen spacing ----
+    ctx.textAlign = 'center';
+    ctx.textBaseline = 'top';
+    const nt = Math.round(tmax / step);
+    for (let k=0; k<=nt; k++){
+      const t = k * step;
+      const x = xpix(t, tmax);
+      ctx.strokeStyle = '#e6e6e6';
+      ctx.beginPath(); ctx.moveTo(x, M.t); ctx.lineTo(x, M.t+PH); ctx.stroke();
+      ctx.fillStyle = '#444';
+      ctx.fillText(t, x, M.t+PH+6);
+    }
+
+    // ---- axis box ----
+    ctx.strokeStyle = '#333';
+    ctx.lineWidth = 1.2;
+    ctx.strokeRect(M.l, M.t, PW, PH);
+
+    // ---- curves ----
+    ctx.lineWidth = 2.2;
+    for (let s=0; s<4; s++){
+      ctx.strokeStyle = colors[s];
+      ctx.beginPath();
+      const Ys = sol.Y[s];
+      for (let i=0; i<sol.T.length; i++){
+        const x = xpix(sol.T[i], tmax);
+        const y = ypix(Ys[i]);
+        if (i===0) ctx.moveTo(x, y); else ctx.lineTo(x, y);
+      }
+      ctx.stroke();
+    }
+
+    // ---- axis titles ----
+    ctx.fillStyle = '#222';
+    ctx.font = (16.8 * fs) + 'px Helvetica, Arial, sans-serif';
+    ctx.textAlign = 'center';
+    ctx.textBaseline = 'top';
+    ctx.fillText('time (min)', M.l + PW/2, M.t + PH + 30 * fs);
+    drawYAxisLabel('number of atoms', 15, M.t + PH/2, 16.8 * fs);
+
+    // ---- on-curve labels with collision avoidance ----
+    const len = sol.T.length;
+    const clampX = function(x){ return Math.max(M.l+2, Math.min(M.l+PW-2, x)); };
+    const clampY = function(y){ return Math.max(M.t+10, Math.min(M.t+PH-8, y)); };
+    function argmax(arr){ let m=0; for (let i=1;i<arr.length;i++) if (arr[i]>arr[m]) m=i; return m; }
+    const labelFs = 14 * fs * (fs > 1 ? 1.15 : 1) + 1.5;
+
+    function measureW(label){
+      if (typeof label === 'string'){
+        ctx.font = 'bold ' + labelFs + 'px Helvetica, Arial, sans-serif';
+        return ctx.measureText(label).width;
+      }
+      ctx.font = 'bold ' + (labelFs*0.66) + 'px Helvetica, Arial, sans-serif';
+      const wm = ctx.measureText(label.mass).width;
+      ctx.font = 'bold ' + labelFs + 'px Helvetica, Arial, sans-serif';
+      return wm + 1 + ctx.measureText(label.sym).width;
+    }
+    function rectFor(label, cx, cy, align){
+      const w = measureW(label), h = labelFs;
+      const x0 = (align==='left') ? cx : (align==='right') ? cx-w : cx-w/2;
+      return { x0:x0, x1:x0+w, y0:cy-h*0.75, y1:cy+h*0.55, cx:cx, cy:cy, align:align };
+    }
+    function overlaps(a, b){ return !(a.x1 < b.x0-2 || b.x1 < a.x0-2 || a.y1 < b.y0-2 || b.y1 < a.y0-2); }
+    function hitsCurve(r, sIdx){
+      const Ys = sol.Y[sIdx];
+      for (let i=0; i<len; i+=4){
+        const x = xpix(sol.T[i], tmax), y = ypix(Ys[i]);
+        if (x >= r.x0-1 && x <= r.x1+1 && y >= r.y0-1 && y <= r.y1+1) return true;
+      }
+      return false;
+    }
+    const placed = [];
+    function put(label, cx, cy, color, align){
+      placed.push(rectFor(label, cx, cy, align));
+      drawCurveLabel(label, cx, cy, color, align, labelFs);
+    }
+
+    // Isotope 1 (blue): fixed on the descending curve, upper-left
+    (function(){
+      const ix = Math.round(0.12*(len-1));
+      put(labels[0], clampX(xpix(sol.T[ix],tmax)+6), clampY(ypix(sol.Y[0][ix]) - 12*fs), colors[0], 'left');
+    })();
+    // Isotope 4 (purple): fixed below the rising curve, right region
+    (function(){
+      const ix = Math.round(0.66*(len-1));
+      put(labels[3], clampX(xpix(sol.T[ix],tmax)), clampY(ypix(sol.Y[3][ix]) + 16*fs), colors[3], 'center');
+    })();
+
+    // Isotopes 3 and 2 (the two humps): search along the curve for a spot that
+    // clears the other labels and the neighbouring curves.
+    function placeHump(sIdx, avoidCurves){
+      const Ys = sol.Y[sIdx], pk = argmax(Ys);
+      const di = Math.max(1, Math.round(len*0.05));
+      const cand = [0];
+      for (let d=1; d<=9; d++){ cand.push(d*di); cand.push(-d*di); }
+      const offs = [13*fs, 22*fs, 9*fs];
+      for (let oi=0; oi<offs.length; oi++){
+        for (let ci=0; ci<cand.length; ci++){
+          const ix = pk + cand[ci];
+          if (ix < 2 || ix > len-2) continue;
+          const cx = clampX(xpix(sol.T[ix],tmax));
+          const cy = clampY(ypix(Ys[ix]) - offs[oi]);
+          const r = rectFor(labels[sIdx], cx, cy, 'center');
+          if (r.x0 < M.l+1 || r.x1 > M.l+PW-1 || r.y0 < M.t+1) continue;
+          let bad = false;
+          for (let p=0; p<placed.length; p++){ if (overlaps(r, placed[p])) { bad = true; break; } }
+          if (!bad) for (let a=0; a<avoidCurves.length; a++){ if (hitsCurve(r, avoidCurves[a])) { bad = true; break; } }
+          if (!bad){ put(labels[sIdx], cx, cy, colors[sIdx], 'center'); return; }
+        }
+      }
+      // fallback: above the peak
+      put(labels[sIdx], clampX(xpix(sol.T[pk],tmax)), clampY(ypix(Ys[pk]) - 13*fs), colors[sIdx], 'center');
+    }
+    placeHump(2, [0, 3]);    // green: avoid blue and purple curves
+    placeHump(1, [2, 0]);    // orange: avoid green and blue curves
+  }
+
+  // ---------- On-curve label with white halo for legibility ----------
+  // `label` is a plain string, or an isotope object {mass, sym} whose mass number
+  // is drawn as a smaller raised superscript (uniform size on every browser).
+  function drawCurveLabel(label, x, y, color, align, fontPx){
+    fontPx = fontPx || 14;
+    const halo = 'rgba(255,255,255,0.92)';
+    ctx.textBaseline = 'middle';
+    ctx.lineJoin = 'round';
+    ctx.lineWidth = 3.5;
+
+    if (typeof label === 'string'){
+      ctx.font = 'bold ' + fontPx + 'px Helvetica, Arial, sans-serif';
+      ctx.textAlign = align;
+      ctx.strokeStyle = halo; ctx.strokeText(label, x, y);
+      ctx.fillStyle = color;  ctx.fillText(label, x, y);
+      return;
+    }
+
+    const mainFont = 'bold ' + fontPx + 'px Helvetica, Arial, sans-serif';
+    const supFont  = 'bold ' + (fontPx * 0.66) + 'px Helvetica, Arial, sans-serif';
+    ctx.font = supFont;  const wMass = ctx.measureText(label.mass).width;
+    ctx.font = mainFont; const wSym  = ctx.measureText(label.sym).width;
+    const gap = 1;
+    const total = wMass + gap + wSym;
+    const sx = (align === 'left') ? x : (align === 'right') ? x - total : x - total/2;
+    const supY = y - fontPx * 0.30;
+
+    ctx.textAlign = 'left';
+    ctx.font = supFont;
+    ctx.strokeStyle = halo; ctx.strokeText(label.mass, sx, supY);
+    ctx.fillStyle = color;  ctx.fillText(label.mass, sx, supY);
+    ctx.font = mainFont;
+    ctx.strokeStyle = halo; ctx.strokeText(label.sym, sx + wMass + gap, y);
+    ctx.fillStyle = color;  ctx.fillText(label.sym, sx + wMass + gap, y);
+  }
+
+  // ---------- State + wiring ----------
+  const s1 = document.getElementById('s1');
+  const s2 = document.getElementById('s2');
+  const s3 = document.getElementById('s3');
+  const v1 = document.getElementById('v1');
+  const v2 = document.getElementById('v2');
+  const v3 = document.getElementById('v3');
+  const logToggle = document.getElementById('logToggle');
+  const chainEq    = document.getElementById('chainEq');
+  const controls   = document.querySelector('.controls');
+  const exampleBtn = document.getElementById('exampleBtn');
+  const backBtn    = document.getElementById('backBtn');
+
+  function fmt(x){ return Number.isInteger(x) ? String(x) : x.toFixed(1); }
+
+  // Time window: ~5 half-lives of isotope 1 plus buildup/decay of the daughters,
+  // so the chain is seen through to completion even when a daughter decays slowly.
+  function timeWindow(hl1, hl2, hl3){
+    const raw = 5*hl1 + 4*hl2 + 4*hl3;
+    // tick spacing from {10,20,30,40,50} min, aiming for ~6 intervals
+    const step = Math.max(10, Math.min(50, Math.round((raw/6)/10) * 10));
+    const tmax = Math.ceil(raw / step) * step;   // whole number of ticks; right edge is labelled
+    return { tmax: tmax, step: step };
+  }
+
+  const GENERIC_LABELS = ['isotope 1', 'isotope 2', 'isotope 3', 'isotope 4'];
+  const EXAMPLE_LABELS = [
+    { mass: '211', sym: 'Pb' },
+    { mass: '211', sym: 'Bi' },
+    { mass: '207', sym: 'Tl' },
+    { mass: '207', sym: 'Pb' }
+  ];
+  const EXAMPLE_HL = { hl1: 36.1, hl2: 2.15, hl3: 4.79 };
+
+  let exampleMode = false;
+
+  function render(hl1, hl2, hl3, labels, fs){
+    const w = timeWindow(hl1, hl2, hl3);
+    const sol = integrate(hl1, hl2, hl3, w.tmax);
+    draw(sol, w.step, labels, fs);
+  }
+
+  // Slider-driven exploration (generic labels, sliders shown, chain hidden)
+  function update(){
+    exampleMode = false;
+    controls.style.display = '';
+    chainEq.style.display = 'none';
+    exampleBtn.classList.remove('active');
+    backBtn.style.display = 'none';
+    const hl1 = parseFloat(s1.value);
+    const hl2 = parseFloat(s2.value);
+    const hl3 = parseFloat(s3.value);
+    v1.textContent = fmt(hl1);
+    v2.textContent = fmt(hl2);
+    v3.textContent = fmt(hl3);
+    render(hl1, hl2, hl3, GENERIC_LABELS, 1);
+  }
+
+  // Pictured example: fixed real half-lives, isotope labels, chain shown, sliders
+  // hidden, graph rendered 20% larger.
+  window.showExample = function(){
+    exampleMode = true;
+    controls.style.display = 'none';
+    chainEq.style.display = 'block';
+    exampleBtn.classList.add('active');
+    backBtn.style.display = '';
+    render(EXAMPLE_HL.hl1, EXAMPLE_HL.hl2, EXAMPLE_HL.hl3, EXAMPLE_LABELS, 1.2);
+  };
+
+  window.goBack = function(){ update(); };
+
+  function redraw(){
+    if (exampleMode){
+      render(EXAMPLE_HL.hl1, EXAMPLE_HL.hl2, EXAMPLE_HL.hl3, EXAMPLE_LABELS, 1.2);
+    } else {
+      render(parseFloat(s1.value), parseFloat(s2.value), parseFloat(s3.value), GENERIC_LABELS, 1);
+    }
+  }
+
+  const PANEL_IDS = ['directions','details','about'];
+  const btnrow = document.querySelector('.btnrow');
+  window.togglePanel = function(name){
+    // Place the panel just below the button row so the clicked (shaded) button
+    // stays visible; robust to the buttons wrapping on narrow screens.
+    const topPx = (btnrow.offsetTop + btnrow.offsetHeight + 6) + 'px';
+    PANEL_IDS.forEach(function(id){
+      const el = document.getElementById('panel-'+id);
+      const show = (id === name && el.style.display !== 'block');
+      if (show) el.style.top = topPx;
+      el.style.display = show ? 'block' : 'none';
+      document.getElementById('btn-'+id).classList.toggle('active', show);
+    });
+  };
+  function closePanels(){
+    PANEL_IDS.forEach(function(id){
+      document.getElementById('panel-'+id).style.display = 'none';
+      document.getElementById('btn-'+id).classList.remove('active');
+    });
+  }
+  // Close an open panel with Escape or a click outside it
+  document.addEventListener('keydown', function(e){
+    if (e.key === 'Escape' || e.key === 'Esc') closePanels();
+  });
+  document.addEventListener('click', function(e){
+    const t = e.target;
+    if (!t.closest('.panel') && !t.closest('#btn-directions, #btn-details, #btn-about')) closePanels();
+  });
+
+  // Keep the filled (red) portion of each custom slider in sync with its value
+  function syncFill(sl){
+    const pct = (parseFloat(sl.value) - parseFloat(sl.min)) /
+                (parseFloat(sl.max) - parseFloat(sl.min)) * 100;
+    sl.style.setProperty('--pct', pct + '%');
+  }
+  [s1, s2, s3].forEach(function(sl){
+    sl.addEventListener('input', function(){ syncFill(sl); update(); });
+    syncFill(sl);
+  });
+  logToggle.addEventListener('change', function(){ logMode = logToggle.checked; redraw(); });
+  window.addEventListener('resize', function(){
+    try { setupHiDPI(); redraw(); } catch (e) {}
+  });
+
+  try { update(); } catch (e) {}
+})();
+</script>
+</body>
+</html>

@@ -2,11 +2,12 @@
 <html lang="en">
 <head>
 <meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Diffusion in Solids</title>
 <script>
   window.MathJax = {
     tex: { inlineMath: [['\\(', '\\)']], displayMath: [['\\[', '\\]']] },
-    svg: { fontCache: 'global' }
+    svg: { fontCache: 'global', displayAlign: 'left', displayIndent: '2em' }
   };
 </script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/mathjax/3.2.2/es5/tex-svg.js" id="MathJax-script" async></script>
@@ -14,104 +15,111 @@
   * { box-sizing: border-box; }
   body {
     font-family: Helvetica, Arial, sans-serif;
+    font-size: 17px;
     background: #ffffff;
     color: #000000;
     margin: 0;
-    padding: 20px;
+    /* keep all controls below the top ~40 px strip */
+    padding: 44px 12px 20px 12px;
     display: flex;
     justify-content: center;
   }
   #sim {
-    width: 784px;
+    width: 100%;
+    max-width: 784px;
     position: relative;
-  }
-  h1.title {
-    font-family: Helvetica, Arial, sans-serif;
-    font-size: 22px;
-    font-weight: bold;
-    text-align: left;
-    margin: 0 0 14px 0;
-    color: #000000;
   }
   .controls {
     border: 1px solid #d9d9d9;
     background: #fafafa;
-    padding: 14px 16px 8px 16px;
+    padding: 12px 16px 10px 16px;
     margin-bottom: 14px;
   }
-  .row {
+
+  /* sliders: label | slider | value, two per row, one per row on small screens */
+  .sliders { margin-bottom: 2px; }
+  .sliderRow {
     display: flex;
-    flex-wrap: nowrap;
+    flex-wrap: wrap;
+    column-gap: 28px;
+    row-gap: 10px;
     align-items: center;
     margin-bottom: 10px;
   }
   .slider-block {
     display: flex;
+    max-width: 100%;
     align-items: center;
-    margin-right: 26px;
-    flex: 1 1 0;
-    min-width: 0;
+    gap: 8px;
   }
-  .slider-block:last-child {
-    margin-right: 0;
-  }
-  .slider-block label {
-    font-size: 16.5px;
-    white-space: nowrap;
-    margin-right: 8px;
-    width: 200px;
-    flex: 0 0 auto;
-  }
-  .slider-block input[type=range] {
-    flex: 1 1 auto;
-    min-width: 0;
-    accent-color: #98000D;
-    margin-right: 8px;
-  }
+  .slider-block label { white-space: nowrap; }
+  .slider-block input[type=range] { flex: 0 1 130px; min-width: 50px; }
+  .slider-block.short input[type=range] { flex: 0 1 130px; }
   .slider-block .val {
-    font-size: 16.5px;
-    min-width: 46px;
-    text-align: right;
+    min-width: 36px;
     font-variant-numeric: tabular-nums;
   }
-  .row.time .slider-block {
-    min-width: 100%;
+
+
+  /* range sliders */
+  input[type=range] {
+    -webkit-appearance: none;
+    appearance: none;
+    width: 100%;
+    height: 20px;
+    background: transparent;
+    margin: 0;
+    cursor: pointer;
   }
+  input[type=range]::-webkit-slider-runnable-track {
+    height: 5px; background: #c8c8c8; border-radius: 3px;
+  }
+  input[type=range]::-moz-range-track {
+    height: 5px; background: #c8c8c8; border-radius: 3px;
+  }
+  input[type=range]::-webkit-slider-thumb {
+    -webkit-appearance: none;
+    width: 16px; height: 16px; border-radius: 50%;
+    background: #98000D; border: none; margin-top: -5.5px;
+  }
+  input[type=range]::-moz-range-thumb {
+    width: 16px; height: 16px; border-radius: 50%;
+    background: #98000D; border: none;
+  }
+
   .checkboxes {
     display: flex;
     align-items: center;
-    gap: 26px;
-    margin-top: 4px;
-    margin-bottom: 6px;
-    flex-wrap: nowrap;
+    flex-wrap: wrap;
+    column-gap: 22px;
+    row-gap: 10px;
   }
   .checkboxes label {
     display: flex;
     align-items: center;
-    font-size: 15px;
-    font-weight: bold;
     cursor: pointer;
     white-space: nowrap;
   }
   .checkboxes input[type=checkbox] {
-    margin-right: 6px;
+    margin: 0 6px 0 0;
     width: 15px;
     height: 15px;
     cursor: pointer;
+    accent-color: #98000D;
   }
-  .cb-Fe { color: #000000; }
-  .cb-Al { color: #0000FF; }
+  .cb-Zn { color: #000000; }
+  .cb-Au { color: #0000FF; }
   .cb-Ni { color: #009900; }
+  .rangeSel { white-space: nowrap; }
+  .rangeSel select {
+    font-family: inherit;
+    font-size: 17px;
+    margin-left: 6px;
+    padding: 1px 2px;
+  }
 
-  #plotWrap {
-    position: relative;
-    width: 100%;
-  }
-  canvas#plot {
-    width: 100%;
-    display: block;
-    border: 1px solid #333;
-  }
+  #plotWrap { position: relative; width: 100%; }
+  canvas#plot { display: block; width: 100%; }
 
   .btnRow {
     display: flex;
@@ -124,18 +132,15 @@
     color: #ffffff;
     border: none;
     font-family: Helvetica, Arial, sans-serif;
-    font-size: 15.6px;
+    font-size: 17px;
     font-weight: normal;
-    padding: 9.6px 21.6px;
+    padding: 8px 18px;
     cursor: pointer;
     border-radius: 3px;
   }
-  .toggleBtn:hover {
-    background: #7a000b;
-  }
-  .toggleBtn.active {
-    background: #5c0008;
-  }
+  .toggleBtn:hover { background: #7a000b; }
+  .toggleBtn.active { background: #4a0006; }
+
   .panel {
     display: none;
     position: absolute;
@@ -143,77 +148,83 @@
     border: 1px solid #b9b9b9;
     background: #fcfcfc;
     box-shadow: 0 3px 10px rgba(0,0,0,0.18);
-    padding: 16.8px 19.2px;
-    font-size: 16.2px;
-    line-height: 1.55;
-    box-sizing: border-box;
+    font-size: 17px;
+    line-height: 1.5;
   }
   .panel.open { display: block; }
+  .panelBody {
+    padding: 14px 40px 12px 18px;
+    max-height: 75vh;
+    overflow-y: auto;
+  }
   .panelClose {
     position: absolute;
-    top: 6px;
-    right: 8px;
+    top: 4px;
+    right: 6px;
     background: none;
     border: none;
-    font-size: 22px;
+    font-size: 24px;
     line-height: 1;
     color: #98000D;
     cursor: pointer;
     padding: 4px 6px;
+    z-index: 1;
   }
-  .panelClose:hover {
-    color: #5c0008;
-  }
+  .panelClose:hover { color: #4a0006; }
   .panel h2 {
-    font-size: 15.6px;
-    letter-spacing: 0.5px;
-    color: #98000D;
-    margin: 0 0 10px 0;
+    font-size: 17px;
+    font-weight: bold;
+    color: #000000;
+    margin: 0 0 8px 0;
   }
   .panel p { margin: 0 0 10px 0; }
   .panel a { color: #98000D; }
-  .eq {
-    text-align: center;
-    margin: 14px 0;
-    font-size: 18px;
-  }
-  .paramTitle { font-weight: bold; margin-top: 10px; }
-  sub, sup { font-size: 72%; }
+  .eq { margin: 0 0 6px 0; }
+  .eq mjx-container[display="true"] { margin: 2px 0 !important; }
+  .params { margin: 0 0 10px 0; }
+  .params .sysName { margin: 0; padding-left: 1.5em; }
+  .params .sysVals { margin: 0 0 6px 0; padding-left: 2.5em; }
+  .symbols { margin: 0; padding-left: 0; list-style: none; }
+  .symbols li { margin-bottom: 2px; }
 </style>
 </head>
 <body>
 <div id="sim">
-  <!-- <h1 class="title">Diffusion in Solids</h1> -->
 
   <div class="controls">
-    <div class="row">
+    <div class="sliders">
+      <div class="sliderRow">
       <div class="slider-block">
-        <label for="csSlider">diffusing species mole %</label>
+        <label for="csSlider">surface concentration (mol %)</label>
         <input type="range" id="csSlider" min="0.5" max="2" step="0.1" value="1.5">
         <span class="val" id="csVal">1.5</span>
       </div>
       <div class="slider-block">
         <label for="tempSlider">temperature (K)</label>
-        <input type="range" id="tempSlider" min="800" max="2000" step="1" value="1850">
-        <span class="val" id="tempVal">1850</span>
+        <input type="range" id="tempSlider" min="700" max="1350" step="1" value="1200">
+        <span class="val" id="tempVal">1200</span>
       </div>
-    </div>
-    <div class="row time">
-      <div class="slider-block">
+      </div>
+      <div class="sliderRow">
+      <div class="slider-block short">
         <label for="tSlider">time (hr)</label>
         <input type="range" id="tSlider" min="0.1" max="12" step="0.1" value="7.5">
         <span class="val" id="tVal">7.5</span>
       </div>
-    </div>
-    <div class="checkboxes">
-      <label class="cb-Fe"><input type="checkbox" id="cbFe" checked> C into Fe</label>
-      <label class="cb-Al"><input type="checkbox" id="cbAl" checked> Cu into Al</label>
-      <label class="cb-Ni"><input type="checkbox" id="cbNi" checked> Cu into Ni</label>
       <div class="btnRow">
         <button class="toggleBtn" id="btnDirections">Directions</button>
         <button class="toggleBtn" id="btnDetails">Details</button>
         <button class="toggleBtn" id="btnAbout">About</button>
       </div>
+      </div>
+    </div>
+    <div class="checkboxes">
+      <label class="cb-Zn"><input type="checkbox" id="cbZn" checked>Zn into Cu</label>
+      <label class="cb-Au"><input type="checkbox" id="cbAu" checked>Au into Cu</label>
+      <label class="cb-Ni"><input type="checkbox" id="cbNi" checked>Ni into Cu</label>
+      <label class="rangeSel" for="rangeSel">distance range
+        <select id="rangeSel"></select>
+      </label>
     </div>
   </div>
 
@@ -223,43 +234,74 @@
 
   <div class="panel" id="panelDirections">
     <button class="panelClose" type="button" aria-label="Close">&times;</button>
-    <h2>DIRECTIONS</h2>
-    <p>The mole percentage of a solute in a semi-infinite solid block is calculated as a function of distance from the surface. Carbon and copper are the diffusing species and their surface concentrations are fixed using a slider. Display the diffusing systems by checking the boxes for carbon into iron (C into Fe), copper into aluminum (Cu into Al) and copper into nickel (Cu into Ni). Use sliders to vary the temperature of the block and the diffusion time.</p>
+    <div class="panelBody">
+      <h2>Directions</h2>
+      <p>This simulation shows how atoms diffuse into a solid. The surface of a semi-infinite block of solid copper is held at a constant concentration of a diffusing species (zinc, gold or nickel), which initially is not present in the copper. The concentration of the diffusing species is plotted versus distance from the surface, and it is calculated from the error-function solution of Fick's second law with a diffusion coefficient that increases exponentially with temperature. Three diffusing species can be compared: zinc, gold and nickel diffusing into copper.</p>
+      <p>Use sliders to set the surface concentration, the temperature and the diffusion time. Check the boxes to show each diffusing species.</p>
+      <p>The distance range is chosen automatically ("auto") to fit the checked systems at the current temperature. Select a fixed range from the drop-down menu to compare temperatures on the same scale.</p>
+    </div>
   </div>
 
   <div class="panel" id="panelDetails">
     <button class="panelClose" type="button" aria-label="Close">&times;</button>
-    <h2>DETAILS</h2>
-    <p>The concentration \(C_x\) is:</p>
-    <div class="eq">
-      \[ C_x = C_0 + (C_S - C_0)\left(1 - \operatorname{erf}\left(\frac{x}{2}\sqrt{D\,t\,e^{-E_a/RT}}\right)\right) \]
+    <div class="panelBody">
+      <h2>Details</h2>
+      <p>For a semi-infinite solid with a constant surface concentration, the concentration at distance \(x\) from the surface after time \(t\) is:</p>
+      <div class="eq">\[ C_x = C_0 + (C_S - C_0)\left[1 - \operatorname{erf}\left(\frac{x}{2\sqrt{D\,t}}\right)\right] \]</div>
+      <p>The diffusion coefficient depends on temperature through an Arrhenius expression:</p>
+      <div class="eq">\[ D = D_0 \exp\left(-\frac{E_a}{R\,T}\right) \]</div>
+      <p>In this simulation \(C_0 = 0\); that is, at time zero the concentration of the diffusing species is zero everywhere except at the surface.</p>
+      <p>The following parameters are used:</p>
+      <div class="params">
+        <p class="sysName">zinc diffusing into copper (Zn into Cu):</p>
+        <p class="sysVals">\(E_a = 189\) kJ/mol, \(D_0 = 2.4\times10^{-5}\) m\(^2\)/s</p>
+        <p class="sysName">gold diffusing into copper (Au into Cu):</p>
+        <p class="sysVals">\(E_a = 188\) kJ/mol, \(D_0 = 1.0\times10^{-5}\) m\(^2\)/s</p>
+        <p class="sysName">nickel diffusing into copper (Ni into Cu):</p>
+        <p class="sysVals">\(E_a = 224\) kJ/mol, \(D_0 = 6.2\times10^{-5}\) m\(^2\)/s</p>
+      </div>
+      <p>The parameters are from W. D. Callister, <i>Materials Science and Engineering</i> (Zn into Cu), <i>J. Appl. Phys.</i> <b>25</b>, 364 (1954) (Au into Cu) and A. Almazouzi et al., <i>Phys. Rev. B</i> <b>54</b>, 857 (1996) (Ni into Cu).</p>
+      <p>The Ni into Cu parameters were measured between 613 and 949 K; at higher temperatures the measured diffusion coefficients deviate slightly from a single Arrhenius line, but they agree with earlier high-temperature data. The Au into Cu parameters were measured between 1023 and 1273 K, so values at lower temperatures are extrapolations.</p>
+      <p>Copper melts at 1358 K, so the maximum temperature is 1350 K. Zinc dissolves in solid copper up to about 30 mol % (α-brass), and gold and nickel form continuous solid solutions with copper, so surface concentrations up to 2 mol % are possible for all three systems.</p>
+      <p>In "auto" mode, the distance range is a power of ten (1 µm, 10 µm, 100 µm or 1 mm). It is set by the distance at which the Zn into Cu concentration is 5% of the surface concentration at the maximum time (12 hr), and it only changes when that distance passes a power of ten, so the scale stays the same over a wide range of temperatures and does not change with time. If Zn into Cu is not checked, the fastest checked system is used.</p>
+      <p>Symbols:</p>
+      <ul class="symbols">
+        <li>\(C_x\) = concentration of the diffusing species at distance \(x\) (mol %)</li>
+        <li>\(C_0\) = initial concentration in the bulk solid (mol %)</li>
+        <li>\(C_S\) = surface concentration (mol %)</li>
+        <li>\(x\) = distance from the surface (m)</li>
+        <li>\(t\) = time (s)</li>
+        <li>\(D\) = diffusion coefficient (m\(^2\)/s)</li>
+        <li>\(D_0\) = pre-exponential factor (m\(^2\)/s)</li>
+        <li>\(E_a\) = activation energy for diffusion (kJ/mol)</li>
+        <li>\(R\) = ideal gas constant (8.314 J/[mol K])</li>
+        <li>\(T\) = temperature (K)</li>
+        <li>\(\operatorname{erf}\) = error function</li>
+      </ul>
     </div>
-    <p>where \(C_0\) is the initial concentration of the diffusing molecule in the bulk solid, \(C_S\) is the external surface concentration of the diffusing molecule, \(x\) is the distance into the bulk solid, \(D\) is the diffusion coefficient characteristic of the diffusing molecule and the solid, \(E_a\) is activation energy for diffusion in the specific system, \(R\) is the gas constant, \(T\) is temperature and \(t\) is time.</p>
-    <p>\(C_0 = 0\) for this Demonstration. That is, at time zero, the concentration of the diffusing species is zero everywhere except at the surface.</p>
-    <p>The following parameters are used:</p>
-    <p class="paramTitle">carbon diffusing into iron (C into Fe):</p>
-    <p>\(E_a = 80\) kJ/mol, \(D = 6.2\times10^{-7}\) mm\(^2\)/s</p>
-    <p class="paramTitle">copper diffusing into aluminum (Cu into Al):</p>
-    <p>\(E_a = 136\) kJ/mol, \(D = 6.5\times10^{-5}\) mm\(^2\)/s</p>
-    <p class="paramTitle">copper diffusing into nickel (Cu into Ni):</p>
-    <p>\(E_a = 256\) kJ/mol, \(D = 2.7\times10^{-5}\) mm\(^2\)/s.</p>
   </div>
 
   <div class="panel" id="panelAbout">
     <button class="panelClose" type="button" aria-label="Close">&times;</button>
-    <h2>ABOUT</h2>
-    <p>This simulation was created in the <a href="https://www.colorado.edu/chbe" target="_blank">Department of Chemical and Biological Engineering</a> at University of Colorado Boulder for <a href="http://www.learncheme.com" target="_blank">LearnChemE.com</a> by John L. Falconer using Claude AI. It is a JavaScript/HTML5 implementation of a <a href="https://demonstrations.wolfram.com/DiffusionInSolids/" target="_blank">Mathematica simulation</a> by Nathan S. Nelson. It was prepared with financial support from the National Science Foundation (DUE 2336987 and 2336988) in collaboration with Washington State University. Address any questions or comments to LearnChemE@gmail.com.</p>
+    <div class="panelBody">
+      <h2>About</h2>
+      <p>This simulation was created in the <a href="https://www.colorado.edu/chbe" target="_blank">Department of Chemical and Biological Engineering</a> at University of Colorado Boulder for <a href="http://www.learncheme.com" target="_blank">LearnChemE.com</a> by John L. Falconer using Claude AI. It is a JavaScript/HTML5 implementation of a <a href="https://demonstrations.wolfram.com/DiffusionInSolids/" target="_blank">Mathematica simulation</a> by Nathan S. Nelson. It was prepared with financial support from the National Science Foundation (DUE 2336987 and 2336988). Address any questions or comments to LearnChemE@gmail.com.</p>
+    </div>
   </div>
 </div>
 
 <script>
 (function() {
   // ---------- physics ----------
-  const R = 0.008314; // kJ/(mol K)
+  const R = 0.008314;      // kJ/(mol K)
+  const T_MAX_HR = 12;     // max of time slider, used for auto range
   const systems = {
-    Fe: { Ea: 80,  D: 6.2e-7,  color: '#000000', label: 'C into Fe'   },
-    Al: { Ea: 136, D: 0.000065, color: '#0000FF', label: 'Cu into Al' },
-    Ni: { Ea: 256, D: 0.000027, color: '#009900', label: 'Cu into Ni' }
+    Zn: { key: 'Zn', Ea: 189, D0: 2.4e-5, color: '#000000', label: 'Zn',
+          Tlimit: 1358, note: 'Zn into Cu not shown: Cu melts at 1358 K' },
+    Au: { key: 'Au', Ea: 188, D0: 1.0e-5, color: '#0000FF', label: 'Au',
+          Tlimit: 1358, note: 'Au into Cu not shown: Cu melts at 1358 K' },
+    Ni: { key: 'Ni', Ea: 224, D0: 6.2e-5, color: '#009900', label: 'Ni',
+          Tlimit: 1358, note: 'Ni into Cu not shown: Cu melts at 1358 K' }
   };
 
   function erf(x) {
@@ -273,10 +315,52 @@
     return sign * y;
   }
 
-  function Cx(xmm, Cs, Ea, D, tempK, tHr) {
-    const tSec = tHr * 3600;
-    const denom = 2 * Math.sqrt(D * Math.exp(-Ea / (R * tempK)) * tSec);
-    return Cs * (1 - erf((xmm / 1000) / denom));
+  function Dcoef(sys, tempK) {           // m^2/s
+    return sys.D0 * Math.exp(-sys.Ea / (R * tempK));
+  }
+  function Cx(xm, Cs, sys, tempK, tHr) { // x in m
+    const denom = 2 * Math.sqrt(Dcoef(sys, tempK) * tHr * 3600);
+    return Cs * (1 - erf(xm / denom));
+  }
+
+  // ---------- distance ranges (m): 1-2-5 sequence from 0.1 µm to 20 mm ----------
+  const RANGES = [];
+  for (let e = -7; e <= -2; e++) {
+    [1, 2, 5].forEach(m => {
+      const v = m * Math.pow(10, e);
+      if (v <= 0.02 + 1e-12) RANGES.push(+v.toPrecision(3));
+    });
+  }
+  function rangeText(v) {
+    if (v >= 1e-3) return fmtNum(v * 1e3) + ' mm';
+    return fmtNum(v * 1e6) + ' µm';
+  }
+  function fmtNum(v) { return (+v.toPrecision(3)).toString(); }
+
+  const rangeSel = document.getElementById('rangeSel');
+  (function fillRanges() {
+    const auto = document.createElement('option');
+    auto.value = 'auto'; auto.textContent = 'auto';
+    rangeSel.appendChild(auto);
+    RANGES.forEach(v => {
+      const o = document.createElement('option');
+      o.value = v; o.textContent = rangeText(v);
+      rangeSel.appendChild(o);
+    });
+  })();
+
+  // Auto range is a power of ten, keyed to the distance at which the
+  // reference curve (Zn into Cu if checked, otherwise the deepest checked
+  // curve) falls to 5% of Cs at the maximum time. The scale only changes
+  // when that distance moves past a power of ten.
+  function autoRange(validSys, tempK) {
+    if (validSys.length === 0) return 1e-3;
+    const ref = validSys.find(s => s.key === 'Zn') ||
+      validSys.reduce((a, b) => (Dcoef(a, tempK) >= Dcoef(b, tempK) ? a : b));
+    // 1 - erf(z) = 0.05  ->  z = 1.3859
+    const x5 = 2 * 1.3859 * Math.sqrt(Dcoef(ref, tempK) * T_MAX_HR * 3600);
+    let v = Math.pow(10, Math.ceil(Math.log10(x5) - 1e-9));
+    return Math.min(0.02, Math.max(1e-7, +v.toPrecision(3)));
   }
 
   // ---------- controls ----------
@@ -286,35 +370,54 @@
   const csVal = document.getElementById('csVal');
   const tempVal = document.getElementById('tempVal');
   const tVal = document.getElementById('tVal');
-  const cbFe = document.getElementById('cbFe');
-  const cbAl = document.getElementById('cbAl');
-  const cbNi = document.getElementById('cbNi');
+  const cb = {
+    Zn: document.getElementById('cbZn'),
+    Au: document.getElementById('cbAu'),
+    Ni: document.getElementById('cbNi')
+  };
 
   // ---------- plot ----------
+  const plotWrap = document.getElementById('plotWrap');
   const canvas = document.getElementById('plot');
   const ctx = canvas.getContext('2d');
-  const CSS_W = 744, CSS_H = 474;
-
-  const X_MIN = 0, X_MAX = 30;
+  let CSS_W = 784, CSS_H = 480;
   const Y_MIN = 0, Y_MAX = 2;
-  const MARGIN = { left: 82, right: 24, top: 22, bottom: 70 };
+  const MARGIN = { left: 76, right: 22, top: 16, bottom: 64 };
+  const FONT_AXIS_LABEL = '18.7px Helvetica, Arial, sans-serif';
+  const FONT_TICK = '16px Helvetica, Arial, sans-serif';
+  const FONT_CURVE = '16px Helvetica, Arial, sans-serif';
+
+  let X_MAX = 1e-3;  // m
 
   function resizeCanvas() {
     const dpr = window.devicePixelRatio || 1;
-    canvas.width = CSS_W * dpr;
-    canvas.height = CSS_H * dpr;
-    canvas.style.width = CSS_W + 'px';
+    CSS_W = Math.max(280, Math.floor(plotWrap.clientWidth));
+    CSS_H = Math.round(Math.min(480, Math.max(300, CSS_W * 0.61)));
+    canvas.width = Math.round(CSS_W * dpr);
+    canvas.height = Math.round(CSS_H * dpr);
     canvas.style.height = CSS_H + 'px';
     ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
   }
 
-  function plotX(xVal) {
-    const w = CSS_W - MARGIN.left - MARGIN.right;
-    return MARGIN.left + (xVal - X_MIN) / (X_MAX - X_MIN) * w;
-  }
-  function plotY(yVal) {
-    const h = CSS_H - MARGIN.top - MARGIN.bottom;
-    return MARGIN.top + h - (yVal - Y_MIN) / (Y_MAX - Y_MIN) * h;
+  const plotW = () => CSS_W - MARGIN.left - MARGIN.right;
+  const plotH = () => CSS_H - MARGIN.top - MARGIN.bottom;
+  function plotX(xm) { return MARGIN.left + (xm / X_MAX) * plotW(); }
+  function plotY(y)  { return MARGIN.top + plotH() - (y - Y_MIN) / (Y_MAX - Y_MIN) * plotH(); }
+
+  function xTicks() {
+    // step such that there are 4-5 intervals; values in display units
+    const inMM = X_MAX >= 1e-3;
+    const scale = inMM ? 1e3 : 1e6;
+    const maxDisp = X_MAX * scale;
+    const exp = Math.floor(Math.log10(maxDisp) + 1e-9);
+    const mant = Math.round(maxDisp / Math.pow(10, exp));
+    const step = (mant === 1 ? 0.2 : (mant === 2 ? 0.5 : 1)) * Math.pow(10, exp);
+    const dec = Math.max(0, -Math.floor(Math.log10(step) + 1e-9));
+    const ticks = [];
+    for (let k = 0; k * step <= maxDisp * (1 + 1e-9); k++) {
+      ticks.push({ xm: k * step / scale, text: (k * step).toFixed(dec) });
+    }
+    return { ticks, unit: inMM ? 'mm' : 'µm' };
   }
 
   function draw() {
@@ -326,205 +429,307 @@
     tempVal.textContent = tempK.toFixed(0);
     tVal.textContent = tHr.toFixed(1);
 
+    const checked = ['Zn', 'Au', 'Ni'].filter(k => cb[k].checked).map(k => systems[k]);
+    const valid = checked.filter(s => tempK < s.Tlimit);
+    const invalid = checked.filter(s => tempK >= s.Tlimit);
+
+    X_MAX = rangeSel.value === 'auto' ? autoRange(valid, tempK) : parseFloat(rangeSel.value);
+
     ctx.clearRect(0, 0, CSS_W, CSS_H);
+    const pw = plotW(), ph = plotH();
 
-    const plotW = CSS_W - MARGIN.left - MARGIN.right;
-    const plotH = CSS_H - MARGIN.top - MARGIN.bottom;
-
-    // frame background
     ctx.fillStyle = '#ffffff';
-    ctx.fillRect(MARGIN.left, MARGIN.top, plotW, plotH);
+    ctx.fillRect(MARGIN.left, MARGIN.top, pw, ph);
 
-    // gridlines + ticks
+    // gridlines + tick labels
     ctx.strokeStyle = '#d8d8d8';
     ctx.lineWidth = 1;
     ctx.fillStyle = '#000000';
-    ctx.font = '17px Helvetica, Arial, sans-serif';
+    ctx.font = FONT_TICK;
 
-    // x ticks: every 5 mm
+    const xt = xTicks();
     ctx.textAlign = 'center';
     ctx.textBaseline = 'top';
-    for (let xv = X_MIN; xv <= X_MAX; xv += 5) {
-      const px = plotX(xv);
+    xt.ticks.forEach(tk => {
+      const px = plotX(tk.xm);
       ctx.beginPath();
       ctx.moveTo(px, MARGIN.top);
-      ctx.lineTo(px, MARGIN.top + plotH);
+      ctx.lineTo(px, MARGIN.top + ph);
       ctx.stroke();
-      ctx.fillText(xv.toString(), px, MARGIN.top + plotH + 6);
-    }
-    // y ticks: every 0.5
+      ctx.fillText(tk.text, px, MARGIN.top + ph + 6);
+    });
     ctx.textAlign = 'right';
     ctx.textBaseline = 'middle';
     for (let yv = Y_MIN; yv <= Y_MAX + 1e-9; yv += 0.5) {
       const py = plotY(yv);
       ctx.beginPath();
       ctx.moveTo(MARGIN.left, py);
-      ctx.lineTo(MARGIN.left + plotW, py);
+      ctx.lineTo(MARGIN.left + pw, py);
       ctx.stroke();
-      ctx.fillText(yv.toFixed(1), MARGIN.left - 8, py);
+      ctx.fillText(yv.toFixed(1), MARGIN.left - 7, py);
     }
 
-    // frame border
     ctx.strokeStyle = '#000000';
-    ctx.lineWidth = 1.3;
-    ctx.strokeRect(MARGIN.left, MARGIN.top, plotW, plotH);
+    ctx.lineWidth = 1.2;
+    ctx.strokeRect(MARGIN.left, MARGIN.top, pw, ph);
 
     // axis labels
     ctx.fillStyle = '#000000';
-    ctx.font = '20px Helvetica, Arial, sans-serif';
+    ctx.font = FONT_AXIS_LABEL;
     ctx.textAlign = 'center';
     ctx.textBaseline = 'alphabetic';
-    ctx.fillText('distance (mm)', MARGIN.left + plotW / 2, MARGIN.top + plotH + 40);
+    ctx.fillText('distance from surface (' + xt.unit + ')', MARGIN.left + pw / 2, MARGIN.top + ph + 49);
+    drawRotatedLabel('concentration (mol %)', MARGIN.left - 50, MARGIN.top + ph / 2);
 
-    ctx.save();
-    ctx.translate(30, MARGIN.top + plotH / 2);
-    ctx.rotate(-Math.PI / 2);
-    ctx.fillText('mole %', 0, 0);
-    ctx.restore();
-
-    // clip to plot area for curves
+    // curves
     ctx.save();
     ctx.beginPath();
-    ctx.rect(MARGIN.left, MARGIN.top, plotW, plotH);
+    ctx.rect(MARGIN.left, MARGIN.top, pw, ph);
     ctx.clip();
 
-    const active = [];
-    if (cbFe.checked) active.push(systems.Fe);
-    if (cbAl.checked) active.push(systems.Al);
-    if (cbNi.checked) active.push(systems.Ni);
-
-    const N = 300;
-    const labelAnchors = [];
-
-    // target fraction of Cs (remaining concentration) at which each curve's
-    // label is anchored; chosen to be distinct per system so labels spread
-    // out along x instead of overlapping, regardless of how steep the
-    // curves are for the current temperature/time.
-    const targetFraction = { Fe: 0.42, Al: 0.68, Ni: 0.16 };
-
-    active.forEach(sys => {
+    const N = 400;
+    const curves = [];
+    valid.forEach(sys => {
       ctx.beginPath();
       ctx.strokeStyle = sys.color;
       ctx.lineWidth = 2.6;
-      const samples = [];
+      const samples = [], pts = [];
       for (let i = 0; i <= N; i++) {
-        const xmm = X_MIN + (X_MAX - X_MIN) * i / N;
-        const y = Cx(xmm, Cs, sys.Ea, sys.D, tempK, tHr);
-        const px = plotX(xmm);
-        const py = plotY(Math.max(Y_MIN, Math.min(Y_MAX, y)));
+        const xm = X_MAX * i / N;
+        const y = Cx(xm, Cs, sys, tempK, tHr);
+        const px = plotX(xm), py = plotY(Math.max(Y_MIN, Math.min(Y_MAX, y)));
         if (i === 0) ctx.moveTo(px, py); else ctx.lineTo(px, py);
-        samples.push({ x: xmm, y: y });
+        samples.push({ x: xm, y: y });
+        pts.push({ px, py });
       }
       ctx.stroke();
-
-      // find where this curve crosses its target fraction of Cs
-      const target = targetFraction[
-        sys === systems.Fe ? 'Fe' : (sys === systems.Al ? 'Al' : 'Ni')
-      ] * Cs;
-      let anchor = null;
-      for (let i = 1; i < samples.length; i++) {
-        const a = samples[i - 1], b = samples[i];
-        if (a.y >= target && b.y <= target) {
-          const frac = (a.y - target) / (a.y - b.y || 1e-12);
-          anchor = { x: a.x + (b.x - a.x) * frac, y: target };
-          break;
-        }
-      }
-      if (!anchor) {
-        // curve never decays to the target within the domain: label near
-        // the right edge at its actual value there
-        const last = samples[samples.length - 1];
-        anchor = { x: Math.max(X_MIN, last.x - 1), y: last.y };
-      }
-      anchor.y = Math.max(Y_MIN, Math.min(Y_MAX, anchor.y));
-      labelAnchors.push({ sys: sys, anchor: anchor });
+      curves.push({ sys, samples, pts });
     });
-
     ctx.restore();
 
-    // labels directly on the curves
-    ctx.font = '20px Helvetica, Arial, sans-serif';
-    ctx.textBaseline = 'bottom';
-    ctx.lineWidth = 3;
-    ctx.strokeStyle = 'rgba(255,255,255,0.9)';
-    labelAnchors.forEach(item => {
-      const px = plotX(item.anchor.x);
-      const py = plotY(item.anchor.y);
-      const label = item.sys.label;
-      ctx.textAlign = px > MARGIN.left + plotW - 90 ? 'right' : 'left';
-      const tx = ctx.textAlign === 'right' ? px - 6 : px + 6;
-      const ty = py - 6;
-      ctx.strokeText(label, tx, ty);
-      ctx.fillStyle = item.sys.color;
-      ctx.fillText(label, tx, ty);
+    // notes for checked systems outside their valid temperature range
+    // (word-wrapped to the plot width, stacked at the upper right)
+    ctx.font = FONT_CURVE;
+    ctx.textAlign = 'right';
+    ctx.textBaseline = 'top';
+    const boxes = [];
+    let noteY = MARGIN.top + 8;
+    invalid.forEach(sys => {
+      const lines = wrapText(sys.note, pw - 20);
+      lines.forEach(line => {
+        const tx = MARGIN.left + pw - 8;
+        haloText(line, tx, noteY, sys.color);
+        const w = ctx.measureText(line).width;
+        boxes.push({ x: tx - w, y: noteY, w: w, h: 20 });
+        noteY += 21;
+      });
+      noteY += 2;
+    });
+
+    // on-curve labels: try candidate spots beside each curve and pick the one
+    // that crosses no curve and no other label
+    placeCurveLabels(curves, boxes, Cs);
+  }
+
+  // y-axis label: drawn horizontally on an offscreen canvas, then rotated,
+  // so it renders the same as the horizontal x-axis label
+  function drawRotatedLabel(text, cx, cy) {
+    const dpr = window.devicePixelRatio || 1;
+    const off = document.createElement('canvas');
+    const octx = off.getContext('2d');
+    octx.font = FONT_AXIS_LABEL;
+    const w = Math.ceil(octx.measureText(text).width) + 4;
+    const h = 28;
+    off.width = Math.ceil(w * dpr);
+    off.height = Math.ceil(h * dpr);
+    octx.scale(dpr, dpr);
+    octx.font = FONT_AXIS_LABEL;
+    octx.fillStyle = '#000000';
+    octx.textAlign = 'center';
+    octx.textBaseline = 'middle';
+    octx.fillText(text, w / 2, h / 2);
+    ctx.save();
+    ctx.translate(Math.round(cx), Math.round(cy));
+    ctx.rotate(-Math.PI / 2);
+    ctx.drawImage(off, -w / 2, -h / 2, w, h);
+    ctx.restore();
+  }
+
+  function haloText(text, x, y, color) {
+    ctx.lineWidth = 4;
+    ctx.lineJoin = 'round';
+    ctx.strokeStyle = 'rgba(255,255,255,0.92)';
+    ctx.strokeText(text, x, y);
+    ctx.fillStyle = color;
+    ctx.fillText(text, x, y);
+  }
+
+  function wrapText(text, maxW) {
+    const words = text.split(' ');
+    const lines = [];
+    let line = '';
+    words.forEach(w => {
+      const test = line ? line + ' ' + w : w;
+      if (line && ctx.measureText(test).width > maxW) { lines.push(line); line = w; }
+      else line = test;
+    });
+    if (line) lines.push(line);
+    return lines;
+  }
+
+  // points along every drawn curve, densified so steep segments are covered
+  function densify(pts) {
+    const out = [];
+    for (let i = 0; i < pts.length; i++) {
+      if (i > 0) {
+        const a = pts[i - 1], b = pts[i];
+        const n = Math.ceil(Math.hypot(b.px - a.px, b.py - a.py) / 2);
+        for (let k = 1; k < n; k++) {
+          out.push({ px: a.px + (b.px - a.px) * k / n, py: a.py + (b.py - a.py) * k / n });
+        }
+      }
+      out.push(pts[i]);
+    }
+    return out;
+  }
+
+  function placeCurveLabels(curves, boxes, Cs) {
+    const LH = 18, PAD = 3;
+    const left = MARGIN.left + 3, right = MARGIN.left + plotW() - 3;
+    const top = MARGIN.top + 3, bottom = MARGIN.top + plotH() - 3;
+    const OTHER_PAD = 14;   // keep labels well away from other curves
+    const allPts = [];
+    curves.forEach(c => densify(c.pts).forEach(p => allPts.push({ px: p.px, py: p.py, owner: c })));
+
+    function score(b, own) {
+      if (b.x < left || b.x + b.w > right || b.y < top || b.y + b.h > bottom) return Infinity;
+      let s = 0;
+      for (const p of allPts) {
+        const pad = p.owner === own ? PAD : OTHER_PAD;
+        if (p.px > b.x - pad && p.px < b.x + b.w + pad && p.py > b.y - pad && p.py < b.y + b.h + pad) s++;
+      }
+      for (const o of boxes) {
+        if (b.x < o.x + o.w + 4 && b.x + b.w + 4 > o.x && b.y < o.y + o.h + 2 && b.y + b.h + 2 > o.y) s += 1000;
+      }
+      return s;
+    }
+
+    ctx.font = FONT_CURVE;
+    ctx.textAlign = 'left';
+    ctx.textBaseline = 'top';
+    curves.forEach(c => {
+      const w = ctx.measureText(c.sys.label).width;
+      const cands = [];
+      // spots beside the curve where it has fallen to a fraction f of Cs
+      [0.5, 0.42, 0.6, 0.3, 0.7, 0.2, 0.8, 0.12, 0.88, 0.06].forEach(f => {
+        const target = f * Cs;
+        let pt = null;
+        for (let i = 1; i < c.samples.length; i++) {
+          const a = c.samples[i - 1], b = c.samples[i];
+          if (a.y >= target && b.y <= target) {
+            const fr = (a.y - target) / (a.y - b.y || 1e-12);
+            pt = { px: plotX(a.x + (b.x - a.x) * fr), py: plotY(target) };
+            break;
+          }
+        }
+        if (!pt) return;
+        cands.push({ x: pt.px + 8, y: pt.py - 6 - LH, w: w, h: LH });   // above-right
+        cands.push({ x: pt.px - 8 - w, y: pt.py + 6, w: w, h: LH });    // below-left
+      });
+      // spots above the starting point (C = Cs), stacked
+      for (let k = 0; k < 4; k++) {
+        cands.push({ x: plotX(0) + 10 + k * 0, y: plotY(Cs) - 8 - LH - k * (LH + 3), w: w, h: LH });
+      }
+      // spots along the tail near the axis, for curves that reach the right edge
+      const last = c.samples[c.samples.length - 1];
+      cands.push({ x: right - w - 6, y: plotY(last.y) - 8 - LH, w: w, h: LH });
+      cands.push({ x: right - w - 6, y: plotY(last.y) + 8, w: w, h: LH });
+
+      let best = null, bestS = Infinity;
+      cands.forEach((b, i) => {
+        const s = score(b, c) + i * 0.01;   // prefer earlier candidates on ties
+        if (s < bestS) { bestS = s; best = b; }
+      });
+      if (!best) return;
+      boxes.push(best);
+      haloText(c.sys.label, best.x, best.y + 1, c.sys.color);
     });
   }
 
-  [csSlider, tempSlider, tSlider, cbFe, cbAl, cbNi].forEach(el => {
-    el.addEventListener('input', draw);
-  });
+  [csSlider, tempSlider, tSlider].forEach(el => el.addEventListener('input', draw));
+  [cb.Zn, cb.Au, cb.Ni, rangeSel].forEach(el => el.addEventListener('change', draw));
 
-  window.addEventListener('resize', () => { resizeCanvas(); draw(); });
+  let resizeTimer = null;
+  window.addEventListener('resize', () => {
+    clearTimeout(resizeTimer);
+    resizeTimer = setTimeout(() => {
+      resizeCanvas(); draw();
+      if (currentOpen) positionPanel(currentOpen.btn, currentOpen.panel);
+    }, 50);
+  });
 
   resizeCanvas();
   draw();
 
-  // ---------- toggle panels ----------
+  // ---------- flyout panels ----------
   const sim = document.getElementById('sim');
-  let currentOpen = null; // { btn, panel }
+  let currentOpen = null;
 
   function positionPanel(btn, panel) {
     const simRect = sim.getBoundingClientRect();
     const btnRect = btn.getBoundingClientRect();
     const controlsRect = document.querySelector('.controls').getBoundingClientRect();
-    const minWidth = 560;
-    const rightPad = 6;
+    const rightPad = 4;
+    const minWidth = Math.min(560, simRect.width - 8);
 
-    let left = btnRect.left - simRect.left + 4;
+    let left = btnRect.left - simRect.left;
     let width = simRect.width - left - rightPad;
-
     if (width < minWidth) {
-      width = Math.min(minWidth, simRect.width - 8);
+      width = minWidth;
       left = Math.max(4, simRect.width - width - rightPad);
     }
-
-    const bottomEdge = Math.max(btnRect.bottom, controlsRect.bottom);
-    const top = bottomEdge - simRect.top + 8;
-
+    if (panel.id === 'panelDetails') {
+      // Details panel is 5% wider, extending to the left
+      const extra = Math.min(width * 0.05, left - 4);
+      width += Math.max(0, extra);
+      left -= Math.max(0, extra);
+    }
+    const top = Math.max(btnRect.bottom, controlsRect.bottom) - simRect.top + 6;
     panel.style.left = left + 'px';
     panel.style.top = top + 'px';
     panel.style.width = width + 'px';
+  }
+
+  function closeAll() {
+    document.querySelectorAll('.panel').forEach(p => p.classList.remove('open'));
+    document.querySelectorAll('.toggleBtn').forEach(b => b.classList.remove('active'));
+    currentOpen = null;
   }
 
   function setupToggle(btnId, panelId) {
     const btn = document.getElementById(btnId);
     const panel = document.getElementById(panelId);
     btn.addEventListener('click', () => {
-      const isOpen = panel.classList.contains('open');
-      document.querySelectorAll('.panel').forEach(p => p.classList.remove('open'));
-      document.querySelectorAll('.toggleBtn').forEach(b => b.classList.remove('active'));
-      if (!isOpen) {
+      const wasOpen = panel.classList.contains('open');
+      closeAll();
+      if (!wasOpen) {
         positionPanel(btn, panel);
         panel.classList.add('open');
         btn.classList.add('active');
-        currentOpen = { btn: btn, panel: panel };
-      } else {
-        currentOpen = null;
+        currentOpen = { btn, panel };
       }
     });
-    const closeBtn = panel.querySelector('.panelClose');
-    closeBtn.addEventListener('click', () => {
-      panel.classList.remove('open');
-      btn.classList.remove('active');
-      currentOpen = null;
-    });
+    panel.querySelector('.panelClose').addEventListener('click', closeAll);
   }
   setupToggle('btnDirections', 'panelDirections');
   setupToggle('btnDetails', 'panelDetails');
   setupToggle('btnAbout', 'panelAbout');
 
-  window.addEventListener('resize', () => {
-    if (currentOpen) positionPanel(currentOpen.btn, currentOpen.panel);
+  document.addEventListener('keydown', e => { if (e.key === 'Escape') closeAll(); });
+  document.addEventListener('pointerdown', e => {
+    if (!currentOpen) return;
+    if (e.target.closest('.panel') || e.target.closest('.toggleBtn')) return;
+    closeAll();
   });
 })();
 </script>

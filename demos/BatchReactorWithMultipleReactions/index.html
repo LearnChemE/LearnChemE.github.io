@@ -4,534 +4,494 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Batch Reactor with Multiple Reactions</title>
+<script>
+window.MathJax = {
+  tex: { inlineMath: [['\\(', '\\)']], displayMath: [['\\[', '\\]']] },
+  svg: { fontCache: 'global', displayAlign: 'left', displayIndent: '1.5em' }
+};
+</script>
+<script async src="https://cdn.jsdelivr.net/npm/mathjax@3.2.2/es5/tex-svg.js"></script>
 <style>
   :root{
-    --blue:   rgb(0,0,255);
-    --purple: rgb(128,0,128);
-    --black:  rgb(0,0,0);
-    --green:  rgb(0,153,0);
-    --orange: rgb(255,102,0);
-    --panel:  #f0f0f0;
-    --panel-border:#cfcfcf;
-    --ui-font: "Helvetica Neue", Helvetica, Arial, "Segoe UI", sans-serif;
-    --math-font: "Times New Roman", Times, Georgia, serif;
+    --red:#98000D;
+    --red-dark:#5c0008;
+    --panel:#f0f0f0;
+    --border:#cfcfcf;
+    --ui:"Helvetica Neue", Helvetica, Arial, sans-serif;
+    --math:"Times New Roman", Times, Georgia, serif;
   }
-  html,body{margin:0;padding:0;background:#ffffff;}
-  body{
-    font-family:var(--ui-font);
-    color:#000;
-    -webkit-font-smoothing:antialiased;
-    display:flex;
-    justify-content:center;
-    padding:18px 10px 40px;
-  }
-  .demo{
-    width:640px;
-    max-width:100%;
-    border:1px solid var(--panel-border);
-    background:#fff;
-    box-shadow:0 1px 4px rgba(0,0,0,0.10);
-  }
-  .demo-title{
-    text-align:center;
-    font-family:var(--ui-font);
-    font-size:18px;
-    font-weight:600;
-    color:#000;
-    padding:12px 16px 12px;
-    border-bottom:1px solid var(--panel-border);
-  }
+  *{box-sizing:border-box;}
+  html,body{margin:0;padding:0;background:#fff;}
+  body{font:17px/1.4 var(--ui);color:#000;display:flex;justify-content:center;padding:12px 8px 30px;}
+  .demo{width:680px;max-width:100%;border:1px solid var(--border);background:#fff;}
+  .title{text-align:center;font-size:20px;padding:14px 12px 12px;border-bottom:1px solid var(--border);}
 
-  /* ---------- control panel ---------- */
-  .controls{
-    background:var(--panel);
-    border-bottom:1px solid var(--panel-border);
-    padding:12px 16px 14px;
-  }
-  .ctrl-row{
-    display:flex;
-    align-items:center;
-    flex-wrap:wrap;
-    gap:8px;
-  }
-  .ctrl-row + .ctrl-row{margin-top:11px;}
-  .ctrl-label{
-    font-size:14px;
-    color:#000;
-  }
-
-  /* setter bar */
-  .setter{display:inline-flex;border:1px solid #9a9a9a;border-radius:2px;overflow:hidden;}
-  .setter button{
-    font-family:var(--ui-font);
-    font-size:13px;
-    border:none;
-    border-left:1px solid #9a9a9a;
-    background:#fbfbfb;
-    color:#000;
-    padding:4px 12px;
-    cursor:pointer;
-    min-width:30px;
-    line-height:1.3;
-  }
+  /* controls */
+  .controls{background:var(--panel);border-bottom:1px solid var(--border);padding:10px 14px 12px;}
+  .row{display:flex;flex-wrap:wrap;align-items:center;gap:8px 18px;}
+  .row + .row{margin-top:10px;}
+  .setter{display:inline-flex;flex-wrap:wrap;border:1px solid #999;border-radius:3px;overflow:hidden;}
+  .setter button{font:17px var(--ui);color:#000;background:#fbfbfb;border:none;border-left:1px solid #999;padding:4px 12px;min-height:32px;cursor:pointer;}
   .setter button:first-child{border-left:none;}
-  .setter button:hover{background:#eef2f8;}
-  .setter button.active{
-    background:#dfe7f3;
-    box-shadow:inset 0 0 0 1px #6f8fc0;
-    font-weight:600;
-  }
+  .setter button:hover{background:#eef0f4;}
+  .setter button[aria-pressed="true"]{background:#d6dcea;box-shadow:inset 0 0 0 1px #5f7fb0;}
+  .setter button:focus-visible{outline:2px solid #5f7fb0;outline-offset:-2px;}
+  .sl{display:inline-flex;align-items:center;gap:7px;white-space:nowrap;}
+  .sl .nm{font-family:var(--math);font-style:italic;font-size:18px;}
+  .sl .nm sub{font-style:normal;font-size:13px;}
+  .sl .v{min-width:2.6em;}
+  .hidden{display:none !important;}
 
-  /* slider groups */
-  .rate-label{font-size:14px;margin-right:2px;white-space:nowrap;}
-  .sliders{display:flex;flex-wrap:wrap;gap:18px;align-items:center;}
-  .slider-group{display:flex;align-items:center;gap:7px;}
-  .slider-group .name{
-    font-family:var(--math-font);
-    font-style:italic;
-    font-size:16px;
-  }
-  .slider-group .name sub{font-style:normal;font-size:11px;}
-  .slider-group input[type=range]{
-    width:96px;
-    accent-color:#5f7fb0;
-    cursor:pointer;
-  }
-  .slider-group .val{
-    font-family:var(--math-font);
-    font-size:15px;
-    min-width:34px;
-    text-align:left;
-  }
+  input[type=range]{-webkit-appearance:none;appearance:none;width:80px;height:5px;background:#c4c4c4;border-radius:3px;margin:8px 0;cursor:pointer;}
+  input[type=range]::-webkit-slider-thumb{-webkit-appearance:none;width:17px;height:17px;border-radius:50%;background:var(--red);border:none;}
+  input[type=range]::-moz-range-thumb{width:17px;height:17px;border-radius:50%;background:var(--red);border:none;}
+  input[type=range]::-moz-range-track{height:5px;background:#c4c4c4;border-radius:3px;}
+  input[type=range]:focus-visible{outline:2px solid #5f7fb0;outline-offset:4px;}
 
-  /* ---------- plot title (reactions) ---------- */
-  .plot-title{
-    text-align:center;
-    padding:12px 8px 2px;
-    font-family:var(--math-font);
-    font-size:18px;
-    display:flex;
-    justify-content:center;
-    align-items:center;
-    flex-wrap:wrap;
-    gap:34px;
-  }
-  .rxn{display:inline-flex;align-items:center;gap:5px;}
+  /* reactions */
+  .rxns{display:flex;justify-content:center;flex-wrap:wrap;gap:6px 34px;padding:14px 8px 0;font-family:var(--math);font-size:19px;}
   .rxn i{font-style:italic;}
-  .arrow{
-    display:inline-flex;
-    flex-direction:column;
-    align-items:center;
-    line-height:1;
-    position:relative;
-    margin:0 1px;
-  }
-  .arrow .kover{
-    position:absolute;
-    bottom:100%;
-    left:50%;
-    transform:translate(-50%,5px);
-    font-family:var(--math-font);
-    font-style:italic;
-    font-size:13.8px;
-    margin-bottom:0;
-  }
-  .arrow .kover sub{font-style:normal;font-size:9.2px;}
-  .arrow .shaft{font-size:20px;line-height:1;}
+  .arrow{display:inline-flex;flex-direction:column;align-items:center;line-height:1;vertical-align:middle;margin:0 2px;}
+  .arrow .k{font-style:italic;font-size:15px;margin-bottom:-3px;}
+  .arrow .k sub{font-style:normal;font-size:11px;}
+  .arrow .s{font-size:21px;}
 
-  /* ---------- plot ---------- */
-  .plot-wrap{padding:2px 14px 14px;}
-  canvas{width:100%;height:auto;display:block;}
+  /* plot */
+  .plot-wrap{padding:4px 10px 4px;}
+  canvas{display:block;width:100%;touch-action:pan-y;}
+  .readout{padding:2px 16px 12px;min-height:4.4em;}
+  .readout div{margin:2px 0;}
+  .readout i{font-family:var(--math);font-size:18px;}
+  .readout sub{font-family:var(--math);font-size:13px;}
+  .readout .q{white-space:nowrap;margin-right:14px;}
+  .readout .grp{display:inline-flex;flex-wrap:wrap;column-gap:14px;}
+  .grp-sl{display:inline-flex;flex-wrap:wrap;align-items:center;gap:8px 16px;}
 
-  /* ---------- bottom buttons ---------- */
-  .footer{
-    display:flex;
-    justify-content:center;
-    gap:12px;
-    padding:10px 16px 16px;
-    border-top:1px solid var(--panel-border);
-    background:#fafafa;
-  }
-  .footer button{
-    font-family:var(--ui-font);
-    font-size:16.8px;
-    padding:7.2px 21.6px;
-    background:#98000D;
-    border:1px solid #98000D;
-    border-radius:3px;
-    cursor:pointer;
-    color:#fff;
-  }
-  .footer button:hover{background:#b30010;border-color:#b30010;}
-
-  /* ---------- modal ---------- */
-  .overlay{
-    display:none;
-    position:fixed;inset:0;
-    background:rgba(0,0,0,0.38);
-    z-index:50;
-    justify-content:center;
-    align-items:flex-start;
-    padding:40px 16px;
-    overflow:auto;
-  }
-  .overlay.open{display:flex;}
-  .modal{
-    background:#fff;
-    max-width:560px;
-    width:100%;
-    border-radius:5px;
-    box-shadow:0 6px 30px rgba(0,0,0,0.3);
-    padding:22px 26px 26px;
-    font-size:15px;
-    line-height:1.55;
-  }
-  .modal h2{
-    margin:0 0 12px;
-    font-size:16px;
-    letter-spacing:.06em;
-    text-transform:uppercase;
-    color:#333;
-    border-bottom:1px solid #e2e2e2;
-    padding-bottom:8px;
-  }
-  .modal p{margin:9px 0;}
-  .modal .eq{
-    font-family:var(--math-font);
-    font-size:16px;
-    margin:6px 0 6px 14px;
-  }
-  .modal i{font-family:var(--math-font);}
-  .modal sub{font-size:.72em;}
-  .modal sup{font-size:.72em;}
-  .modal a{color:#1a5fb4;text-decoration:none;}
-  .modal a:hover{text-decoration:underline;}
-  .modal .close{
-    float:right;
-    margin-top:-4px;
-    border:none;background:none;
-    font-size:22px;line-height:1;
-    cursor:pointer;color:#888;
-  }
-  .modal .close:hover{color:#333;}
-  .arr{font-family:var(--math-font);}
+  /* footer + flyout panels */
+  .footer{position:relative;display:flex;flex-wrap:wrap;gap:8px;margin-left:auto;}
+  .footer > button{font:17px var(--ui);color:#fff;background:var(--red);border:1px solid var(--red);border-radius:3px;padding:5px 14px;cursor:pointer;}
+  .footer > button:hover{background:#b30010;}
+  .footer > button[aria-expanded="true"]{background:var(--red-dark);border-color:var(--red-dark);}
+  .panel{display:none;position:absolute;top:calc(100% + 6px);right:0;
+    width:max-content;max-width:min(600px, calc(100vw - 24px));background:#fff;border:1px solid #bbb;border-radius:4px;
+    box-shadow:0 6px 24px rgba(0,0,0,.25);z-index:20;overflow:hidden;}
+  .panel.open{display:flex;flex-direction:column;}
+  .panel .head{display:flex;justify-content:space-between;align-items:center;padding:10px 14px 6px 18px;border-bottom:1px solid #e4e4e4;flex:none;}
+  .panel .head span{font-size:17px;color:#000;}
+  .panel .x{border:none;background:none;font-size:26px;line-height:1;cursor:pointer;color:#666;padding:0 4px;}
+  .panel .x:hover{color:#000;}
+  .panel .body{overflow-y:auto;padding:6px 18px 14px;}
+  .panel p{margin:8px 0;}
+  .panel i{font-family:var(--math);font-size:18px;}
+  .panel sub{font-size:.72em;}
+  .panel a{color:#1a5fb4;text-decoration:none;}
+  .panel a:hover{text-decoration:underline;}
+  .panel .sym{margin:4px 0 4px 1.5em;}
+  mjx-container[display="true"]{margin:.5em 0 !important;}
 </style>
 </head>
 <body>
 <div class="demo">
 
-  <!-- ============ CONTROLS ============ -->
   <div class="controls">
-    <div class="ctrl-row">
-      <span class="ctrl-label">components</span>
-      <div class="setter" id="setter">
-        <button data-sp="A">A</button>
-        <button data-sp="B">B</button>
-        <button data-sp="C">C</button>
-        <button data-sp="D">D</button>
-        <button data-sp="E">E</button>
-        <button data-sp="all" class="active">all</button>
+    <div class="row">
+      <span>plot</span>
+      <div class="setter" id="viewSet">
+        <button data-v="amt" aria-pressed="true">moles</button>
+        <button data-v="yld" aria-pressed="false">yields</button>
+        <button data-v="rate" aria-pressed="false">rates</button>
       </div>
-    </div>
+    <div class="footer">
+      <button data-p="pDir" aria-expanded="false">Directions</button>
+      <button data-p="pDet" aria-expanded="false">Details</button>
+      <button data-p="pAbt" aria-expanded="false">About</button>
 
-    <div class="ctrl-row">
-      <span class="rate-label">reaction rate constants:</span>
-      <div class="sliders">
-        <div class="slider-group">
-          <span class="name">k<sub>1</sub></span>
-          <input type="range" id="k1" min="0" max="1" step="0.01" value="0.40">
-          <span class="val" id="k1v">0.40</span>
-        </div>
-        <div class="slider-group">
-          <span class="name">k<sub>2</sub></span>
-          <input type="range" id="k2" min="0" max="1" step="0.01" value="0.60">
-          <span class="val" id="k2v">0.60</span>
-        </div>
-        <div class="slider-group">
-          <span class="name">k<sub>3</sub></span>
-          <input type="range" id="k3" min="0" max="1" step="0.01" value="0.30">
-          <span class="val" id="k3v">0.30</span>
+      <div class="panel" id="pDir" role="dialog" aria-label="Directions">
+        <div class="head"><span>Directions</span><button class="x" aria-label="close">&times;</button></div>
+        <div class="body" style="max-width:560px">
+          <p>This simulation shows how the amounts of five species change with time when three
+          irreversible, elementary, liquid-phase reactions take place in an isothermal batch reactor.
+          Intermediate <i>C</i> is formed from <i>A</i> and <i>B</i> and then reacts to <i>E</i>, while a
+          side reaction consumes <i>A</i> to form <i>D</i>.</p>
+          <p>Use sliders to change the rate constants, the initial moles of <i>A</i> and <i>B</i>
+          (10 mol and 5 mol by default), and the final time. Use the components buttons to plot one
+          species or all five. The open circle marks the maximum amount of intermediate <i>C</i>.</p>
+          <p>Select "yields" to plot the conversion of <i>A</i> and the fractions of the
+          <i>A</i> fed that end up in <i>C</i>, <i>E</i> and <i>D</i>, or "rates" to see which
+          reaction dominates at each time. Move the cursor over the plot (or touch it) to read values at
+          any time.</p>
         </div>
       </div>
+
+      <div class="panel" id="pDet" role="dialog" aria-label="Details">
+        <div class="head"><span>Details</span><button class="x" aria-label="close">&times;</button></div>
+        <div class="body" style="max-width:580px">
+          <p>Three irreversible, elementary reactions take place in an isothermal, constant-volume
+          liquid-phase batch reactor:</p>
+          \[ A + B \rightarrow C, \qquad r_1 = k_1 C_A C_B \]
+          \[ C \rightarrow 2E, \qquad r_2 = k_2 C_C \]
+          \[ 2A \rightarrow D, \qquad r_3 = k_3 C_A^2 \]
+          <p>Mole balances on each component:</p>
+          \[ \frac{dN_A}{dt} = (-r_1 - 2r_3)\,V \]
+          \[ \frac{dN_B}{dt} = -r_1 V \]
+          \[ \frac{dN_C}{dt} = (r_1 - r_2)\,V \]
+          \[ \frac{dN_D}{dt} = r_3 V \]
+          \[ \frac{dN_E}{dt} = 2r_2 V \]
+          \[ C_i = \frac{N_i}{V} \]
+          <p>The volume is 1 L, so the moles of each species equal its concentration in mol/L. Time and
+          the rate constants are in consistent arbitrary units (for example, min for \(t\), 1/min for
+          \(k_2\), and L/(mol&nbsp;min) for \(k_1\) and \(k_3\)). Initially, only <i>A</i> and <i>B</i>
+          are charged to the reactor.</p>
+          <p>Conversion of <i>A</i> and yields based on the <i>A</i> fed:</p>
+          \[ X_A = 1 - \frac{N_A}{N_{A0}} \]
+          \[ Y_C = \frac{N_C}{N_{A0}}, \qquad Y_E = \frac{N_E}{2N_{A0}}, \qquad Y_D = \frac{2N_D}{N_{A0}} \]
+          \[ X_A = Y_C + Y_E + Y_D \]
+          <p>Because each <i>E</i> holds half of an <i>A</i> and half of a <i>B</i>, and each <i>D</i>
+          holds two <i>A</i>, the amounts of <i>A</i> and <i>B</i> (reacted or not) are conserved:</p>
+          \[ N_A + N_C + \tfrac{1}{2}N_E + 2N_D = N_{A0} \]
+          \[ N_B + N_C + \tfrac{1}{2}N_E = N_{B0} \]
+          <p>The equations are integrated with a fourth-order Runge&ndash;Kutta method.</p>
+          <p>Symbols:</p>
+          <div class="sym">\(C_i\) = concentration of species \(i\) (mol/L)</div>
+          <div class="sym">\(k_j\) = rate constant for reaction \(j\)</div>
+          <div class="sym">\(N_i\) = moles of species \(i\) (mol)</div>
+          <div class="sym">\(N_{i0}\) = initial moles of species \(i\) (mol)</div>
+          <div class="sym">\(r_j\) = rate of reaction \(j\) (mol/(L time))</div>
+          <div class="sym">\(t\) = time</div>
+          <div class="sym">\(V\) = reactor volume (L)</div>
+          <div class="sym">\(X_A\) = conversion of \(A\)</div>
+          <div class="sym">\(Y_i\) = fraction of the \(A\) fed that is converted to species \(i\)</div>
+        </div>
+      </div>
+
+      <div class="panel" id="pAbt" role="dialog" aria-label="About">
+        <div class="head"><span>About</span><button class="x" aria-label="close">&times;</button></div>
+        <div class="body" style="max-width:560px">
+          <p>This simulation was created in the
+          <a href="https://www.colorado.edu/chbe" target="_blank" rel="noopener">Department of Chemical and
+          Biological Engineering</a> at University of Colorado Boulder for
+          <a href="https://www.learncheme.com" target="_blank" rel="noopener">LearnChemE.com</a> by John L.
+          Falconer using Claude AI. It is a JavaScript/HTML5 implementation of a
+          <a href="https://demonstrations.wolfram.com/BatchReactorWithMultipleReactions/" target="_blank" rel="noopener">Mathematica
+          simulation</a> by Muqbil Alkhalaf and Rachael L. Baumann. It was prepared with financial support
+          from the National Science Foundation (DUE 2336987 and 2336988). Address any questions or comments to LearnChemE@gmail.com.</p>
+        </div>
+      </div>
+    </div>
+    </div>
+    <div class="row" id="compRow">
+      <span>components</span>
+      <div class="setter" id="compSet">
+        <button data-s="A" aria-pressed="false">A</button>
+        <button data-s="B" aria-pressed="false">B</button>
+        <button data-s="C" aria-pressed="false">C</button>
+        <button data-s="D" aria-pressed="false">D</button>
+        <button data-s="E" aria-pressed="false">E</button>
+        <button data-s="all" aria-pressed="true">all</button>
+      </div>
+    </div>
+    <div class="row">
+      <span>rate constants</span>
+      <span class="grp-sl"><label class="sl"><span class="nm">k<sub>1</sub></span><input type="range" id="k1" min="0" max="1" step="0.01" value="0.4" aria-label="rate constant k1"><span class="v" id="k1v"></span></label>
+      <label class="sl"><span class="nm">k<sub>2</sub></span><input type="range" id="k2" min="0" max="1" step="0.01" value="0.6" aria-label="rate constant k2"><span class="v" id="k2v"></span></label>
+      <label class="sl"><span class="nm">k<sub>3</sub></span><input type="range" id="k3" min="0" max="1" step="0.01" value="0.3" aria-label="rate constant k3"><span class="v" id="k3v"></span></label></span>
+    </div>
+    <div class="row">
+      <span>initial moles</span>
+      <span class="grp-sl"><label class="sl"><span class="nm">A</span><input type="range" id="NA0" min="1" max="10" step="0.5" value="10" aria-label="initial moles of A"><span class="v" id="NA0v"></span></label>
+      <label class="sl"><span class="nm">B</span><input type="range" id="NB0" min="0" max="10" step="0.5" value="5" aria-label="initial moles of B"><span class="v" id="NB0v"></span></label></span>
+      <label class="sl"><span>final time</span><input type="range" id="tEnd" min="1" max="20" step="1" value="5" aria-label="final time"><span class="v" id="tEndv"></span></label>
     </div>
   </div>
 
-  <!-- ============ PLOT TITLE ============ -->
-  <div class="plot-title">
-    <span class="rxn"><i>A</i>&nbsp;+&nbsp;<i>B</i>
-      <span class="arrow"><span class="kover">k<sub>1</sub></span><span class="shaft">&#10230;</span></span>
-      <i>C</i></span>
-    <span class="rxn"><i>C</i>
-      <span class="arrow"><span class="kover">k<sub>2</sub></span><span class="shaft">&#10230;</span></span>
-      2&nbsp;<i>E</i></span>
-    <span class="rxn">2&nbsp;<i>A</i>
-      <span class="arrow"><span class="kover">k<sub>3</sub></span><span class="shaft">&#10230;</span></span>
-      <i>D</i></span>
+  <div class="rxns">
+    <span class="rxn"><i>A</i> + <i>B</i> <span class="arrow"><span class="k">k<sub>1</sub></span><span class="s">&#10230;</span></span> <i>C</i></span>
+    <span class="rxn"><i>C</i> <span class="arrow"><span class="k">k<sub>2</sub></span><span class="s">&#10230;</span></span> 2 <i>E</i></span>
+    <span class="rxn">2 <i>A</i> <span class="arrow"><span class="k">k<sub>3</sub></span><span class="s">&#10230;</span></span> <i>D</i></span>
   </div>
 
-  <!-- ============ PLOT ============ -->
-  <div class="plot-wrap">
-    <canvas id="plot" width="1200" height="800"></canvas>
+  <div class="plot-wrap" id="plotWrap">
+    <canvas id="plot" role="img" aria-label="plot of the selected quantities versus time"></canvas>
+  </div>
+  <div class="readout" aria-live="polite">
+    <div id="ro1"></div>
+    <div id="ro2"></div>
+    <div id="ro3"></div>
   </div>
 
-  <!-- ============ FOOTER BUTTONS ============ -->
-  <div class="footer">
-    <button onclick="openModal('m-dir')">Directions</button>
-    <button onclick="openModal('m-det')">Details</button>
-    <button onclick="openModal('m-abt')">About</button>
-  </div>
-</div>
-
-<!-- ============ MODALS ============ -->
-<div class="overlay" id="m-dir" onclick="bgClose(event,'m-dir')">
-  <div class="modal">
-    <button class="close" onclick="closeModal('m-dir')">&times;</button>
-    <h2>Directions</h2>
-    <p>The concentrations of five species are plotted, as a function of dimensionless
-    time, for three irreversible, elementary, liquid-phase reactions in an isothermal
-    batch reactor. Use sliders to change the dimensionless rate constants for each
-    reaction. The initial amounts of <i>A</i> and <i>B</i> in the reactor are 10 mol and
-    5 mol, respectively. Use buttons to plot just one concentration or all five together.</p>
-  </div>
-</div>
-
-<div class="overlay" id="m-det" onclick="bgClose(event,'m-det')">
-  <div class="modal">
-    <button class="close" onclick="closeModal('m-det')">&times;</button>
-    <h2>Details</h2>
-    <p>Three liquid-phase reactions take place in an isothermal batch reactor:</p>
-    <p class="eq"><i>A</i> + <i>B</i> <span class="arr">&#8594;</span> <i>C</i>,&nbsp;&nbsp;
-       with reaction rate <i>r</i><sub>1</sub> = <i>k</i><sub>1</sub>&#8201;<i>C<sub>A</sub></i>&#8201;<i>C<sub>B</sub></i>,</p>
-    <p class="eq"><i>C</i> <span class="arr">&#8594;</span> 2&#8201;<i>E</i>,&nbsp;&nbsp;
-       with reaction rate <i>r</i><sub>2</sub> = <i>k</i><sub>2</sub>&#8201;<i>C<sub>C</sub></i>,</p>
-    <p class="eq">2&#8201;<i>A</i> <span class="arr">&#8594;</span> <i>D</i>,&nbsp;&nbsp;
-       with reaction rate <i>r</i><sub>3</sub> = <i>k</i><sub>3</sub>&#8201;<i>C<sub>A</sub></i><sup>2</sup>,</p>
-    <p>where <i>C<sub>i</sub></i> is the concentration of component <i>i</i>,
-       <i>r<sub>i</sub></i> is rate of reaction, and <i>k<sub>i</sub></i> is the rate constant.</p>
-    <p>Mass balances on each component:</p>
-    <p class="eq">d<i>C<sub>A</sub></i>/d<i>t</i> = &minus;<i>r</i><sub>1</sub> &minus; 2&#8201;<i>r</i><sub>3</sub>,</p>
-    <p class="eq">d<i>C<sub>B</sub></i>/d<i>t</i> = &minus;<i>r</i><sub>1</sub>,</p>
-    <p class="eq">d<i>C<sub>C</sub></i>/d<i>t</i> = <i>r</i><sub>1</sub> &minus; <i>r</i><sub>2</sub>,</p>
-    <p class="eq">d<i>C<sub>D</sub></i>/d<i>t</i> = <i>r</i><sub>3</sub>,</p>
-    <p class="eq">d<i>C<sub>E</sub></i>/d<i>t</i> = 2&#8201;<i>r</i><sub>2</sub>,</p>
-    <p class="eq"><i>N<sub>A</sub></i> = <i>C<sub>A</sub></i>&#8201;<i>V</i>,</p>
-    <p>where <i>t</i> is time, <i>N<sub>A</sub></i> are moles of <i>A</i>, and <i>V</i> is
-       reactor volume. Initially 10 moles of <i>A</i> and 5 moles of <i>B</i> are fed into
-       the reactor.</p>
-  </div>
-</div>
-
-<div class="overlay" id="m-abt" onclick="bgClose(event,'m-abt')">
-  <div class="modal">
-    <button class="close" onclick="closeModal('m-abt')">&times;</button>
-    <h2>About</h2>
-    <p>This simulation was created in the
-      <a href="https://www.colorado.edu/chbe" target="_blank" rel="noopener">Department of
-      Chemical and Biological Engineering</a> at University of Colorado Boulder for
-      <a href="http://www.learncheme.com" target="_blank" rel="noopener">LearnChemE.com</a>
-      by John L. Falconer using Claude AI. It is a JavaScript/HTML5 implementation of a
-      <a href="https://demonstrations.wolfram.com/BatchReactorWithMultipleReactions/"
-         target="_blank" rel="noopener">Mathematica simulation</a> by Muqbil Alkhalaf and
-      Rachael L. Baumann. It was prepared with financial support from the National Science
-      Foundation (DUE 2336987 and 2336988) in collaboration with Washington State University.
-      Address any questions or comments to
-      <a href="mailto:LearnChemE@gmail.com">LearnChemE@gmail.com</a>.</p>
-  </div>
 </div>
 
 <script>
-/* ============================================================
-   Model: three liquid-phase reactions in an isothermal batch reactor
-     A + B  -k1->  C       r1 = k1 * cA * cB
-     C      -k2->  2E      r2 = k2 * cC
-     2A     -k3->  D       r3 = k3 * cA^2
+{
+/* ---------------- model ---------------- */
+const COL = {A:'rgb(0,0,255)', B:'rgb(128,0,128)', C:'rgb(110,110,110)', D:'rgb(0,153,0)', E:'rgb(255,102,0)'};
+const S = {k1:0.4, k2:0.6, k3:0.3, NA0:10, NB0:5, tEnd:5, view:'amt', sel:'all', hoverT:null};
+const NSTEP = 4000;
+let sol = null;
 
-   dcA/dt = -r1 - 2 r3
-   dcB/dt = -r1
-   dcC/dt =  r1 - r2
-   dcD/dt =  r3
-   dcE/dt =  2 r2
-   IC: cA=10, cB=5, cC=cD=cE=0 ;  t in [0,5]
-   ============================================================ */
-
-const SPECIES = [
-  {key:'cA', tag:'A', color:'rgb(0,0,255)',     labelT:2.0},
-  {key:'cB', tag:'B', color:'rgb(128,0,128)',   labelT:2.5},
-  {key:'cC', tag:'C', color:'rgb(0,0,0)',       labelT:3.0},
-  {key:'cD', tag:'D', color:'rgb(0,153,0)',     labelT:3.5},
-  {key:'cE', tag:'E', color:'rgb(255,102,0)',   labelT:4.0}
-];
-
-const TMAX = 5, YMAX = 10;
-const k = {k1:0.40, k2:0.60, k3:0.30};
-let selection = 'all';
-
-/* ---- RK4 integration ---- */
-function deriv(c, K){
-  const [A,B,C,D,E] = c;
-  const r1 = K.k1*A*B;
-  const r2 = K.k2*C;
-  const r3 = K.k3*A*A;
-  return [ -r1 - 2*r3,  -r1,  r1 - r2,  r3,  2*r2 ];
-}
-function integrate(K){
-  const dt = 0.001, n = Math.round(TMAX/dt);
-  const stride = 5;                       // store every 5th step
-  let c = [10,5,0,0,0];
-  const out = {t:[0], cA:[10], cB:[5], cC:[0], cD:[0], cE:[0]};
+function solve(){
+  const n = NSTEP, dt = S.tEnd/n, k1 = S.k1, k2 = S.k2, k3 = S.k3;
+  const A = new Float64Array(n+1), B = new Float64Array(n+1), C = new Float64Array(n+1),
+        D = new Float64Array(n+1), E = new Float64Array(n+1);
+  const f = (a,b,c) => { const r1 = k1*a*b, r2 = k2*c, r3 = k3*a*a;
+    return [-r1 - 2*r3, -r1, r1 - r2, r3, 2*r2]; };
+  let y = [S.NA0, S.NB0, 0, 0, 0];
+  A[0]=y[0]; B[0]=y[1];
   for(let i=1;i<=n;i++){
-    const k1 = deriv(c,K);
-    const c2 = c.map((v,j)=>v+0.5*dt*k1[j]);
-    const k2 = deriv(c2,K);
-    const c3 = c.map((v,j)=>v+0.5*dt*k2[j]);
-    const k3 = deriv(c3,K);
-    const c4 = c.map((v,j)=>v+dt*k3[j]);
-    const k4 = deriv(c4,K);
-    c = c.map((v,j)=>v + dt/6*(k1[j]+2*k2[j]+2*k3[j]+k4[j]));
-    if(i%stride===0){
-      out.t.push(i*dt);
-      out.cA.push(c[0]); out.cB.push(c[1]); out.cC.push(c[2]);
-      out.cD.push(c[3]); out.cE.push(c[4]);
+    const d1 = f(y[0],y[1],y[2]);
+    const y2 = y.map((v,j)=>v+0.5*dt*d1[j]); const d2 = f(y2[0],y2[1],y2[2]);
+    const y3 = y.map((v,j)=>v+0.5*dt*d2[j]); const d3 = f(y3[0],y3[1],y3[2]);
+    const y4 = y.map((v,j)=>v+dt*d3[j]);     const d4 = f(y4[0],y4[1],y4[2]);
+    y = y.map((v,j)=>v + dt/6*(d1[j]+2*d2[j]+2*d3[j]+d4[j]));
+    A[i]=y[0]; B[i]=y[1]; C[i]=y[2]; D[i]=y[3]; E[i]=y[4];
+  }
+  const XA = A.map(v=>1 - v/S.NA0), YC = C.map(v=>v/S.NA0),
+        YE = E.map(v=>v/(2*S.NA0)), YD = D.map(v=>2*v/S.NA0);
+  const r1 = A.map((v,i)=>k1*v*B[i]), r2 = C.map(v=>k2*v), r3 = A.map(v=>k3*v*v);
+  let im = 0; for(let i=1;i<=n;i++) if(C[i]>C[im]) im=i;
+  sol = {dt, A,B,C,D,E, XA,YC,YE,YD, r1,r2,r3, iCmax:im};
+}
+const at = (arr,t) => { const x = Math.max(0, Math.min(NSTEP, t/sol.dt)), i = Math.min(NSTEP-1, Math.floor(x));
+  return arr[i] + (x-i)*(arr[i+1]-arr[i]); };
+
+/* ---------------- axes helpers ---------------- */
+function niceStep(range, target){
+  const raw = range/target, mag = Math.pow(10, Math.floor(Math.log10(raw))), nrm = raw/mag;
+  return (nrm < 1.5 ? 1 : nrm < 3 ? 2 : nrm < 7 ? 5 : 10) * mag;
+}
+const decOf = step => Math.max(0, -Math.floor(Math.log10(step) + 1e-9));
+
+function seriesList(){
+  if(S.view === 'amt'){
+    return ['A','B','C','D','E'].filter(s => S.sel==='all' || S.sel===s)
+      .map(s => ({m:s, sub:'', color:COL[s], y:sol[s]}));
+  }
+  if(S.view === 'yld') return [
+    {m:'X', sub:'A', color:COL.A, y:sol.XA}, {m:'Y', sub:'C', color:COL.C, y:sol.YC},
+    {m:'Y', sub:'E', color:COL.E, y:sol.YE}, {m:'Y', sub:'D', color:COL.D, y:sol.YD}];
+  return [{m:'r', sub:'1', color:COL.C, y:sol.r1}, {m:'r', sub:'2', color:COL.E, y:sol.r2},
+          {m:'r', sub:'3', color:COL.D, y:sol.r3}];
+}
+function yAxis(){
+  let top;
+  if(S.view === 'amt') top = Math.max(S.NA0, S.NB0, 2*Math.min(S.NA0, S.NB0));
+  else if(S.view === 'yld') top = 1;
+  else { top = 0; for(const a of [sol.r1, sol.r2, sol.r3]) for(const v of a) if(v>top) top=v; if(top<=0) top=1; }
+  const step = niceStep(top, 5), ytop = Math.ceil(top/step - 1e-9)*step;
+  const label = S.view==='amt' ? 'moles' : S.view==='yld' ? 'conversion or yield' : 'reaction rate';
+  return {step, top:ytop, dec:decOf(step), label};
+}
+
+/* ---------------- canvas ---------------- */
+const cv = document.getElementById('plot'), ctx = cv.getContext('2d');
+let W = 600, H = 400;
+const M = {l:66, r:16, t:12, b:54};
+const UI = '"Helvetica Neue", Helvetica, Arial, sans-serif', MATH = '"Times New Roman", Times, serif';
+let AX = null;
+const PX0 = () => M.l, PX1 = () => W - M.r, PY0 = () => M.t, PY1 = () => H - M.b;
+const xp = t => PX0() + t/S.tEnd*(PX1()-PX0());
+const yLo = () => -0.025*AX.top, yHi = () => 1.04*AX.top;
+const yp = v => PY1() - (v - yLo())/(yHi() - yLo())*(PY1()-PY0());
+
+function labelWidth(s){
+  ctx.font = 'italic 18.4px ' + MATH; let w = ctx.measureText(s.m).width;
+  if(s.sub){ ctx.font = '13.8px ' + MATH; w += ctx.measureText(s.sub).width + 1; }
+  return w;
+}
+function drawLabel(s, x, y){            // x,y = box centre
+  const w = labelWidth(s); let x0 = x - w/2;
+  ctx.fillStyle = '#fff'; ctx.fillRect(x0 - 3, y - 11, w + 6, 23);
+  ctx.fillStyle = s.color; ctx.textAlign = 'left'; ctx.textBaseline = 'middle';
+  ctx.font = 'italic 18.4px ' + MATH; ctx.fillText(s.m, x0, y);
+  if(s.sub){ x0 += ctx.measureText(s.m).width + 1; ctx.font = '13.8px ' + MATH; ctx.fillText(s.sub, x0, y + 6); }
+}
+
+function placeLabels(list){
+  const placed = [], H2 = 11, OFF = 5;
+  list.forEach((s, idx) => {
+    const w = labelWidth(s) + 6, tx = PX0() + (PX1()-PX0())*(0.15 + 0.7*(list.length>1 ? idx/(list.length-1) : 0.5));
+    let best = null;
+    for(let i=0;i<=80;i++){
+      const t = S.tEnd*(0.04 + 0.92*i/80), x = xp(t), yc = yp(at(s.y, t));
+      for(const sgn of [-1, 1]){
+        const cy = yc + sgn*(H2 + OFF), top = cy - H2, bot = cy + H2, l = x - w/2, r = x + w/2;
+        if(l < PX0()+3 || r > PX1()-3 || top < PY0()+3 || bot > PY1()-3) continue;
+        let gap = 30, own = 99;
+        for(let xx = l; xx <= r; xx += 3){
+          const tt = (xx - PX0())/(PX1()-PX0())*S.tEnd;
+          for(const o of list){
+            const py = yp(at(o.y, tt)), g = py < top ? top - py : py > bot ? py - bot : 0;
+            if(o === s) own = Math.min(own, g); else gap = Math.min(gap, g);
+          }
+        }
+        if(own < 2) continue;
+        for(const p of placed){
+          const dx = Math.max(0, Math.abs(p.x - x) - (p.w + w)/2), dy = Math.max(0, Math.abs(p.y - cy) - 2*H2);
+          gap = Math.min(gap, Math.max(dx, dy));
+        }
+        gap = Math.min(gap, top - PY0(), PY1() - bot);
+        const score = gap - 0.03*Math.abs(x - tx);
+        if(!best || score > best.score) best = {score, x, y:cy, w};
+      }
     }
-  }
-  return out;
-}
-function valueAt(sol, key, tq){            // linear interp for curve labels
-  const t = sol.t, y = sol[key];
-  if(tq<=t[0]) return y[0];
-  if(tq>=t[t.length-1]) return y[y.length-1];
-  let lo=0, hi=t.length-1;
-  while(hi-lo>1){ const m=(lo+hi)>>1; (t[m]<=tq)?lo=m:hi=m; }
-  const f=(tq-t[lo])/(t[hi]-t[lo]);
-  return y[lo]+f*(y[hi]-y[lo]);
-}
-
-/* ---- plotting ---- */
-const canvas = document.getElementById('plot');
-const ctx = canvas.getContext('2d');
-const DPR = 2;                              // logical 600x400, backing 1200x800
-const W = 600, H = 400;
-const M = {l:62, r:22, t:14, b:52};         // margins (logical px)
-const PX0=M.l, PX1=W-M.r, PY0=M.t, PY1=H-M.b;
-
-function xpix(t){ return PX0 + (t/TMAX)*(PX1-PX0); }
-function ypix(y){ return PY1 - (y/YMAX)*(PY1-PY0); }
-
-function drawFrame(){
-  ctx.clearRect(0,0,W,H);
-  ctx.lineWidth = 1;
-  ctx.strokeStyle = '#000';
-  ctx.fillStyle = '#000';
-  ctx.font = '15px "Helvetica Neue", Arial, sans-serif';
-
-  // frame box
-  ctx.strokeRect(PX0+0.5, PY0+0.5, (PX1-PX0), (PY1-PY0));
-
-  // ---- x ticks (major 0..5, minor at 0.5) ----
-  ctx.textAlign='center'; ctx.textBaseline='top';
-  for(let i=0;i<=10;i++){
-    const tv=i*0.5, x=xpix(tv), major=(i%2===0);
-    const len = major?7:4;
-    ctx.beginPath(); ctx.moveTo(x, PY1); ctx.lineTo(x, PY1-len); ctx.stroke();   // bottom
-    ctx.beginPath(); ctx.moveTo(x, PY0); ctx.lineTo(x, PY0+len); ctx.stroke();   // top
-    if(major) ctx.fillText(tv.toFixed(0), x, PY1+7);
-  }
-  // ---- y ticks (major 0..10 step 2, minor step 1) ----
-  ctx.textAlign='right'; ctx.textBaseline='middle';
-  for(let i=0;i<=10;i++){
-    const yv=i, y=ypix(yv), major=(i%2===0);
-    const len = major?7:4;
-    ctx.beginPath(); ctx.moveTo(PX0, y); ctx.lineTo(PX0+len, y); ctx.stroke();   // left
-    ctx.beginPath(); ctx.moveTo(PX1, y); ctx.lineTo(PX1-len, y); ctx.stroke();   // right
-    if(major) ctx.fillText(yv.toFixed(0), PX0-8, y);
-  }
-  // ---- axis labels ----
-  ctx.fillStyle='#000';
-  ctx.font='17px "Helvetica Neue", Arial, sans-serif';
-  ctx.textAlign='center'; ctx.textBaseline='alphabetic';
-  ctx.fillText('time', (PX0+PX1)/2, H-12);
-  ctx.save();
-  ctx.translate(15, (PY0+PY1)/2);
-  ctx.rotate(-Math.PI/2);
-  ctx.fillText('moles of species', 0, 0);
-  ctx.restore();
-}
-
-function drawCurve(sol, sp){
-  ctx.lineWidth = 2.5;
-  ctx.strokeStyle = sp.color;
-  ctx.beginPath();
-  const t=sol.t, y=sol[sp.key];
-  for(let i=0;i<t.length;i++){
-    const X=xpix(t[i]), Y=ypix(Math.min(y[i],YMAX*1.2));
-    (i===0)?ctx.moveTo(X,Y):ctx.lineTo(X,Y);
-  }
-  ctx.stroke();
-}
-
-function drawLabel(sol, sp){
-  const yv = valueAt(sol, sp.key, sp.labelT);
-  if(yv<0 || yv>YMAX) return;
-  const X=xpix(sp.labelT), Y=ypix(yv);
-  ctx.font='bold 17px "Helvetica Neue", Arial, sans-serif';
-  const w=ctx.measureText(sp.tag).width;
-  const padX=3, padY=2, bw=w+2*padX, bh=20;
-  // white framed background (Framed[..., Background->White])
-  ctx.fillStyle='#fff';
-  ctx.fillRect(X-bw/2, Y-bh/2, bw, bh);
-  ctx.fillStyle=sp.color;
-  ctx.textAlign='center'; ctx.textBaseline='middle';
-  ctx.fillText(sp.tag, X, Y+1);
-}
-
-let currentSol=null;
-function render(){
-  // hi-dpi setup
-  canvas.width = W*DPR; canvas.height = H*DPR;
-  ctx.setTransform(DPR,0,0,DPR,0,0);
-
-  currentSol = integrate(k);
-  drawFrame();
-
-  const list = (selection==='all')
-    ? SPECIES
-    : SPECIES.filter(s=>s.tag===selection);
-
-  list.forEach(sp=>drawCurve(currentSol, sp));
-  list.forEach(sp=>drawLabel(currentSol, sp));
-}
-
-/* ---- wire up controls ---- */
-function fmt(v){ return Number(v).toFixed(2); }
-
-['k1','k2','k3'].forEach(id=>{
-  const slider=document.getElementById(id);
-  const out=document.getElementById(id+'v');
-  slider.addEventListener('input',()=>{
-    k[id]=parseFloat(slider.value);
-    out.textContent=fmt(slider.value);
-    render();
+    if(best){ placed.push(best); drawLabel(s, best.x, best.y); }
   });
+}
+
+function draw(){
+  AX = yAxis();
+  ctx.setTransform(cv.width/W, 0, 0, cv.height/H, 0, 0);
+  ctx.clearRect(0, 0, W, H);
+  ctx.strokeStyle = '#000'; ctx.fillStyle = '#000'; ctx.lineWidth = 1;
+  ctx.strokeRect(PX0()+0.5, PY0()+0.5, PX1()-PX0(), PY1()-PY0());
+
+  // x ticks
+  const xs = niceStep(S.tEnd, 5), xdec = decOf(xs), xm = xs/2;
+  ctx.font = '16px ' + UI; ctx.textAlign = 'center'; ctx.textBaseline = 'top';
+  for(let v = 0; v <= S.tEnd + 1e-9; v += xm){
+    const x = Math.round(xp(v)) + 0.5, major = Math.abs(v/xs - Math.round(v/xs)) < 1e-6, L = major ? 7 : 4;
+    ctx.beginPath(); ctx.moveTo(x, PY1()); ctx.lineTo(x, PY1()-L); ctx.moveTo(x, PY0()); ctx.lineTo(x, PY0()+L); ctx.stroke();
+    if(major) ctx.fillText(v.toFixed(xdec), x, PY1() + 6);
+  }
+  // y ticks
+  ctx.textAlign = 'right'; ctx.textBaseline = 'middle';
+  const ym = AX.step/2; let tickW = 0;
+  for(let v = 0; v <= AX.top + 1e-9; v += ym){
+    const y = Math.round(yp(v)) + 0.5, major = Math.abs(v/AX.step - Math.round(v/AX.step)) < 1e-6, L = major ? 7 : 4;
+    ctx.beginPath(); ctx.moveTo(PX0(), y); ctx.lineTo(PX0()+L, y); ctx.moveTo(PX1(), y); ctx.lineTo(PX1()-L, y); ctx.stroke();
+    if(major){ const tx = v.toFixed(AX.dec); tickW = Math.max(tickW, ctx.measureText(tx).width); ctx.fillText(tx, PX0() - 7, y); }
+  }
+  // axis labels
+  ctx.font = '18.7px ' + UI; ctx.textAlign = 'center'; ctx.textBaseline = 'alphabetic';
+  ctx.fillText('time', (PX0()+PX1())/2, H - 10);
+  ctx.save(); ctx.translate(PX0() - 7 - tickW - 15, (PY0()+PY1())/2); ctx.rotate(-Math.PI/2);
+  ctx.textBaseline = 'middle'; ctx.fillText(AX.label, 0, 0); ctx.restore();
+
+  // curves (clipped to frame)
+  const list = seriesList();
+  ctx.save(); ctx.beginPath(); ctx.rect(PX0()+1, PY0()+1, PX1()-PX0()-1, PY1()-PY0()-1); ctx.clip();
+  const stride = Math.max(1, Math.floor(NSTEP/(2*(PX1()-PX0()))));
+  ctx.lineWidth = 2.5; ctx.lineJoin = 'round';
+  for(const s of list){
+    ctx.strokeStyle = s.color; ctx.beginPath();
+    for(let i = 0; i <= NSTEP; i += stride){ const X = xp(i*sol.dt), Y = yp(s.y[i]); i ? ctx.lineTo(X, Y) : ctx.moveTo(X, Y); }
+    ctx.lineTo(xp(S.tEnd), yp(s.y[NSTEP])); ctx.stroke();
+  }
+  // maximum of C
+  const cmaxSeries = S.view==='amt' ? (list.some(s=>s.m==='C') ? sol.C : null) : S.view==='yld' ? sol.YC : null;
+  if(cmaxSeries && sol.C[sol.iCmax] > 1e-3 && sol.iCmax < NSTEP){
+    ctx.beginPath(); ctx.arc(xp(sol.iCmax*sol.dt), yp(cmaxSeries[sol.iCmax]), 4.5, 0, 2*Math.PI);
+    ctx.fillStyle = '#fff'; ctx.fill(); ctx.lineWidth = 1.8; ctx.strokeStyle = '#000'; ctx.stroke();
+  }
+  // hover line
+  if(S.hoverT !== null){
+    const x = xp(S.hoverT);
+    ctx.setLineDash([4, 4]); ctx.lineWidth = 1; ctx.strokeStyle = '#888';
+    ctx.beginPath(); ctx.moveTo(x, PY0()); ctx.lineTo(x, PY1()); ctx.stroke(); ctx.setLineDash([]);
+    for(const s of list){ ctx.beginPath(); ctx.arc(x, yp(at(s.y, S.hoverT)), 3.5, 0, 2*Math.PI); ctx.fillStyle = s.color; ctx.fill(); }
+  }
+  ctx.restore();
+  placeLabels(list);
+  readout(list);
+}
+
+/* ---------------- readout ---------------- */
+const f2 = v => (Math.abs(v) < 5e-4 ? 0 : v).toFixed(v >= 100 ? 1 : 2);
+const sym = (m, sub) => `<i>${m}</i>${sub ? `<sub>${sub}</sub>` : ''}`;
+function readout(list){
+  const t = S.hoverT === null ? S.tEnd : S.hoverT;
+  const pre = S.view==='amt' ? 'moles at ' : '';
+  let h = `<span class="q">${pre}<i>t</i> = ${t.toFixed(2)}:</span>`;
+  for(const s of list){
+    const q = S.view==='amt' ? sym(s.m, '') : sym(s.m, s.sub);
+    h += `<span class="q" style="color:${s.color}">${q} = ${f2(at(s.y, t))}</span> `;
+  }
+  document.getElementById('ro1').innerHTML = h;
+  const cm = sol.C[sol.iCmax], tm = sol.iCmax*sol.dt;
+  document.getElementById('ro2').innerHTML = cm < 1e-3 ? 'no <i>C</i> forms' :
+    sol.iCmax >= NSTEP ? `moles of <i>C</i> are still increasing at <i>t</i> = ${S.tEnd.toFixed(0)}` :
+    `maximum moles of <i>C</i> = ${f2(cm)} at <i>t</i> = ${tm.toFixed(2)}`;
+  const A = at(sol.A,t), B = at(sol.B,t), C = at(sol.C,t), D = at(sol.D,t), E = at(sol.E,t);
+  document.getElementById('ro3').innerHTML = S.view !== 'amt' ? '' :
+    `<span class="grp"><span class="q">${sym('N','A')} + ${sym('N','C')} + ${sym('N','E')}/2 + 2${sym('N','D')} = ${f2(A + C + E/2 + 2*D)}</span>` +
+    `<span class="q">${sym('N','B')} + ${sym('N','C')} + ${sym('N','E')}/2 = ${f2(B + C + E/2)}</span></span>`;
+}
+
+/* ---------------- sizing ---------------- */
+function resize(){
+  W = Math.max(280, cv.clientWidth);
+  H = Math.round(Math.max(260, Math.min(W*0.66, 440)));
+  cv.style.height = H + 'px';
+  const dpr = window.devicePixelRatio || 1;
+  cv.width = Math.round(W*dpr); cv.height = Math.round(H*dpr);
+  draw();
+}
+const ro = new ResizeObserver(resize); ro.observe(document.getElementById('plotWrap'));
+
+/* ---------------- controls ---------------- */
+const fmt = {k1:v=>v.toFixed(2), k2:v=>v.toFixed(2), k3:v=>v.toFixed(2), NA0:v=>v.toFixed(1), NB0:v=>v.toFixed(1), tEnd:v=>v.toFixed(0)};
+for(const id of Object.keys(fmt)){
+  const el = document.getElementById(id), out = document.getElementById(id + 'v');
+  const upd = () => { S[id] = parseFloat(el.value); out.textContent = fmt[id](S[id]); };
+  upd();
+  el.addEventListener('input', () => { upd(); if(S.hoverT !== null) S.hoverT = Math.min(S.hoverT, S.tEnd); solve(); draw(); });
+}
+function setter(id, key, attr, after){
+  const box = document.getElementById(id);
+  box.addEventListener('click', e => {
+    const b = e.target.closest('button'); if(!b) return;
+    S[key] = b.dataset[attr];
+    for(const c of box.children) c.setAttribute('aria-pressed', c === b ? 'true' : 'false');
+    if(after) after(); draw();
+  });
+}
+setter('viewSet', 'view', 'v', () => document.getElementById('compRow').classList.toggle('hidden', S.view !== 'amt'));
+setter('compSet', 'sel', 's');
+
+function hover(e){
+  const r = cv.getBoundingClientRect(), x = (e.clientX - r.left)*W/r.width;
+  S.hoverT = (x >= PX0() && x <= PX1()) ? (x - PX0())/(PX1()-PX0())*S.tEnd : null;
+  draw();
+}
+cv.addEventListener('pointermove', hover);
+cv.addEventListener('pointerdown', hover);
+cv.addEventListener('pointerleave', () => { S.hoverT = null; draw(); });
+
+/* ---------------- flyout panels ---------------- */
+const footBtns = [...document.querySelectorAll('.footer > button')];
+let typeset = false;
+function closeAll(){
+  document.querySelectorAll('.panel.open').forEach(p => p.classList.remove('open'));
+  footBtns.forEach(b => b.setAttribute('aria-expanded', 'false'));
+}
+function openPanel(b){
+  const p = document.getElementById(b.dataset.p);
+  closeAll();
+  const room = window.innerHeight - b.getBoundingClientRect().bottom - 16;
+  p.style.maxHeight = Math.max(260, room) + 'px';
+  p.style.transform = '';
+  p.classList.add('open'); b.setAttribute('aria-expanded', 'true');
+  const pr = p.getBoundingClientRect();
+  if(pr.left < 8) p.style.transform = `translateX(${8 - pr.left}px)`;
+  p.querySelector('.x').focus({preventScroll:true});
+  if(!typeset && window.MathJax && MathJax.typesetPromise){ typeset = true; MathJax.typesetPromise(); }
+}
+footBtns.forEach(b => b.addEventListener('click', () => {
+  b.getAttribute('aria-expanded') === 'true' ? closeAll() : openPanel(b);
+}));
+document.querySelectorAll('.panel .x').forEach(x => x.addEventListener('click', e => {
+  const id = x.closest('.panel').id; closeAll();
+  document.querySelector(`.footer > button[data-p="${id}"]`).focus({preventScroll:true});
+}));
+document.addEventListener('keydown', e => { if(e.key === 'Escape') closeAll(); });
+document.addEventListener('pointerdown', e => {
+  if(!e.target.closest('.panel') && !e.target.closest('.footer > button')) closeAll();
 });
 
-const setter=document.getElementById('setter');
-setter.addEventListener('click',e=>{
-  const btn=e.target.closest('button'); if(!btn) return;
-  selection=btn.dataset.sp;
-  [...setter.children].forEach(b=>b.classList.toggle('active', b===btn));
-  render();
-});
-
-/* ---- modal helpers ---- */
-function openModal(id){ document.getElementById(id).classList.add('open'); }
-function closeModal(id){ document.getElementById(id).classList.remove('open'); }
-function bgClose(e,id){ if(e.target.id===id) closeModal(id); }
-document.addEventListener('keydown',e=>{
-  if(e.key==='Escape') document.querySelectorAll('.overlay.open').forEach(o=>o.classList.remove('open'));
-});
-
-/* ---- init ---- */
-render();
+/* ---------------- init ---------------- */
+solve();
+resize();
+}
 </script>
 </body>
 </html>

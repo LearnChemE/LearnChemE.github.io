@@ -15,111 +15,163 @@ window.MathJax = {
   :root {
     --red: #98000D;
     --red-hover: #7a000a;
-    --ink: #1d1d1f;
-    --muted: #5b5b63;
+    --ink: #000;
     --line: #d4d4da;
     --bg: #ffffff;
     --panel: #fbfbfc;
+    --tma: #f7d9dd; --tma-on: #e8a9b1;
+    --h2o: #b3d3f5; --h2o-on: #86b8ee;
+    --purge: #f5e9b8; --purge-on: #e8d27a;
     color-scheme: light;
   }
   [hidden] { display: none !important; }
   html, body { background: var(--bg); color: var(--ink); }
-  body {
-    font-family: Helvetica, Arial, sans-serif;
-    font-size: 15px;
-    padding-inline: 16px;
-    padding-block: 12px 24px;
-  }
+  body { font-family: Helvetica, Arial, sans-serif; font-size: 16px; padding-inline: 16px; padding-block: 12px 24px; }
   .wrap { max-width: 1180px; margin: 0 auto; position: relative; }
   h1 { font-size: 22px; margin: 4px 0 10px; font-weight: 700; text-wrap: balance; }
-  .topbar {
-    display: flex; flex-wrap: wrap; align-items: center; gap: 10px 18px;
-    padding: 10px 12px; border: 1px solid var(--line); border-radius: 6px; background: var(--panel);
-    position: relative;
-  }
-  .group { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
-  .spacer { flex: 1 1 auto; }
+
   button {
     font-family: inherit; font-size: 15.4px; color: #fff; background: var(--red);
-    border: none; border-radius: 4px; padding: 7px 14px; cursor: pointer; min-width: 64px;
+    border: 1px solid var(--red); border-radius: 4px; padding: 7px 14px; cursor: pointer; min-width: 64px;
   }
   button:hover { background: var(--red-hover); }
+  button:disabled { opacity: .5; cursor: default; }
   button:focus-visible, input:focus-visible { outline: 2px solid #2a6fdb; outline-offset: 2px; }
+  button.ghost { background: #fff; color: var(--red); }
+  button.ghost:hover { background: #f8e9ea; }
+
+  .topbar {
+    display: flex; flex-wrap: wrap; align-items: center; gap: 10px 14px;
+    padding: 10px 12px; border: 1px solid var(--line); border-radius: 6px; background: var(--panel); position: relative;
+  }
+  .group { display: flex; align-items: center; gap: 8px 14px; flex-wrap: wrap; }
+  .spacer { flex: 1 1 auto; }
+  .tabs { display: flex; gap: 0; flex-wrap: wrap; }
+  .tabs button { border-radius: 0; background: #fff; color: var(--red); min-width: 0; }
+  .tabs button:first-child { border-radius: 4px 0 0 4px; }
+  .tabs button:last-child { border-radius: 0 4px 4px 0; }
+  .tabs button + button { border-left: none; }
+  .tabs button[aria-selected="true"] { background: var(--red); color: #fff; }
+
+  .controls {
+    display: flex; flex-wrap: wrap; align-items: center; gap: 10px 18px; margin-top: 12px;
+    padding: 10px 12px; border: 1px solid var(--line); border-radius: 6px; background: var(--panel);
+  }
   label.slider { display: flex; align-items: center; gap: 8px; white-space: nowrap; font-size: 16px; color: #000; }
-  label.slider .track { display: inline-flex; align-items: center; width: 130px; padding-top: .5rem; }
-  label.slider span.val { font-variant-numeric: tabular-nums; min-width: 3.2em; display: inline-block; }
+  label.slider .track { display: inline-flex; align-items: center; width: 120px; padding-top: .5rem; }
+  label.slider span.val { font-variant-numeric: tabular-nums; min-width: 3.4em; display: inline-block; }
   input[type="range"]{--accent:#98000D;--grey:#999;--fill:50%;-webkit-appearance:none;appearance:none;width:100%;height:5px;border-radius:3px;outline:none;opacity:.95;margin-bottom:.5rem;-webkit-transition:.2s;transition:opacity .2s;background:var(--grey)}input[type="range"]::-webkit-slider-thumb{-webkit-appearance:none;appearance:none;width:15px;height:15px;border:2px solid #fff;border-radius:50%;background:var(--accent);cursor:pointer;box-shadow:0 1px 2px rgba(0,0,0,.35)}input[type="range"]::-moz-range-thumb{width:15px;height:15px;border:2px solid #fff;border-radius:50%;background:var(--accent);cursor:pointer;box-shadow:0 1px 2px rgba(0,0,0,.35)}
   input[type=checkbox] { accent-color: var(--red); width: 16px; height: 16px; }
   .chk { display: flex; align-items: center; gap: 6px; white-space: nowrap; font-size: 16px; color: #000; }
+
   .main { display: grid; grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr); gap: 18px; margin-top: 14px; }
-  @media (max-width: 860px) { .main { grid-template-columns: 1fr; } }
+  .main.even { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); }
+  @media (max-width: 860px) { .main, .main.even { grid-template-columns: 1fr; } }
   .card { display: flex; flex-direction: column; gap: 8px; min-width: 0; }
   canvas { width: 100%; height: auto; display: block; border: 1px solid var(--line); border-radius: 4px; background: #fff; }
-  .readout { display: grid; grid-template-columns: repeat(auto-fit, minmax(170px, 1fr)); gap: 6px 16px; font-size: 17px; color: #000; }
+
+  .phasebar { display: flex; flex-direction: column; gap: 6px; }
+  .chips { display: grid; grid-template-columns: repeat(var(--n, 4), minmax(0, 1fr)); gap: 6px; }
+  .chip { position: relative; padding: 5px 6px 7px; font-size: 16px; text-align: center; border-radius: 3px; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
+  .chip.TMA { background: var(--tma); } .chip.H2O { background: var(--h2o); } .chip.purge { background: var(--purge); }
+  .chip.on { font-weight: 700; outline: 1.5px solid #333; outline-offset: -1.5px; }
+  .chip.on.TMA { background: var(--tma-on); } .chip.on.H2O { background: var(--h2o-on); } .chip.on.purge { background: var(--purge-on); }
+  .chip .bar { position: absolute; left: 0; bottom: 0; height: 4px; background: rgba(0,0,0,.35); width: 0; }
+  .phasetext { font-size: 17px; min-height: 1.3em; }
+  .pending { font-size: 15px; color: #6b3a00; background: #fff4df; border: 1px solid #f0d5a6; border-radius: 4px; padding: 4px 8px; }
+
+  .readout { display: grid; grid-template-columns: repeat(auto-fit, minmax(190px, 1fr)); gap: 6px 16px; font-size: 17px; color: #000; }
   .readout div { font-variant-numeric: tabular-nums; }
   .readout b { font-weight: normal; }
-  .legend { display: flex; flex-wrap: wrap; gap: 6px 18px; font-size: 16px; color: #000; }
+  .legend { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 16px; font-size: 16px; color: #000; }
   .legend span { display: inline-flex; align-items: center; gap: 5px; }
+  .legend .head { font-weight: 700; }
   .dot { width: 11px; height: 11px; border-radius: 50%; display: inline-block; border: 1px solid rgba(0,0,0,.35); }
-  .note { font-size: 17px; color: #000; margin: 0; line-height: 1.45; max-width: 65ch; }
+  canvas.ico { width: 30px; height: 24px; border: none; display: inline-block; background: transparent; }
+  canvas.sw { width: 26px; height: 16px; border: 1px solid #888; border-radius: 2px; display: inline-block; }
+  .lineKey { display: inline-block; width: 26px; height: 0; border-top: 3px solid var(--red); vertical-align: middle; }
+  .lineKey.dash { border-top: 3px dashed #444; }
+  .lineKey.blue { border-top-color: #1f5fbf; }
+  .lineKey.blue.dash { border-top: 3px dashed #1f5fbf; }
+  .note { font-size: 17px; color: #000; margin: 0; line-height: 1.45; max-width: 70ch; }
+  .small { font-size: 15px; }
+
   .flyout {
-    position: absolute; z-index: 20; top: 100%; margin-top: 6px; background: #fff; border: 1px solid #999;
-    border-radius: 6px; box-shadow: 0 6px 24px rgba(0,0,0,.18); padding: 14px 36px 14px 16px;
-    width: min(620px, calc(100vw - 40px)); line-height: 1.5; font-size: 14.5px;
+    position: absolute; z-index: 30; top: 100%; margin-top: 6px; background: #fff; border: 1px solid #999;
+    border-radius: 6px; box-shadow: 0 6px 24px rgba(0,0,0,.18); padding: 14px 8px 14px 16px;
+    width: min(640px, calc(100vw - 32px)); line-height: 1.5; font-size: 15px;
+    display: flex; flex-direction: column; overflow: hidden; box-sizing: border-box;
   }
-  .flyout.scroll { max-height: 70vh; overflow: hidden; display: flex; flex-direction: column; padding-right: 8px; }
-  .flyout.scroll .inner { overflow-y: auto; padding-right: 26px; }
+  .flyout .inner { overflow-y: auto; padding-right: 28px; min-height: 0; }
   .flyout .close {
-    position: absolute; top: 6px; right: 8px; background: none; color: #444; font-size: 22px; min-width: 0;
-    padding: 0 6px; line-height: 1;
+    position: absolute; top: 6px; right: 8px; background: #fff; color: #444; font-size: 22px; min-width: 0;
+    padding: 0 6px; line-height: 1; border: none; z-index: 1;
   }
   .flyout .close:hover { background: #eee; }
   .flyout p { margin: 0 0 9px; }
+  .flyout ul { margin: 0 0 9px; padding-left: 20px; }
   .flyout table.sym { border-collapse: collapse; margin: 0 0 6px; }
   .flyout table.sym td { padding: 3px 14px 3px 0; vertical-align: top; }
   .flyout table.sym td:first-child { white-space: nowrap; min-width: 2.5em; }
   .flyout h2 { font-size: 18px; margin: 0 0 10px; color: #000; }
-  .flyout h3 { font-size: 15px; margin: 12px 0 6px; }
+  .flyout h3 { font-size: 15.5px; margin: 12px 0 6px; }
   .flyout a { color: var(--red); }
-  @media (prefers-reduced-motion: reduce) { * { scroll-behavior: auto; } }
+  mjx-container[display="true"] { overflow-x: auto; overflow-y: hidden; max-width: 100%; }
+
+  @media (max-width: 520px) {
+    body { padding-inline: 12px; }
+    h1 { font-size: 19px; }
+    label.slider .track { width: 100px; }
+    .chip { font-size: 14px; padding-inline: 3px; }
+    .controls { gap: 8px 12px; }
+    .chips { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  }
+  @media (prefers-reduced-motion: reduce) { * { scroll-behavior: auto; transition: none !important; } }
 </style>
 </head>
 <body>
 
+
 <div class="wrap">
   <div class="topbar" id="topbar">
-    <div class="group">
-      <button id="play">Play</button>
-      <button id="reset">Reset</button>
-    </div>
-    <div class="group">
-      <label class="slider" for="pulse">pulse time <span class="track"><input id="pulse" type="range" min="0.3" max="4" step="0.1" value="2.5"></span><span class="val" id="pulseVal">2.5 s</span></label>
-      <label class="slider" for="cycles">cycles <span class="track"><input id="cycles" type="range" min="1" max="8" step="1" value="4"></span><span class="val" id="cyclesVal">4</span></label>
-      <label class="slider" for="speed">speed <span class="track"><input id="speed" type="range" min="0.25" max="3" step="0.25" value="1"></span><span class="val" id="speedVal">1×</span></label>
-    </div>
-    <div class="group">
-      <label class="chk" for="purge"><input id="purge" type="checkbox" checked> N₂ purge</label>
-      <label class="chk" for="stepmode"><input id="stepmode" type="checkbox"> pause after each step</label>
+    <div class="tabs" role="tablist" aria-label="Views">
+      <button role="tab" id="tabFlat" aria-selected="true" aria-controls="viewFlat">Flat surface</button>
+      <button role="tab" id="tabSat" aria-selected="false" aria-controls="viewSat">Saturation curves</button>
+      <button role="tab" id="tabTrench" aria-selected="false" aria-controls="viewTrench">Trench</button>
     </div>
     <div class="spacer"></div>
     <div class="group">
-      <button id="bDir">Directions</button>
-      <button id="bDet">Details</button>
-      <button id="bAbout">About</button>
+      <button id="bDir" aria-expanded="false" aria-controls="pDir">Directions</button>
+      <button id="bDet" aria-expanded="false" aria-controls="pDet">Details</button>
+      <button id="bAbout" aria-expanded="false" aria-controls="pAbout">About</button>
     </div>
 
-    <div class="flyout" id="pDir" hidden>
-      <button class="close" aria-label="Close">×</button>
-      <h2>Directions</h2>
-      <p>This simulation shows atomic layer deposition (ALD) of aluminum oxide from trimethylaluminum (TMA, Al(CH<sub>3</sub>)<sub>3</sub>) and water on a flat, hydroxyl-terminated silicon surface. The view is a cross section of the reactor; each column on the surface is one reactive site.</p>
-      <p>Press <b>Play</b> to run the sequence TMA pulse → N<sub>2</sub> purge → H<sub>2</sub>O pulse → N<sub>2</sub> purge, repeated for the number of cycles you choose. Gas molecules enter from the inlet on the left and leave to the pump on the right. The plot shows the mass gained per surface site (as a quartz crystal microbalance would measure it), with the pulses and purges shaded.</p>
-      <p>Use the <b>pulse time</b> slider to see self-limiting growth: long pulses saturate every site and extra precursor bounces off; short pulses leave unreacted sites and the film grows less per cycle. Uncheck <b>N<sub>2</sub> purge</b> to see what happens when TMA and water meet in the gas phase: they react to form particles that land randomly (CVD-like growth, shown in darker gray). Check <b>pause after each step</b> to stop after every pulse and purge; press Play to continue. When the run finishes, you can increase the number of cycles and press Play to keep growing the same film; press Reset to start over with a clean surface.</p>
-    </div>
-
-    <div class="flyout scroll" id="pDet" hidden>
-      <button class="close" aria-label="Close">×</button>
+    <div class="flyout" id="pDir" role="dialog" aria-labelledby="hDir" hidden>
+      <button class="close" aria-label="Close Directions">×</button>
       <div class="inner">
-        <h2>Details</h2>
+        <h2 id="hDir">Directions</h2>
+        <p>This simulation shows atomic layer deposition (ALD) of aluminum oxide from trimethylaluminum (TMA, Al(CH<sub>3</sub>)<sub>3</sub>) and water. Choose a view with the tabs at the top.</p>
+        <h3>Flat surface</h3>
+        <p>A cross section of a flow reactor above a flat, OH-terminated silicon surface; each column on the surface is one reactive site. Press <b>Play</b> to run TMA pulse → N<sub>2</sub> purge → H<sub>2</sub>O pulse → N<sub>2</sub> purge for the number of cycles you choose. The bar above the reactor shows the current step, the time left in it, and the next step.</p>
+        <ul>
+          <li>Set the <b>TMA pulse</b> and <b>H<sub>2</sub>O pulse</b> independently. Short pulses leave OH sites or CH<sub>3</sub> groups unreacted, and the film grows less per cycle.</li>
+          <li>Set the <b>N<sub>2</sub> purge</b> time, including 0 s. Precursor left in the gas when the other precursor arrives reacts in the gas phase and lands as particle deposits (hatched), counted separately from ALD growth.</li>
+          <li>Pulse and purge settings apply from the start of the next cycle. Speed and <b>pause after each step</b> take effect immediately.</li>
+          <li>With <b>pause after each step</b> checked, press <b>Next step</b> to run one pulse or purge at a time.</li>
+          <li>Every run starts from the same surface and the same random sequence. Press <b>Save run</b> to keep the current mass curve, change a setting, press <b>Reset</b>, and run again; the saved run is drawn as a dashed line for comparison.</li>
+          <li>When a run finishes, raise the number of cycles and press <b>Continue</b> to keep growing the same film, or press <b>Run again</b> to start over.</li>
+        </ul>
+        <h3>Saturation curves</h3>
+        <p>Press <b>Run sweep</b> to simulate many runs (without animation) at different pulse times. One curve varies the TMA pulse with the H<sub>2</sub>O pulse held fixed; the other varies the H<sub>2</sub>O pulse with the TMA pulse fixed. Compare where each curve levels off to see which half-reaction needs the longer exposure.</p>
+        <h3>Trench</h3>
+        <p>A cross section of a trench etched in the substrate. Molecules enter through the opening and bounce off the walls until they react. Set the aspect ratio (depth ÷ width), the reaction probability, and the exposure for each precursor, then press <b>Play</b>. The plot shows film thickness along the sidewall relative to the ideal value, and the fraction of sites that are CH<sub>3</sub>-terminated right now.</p>
+      </div>
+    </div>
+
+    <div class="flyout" id="pDet" role="dialog" aria-labelledby="hDet" hidden>
+      <button class="close" aria-label="Close Details">×</button>
+      <div class="inner">
+        <h2 id="hDet">Details</h2>
         <p>ALD grows a film by exposing the surface to two precursors one at a time, separated by inert-gas purges. Each precursor reacts only with the surface groups left by the other, so each half-reaction stops by itself once those groups are used up.</p>
         <h3>Half-reactions for Al<sub>2</sub>O<sub>3</sub> from TMA and water</h3>
         <p>A (TMA pulse):</p>
@@ -133,14 +185,22 @@ window.MathJax = {
         <p>If each molecule that strikes an unreacted site reacts with probability \(s\), the fraction of sites that have reacted, \(\theta\), follows Langmuir-type kinetics:</p>
         $$\frac{d\theta}{dt} = \frac{s\,F}{n_0}\,(1-\theta)$$
         $$\theta = 1 - \exp\!\left(-\frac{t}{\tau}\right), \qquad \tau = \frac{n_0}{s\,F}$$
-        <p>where \(F\) is the flux of precursor to the surface and \(n_0\) is the number of reactive sites per area. Pulses much longer than \(\tau\) saturate the surface. The simulation uses \(s = 0.8\) for both precursors and treats each molecule's motion as a random walk. During a pulse the flow to the pump is throttled so the precursor has time to reach the surface; during a purge a fast N<sub>2</sub> flow carries gas to the pump.</p>
+        <p>Pulses much longer than \(\tau\) saturate the surface. On the flat surface the simulation uses \(s = 0.8\) for TMA and \(s = 0.35\) for water. Because water reacts less readily and must remove two methyl groups per aluminum, the H<sub>2</sub>O half-reaction needs a longer pulse than the TMA half-reaction. The saturation sweep shows this directly: growth per cycle rises with pulse time and levels off at about 1.1 Å once both half-reactions saturate.</p>
+        <h3>Gas flow and purging</h3>
+        <p>During both pulses, a slow carrier flow moves gas toward the pump, and the outlet removes only part of the gas that reaches it. This pulse flow is the same for every purge time. During a purge, a fast N<sub>2</sub> flow sweeps unreacted precursor and CH<sub>4</sub> to the pump.</p>
+        <p>A purge reduces, but does not eliminate, overlap of the two precursors. Any TMA still in the gas when water arrives (or water when TMA arrives) can react in the gas phase and deposit particles, which add material that is not self-limiting. The readouts show the residual TMA and H<sub>2</sub>O in the gas and count particle deposits separately from ALD growth. Even the default 2 s purge occasionally leaves a molecule or two behind; longer purges make overlap rarer. Groner et al. found that at low deposition temperatures, where water is removed more slowly, longer purges are needed to avoid this CVD-like growth.</p>
         <h3>Mass gain per site</h3>
-        <p>The plot uses the mass of the surface group on each site. Starting from –OH (17 amu), TMA adds –Al(CH<sub>3</sub>)<sub>2</sub> minus H, a gain of 56 amu. Each CH<sub>3</sub> → OH exchange in the water pulse adds 2 amu. One complete cycle adds 60 amu per site in this idealized model; the large step comes from TMA and the small step from water, as in QCM measurements.</p>
+        <p>The plot shows the simulated mass gained per surface site, starting from zero for the initial –OH surface. TMA replaces –H with –Al(CH<sub>3</sub>)<sub>2</sub>, a gain of 56 amu. Each CH<sub>3</sub> → OH exchange in the water pulse adds 2 amu, so a saturated first cycle reads 0 → 56 → 60 amu per site. The 60 amu per cycle comes from this simplified bookkeeping of one Al per site; it is not a measured value. Quartz crystal microbalance (QCM) measurements, such as those of Wind and George at 125 °C, resolve the TMA and H<sub>2</sub>O half-cycles and provide a reference for comparing the shape of the curve.</p>
+        <h3>Trench model</h3>
+        <p>Molecules arrive from the gas above with a cosine angular distribution. Inside the trench they travel in straight lines (Knudsen flow, with no gas-phase collisions) until they strike a wall. At each collision with a segment, a molecule reacts with probability \(s\) times the fraction of that segment's sites that can react; otherwise it leaves the wall in a random cosine-distributed direction. Molecules that leave through the opening are lost. The exposure is proportional to the pulse time.</p>
+        <p>With a large \(s\), molecules react near the opening, so the coated region advances down the trench as a front; a short exposure saturates the top and upper sidewalls and leaves the bottom undercoated. With a small \(s\), molecules penetrate further before reacting, so coverage is more uniform but every surface needs a longer exposure. Molecules that enter nearly straight down reach the bottom without touching a wall, so the bottom and the lowest part of the sidewall can be better coated than the middle of the sidewall. Gordon et al. developed a kinetic model of this kind for ALD step coverage in narrow holes and trenches. The trench view assumes complete purges.</p>
         <h3>Simplifications</h3>
-        <p>Each drawn layer is one cycle of growth, about 1.1 Å for Al<sub>2</sub>O<sub>3</sub> at 150–300 °C. In real films, the bulky methyl groups block neighboring sites (steric hindrance), so one cycle deposits roughly a third of a monolayer. The gas-phase particles formed without a purge are drawn as whole layers on one site; real CVD deposits are rough and nonuniform and amorphous unless grown at 800 to 900 °C. The drawing is not to scale: the gas region is compressed and molecules are enlarged.</p>
+        <p>Each drawn layer is one cycle of growth, about 1.1 Å for Al<sub>2</sub>O<sub>3</sub> at 150–300 °C. In real films, the bulky methyl groups block neighboring sites (steric hindrance), so one cycle deposits roughly a third of a monolayer. The gas-phase particles are drawn as whole layers on one site; real CVD deposits are rough and nonuniform and amorphous unless grown at 800 to 900 °C. The drawing is not to scale: the gas region is compressed and molecules are enlarged. Reaction probabilities and flows were chosen so that saturation takes a few seconds, which is convenient to watch but not quantitative.</p>
         <h3>Symbols</h3>
         <table class="sym">
+          <tr><td>\(AR\)</td><td>aspect ratio of the trench, depth ÷ width</td></tr>
           <tr><td>\(F\)</td><td>flux of precursor molecules to the surface (molecules/(cm<sup>2</sup>·s))</td></tr>
+          <tr><td>GPC</td><td>growth per cycle (Å/cycle)</td></tr>
           <tr><td>\(n_0\)</td><td>surface density of reactive sites (sites/cm<sup>2</sup>)</td></tr>
           <tr><td>\(s\)</td><td>reaction probability: fraction of collisions with an unreacted site that react</td></tr>
           <tr><td>\(t\)</td><td>exposure (pulse) time (s)</td></tr>
@@ -148,566 +208,1252 @@ window.MathJax = {
           <tr><td>\(\tau\)</td><td>characteristic time to saturate the surface (s)</td></tr>
           <tr><td>\(\|\!-\)</td><td>surface-bound species</td></tr>
         </table>
+        <h3>References</h3>
+        <ul>
+          <li>M. D. Groner, F. H. Fabreguette, J. W. Elam, S. M. George, <a href="https://www.forgenano.com/wp-content/uploads/2012/02/2004-Groner-Low-temp-Al2O3-ALD.pdf" target="_blank" rel="noopener">Low-Temperature Al<sub>2</sub>O<sub>3</sub> Atomic Layer Deposition</a>, Chem. Mater. 16 (2004) 639.</li>
+          <li>R. A. Wind, S. M. George, <a href="https://pubs.acs.org/doi/10.1021/jp9049268" target="_blank" rel="noopener">Quartz Crystal Microbalance Studies of Al<sub>2</sub>O<sub>3</sub> Atomic Layer Deposition Using Trimethylaluminum and Water at 125 °C</a>, J. Phys. Chem. A 114 (2010) 1281.</li>
+          <li>R. G. Gordon, D. Hausmann, E. Kim, J. Shepard, <a href="https://onlinelibrary.wiley.com/doi/abs/10.1002/cvde.200390005" target="_blank" rel="noopener">A Kinetic Model for Step Coverage by Atomic Layer Deposition in Narrow Holes or Trenches</a>, Chem. Vap. Deposition 9 (2003) 73.</li>
+        </ul>
       </div>
     </div>
 
-    <div class="flyout" id="pAbout" hidden>
-      <button class="close" aria-label="Close">×</button>
-      <h2>About</h2>
-      <p>This simulation was created in the <a href="https://www.colorado.edu/chbe/" target="_blank" rel="noopener">Department of Chemical and Biological Engineering</a> at University of Colorado Boulder for <a href="https://learncheme.com/" target="_blank" rel="noopener">LearnChemE.com</a> by John L. Falconer using Claude AI. It was prepared with financial support from the National Science Foundation (DUE 2336987 and 2336988). Address any questions or comments to LearnChemE@gmail.com.</p>
+    <div class="flyout" id="pAbout" role="dialog" aria-labelledby="hAbout" hidden>
+      <button class="close" aria-label="Close About">×</button>
+      <div class="inner">
+        <h2 id="hAbout">About</h2>
+        <p>This simulation was created in the <a href="https://www.colorado.edu/chbe/" target="_blank" rel="noopener">Department of Chemical and Biological Engineering</a> at University of Colorado Boulder for <a href="https://learncheme.com/" target="_blank" rel="noopener">LearnChemE.com</a> by John L. Falconer using Claude AI. It was prepared with financial support from the National Science Foundation (DUE 2336987 and 2336988). Address any questions or comments to LearnChemE@gmail.com.</p>
+      </div>
     </div>
   </div>
 
-  <div class="main">
-    <div class="card">
-      <canvas id="reactor"></canvas>
-      <div class="legend">
-        <span><i class="dot" style="background:#9c86c9"></i>Al</span>
-        <span><i class="dot" style="background:#d9302c"></i>O</span>
-        <span><i class="dot" style="background:#5a5a5a"></i>C (CH₃, CH₄)</span>
-        <span><i class="dot" style="background:#ffffff"></i>H</span>
-        <span><i class="dot" style="background:#3f7fd6"></i>N</span>
-        <span><i class="dot" style="background:#c9ced6"></i>Si substrate</span>
+  <!-- ===================== FLAT SURFACE ===================== -->
+  <section id="viewFlat" role="tabpanel" aria-labelledby="tabFlat">
+    <div class="controls">
+      <div class="group">
+        <button id="play">Play</button>
+        <button id="reset">Reset</button>
+      </div>
+      <label class="slider" for="tA">TMA pulse <span class="track"><input id="tA" type="range" min="0.2" max="5" step="0.1" value="2.5"></span><span class="val" id="tAVal"></span></label>
+      <label class="slider" for="tB">H₂O pulse <span class="track"><input id="tB" type="range" min="0.2" max="5" step="0.1" value="3.5"></span><span class="val" id="tBVal"></span></label>
+      <label class="slider" for="tP">N₂ purge <span class="track"><input id="tP" type="range" min="0" max="4" step="0.1" value="2"></span><span class="val" id="tPVal"></span></label>
+      <label class="slider" for="nc">cycles <span class="track"><input id="nc" type="range" min="1" max="8" step="1" value="4"></span><span class="val" id="ncVal"></span></label>
+      <label class="slider" for="speed">speed <span class="track"><input id="speed" type="range" min="0.25" max="3" step="0.25" value="1"></span><span class="val" id="speedVal"></span></label>
+      <label class="chk" for="stepmode"><input id="stepmode" type="checkbox"> pause after each step</label>
+      <div class="group">
+        <button id="saveRun" class="ghost">Save run</button>
+        <button id="clearRun" class="ghost" hidden>Clear saved run</button>
       </div>
     </div>
-    <div class="card">
-      <canvas id="plot"></canvas>
-      <div class="readout">
-        <div>cycle: <b id="rCycle">0 of 4</b></div>
-        <div>step: <b id="rPhase">ready</b></div>
-        <div id="rSites">OH sites: <b>20 of 20</b></div>
-        <div>film thickness: <b id="rThick">0.0 Å</b></div>
-        <div>last-cycle growth: <b id="rGpc">–</b></div>
-        <div>time: <b id="rTime">0.0 s</b></div>
+
+    <div class="main">
+      <div class="card">
+        <div class="phasebar">
+          <div class="chips" id="chips"></div>
+          <div class="phasetext" id="phasetext" aria-live="polite"></div>
+          <div class="pending" id="pending" hidden></div>
+        </div>
+        <canvas id="reactor"></canvas>
+        <div class="legend">
+          <span class="head">Atoms</span>
+          <span><i class="dot" style="background:#9c86c9"></i>Al</span>
+          <span><i class="dot" style="background:#d9302c"></i>O</span>
+          <span><i class="dot" style="background:#5a5a5a"></i>C</span>
+          <span><i class="dot" style="background:#ffffff"></i>H</span>
+          <span><i class="dot" style="background:#3f7fd6"></i>N</span>
+          <span><i class="dot" style="background:#c9ced6"></i>Si substrate</span>
+        </div>
+        <div class="legend">
+          <span class="head">Molecules</span>
+          <span><canvas class="ico" data-mol="TMA"></canvas>TMA</span>
+          <span><canvas class="ico" data-mol="H2O"></canvas>H₂O</span>
+          <span><canvas class="ico" data-mol="CH4"></canvas>CH₄ (product)</span>
+          <span><canvas class="ico" data-mol="N2"></canvas>N₂ (purge)</span>
+        </div>
+        <div class="legend">
+          <span class="head">Deposits</span>
+          <span><canvas class="sw" data-sw="ald"></canvas>ALD film</span>
+          <span><canvas class="sw" data-sw="cvd"></canvas>particle (gas-phase) deposit</span>
+        </div>
       </div>
-      <p class="note" id="status"></p>
+      <div class="card">
+        <canvas id="plot"></canvas>
+        <div class="legend small" id="plotKey" hidden>
+          <span><i class="lineKey"></i>this run</span>
+          <span><i class="lineKey dash"></i><span id="savedLabel">saved run</span></span>
+        </div>
+        <div class="readout">
+          <div>cycle: <b id="rCycle"></b></div>
+          <div>time: <b id="rTime"></b></div>
+          <div>OH sites: <b id="rOH"></b></div>
+          <div>CH₃ groups: <b id="rMe"></b></div>
+          <div>ALD film: <b id="rThick"></b></div>
+          <div>last-cycle ALD growth: <b id="rGpc"></b></div>
+          <div>gas now: <b id="rGas"></b></div>
+          <div>particle deposits: <b id="rParts"></b></div>
+        </div>
+        <p class="note" id="status"></p>
+      </div>
     </div>
-  </div>
+  </section>
+
+  <!-- ===================== SATURATION ===================== -->
+  <section id="viewSat" role="tabpanel" aria-labelledby="tabSat" hidden>
+    <div class="controls">
+      <button id="runSweep">Run sweep</button>
+      <label class="slider" for="satA">TMA pulse when varying H₂O <span class="track"><input id="satA" type="range" min="0.5" max="5" step="0.1" value="4"></span><span class="val" id="satAVal"></span></label>
+      <label class="slider" for="satB">H₂O pulse when varying TMA <span class="track"><input id="satB" type="range" min="0.5" max="5" step="0.1" value="5"></span><span class="val" id="satBVal"></span></label>
+      <label class="slider" for="satP">N₂ purge <span class="track"><input id="satP" type="range" min="0" max="4" step="0.1" value="2"></span><span class="val" id="satPVal"></span></label>
+      <span class="small" id="sweepProg" aria-live="polite"></span>
+    </div>
+    <div class="main even">
+      <div class="card">
+        <canvas id="satPlot1"></canvas>
+        <div class="legend small">
+          <span><i class="lineKey"></i>vary TMA pulse (●)</span>
+          <span><i class="lineKey blue dash"></i>vary H₂O pulse (■)</span>
+          <span><i class="lineKey dash"></i>ideal 1.1 Å</span>
+        </div>
+      </div>
+      <div class="card">
+        <canvas id="satPlot2"></canvas>
+        <div class="legend small">
+          <span><i class="lineKey"></i>OH sites reacted in TMA pulse (●)</span>
+          <span><i class="lineKey blue dash"></i>CH₃ groups removed in H₂O pulse (■)</span>
+        </div>
+      </div>
+    </div>
+    <p class="note" id="satNote" style="margin-top:10px"></p>
+  </section>
+
+  <!-- ===================== TRENCH ===================== -->
+  <section id="viewTrench" role="tabpanel" aria-labelledby="tabTrench" hidden>
+    <div class="controls">
+      <div class="group">
+        <button id="trPlay">Play</button>
+        <button id="trReset">Reset</button>
+      </div>
+      <label class="slider" for="trAR">aspect ratio <span class="track"><input id="trAR" type="range" min="2" max="20" step="1" value="15"></span><span class="val" id="trARVal"></span></label>
+      <label class="slider" for="trS">reaction probability <span class="track"><input id="trS" type="range" min="0" max="6" step="1" value="3"></span><span class="val" id="trSVal"></span></label>
+      <label class="slider" for="trA">TMA exposure <span class="track"><input id="trA" type="range" min="0.1" max="5" step="0.1" value="1"></span><span class="val" id="trAVal"></span></label>
+      <label class="slider" for="trB">H₂O exposure <span class="track"><input id="trB" type="range" min="0.1" max="5" step="0.1" value="1"></span><span class="val" id="trBVal"></span></label>
+      <label class="slider" for="trN">cycles <span class="track"><input id="trN" type="range" min="1" max="5" step="1" value="3"></span><span class="val" id="trNVal"></span></label>
+    </div>
+    <div class="main">
+      <div class="card">
+        <div class="phasebar">
+          <div class="chips" id="trChips" style="--n:4"></div>
+          <div class="phasetext" id="trPhasetext" aria-live="polite"></div>
+        </div>
+        <canvas id="trench"></canvas>
+        <div class="legend small">
+          <span><canvas class="sw" data-sw="ald"></canvas>ALD film</span>
+          <span><i class="lineKey" style="border-top-color:#d9302c"></i>OH-terminated surface</span>
+          <span><i class="lineKey" style="border-top-color:#4a4a4a"></i>CH₃-terminated surface</span>
+          <span><i class="lineKey" style="border-top-color:#7a5fb0;border-top-width:2px"></i>TMA path</span>
+          <span><i class="lineKey" style="border-top-color:#1f6fd1;border-top-width:2px"></i>H₂O path</span>
+        </div>
+      </div>
+      <div class="card">
+        <canvas id="trPlot"></canvas>
+        <div class="legend small">
+          <span><i class="lineKey"></i>sidewall film thickness ÷ ideal</span>
+          <span><i class="lineKey blue dash"></i>sidewall sites CH₃-terminated now</span>
+          <span>■ top &nbsp; ◆ bottom</span>
+        </div>
+        <div class="readout">
+          <div>cycles done: <b id="trCyc"></b></div>
+          <div>top: <b id="trTop"></b></div>
+          <div>sidewall (mid-depth): <b id="trMid"></b></div>
+          <div>bottom: <b id="trBot"></b></div>
+        </div>
+        <p class="note" id="trStatus"></p>
+      </div>
+    </div>
+  </section>
 </div>
 
 <script>
-(() => {
-  // ---------- constants ----------
-  const W = 680, H = 470;           // reactor canvas logical size
-  const PW = 540, PH = 400;         // plot canvas logical size
-  const CX0 = 72, CX1 = 650;        // chamber x range
-  const TOPWALL = 56;               // chamber ceiling
-  const Y0 = 420;                   // substrate surface y
-  const NS = 20;                    // sites
-  const COLW = (CX1 - CX0) / NS;    // 31
-  const L = 13;                     // px per layer
-  const TPURGE = 2.0;
-  const S_TMA = 0.8, S_H2O = 0.8;
+// ===================== MODELS (no drawing, no DOM) =====================
+function mulberry32(a) {
+  return function () {
+    a |= 0; a = a + 0x6D2B79F5 | 0;
+    let t = Math.imul(a ^ a >>> 15, 1 | a);
+    t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t;
+    return ((t ^ t >>> 14) >>> 0) / 4294967296;
+  };
+}
+
+// ---------- flat-surface reactor model ----------
+const M = (() => {
+  const G = {
+    CX0: 72, CX1: 650, TOPWALL: 44, Y0: 408, NS: 20, L: 13,
+  };
+  G.COLW = (G.CX1 - G.CX0) / G.NS;
+  const S_REACT = { TMA: 0.8, H2O: 0.35 };
+  const RATE = { TMA: 120, H2O: 130, N2: 40 };   // molecules injected per s
+  const DRIFT_PULSE = 40, DRIFT_PURGE = 1300;      // px/s flow toward the pump
+  const EXIT_PULSE = 0.15;                        // chance a molecule at the outlet leaves during a pulse
+  const VTH = 850, REDIRECT = 1.2;                // thermal speed (px/s), gas collisions per s
   const MASS_LAYER = 60, MASS_TOP = { OH: 17, Me2: 73, Me1: 75 };
-  const GPC = 1.1;                  // Å per cycle
-  const COL = { Al: '#9c86c9', O: '#d9302c', C: '#5a5a5a', H: '#ffffff', N: '#3f7fd6', Si: '#c9ced6' };
-  const PHCOL = { TMA: '#f7d9dd', H2O: '#b3d3f5', purge: '#f5e9b8' };
-  const PHNAME = { TMA: 'TMA pulse', H2O: 'H₂O pulse', purge: 'N₂ purge' };
-
-  // ---------- canvases ----------
-  function setup(c, w, h) {
-    const dpr = Math.max(1, window.devicePixelRatio || 1);
-    c.width = w * dpr; c.height = h * dpr;
-    c.style.aspectRatio = w + ' / ' + h;
-    const ctx = c.getContext('2d'); ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
-    return ctx;
-  }
-  const rc = document.getElementById('reactor'), pc = document.getElementById('plot');
-  const ctx = setup(rc, W, H), pctx = setup(pc, PW, PH);
-
-  // ---------- controls ----------
-  const $ = id => document.getElementById(id);
-  const ui = { pulse: $('pulse'), cycles: $('cycles'), speed: $('speed'), purge: $('purge'), step: $('stepmode') };
-  const p = () => ({ tp: +ui.pulse.value, nc: +ui.cycles.value, sp: +ui.speed.value, purge: ui.purge.checked, step: ui.step.checked });
-  function syncLabels() {
-    $('pulseVal').textContent = (+ui.pulse.value).toFixed(1) + ' s';
-    $('cyclesVal').textContent = ui.cycles.value;
-    $('speedVal').textContent = (+ui.speed.value) + '×';
-  }
-
-  // ---------- state ----------
-  let S;
-  function reset() {
-    S = {
-      t: 0, running: false, done: false,
-      cycle: 0, phaseIdx: -1, phase: null, tPhase: 0, phaseDur: 0,
-      sites: Array.from({ length: NS }, () => ({ layers: [], top: 'OH', flash: 0 })),
-      mols: [], parts: [], bursts: [],
-      inject: 0, n2inject: 0,
-      hist: [{ t: 0, m: MASS_TOP.OH }], bands: [], histTimer: 0,
-      cycleStartMass: [], gpcList: []
-    };
-    $('play').textContent = 'Play';
-    $('status').textContent = '';
-    updateReadout(); draw(); drawPlot();
-  }
-
-  function seq() { return p().purge ? ['TMA', 'purge', 'H2O', 'purge'] : ['TMA', 'H2O']; }
-
-  function startNextPhase() {
-    const s = seq();
-    if (S.phaseIdx === -1 || S.phaseIdx >= s.length - 1) {
-      // new cycle
-      if (S.cycle >= p().nc) { finish(); return false; }
-      S.cycle++; S.phaseIdx = 0;
-      S.cycleStartMass.push(avgHeight());
-    } else S.phaseIdx++;
-    S.phase = s[S.phaseIdx];
-    S.tPhase = 0;
-    S.phaseDur = S.phase === 'purge' ? TPURGE : p().tp;
-    S.bands.push({ t0: S.t, t1: S.t, type: S.phase, dur: S.phaseDur });
-    return true;
-  }
-
-  function finish() {
-    S.running = false; S.done = true; S.phase = null;
-    $('play').textContent = 'Play';
-    const g = S.gpcList.length ? (S.gpcList.reduce((a, b) => a + b, 0) / S.gpcList.length) : 0;
-    $('status').textContent = `Finished ${S.cycle} cycle${S.cycle > 1 ? 's' : ''}. Average growth ${g.toFixed(2)} Å per cycle` +
-      (g > GPC * 1.05 ? ' — more than the 1.1 Å of ideal ALD because gas-phase (CVD) reactions added material.' :
-       g < GPC * 0.95 ? ' — less than the ideal 1.1 Å because the pulses were too short to saturate the surface.' :
-       ', the ideal self-limiting value.');
-  }
-
-  const avgHeight = () => S.sites.reduce((a, s) => a + s.layers.length, 0) / NS;
-  const avgMass = () => S.sites.reduce((a, s) => a + MASS_LAYER * s.layers.length + MASS_TOP[s.top], 0) / NS;
-  const siteTopY = s => Y0 - s.layers.length * L;
-  const groupH = top => top === 'OH' ? 15 : 31;
-
-  // ---------- molecules ----------
+  const GPC = 1.1;
   const RAD = { TMA: 11, H2O: 7, CH4: 7, N2: 7 };
-  function spawn(type, x, y, vx, vy) {
-    S.mols.push({ type, x, y, vx, vy, a: Math.random() * 6.28, va: (Math.random() - .5) * 4 });
+  const MAXMOL = 300;
+  const DT = 1 / 120;
+  const P_GAS = 0.02;                              // chance per close TMA–H2O approach per step
+
+  function create(seed) {
+    return {
+      rand: mulberry32(seed), t: 0, cycle: 0, cfg: null, phases: [], phaseIdx: -1, phase: null, tPhase: 0, phaseDur: 0,
+      sites: Array.from({ length: G.NS }, () => ({ layers: [], top: 'OH', flash: 0 })),
+      mols: [], parts: [], bursts: [], inject: 0, n2inject: 0,
+      hist: [{ t: 0, m: 0 }], histTimer: 0, bands: [], log: [], cur: null, nParticles: 0, done: false
+    };
   }
-  function thermal(v0) {
-    const a = Math.random() * Math.PI * 2, v = v0 * (0.6 + 0.8 * Math.random());
+  const groupH = top => top === 'OH' ? 15 : 31;
+  const siteTopY = s => G.Y0 - s.layers.length * G.L;
+  function counts(sim) {
+    let oh = 0, me = 0, ald = 0, cvd = 0;
+    for (const s of sim.sites) {
+      if (s.top === 'OH') oh++;
+      me += s.top === 'Me2' ? 2 : s.top === 'Me1' ? 1 : 0;
+      for (const l of s.layers) { if (l === 'ald') ald++; else cvd++; }
+    }
+    return { oh, me, ald: ald / G.NS, cvd: cvd / G.NS };
+  }
+  function mass(sim) {
+    let m = 0;
+    for (const s of sim.sites) m += MASS_LAYER * s.layers.length + MASS_TOP[s.top];
+    return m / G.NS - MASS_TOP.OH;
+  }
+  function gas(sim) {
+    const n = { TMA: 0, H2O: 0, CH4: 0, N2: 0 };
+    for (const m of sim.mols) n[m.type]++;
+    return n;
+  }
+  function phasesFor(cfg) { return cfg.tP > 0 ? ['TMA', 'purge', 'H2O', 'purge'] : ['TMA', 'H2O']; }
+  function startCycle(sim, st) {
+    sim.cycle++;
+    sim.cfg = { tA: st.tA, tB: st.tB, tP: st.tP };
+    sim.phases = phasesFor(sim.cfg);
+    sim.phaseIdx = -1;
+    const c = counts(sim);
+    sim.cur = { cycle: sim.cycle, cfg: sim.cfg, ald0: c.ald, cvd0: c.cvd, parts0: sim.nParticles, fracA: null, fracB: null };
+  }
+  function startPhase(sim) {
+    sim.phaseIdx++;
+    sim.phase = sim.phases[sim.phaseIdx];
+    sim.tPhase = 0;
+    const c = sim.cfg;
+    sim.phaseDur = sim.phase === 'TMA' ? c.tA : sim.phase === 'H2O' ? c.tB : c.tP;
+    sim.bands.push({ t0: sim.t, t1: sim.t, type: sim.phase, dur: sim.phaseDur });
+    const k = counts(sim);
+    if (sim.phase === 'TMA') sim.cur.oh0 = k.oh;
+    if (sim.phase === 'H2O') sim.cur.me0 = k.me;
+  }
+  function endPhase(sim) {
+    const k = counts(sim), c = sim.cur;
+    if (sim.phase === 'TMA') c.fracA = c.oh0 ? (c.oh0 - k.oh) / c.oh0 : 1;
+    if (sim.phase === 'H2O') c.fracB = c.me0 ? (c.me0 - k.me) / c.me0 : 1;
+    sim.hist.push({ t: sim.t, m: mass(sim) });
+    const ended = sim.phase;
+    sim.phase = null;
+    const cycleEnd = sim.phaseIdx === sim.phases.length - 1;
+    if (cycleEnd) {
+      c.gAld = (k.ald - c.ald0) * GPC;
+      c.gCvd = (k.cvd - c.cvd0) * GPC;
+      c.parts = sim.nParticles - c.parts0;
+      sim.log.push(c);
+    }
+    return { ended, cycleEnd };
+  }
+  // next phase that will run (for display)
+  function nextPhase(sim, st) {
+    if (sim.phase && sim.phaseIdx < sim.phases.length - 1) return sim.phases[sim.phaseIdx + 1];
+    if (!sim.phase && sim.phaseIdx >= 0 && sim.phaseIdx < sim.phases.length - 1) return sim.phases[sim.phaseIdx + 1];
+    if (sim.cycle >= st.nc && (sim.phaseIdx === sim.phases.length - 1 || (sim.phase && sim.phaseIdx === sim.phases.length - 1))) return null;
+    return 'TMA';
+  }
+
+  function spawn(sim, type, x, y, vx, vy) {
+    sim.mols.push({ type, x, y, vx, vy, a: sim.rand() * 6.28, va: (sim.rand() - .5) * 4 });
+  }
+  function thermal(sim) {
+    const a = sim.rand() * Math.PI * 2, v = VTH * (0.6 + 0.8 * sim.rand());
     return [v * Math.cos(a), v * Math.sin(a)];
   }
-  function injectAtInlet(type) {
-    const a = 0.35 + Math.random() * 1.0, v = 850 * (0.7 + 0.6 * Math.random());
-    spawn(type, CX0 + 6, 72 + Math.random() * 34, v * Math.cos(a), v * Math.sin(a));
+  function inject(sim, type) {
+    const a = 0.35 + sim.rand() * 1.0, v = VTH * (0.7 + 0.6 * sim.rand());
+    spawn(sim, type, G.CX0 + 6, 58 + sim.rand() * 34, v * Math.cos(a), v * Math.sin(a));
   }
+  function burst(sim, x, y) { sim.bursts.push({ x, y, life: 0.5 }); }
 
-  function burst(x, y) { S.bursts.push({ x, y, life: 0.5 }); }
-
-  function react(m, s, i) {
-    const cx = CX0 + (i + .5) * COLW, ty = siteTopY(s);
+  function react(sim, m, s, i) {
+    const cx = G.CX0 + (i + .5) * G.COLW, ty = siteTopY(s), R = sim.rand;
     if (m.type === 'TMA' && s.top === 'OH') {
-      s.top = 'Me2'; s.flash = 0.6; spawn('CH4', cx, ty - 34, (Math.random() - .5) * 120, -160); burst(cx, ty - 22); return true;
+      s.top = 'Me2'; s.flash = 0.6; spawn(sim, 'CH4', cx, ty - 34, (R() - .5) * 120, -160); burst(sim, cx, ty - 22); return true;
     }
     if (m.type === 'H2O' && s.top === 'Me2') {
-      s.top = 'Me1'; s.flash = 0.6; spawn('CH4', cx + 8, ty - 38, 60, -160); burst(cx, ty - 22); return true;
+      s.top = 'Me1'; s.flash = 0.6; spawn(sim, 'CH4', cx + 8, ty - 38, 60, -160); burst(sim, cx, ty - 22); return true;
     }
     if (m.type === 'H2O' && s.top === 'Me1') {
-      if (s.layers.length < 18) s.layers.push('ald'); s.top = 'OH'; s.flash = 0.6; spawn('CH4', cx - 8, ty - 38, -60, -160); burst(cx, ty - 10); return true;
+      if (s.layers.length < 18) s.layers.push('ald');
+      s.top = 'OH'; s.flash = 0.6; spawn(sim, 'CH4', cx - 8, ty - 38, -60, -160); burst(sim, cx, ty - 10); return true;
     }
     return false;
   }
 
-  function stepPhysics(dt) {
-    const ph = S.phase;
-    const drift = ph === 'purge' ? 1300 : 12;
-    // injection
-    if (ph === 'TMA') { S.inject += 85 * dt; while (S.inject >= 1) { S.inject--; injectAtInlet('TMA'); } }
-    if (ph === 'H2O') { S.inject += 95 * dt; while (S.inject >= 1) { S.inject--; injectAtInlet('H2O'); } }
-    if (ph === 'purge') { S.n2inject += 40 * dt; while (S.n2inject >= 1) { S.n2inject--; injectAtInlet('N2'); } }
+  function physics(sim, h) {
+    const ph = sim.phase, R = sim.rand;
+    const purging = ph === 'purge';
+    const drift = purging ? DRIFT_PURGE : DRIFT_PULSE;
+    if (ph === 'TMA') { sim.inject += RATE.TMA * h; while (sim.inject >= 1) { sim.inject--; inject(sim, 'TMA'); } }
+    if (ph === 'H2O') { sim.inject += RATE.H2O * h; while (sim.inject >= 1) { sim.inject--; inject(sim, 'H2O'); } }
+    if (purging) { sim.n2inject += RATE.N2 * h; while (sim.n2inject >= 1) { sim.n2inject--; inject(sim, 'N2'); } }
 
-    const rand = 1 - Math.exp(-1.2 * dt);
+    const pr = 1 - Math.exp(-REDIRECT * h);
     const keep = [];
-    for (const m of S.mols) {
-      if (Math.random() < rand) { const v = thermal(850); m.vx = v[0]; m.vy = v[1]; }
-      m.x += (m.vx + drift) * dt; m.y += m.vy * dt; m.a += m.va * dt;
+    for (const m of sim.mols) {
+      if (R() < pr) { const v = thermal(sim); m.vx = v[0]; m.vy = v[1]; }
+      m.x += (m.vx + drift) * h; m.y += m.vy * h; m.a += m.va * h;
       const r = RAD[m.type];
-      if (m.y - r < TOPWALL) { m.y = TOPWALL + r; m.vy = Math.abs(m.vy); }
-      if (m.x - r < CX0) { m.x = CX0 + r; m.vx = Math.abs(m.vx); }
-      if (ph === 'purge' || !p().purge) { if (m.x > CX1 + 10) continue; } // pumped away
-      else if (m.x + r > CX1) { m.x = CX1 - r; m.vx = -Math.abs(m.vx); }
-      const i = Math.min(NS - 1, Math.max(0, Math.floor((m.x - CX0) / COLW)));
-      const s = S.sites[i];
+      if (m.y - r < G.TOPWALL) { m.y = G.TOPWALL + r; m.vy = Math.abs(m.vy); }
+      if (m.x - r < G.CX0) { m.x = G.CX0 + r; m.vx = Math.abs(m.vx); }
+      if (m.x + r > G.CX1) {
+        if (purging || R() < EXIT_PULSE) continue;              // leaves to the pump
+        m.x = G.CX1 - r; m.vx = -Math.abs(m.vx);
+      }
+      const i = Math.min(G.NS - 1, Math.max(0, Math.floor((m.x - G.CX0) / G.COLW)));
+      const s = sim.sites[i];
       const surf = siteTopY(s) - groupH(s.top);
       if (m.y + r > surf) {
-        const prob = m.type === "TMA" ? S_TMA : m.type === 'H2O' ? S_H2O : 0;
-        if (prob > 0 && Math.random() < prob && react(m, s, i)) continue;
+        const prob = S_REACT[m.type] || 0;
+        if (prob > 0 && R() < prob && react(sim, m, s, i)) continue;
         m.y = surf - r; m.vy = -Math.abs(m.vy) - 40;
       }
       keep.push(m);
     }
-    S.mols = keep.length > 260 ? keep.slice(keep.length - 260) : keep;
+    sim.mols = keep.length > MAXMOL ? keep.slice(keep.length - MAXMOL) : keep;
 
-    // gas-phase reaction (only possible when TMA and water coexist)
-    const tma = S.mols.filter(m => m.type === 'TMA'), wat = S.mols.filter(m => m.type === 'H2O');
-    if (tma.length && wat.length) {
+    // gas-phase reaction when residual TMA and H2O overlap
+    let anyT = false, anyW = false;
+    for (const m of sim.mols) { if (m.type === 'TMA') anyT = true; else if (m.type === 'H2O') anyW = true; }
+    if (anyT && anyW) {
+      const tma = sim.mols.filter(m => m.type === 'TMA'), wat = sim.mols.filter(m => m.type === 'H2O');
       const dead = new Set();
       for (const a of tma) for (const b of wat) {
         if (dead.has(a) || dead.has(b)) continue;
         const dx = a.x - b.x, dy = a.y - b.y;
-        if (dx * dx + dy * dy < 17 * 17 && Math.random() < 0.05) {
+        if (dx * dx + dy * dy < 17 * 17 && R() < P_GAS) {
           dead.add(a); dead.add(b);
-          S.parts.push({ x: (a.x + b.x) / 2, y: (a.y + b.y) / 2, vx: (Math.random() - .5) * 30, vy: 40 });
-          spawn('CH4', a.x, a.y, 0, -150); burst(a.x, a.y);
+          sim.parts.push({ x: (a.x + b.x) / 2, y: (a.y + b.y) / 2, vx: (R() - .5) * 30, vy: 40 });
+          spawn(sim, 'CH4', a.x, a.y, 0, -150); burst(sim, a.x, a.y);
         }
       }
-      if (dead.size) S.mols = S.mols.filter(m => !dead.has(m));
+      if (dead.size) sim.mols = sim.mols.filter(m => !dead.has(m));
     }
-    // particles fall and stick
     const pk = [];
-    for (const q of S.parts) {
-      q.vy += 260 * dt; q.x += (q.vx + drift * 0.15) * dt; q.y += q.vy * dt;
-      q.x = Math.min(CX1 - 4, Math.max(CX0 + 4, q.x));
-      const i = Math.min(NS - 1, Math.floor((q.x - CX0) / COLW)), s = S.sites[i];
+    for (const q of sim.parts) {
+      q.vy += 260 * h; q.x += (q.vx + drift * 0.15) * h; q.y += q.vy * h;
+      q.x = Math.min(G.CX1 - 4, Math.max(G.CX0 + 4, q.x));
+      const i = Math.min(G.NS - 1, Math.floor((q.x - G.CX0) / G.COLW)), s = sim.sites[i];
       if (q.y + 7 > siteTopY(s) - groupH(s.top) * 0.4) {
-        if (s.layers.length < 10) { s.layers.push('cvd'); s.top = 'OH'; s.flash = 0.6; }
+        sim.nParticles++;
+        if (s.layers.length < 20) { s.layers.push("cvd"); s.top = 'OH'; s.flash = 0.6; }
         continue;
       }
       pk.push(q);
     }
-    S.parts = pk;
-    for (const b of S.bursts) b.life -= dt;
-    S.bursts = S.bursts.filter(b => b.life > 0);
-    for (const s of S.sites) s.flash = Math.max(0, s.flash - dt);
+    sim.parts = pk;
+    for (const b of sim.bursts) b.life -= h;
+    sim.bursts = sim.bursts.filter(b => b.life > 0);
+    for (const s of sim.sites) s.flash = Math.max(0, s.flash - h);
   }
 
-  // ---------- main loop ----------
-  let last = null;
-  function tick(now) {
-    if (last === null) last = now;
-    let real = Math.min(0.05, (now - last) / 1000); last = now;
-    if (S.running) {
-      let dt = real * p().sp;
-      while (dt > 1e-6 && S.running) {
-        const h = Math.min(dt, 1 / 120);
-        advance(h); dt -= h;
+  // one fixed time step. st = {tA, tB, tP, nc}. Returns an event object or null.
+  function step(sim, st) {
+    const h = DT;
+    if (!sim.phase) {
+      if (sim.phaseIdx === -1 || sim.phaseIdx >= sim.phases.length - 1) {
+        if (sim.cycle >= st.nc) { sim.done = true; return { finished: true }; }
+        startCycle(sim, st);
       }
-      updateReadout(); drawPlot();
-    } else if (S.bursts.length || S.sites.some(s => s.flash > 0)) {
-      stepVisualOnly(real);
+      startPhase(sim);
     }
-    draw();
-    requestAnimationFrame(tick);
-  }
-  function stepVisualOnly(dt) {
-    for (const b of S.bursts) b.life -= dt; S.bursts = S.bursts.filter(b => b.life > 0);
-    for (const s of S.sites) s.flash = Math.max(0, s.flash - dt);
+    sim.t += h; sim.tPhase += h;
+    physics(sim, h);
+    sim.bands[sim.bands.length - 1].t1 = sim.t;
+    sim.histTimer += h;
+    if (sim.histTimer >= 0.04) { sim.histTimer = 0; sim.hist.push({ t: sim.t, m: mass(sim) }); }
+    if (sim.tPhase >= sim.phaseDur - 1e-9) {
+      const ev = endPhase(sim);
+      if (ev.cycleEnd && sim.cycle >= st.nc) { sim.done = true; ev.finished = true; }
+      return ev;
+    }
+    return null;
   }
 
-  function advance(h) {
-    if (!S.phase) { if (!startNextPhase()) return; }
-    S.t += h; S.tPhase += h;
-    stepPhysics(h);
-    const band = S.bands[S.bands.length - 1]; band.t1 = S.t;
-    S.histTimer += h;
-    if (S.histTimer >= 0.04) { S.histTimer = 0; S.hist.push({ t: S.t, m: avgMass() }); }
-    if (S.tPhase >= S.phaseDur) {
-      const s = seq();
-      const endOfCycle = S.phaseIdx === s.length - 1;
-      if (endOfCycle) {
-        const start = S.cycleStartMass[S.cycleStartMass.length - 1];
-        S.gpcList.push((avgHeight() - start) * GPC);
+  // run a whole experiment without drawing
+  function runHeadless(seed, st) {
+    const sim = create(seed);
+    let guard = 0;
+    while (!sim.done && guard++ < 2e6) step(sim, st);
+    return sim;
+  }
+
+  return { G, DT, GPC, RAD, MASS_LAYER, create, step, counts, mass, gas, nextPhase, phasesFor, siteTopY, groupH, runHeadless, S_REACT };
+})();
+
+// ---------- trench model: ballistic (Knudsen) transport with diffuse re-emission ----------
+const T = (() => {
+  const N = 10;          // sites per segment
+  const DS = 0.25;       // segment length in trench widths
+  const LTOP = 1.5;      // length of each top surface beside the opening (trench widths)
+  const RATE = 20000;    // molecules launched per second over the whole top region
+  const MAXB = 20000;
+
+  function create(ar, s, seed) {
+    const nTop = Math.round(LTOP / DS), nWall = Math.round(ar / DS), nBot = Math.round(1 / DS);
+    const segs = [];
+    const add = (kind, x0, y0, x1, y1, depth) => segs.push({ kind, x0, y0, x1, y1, depth, oh: N, me2: 0, me1: 0, layers: 0 });
+    for (let i = 0; i < nTop; i++) { const x = -0.5 - LTOP + i * DS; add('top', x, 0, x + DS, 0, 0); }
+    for (let i = 0; i < nWall; i++) add('wallL', -0.5, i * DS, -0.5, (i + 1) * DS, (i + 0.5) * DS);
+    for (let i = 0; i < nBot; i++) { const x = -0.5 + i * DS; add('bottom', x, ar, x + DS, ar, ar); }
+    for (let i = 0; i < nWall; i++) { const y = ar - i * DS; add('wallR', 0.5, y, 0.5, y - DS, y - DS / 2); }
+    for (let i = 0; i < nTop; i++) { const x = 0.5 + i * DS; add('top', x, 0, x + DS, 0, 0); }
+    return {
+      ar, s, rand: mulberry32(seed), segs, nTop, nWall, nBot,
+      t: 0, cycle: 0, cfg: null, phases: [], phaseIdx: -1, phase: null, tPhase: 0, phaseDur: 0,
+      launch: 0, paths: [], pathCount: 0, done: false, log: []
+    };
+  }
+  const idxTopL = (tr, x) => Math.min(tr.nTop - 1, Math.max(0, Math.floor((x + 0.5 + LTOP) / DS)));
+  const idxTopR = (tr, x) => tr.nTop + 2 * tr.nWall + tr.nBot + Math.min(tr.nTop - 1, Math.max(0, Math.floor((x - 0.5) / DS)));
+  const idxWallL = (tr, y) => tr.nTop + Math.min(tr.nWall - 1, Math.max(0, Math.floor(y / DS)));
+  const idxBot = (tr, x) => tr.nTop + tr.nWall + Math.min(tr.nBot - 1, Math.max(0, Math.floor((x + 0.5) / DS)));
+  const idxWallR = (tr, y) => tr.nTop + tr.nWall + tr.nBot + Math.min(tr.nWall - 1, Math.max(0, Math.floor((tr.ar - y) / DS)));
+
+  function tryReact(tr, seg, type) {
+    const R = tr.rand;
+    if (type === 'TMA') {
+      if (seg.oh > 0 && R() < tr.s * seg.oh / N) { seg.oh--; seg.me2++; return true; }
+      return false;
+    }
+    const me = seg.me2 + seg.me1;
+    if (me > 0 && R() < tr.s * me / N) {
+      if (R() < seg.me2 / me) { seg.me2--; seg.me1++; }
+      else { seg.me1--; seg.oh++; seg.layers++; }
+      return true;
+    }
+    return false;
+  }
+
+  // trace one molecule; returns its path (array of [x,y]) when record is true
+  function fire(tr, type, record) {
+    const R = tr.rand, ar = tr.ar;
+    let x = (R() * 2 - 1) * (0.5 + LTOP);
+    const path = record ? [[x - 0.6 * (R() - 0.5), -1.2], [x, 0]] : null;
+    if (x < -0.5) { tryReact(tr, tr.segs[idxTopL(tr, x)], type); return path; }
+    if (x > 0.5) { tryReact(tr, tr.segs[idxTopR(tr, x)], type); return path; }
+    if (record) path[0] = [x - 0.6 * (R() - 0.5), -1.2];
+    let y = 0;
+    let sn = R() * 2 - 1, dx = sn, dy = Math.sqrt(1 - sn * sn);
+    for (let b = 0; b < MAXB; b++) {
+      const tx = dx < 0 ? (-0.5 - x) / dx : dx > 0 ? (0.5 - x) / dx : Infinity;
+      const ty = dy > 0 ? (ar - y) / dy : dy < 0 ? (0 - y) / dy : Infinity;
+      let nx, ny, seg;
+      if (ty < tx) {
+        x += dx * ty; y += dy * ty;
+        if (dy < 0) { if (record) path.push([x, 0], [x + dx * 0.8, -0.8 * Math.abs(dy)]); return path; } // escaped through the opening
+        y = ar; seg = tr.segs[idxBot(tr, x)]; nx = 0; ny = -1;
+      } else {
+        x += dx * tx; y += dy * tx;
+        if (dx < 0) { x = -0.5; seg = tr.segs[idxWallL(tr, y)]; nx = 1; ny = 0; }
+        else { x = 0.5; seg = tr.segs[idxWallR(tr, y)]; nx = -1; ny = 0; }
       }
-      S.hist.push({ t: S.t, m: avgMass() });
-      const finished = endOfCycle && S.cycle >= p().nc;
-      if (finished) { finish(); return; }
-      if (p().step) {
-        S.running = false; $('play').textContent = 'Play';
-        const next = endOfCycle ? 'TMA pulse (cycle ' + (S.cycle + 1) + ')' : PHNAME[s[S.phaseIdx + 1]];
-        $('status').textContent = PHNAME[S.phase] + ' finished. Next: ' + next + '.';
+      if (record) path.push([x, y]);
+      if (tryReact(tr, seg, type)) return path;
+      // diffuse (cosine) re-emission
+      const s2 = R() * 2 - 1, c2 = Math.sqrt(1 - s2 * s2);
+      dx = nx * c2 + (-ny) * s2; dy = ny * c2 + nx * s2;
+    }
+    return path;
+  }
+
+  function startCycle(tr, st) {
+    tr.cycle++; tr.cfg = { tA: st.tA, tB: st.tB };
+    tr.phases = ['TMA', 'purge', 'H2O', 'purge']; tr.phaseIdx = -1;
+  }
+  const PURGE_VIS = 0.4;
+  function startPhase(tr) {
+    tr.phaseIdx++; tr.phase = tr.phases[tr.phaseIdx]; tr.tPhase = 0;
+    tr.phaseDur = tr.phase === 'TMA' ? tr.cfg.tA : tr.phase === 'H2O' ? tr.cfg.tB : PURGE_VIS;
+  }
+  // advance by h seconds of exposure time. Returns event or null.
+  function step(tr, h, st, recordEvery) {
+    if (!tr.phase) {
+      if (tr.phaseIdx === -1 || tr.phaseIdx >= tr.phases.length - 1) {
+        if (tr.cycle >= st.nc) { tr.done = true; return { finished: true }; }
+        startCycle(tr, st);
       }
-      S.phase = null;
-      if (S.running) startNextPhase();
+      startPhase(tr);
     }
+    const hh = Math.min(h, tr.phaseDur - tr.tPhase);
+    tr.t += hh; tr.tPhase += hh;
+    if (tr.phase === 'TMA' || tr.phase === 'H2O') {
+      tr.launch += RATE * hh;
+      while (tr.launch >= 1) {
+        tr.launch--; tr.pathCount++;
+        const rec = recordEvery && tr.pathCount % recordEvery === 0;
+        const p = fire(tr, tr.phase, rec);
+        if (rec && p) { tr.paths.push({ pts: p, type: tr.phase, age: 0 }); if (tr.paths.length > 40) tr.paths.shift(); }
+      }
+    }
+    if (tr.tPhase >= tr.phaseDur - 1e-9) {
+      const ended = tr.phase; tr.phase = null;
+      const cycleEnd = tr.phaseIdx === tr.phases.length - 1;
+      if (cycleEnd && tr.cycle >= st.nc) { tr.done = true; return { ended, cycleEnd, finished: true }; }
+      return { ended, cycleEnd };
+    }
+    return null;
+  }
+  // thickness relative to ideal for completed cycles (layers / (N * cycles))
+  function profile(tr) {
+    const cyc = Math.max(1, completedCycles(tr));
+    const top = tr.segs.filter(g => g.kind === 'top');
+    const bot = tr.segs.filter(g => g.kind === 'bottom');
+    const raw = [];
+    for (let i = 0; i < tr.nWall; i++) {
+      const a = tr.segs[tr.nTop + i], b = tr.segs[tr.nTop + 2 * tr.nWall + tr.nBot - 1 - i];
+      raw.push({
+        depth: a.depth,
+        thick: (a.layers + b.layers) / (2 * N * cyc),
+        me: (a.me2 + a.me1 + b.me2 + b.me1) / (2 * N)
+      });
+    }
+    // moving average over 5 segments (1.25 trench widths) to reduce sampling noise
+    const wall = raw.map((p, i) => {
+      let t = 0, m = 0, n = 0;
+      for (let j = Math.max(0, i - 2); j <= Math.min(raw.length - 1, i + 2); j++) { t += raw[j].thick; m += raw[j].me; n++; }
+      return { depth: p.depth, thick: t / n, me: m / n };
+    });
+    const avg = (arr, f) => arr.reduce((u, g) => u + f(g), 0) / arr.length;
+    return {
+      top: avg(top, g => g.layers) / (N * cyc), topMe: avg(top, g => (g.me2 + g.me1) / N),
+      bottom: avg(bot, g => g.layers) / (N * cyc), bottomMe: avg(bot, g => (g.me2 + g.me1) / N),
+      wall
+    };
+  }
+  function completedCycles(tr) {
+    if (tr.cycle === 0) return 0;
+    const finishedThis = !tr.phase && tr.phaseIdx === tr.phases.length - 1;
+    return finishedThis ? tr.cycle : tr.cycle - 1;
+  }
+  return { N, DS, LTOP, RATE, create, step, profile, completedCycles, fire };
+})();
+
+// ===================== UI =====================
+(() => {
+  const $ = id => document.getElementById(id);
+  const FONT = 'Helvetica, Arial, sans-serif';
+  const COL = { Al: '#9c86c9', O: '#d9302c', C: '#5a5a5a', H: '#ffffff', N: '#3f7fd6', Si: '#c9ced6' };
+  const PHCOL = { TMA: '#f7d9dd', H2O: '#b3d3f5', purge: '#f5e9b8' };
+  const PHNAME = { TMA: 'TMA pulse', H2O: 'H₂O pulse', purge: 'N₂ purge' };
+  const SEED = 20251118;
+  const fmt = (v, d = 1) => (Math.round(v * 10 ** d) / 10 ** d).toFixed(d);
+
+  function setup(c, w, h) {
+    const dpr = Math.max(1, window.devicePixelRatio || 1);
+    c.width = Math.round(w * dpr); c.height = Math.round(h * dpr);
+    if (!c.classList.contains('ico') && !c.classList.contains('sw')) c.style.aspectRatio = w + ' / ' + h;
+    const g = c.getContext('2d'); g.setTransform(dpr, 0, 0, dpr, 0, 0);
+    return g;
   }
 
-  // ---------- readout ----------
-  function updateReadout() {
-    $('rCycle').textContent = S.cycle + ' of ' + p().nc;
-    $('rPhase').textContent = S.phase ? PHNAME[S.phase] + '  ' + S.tPhase.toFixed(1) + ' / ' + S.phaseDur.toFixed(1) + ' s' : (S.done ? 'done' : (S.t > 0 ? 'paused' : 'ready'));
-    const nOH = S.sites.filter(s => s.top === 'OH').length;
-    const nMe = S.sites.reduce((a, s) => a + (s.top === 'Me2' ? 2 : s.top === 'Me1' ? 1 : 0), 0);
-    const showMe = S.phase === 'H2O' || (S.phase === 'purge' && S.phaseIdx === 1) || (!S.phase && nMe > 0);
-    $('rSites').innerHTML = showMe ? 'CH<sub>3</sub> groups left: <b>' + nMe + ' of ' + (2 * NS) + '</b>' : 'OH sites: <b>' + nOH + ' of ' + NS + '</b>';
-    $('rThick').textContent = (avgHeight() * GPC).toFixed(1) + ' Å';
-    $('rGpc').textContent = S.gpcList.length ? S.gpcList[S.gpcList.length - 1].toFixed(2) + ' Å' : '–';
-    $('rTime').textContent = S.t.toFixed(1) + ' s';
-    if (S.running && S.phase) {
-      let msg = '';
-      if (S.phase === 'TMA') msg = nOH === 0 ? 'Every OH site has reacted. Additional TMA bounces off the methyl-covered surface: the reaction is self-limiting.' : 'TMA reacts with surface OH groups: –OH + Al(CH₃)₃ → –O–Al(CH₃)₂ + CH₄.';
-      else if (S.phase === 'H2O') msg = nMe === 0 ? 'All methyl groups have been replaced by OH. Additional water does not react.' : 'Water replaces surface methyl groups: –Al–CH₃ + H₂O → –Al–OH + CH₄.';
-      else msg = 'N₂ sweeps unreacted precursor and CH₄ product to the pump so the two precursors never meet in the gas phase.';
-      if (!p().purge && S.parts.length) msg = 'No purge: TMA and water react in the gas phase and form particles that land at random (dark gray), so growth is no longer self-limiting.';
-      $('status').textContent = msg;
-    }
-  }
-
-  // ---------- drawing helpers ----------
-  function ball(x, y, r, c) {
-    ctx.beginPath(); ctx.arc(x, y, r, 0, 6.2832);
-    const g = ctx.createRadialGradient(x - r * .35, y - r * .35, r * .15, x, y, r);
-    g.addColorStop(0, '#ffffff'); g.addColorStop(0.35, c); g.addColorStop(1, shade(c, -0.35));
-    ctx.fillStyle = g; ctx.fill();
-    ctx.lineWidth = 0.7; ctx.strokeStyle = 'rgba(0,0,0,.45)'; ctx.stroke();
-  }
+  // ---------- drawing helpers (all take a context) ----------
   function shade(hex, f) {
     const n = parseInt(hex.slice(1), 16); let r = n >> 16, g = (n >> 8) & 255, b = n & 255;
-    r = Math.round(r * (1 + f)); g = Math.round(g * (1 + f)); b = Math.round(b * (1 + f));
-    const cl = v => Math.max(0, Math.min(255, v));
+    const cl = v => Math.max(0, Math.min(255, Math.round(v * (1 + f))));
     return 'rgb(' + cl(r) + ',' + cl(g) + ',' + cl(b) + ')';
   }
-  function bond(x1, y1, x2, y2) { ctx.beginPath(); ctx.moveTo(x1, y1); ctx.lineTo(x2, y2); ctx.strokeStyle = '#666'; ctx.lineWidth = 2; ctx.stroke(); }
-  function methyl(x, y, ang) {
-    ball(x, y, 5, COL.C);
-    for (let k = -1; k <= 1; k++) { const a = ang + k * 0.9; ball(x + 6.5 * Math.cos(a), y + 6.5 * Math.sin(a), 2.4, COL.H); }
+  function ball(g, x, y, r, c) {
+    g.beginPath(); g.arc(x, y, r, 0, 6.2832);
+    const gr = g.createRadialGradient(x - r * .35, y - r * .35, r * .15, x, y, r);
+    gr.addColorStop(0, '#ffffff'); gr.addColorStop(0.35, c); gr.addColorStop(1, shade(c, -0.35));
+    g.fillStyle = gr; g.fill();
+    g.lineWidth = 0.7; g.strokeStyle = 'rgba(0,0,0,.45)'; g.stroke();
   }
-  function hydroxyl(x, y, ang) {
-    ball(x, y, 5, COL.O); ball(x + 6.5 * Math.cos(ang), y + 6.5 * Math.sin(ang), 2.6, COL.H);
+  function bond(g, x1, y1, x2, y2) { g.beginPath(); g.moveTo(x1, y1); g.lineTo(x2, y2); g.strokeStyle = '#666'; g.lineWidth = 2; g.stroke(); }
+  function methyl(g, x, y, ang) {
+    ball(g, x, y, 5, COL.C);
+    for (let k = -1; k <= 1; k++) { const a = ang + k * 0.9; ball(g, x + 6.5 * Math.cos(a), y + 6.5 * Math.sin(a), 2.4, COL.H); }
   }
-
-  function drawMol(m) {
+  function hydroxyl(g, x, y, ang) { ball(g, x, y, 5, COL.O); ball(g, x + 6.5 * Math.cos(ang), y + 6.5 * Math.sin(ang), 2.6, COL.H); }
+  function drawMol(g, m) {
     const { x, y, a } = m;
     if (m.type === 'TMA') {
-      for (let k = 0; k < 3; k++) { const b = a + k * 2.094; bond(x, y, x + 11 * Math.cos(b), y + 11 * Math.sin(b)); }
-      ball(x, y, 6, COL.Al);
-      for (let k = 0; k < 3; k++) { const b = a + k * 2.094; methyl(x + 11 * Math.cos(b), y + 11 * Math.sin(b), b); }
+      for (let k = 0; k < 3; k++) { const b = a + k * 2.094; bond(g, x, y, x + 11 * Math.cos(b), y + 11 * Math.sin(b)); }
+      ball(g, x, y, 6, COL.Al);
+      for (let k = 0; k < 3; k++) { const b = a + k * 2.094; methyl(g, x + 11 * Math.cos(b), y + 11 * Math.sin(b), b); }
     } else if (m.type === 'H2O') {
-      ball(x + 6 * Math.cos(a), y + 6 * Math.sin(a), 2.8, COL.H);
-      ball(x + 6 * Math.cos(a + 1.82), y + 6 * Math.sin(a + 1.82), 2.8, COL.H);
-      ball(x, y, 5, COL.O);
+      ball(g, x + 6 * Math.cos(a), y + 6 * Math.sin(a), 2.8, COL.H);
+      ball(g, x + 6 * Math.cos(a + 1.82), y + 6 * Math.sin(a + 1.82), 2.8, COL.H);
+      ball(g, x, y, 5, COL.O);
     } else if (m.type === 'CH4') {
-      for (let k = 0; k < 4; k++) { const b = a + k * 1.5708; ball(x + 6 * Math.cos(b), y + 6 * Math.sin(b), 2.3, COL.H); }
-      ball(x, y, 4.5, COL.C);
+      for (let k = 0; k < 4; k++) { const b = a + k * 1.5708; ball(g, x + 6 * Math.cos(b), y + 6 * Math.sin(b), 2.3, COL.H); }
+      ball(g, x, y, 4.5, COL.C);
     } else {
-      ball(x - 3.5 * Math.cos(a), y - 3.5 * Math.sin(a), 4, COL.N);
-      ball(x + 3.5 * Math.cos(a), y + 3.5 * Math.sin(a), 4, COL.N);
+      ball(g, x - 3.5 * Math.cos(a), y - 3.5 * Math.sin(a), 4, COL.N);
+      ball(g, x + 3.5 * Math.cos(a), y + 3.5 * Math.sin(a), 4, COL.N);
     }
   }
-
-  function drawSite(i, s) {
-    const x0 = CX0 + i * COLW, cx = x0 + COLW / 2;
-    // film layers
-    s.layers.forEach((t, k) => {
-      const yb = Y0 - k * L, yt = yb - L;
-      ctx.fillStyle = t === 'cvd' ? '#8f8a96' : '#e3ddef';
-      ctx.fillRect(x0, yt, COLW, L);
-      const off = (k % 2) ? 0 : COLW / 2;
-      const ax = x0 + ((8 + off) % COLW), ox = x0 + ((23 + off) % COLW);
-      ball(ax, yt + L / 2, 3.6, t === 'cvd' ? '#6f6480' : COL.Al);
-      ball(ox, yt + L / 2, 3.6, t === 'cvd' ? '#8a3a38' : COL.O);
-    });
-    const ty = siteTopY(s);
-    if (s.flash > 0) {
-      ctx.fillStyle = 'rgba(255,200,0,' + (0.45 * s.flash / 0.6) + ')';
-      ctx.fillRect(x0 + 1, ty - 36, COLW - 2, 36);
-    }
-    if (s.top === 'OH') {
-      bond(cx, ty, cx, ty - 7);
-      hydroxyl(cx, ty - 7, -1.1);
-    } else {
-      bond(cx, ty, cx, ty - 17);
-      ball(cx, ty - 6, 4.6, COL.O);
-      bond(cx, ty - 17, cx - 8, ty - 26); bond(cx, ty - 17, cx + 8, ty - 26);
-      ball(cx, ty - 17, 5.6, COL.Al);
-      methyl(cx - 8, ty - 26, -2.2);
-      if (s.top === 'Me2') methyl(cx + 8, ty - 26, -0.95);
-      else hydroxyl(cx + 8, ty - 26, -0.6);
-    }
+  function hatch(g) {
+    const p = document.createElement('canvas'); p.width = 8; p.height = 8;
+    const q = p.getContext('2d');
+    q.fillStyle = '#a49daf'; q.fillRect(0, 0, 8, 8);
+    q.strokeStyle = '#4f4860'; q.lineWidth = 1.6;
+    q.beginPath(); q.moveTo(-2, 10); q.lineTo(10, -2); q.moveTo(-2, 2); q.lineTo(2, -2); q.moveTo(6, 10); q.lineTo(10, 6); q.stroke();
+    return g.createPattern(p, 'repeat');
   }
 
-  function draw() {
-    ctx.clearRect(0, 0, W, H);
-    ctx.fillStyle = '#fff'; ctx.fillRect(0, 0, W, H);
-    // phase timeline strip
-    const s = seq(), bw = 150, gap = 8;
-    const x0 = (W - (s.length * bw + (s.length - 1) * gap)) / 2;
-    ctx.font = '13px Helvetica, Arial, sans-serif'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
-    s.forEach((ph, k) => {
-      const active = S.phase && S.phaseIdx === k && S.phase === ph;
-      const x = x0 + k * (bw + gap);
-      ctx.fillStyle = active ? (ph === 'TMA' ? '#e8a9b1' : ph === 'H2O' ? '#86b8ee' : '#e8d27a') : PHCOL[ph];
-      ctx.fillRect(x, 6, bw, 28);
-      if (active) {
-        ctx.fillStyle = 'rgba(0,0,0,.18)';
-        ctx.fillRect(x, 30, bw * Math.min(1, S.tPhase / S.phaseDur), 4);
-        ctx.strokeStyle = '#333'; ctx.lineWidth = 1.2; ctx.strokeRect(x + .5, 6.5, bw - 1, 27);
-      }
-      ctx.fillStyle = '#000'; ctx.font = (active ? 'bold ' : '') + '16px Helvetica, Arial, sans-serif';
-      ctx.fillText((k + 1) + '. ' + PHNAME[ph], x + bw / 2, 20);
-    });
-
-    // chamber
-    ctx.fillStyle = '#f7f9fb'; ctx.fillRect(CX0, TOPWALL, CX1 - CX0, Y0 - TOPWALL);
-    ctx.fillStyle = '#b9bec6';
-    ctx.fillRect(CX0 - 6, TOPWALL - 6, CX1 - CX0 + 6, 6);            // ceiling
-    ctx.fillRect(CX0 - 6, TOPWALL, 6, 10); ctx.fillRect(CX0 - 6, 112, 6, Y0 - 112); // left wall with inlet gap
-    // inlet pipe
-    ctx.fillStyle = '#dfe3e8'; ctx.fillRect(0, 66, CX0 - 6, 46);
-    ctx.fillStyle = '#b9bec6'; ctx.fillRect(0, 62, CX0 - 6, 4); ctx.fillRect(0, 112, CX0 - 6, 4);
-    // valve labels
-    const src = [['TMA', S.phase === 'TMA'], ['H₂O', S.phase === 'H2O'], ['N₂', S.phase === 'purge']];
-    ctx.font = '16px Helvetica, Arial, sans-serif'; ctx.textAlign = 'left'; ctx.textBaseline = 'middle';
-    src.forEach(([lab, on], k) => {
-      const y = 138 + k * 24;
-      ctx.beginPath(); ctx.arc(10, y, 5.5, 0, 6.28); ctx.fillStyle = on ? '#2fb44a' : '#c9ccd2'; ctx.fill();
-      ctx.strokeStyle = '#777'; ctx.lineWidth = 0.7; ctx.stroke();
-      ctx.fillStyle = '#000'; ctx.fillText(lab, 20, y + 1);
-    });
-    // outlet
-    ctx.fillStyle = '#000'; ctx.font = '18.4px Helvetica, Arial, sans-serif'; ctx.textAlign = 'right'; ctx.textBaseline = 'alphabetic';
-    ctx.fillText('to pump', W - 4, 46);
-    for (let y = 80; y < 380; y += 60) {
-      ctx.beginPath(); ctx.moveTo(CX1 + 8, y); ctx.lineTo(CX1 + 22, y); ctx.lineTo(CX1 + 17, y - 4); ctx.moveTo(CX1 + 22, y); ctx.lineTo(CX1 + 17, y + 4);
-      ctx.strokeStyle = '#9aa0a8'; ctx.lineWidth = 1.5; ctx.stroke();
-    }
-
-    // substrate
-    ctx.fillStyle = COL.Si; ctx.fillRect(CX0 - 6, Y0, CX1 - CX0 + 6, H - Y0);
-    for (let r = 0; r < 3; r++) for (let c = 0; c < NS * 2; c++) {
-      const x = CX0 + 7.75 + c * COLW / 2 + (r % 2 ? COLW / 4 : 0), y = Y0 + 9 + r * 15;
-      if (x < CX1 - 3) { ctx.beginPath(); ctx.arc(x, y, 4, 0, 6.28); ctx.fillStyle = '#aab1bb'; ctx.fill(); }
-    }
-    ctx.font = '16px Helvetica, Arial, sans-serif'; ctx.textAlign = 'left'; ctx.textBaseline = 'middle';
-    ctx.fillStyle = 'rgba(255,255,255,.8)'; ctx.fillRect(CX0 + 4, H - 25, ctx.measureText('Si substrate').width + 10, 22);
-    ctx.fillStyle = '#000'; ctx.fillText('Si substrate', CX0 + 9, H - 13);
-
-    // sites
-    S.sites.forEach((s, i) => drawSite(i, s));
-    // particles
-    for (const q of S.parts) {
-      ball(q.x - 3, q.y, 4.5, '#6f6480'); ball(q.x + 3, q.y + 2, 4.5, '#8a3a38'); ball(q.x, q.y - 4, 4, '#6f6480');
-    }
-    // molecules
-    for (const m of S.mols) drawMol(m);
-    // reaction bursts
-    for (const b of S.bursts) {
-      const k = 1 - b.life / 0.5;
-      ctx.beginPath(); ctx.arc(b.x, b.y, 6 + 14 * k, 0, 6.28);
-      ctx.strokeStyle = 'rgba(240,160,0,' + (1 - k) + ')'; ctx.lineWidth = 2; ctx.stroke();
-    }
-    // inlet/outlet caption
-    ctx.fillStyle = '#000'; ctx.font = '18.4px Helvetica, Arial, sans-serif'; ctx.textAlign = 'left'; ctx.textBaseline = 'alphabetic';
-    ctx.fillText('inlet', 2, 57);
-  }
-
-  // ---------- plot ----------
+  // ---------- generic axes ----------
   function niceStep(range, n) {
     const raw = range / n, mag = Math.pow(10, Math.floor(Math.log10(raw))), f = raw / mag;
     return (f < 1.5 ? 1 : f < 3 ? 2 : f < 7 ? 5 : 10) * mag;
   }
-  function drawPlot() {
-    const c = pctx, L0 = 76, R0 = 18, T0 = 36, B0 = 56;
-    const w = PW - L0 - R0, h = PH - T0 - B0;
-    c.clearRect(0, 0, PW, PH); c.fillStyle = '#fff'; c.fillRect(0, 0, PW, PH);
-    const q = p();
-    const planned = q.nc * (2 * q.tp + (q.purge ? 2 * TPURGE : 0));
-    const tmax = Math.max(planned, S.t, 1);
-    const mmax = Math.max(q.nc * MASS_LAYER + MASS_TOP.Me1, ...S.hist.map(d => d.m)) * 1.05;
-    const X = t => L0 + w * t / tmax, Y = m => T0 + h * (1 - m / mmax);
-    // bands
-    for (const b of S.bands) {
-      c.fillStyle = PHCOL[b.type]; c.fillRect(X(b.t0), T0, Math.max(0.5, X(b.t1) - X(b.t0)), h);
-    }
-    // grid + ticks
-    c.font = '16px Helvetica, Arial, sans-serif'; c.fillStyle = '#000'; c.strokeStyle = '#e2e2e6'; c.lineWidth = 1;
-    const ys = niceStep(mmax, 6);
+  function decimalsFor(step) { return step >= 1 ? 0 : Math.min(3, Math.ceil(-Math.log10(step) - 1e-9)); }
+  // o: {PW, PH, L0, R0, T0, B0, xmax, ymax, xlabel, ylabel, title, under(X,Y,w,h)}
+  function axes(c, o) {
+    const w = o.PW - o.L0 - o.R0, h = o.PH - o.T0 - o.B0;
+    const X = v => o.L0 + w * v / o.xmax, Y = v => o.T0 + h * (1 - v / o.ymax);
+    c.clearRect(0, 0, o.PW, o.PH); c.fillStyle = '#fff'; c.fillRect(0, 0, o.PW, o.PH);
+    if (o.under) o.under(X, Y, w, h);
+    c.font = '16px ' + FONT; c.fillStyle = '#000'; c.strokeStyle = '#e2e2e6'; c.lineWidth = 1;
+    const ys = o.ystep || niceStep(o.ymax, 6), yd = decimalsFor(ys);
     c.textAlign = 'right'; c.textBaseline = 'middle';
     let tickW = 0;
-    for (let v = 0; v <= mmax + 1e-9; v += ys) {
-      const y = Y(v); c.beginPath(); c.moveTo(L0, y); c.lineTo(L0 + w, y); c.stroke();
-      const lab = String(Math.round(v)); tickW = Math.max(tickW, c.measureText(lab).width);
-      c.fillText(lab, L0 - 7, y);
+    for (let v = 0; v <= o.ymax + 1e-9; v += ys) {
+      const y = Y(v); c.beginPath(); c.moveTo(o.L0, y); c.lineTo(o.L0 + w, y); c.strokeStyle = '#e2e2e6'; c.stroke();
+      const lab = v.toFixed(yd); tickW = Math.max(tickW, c.measureText(lab).width);
+      c.fillStyle = '#000'; c.fillText(lab, o.L0 - 7, y);
     }
-    const xs = niceStep(tmax, 6);
+    const xs = o.xstep || niceStep(o.xmax, 6), xd = decimalsFor(xs);
     c.textAlign = 'center'; c.textBaseline = 'top';
-    for (let v = 0; v <= tmax + 1e-9; v += xs) {
-      const x = X(v); c.beginPath(); c.moveTo(x, T0 + h); c.lineTo(x, T0 + h + 5); c.strokeStyle = '#333'; c.stroke();
-      c.fillText((Math.round(v * 10) / 10).toString(), x, T0 + h + 8);
+    for (let v = 0; v <= o.xmax + 1e-9; v += xs) {
+      const x = X(v); c.beginPath(); c.moveTo(x, o.T0 + h); c.lineTo(x, o.T0 + h + 5); c.strokeStyle = '#333'; c.stroke();
+      c.fillText(v.toFixed(xd), x, o.T0 + h + 8);
     }
-    c.strokeStyle = '#333'; c.lineWidth = 1.2; c.strokeRect(L0, T0, w, h);
-    // vertical band labels, offset by type and kept clear of the curve
-    const BLAB = { TMA: ['TMA', 0.2], H2O: ['H₂O', 0.5], purge: ['N₂ purge', 0.8] };
-    c.fillStyle = '#000'; c.textAlign = 'center'; c.textBaseline = 'middle';
-    let hi = 0;
-    for (const b of S.bands) {
-      const bw = X(b.t1) - X(b.t0);
-      const full = Math.max(bw, X(b.t0 + (b.dur || 0)) - X(b.t0));   // width once the step is complete
-      const fs = Math.min(16, Math.floor(full));
-      if (fs < 10 || bw < fs) continue;
-      // vertical extent of the curve inside this band
-      while (hi < S.hist.length - 1 && S.hist[hi + 1].t < b.t0) hi++;
-      let ymin = Infinity, ymax = -Infinity;
-      for (let k = hi; k < S.hist.length && S.hist[k].t <= b.t1 + 1e-9; k++) {
-        const y = Y(S.hist[k].m); ymin = Math.min(ymin, y); ymax = Math.max(ymax, y);
-      }
-      const [lab, fy] = BLAB[b.type];
-      c.font = fs + 'px Helvetica, Arial, sans-serif';
-      const half = c.measureText(lab).width / 2 + 4;
-      let cy = T0 + h * fy;
-      if (ymin <= ymax && cy + half > ymin - 6 && cy - half < ymax + 6) {
-        // move into the free space above or below the curve, nearest to the preferred spot
-        const above = Math.min(cy, ymin - 6 - half), below = Math.max(cy, ymax + 6 + half);
-        const okA = above - half >= T0 + 2, okB = below + half <= T0 + h - 2;
-        if (okA && (!okB || cy - above <= below - cy)) cy = above;
-        else if (okB) cy = below;
-        else cy = above >= T0 + half ? above : T0 + half + 2;
-      }
-      c.save(); c.translate(X(b.t0) + bw / 2, cy); c.rotate(-Math.PI / 2);
-      c.fillText(lab, 0, 1); c.restore();
-    }
-    // data
-    c.beginPath();
-    S.hist.forEach((d, k) => { const x = X(d.t), y = Y(d.m); k ? c.lineTo(x, y) : c.moveTo(x, y); });
-    c.strokeStyle = '#98000D'; c.lineWidth = 2.2; c.stroke();
-    // labels
-    c.fillStyle = '#000'; c.textAlign = 'center'; c.textBaseline = 'alphabetic';
-    c.font = '16px Helvetica, Arial, sans-serif';
-    c.fillText('time (s)', L0 + w / 2, PH - 10);
-    c.save(); c.translate(L0 - 7 - tickW - 14, T0 + h / 2); c.rotate(-Math.PI / 2);
-    c.fillText('mass gain per site (amu)', 0, 0); c.restore();
-    c.font = 'bold 16px Helvetica, Arial, sans-serif';
-    c.fillText('Mass gain during ALD (QCM view)', L0 + w / 2, 22);
+    c.strokeStyle = '#333'; c.lineWidth = 1.2; c.strokeRect(o.L0, o.T0, w, h);
+    c.fillStyle = '#000'; c.textAlign = 'center'; c.textBaseline = 'alphabetic'; c.font = '16px ' + FONT;
+    c.fillText(o.xlabel, o.L0 + w / 2, o.PH - 10);
+    c.save(); c.translate(o.L0 - 7 - tickW - 14, o.T0 + h / 2); c.rotate(-Math.PI / 2); c.fillText(o.ylabel, 0, 0); c.restore();
+    c.font = 'bold 16px ' + FONT; c.fillText(o.title, o.L0 + w / 2, 22);
+    return { X, Y, w, h };
+  }
+  function polyline(c, pts, X, Y, color, width, dash) {
+    if (!pts.length) return;
+    c.save(); c.beginPath();
+    pts.forEach((p, k) => { const x = X(p[0]), y = Y(p[1]); k ? c.lineTo(x, y) : c.moveTo(x, y); });
+    c.strokeStyle = color; c.lineWidth = width; c.setLineDash(dash || []); c.stroke(); c.restore();
+  }
+  function marker(c, x, y, shape, color) {
+    c.save(); c.fillStyle = color; c.strokeStyle = '#fff'; c.lineWidth = 1.2; c.beginPath();
+    if (shape === 'circle') c.arc(x, y, 5, 0, 6.2832);
+    else if (shape === 'square') c.rect(x - 5, y - 5, 10, 10);
+    else { c.moveTo(x, y - 6.5); c.lineTo(x + 6.5, y); c.lineTo(x, y + 6.5); c.lineTo(x - 6.5, y); c.closePath(); }
+    c.fill(); c.stroke(); c.restore();
   }
 
-  // ---------- events ----------
-  $('play').addEventListener('click', () => {
-    if (S.done) {
-      if (p().nc > S.cycle) { S.done = false; S.phaseIdx = -1; S.phase = null; }  // continue with added cycles
-      else reset();
-    }
-    S.running = !S.running;
-    $('play').textContent = S.running ? 'Pause' : 'Play';
-    if (!S.running) $('status').textContent = 'Paused.';
-    last = null;
+  // ---------- legend icons ----------
+  document.querySelectorAll('canvas.ico').forEach(cv => {
+    const g = setup(cv, 30, 24), type = cv.dataset.mol;
+    g.save(); g.translate(15, 12);
+    const sc = type === 'TMA' ? 0.55 : 0.9; g.scale(sc, sc);
+    drawMol(g, { type, x: 0, y: 0, a: type === 'H2O' ? -2.5 : type === 'N2' ? 0 : -1.57 });
+    g.restore();
   });
-  $('reset').addEventListener('click', reset);
-  ['pulse', 'cycles', 'speed'].forEach(k => ui[k].addEventListener('input', () => { syncLabels(); updateReadout(); drawPlot(); }));
-  ui.purge.addEventListener('change', () => { drawPlot(); draw(); });
+  document.querySelectorAll('canvas.sw').forEach(cv => {
+    const g = setup(cv, 26, 16);
+    if (cv.dataset.sw === 'ald') {
+      g.fillStyle = '#e3ddef'; g.fillRect(0, 0, 26, 16);
+      ball(g, 7, 8, 3.6, COL.Al); ball(g, 19, 8, 3.6, COL.O);
+    } else { g.fillStyle = hatch(g); g.fillRect(0, 0, 26, 16); }
+  });
 
-  // flyouts
+  // ---------- flyouts ----------
   const panels = { bDir: 'pDir', bDet: 'pDet', bAbout: 'pAbout' };
+  let openBtn = null;
   function placePanel(btn, pan) {
     const bar = $('topbar').getBoundingClientRect(), b = btn.getBoundingClientRect();
-    pan.style.left = '0px';
+    const vw = document.documentElement.clientWidth, vh = window.innerHeight;
+    pan.style.left = '0px'; pan.style.maxHeight = 'none';
     const pw = pan.getBoundingClientRect().width;
-    let left = b.right - bar.left - pw;
-    left = Math.max(0, Math.min(left, bar.width - pw));
-    pan.style.left = left + 'px';
+    let leftVP = Math.min(b.right - pw, vw - 16 - pw); leftVP = Math.max(16, leftVP);
+    pan.style.left = (leftVP - bar.left) + 'px';
+    const topVP = bar.bottom + 6;
+    pan.style.maxHeight = Math.max(160, vh - topVP - 16) + 'px';
+  }
+  function closePanels(returnFocus) {
+    Object.entries(panels).forEach(([bid, pid]) => { $(pid).hidden = true; $(bid).setAttribute('aria-expanded', 'false'); });
+    if (returnFocus && openBtn) openBtn.focus();
+    openBtn = null;
   }
   Object.entries(panels).forEach(([bid, pid]) => {
     const btn = $(bid), pan = $(pid);
     btn.addEventListener('click', e => {
       e.stopPropagation();
-      const open = !pan.hidden;
-      Object.values(panels).forEach(id => $(id).hidden = true);
-      if (!open) {
-        pan.hidden = false; placePanel(btn, pan);
-        if (pid === 'pDet' && window.MathJax && MathJax.typesetPromise) MathJax.typesetPromise([pan]).catch(() => {});
-      }
+      const wasOpen = !pan.hidden;
+      closePanels(false);
+      if (wasOpen) return;
+      const bar = $('topbar').getBoundingClientRect();
+      if (window.innerHeight - bar.bottom < 260) window.scrollBy(0, bar.top - 8);
+      pan.hidden = false; btn.setAttribute('aria-expanded', 'true'); openBtn = btn;
+      placePanel(btn, pan);
+      pan.querySelector('.close').focus({ preventScroll: true });
+      if (pid === 'pDet' && window.MathJax && MathJax.typesetPromise) MathJax.typesetPromise([pan]).then(() => placePanel(btn, pan)).catch(() => {});
     });
-    pan.querySelector('.close').addEventListener('click', () => pan.hidden = true);
+    pan.querySelector('.close').addEventListener('click', e => { e.stopPropagation(); closePanels(true); });
     pan.addEventListener('click', e => e.stopPropagation());
   });
-  document.addEventListener('click', () => Object.values(panels).forEach(id => $(id).hidden = true));
+  document.addEventListener('click', () => { if (openBtn) closePanels(false); });
+  document.addEventListener('keydown', e => { if (e.key === 'Escape' && openBtn) { e.preventDefault(); closePanels(true); } });
+  window.addEventListener('resize', () => { if (openBtn) placePanel(openBtn, $(panels[openBtn.id])); });
 
-  syncLabels(); reset(); requestAnimationFrame(tick);
+  // =====================================================================
+  //                           FLAT SURFACE VIEW
+  // =====================================================================
+  const G = M.G, W = 680, H = 454, PW = 540, PH = 400;
+  const rctx = setup($('reactor'), W, H), pctx = setup($('plot'), PW, PH);
+  const rHatch = hatch(rctx);
+  const ui = { tA: $('tA'), tB: $('tB'), tP: $('tP'), nc: $('nc'), speed: $('speed'), step: $('stepmode') };
+  const st = () => ({ tA: +ui.tA.value, tB: +ui.tB.value, tP: +ui.tP.value, nc: +ui.nc.value });
+  function syncLabels() {
+    $('tAVal').textContent = fmt(+ui.tA.value) + ' s';
+    $('tBVal').textContent = fmt(+ui.tB.value) + ' s';
+    $('tPVal').textContent = +ui.tP.value === 0 ? 'none' : fmt(+ui.tP.value) + ' s';
+    $('ncVal').textContent = ui.nc.value;
+    $('speedVal').textContent = (+ui.speed.value) + '×';
+  }
+
+  let sim, running = false, acc = 0, lastEnded = null, saved = null, pendingFrom = 0, partsAtPhase = 0, finishMsg = '';
+  function newSim() {
+    sim = M.create(SEED); running = false; acc = 0; lastEnded = null; pendingFrom = 0; finishMsg = '';
+    $('status').textContent = '';
+  }
+  const midCycle = () => sim.cycle > 0 && !sim.done && (sim.phase || sim.phaseIdx < sim.phases.length - 1);
+
+  function primaryLabel() {
+    if (running) return 'Pause';
+    if (sim.done) return st().nc > sim.cycle ? 'Continue' : 'Run again';
+    return ui.step.checked ? 'Next step' : 'Play';
+  }
+
+  function durOf(ph, cfg) { return ph === 'TMA' ? cfg.tA : ph === 'H2O' ? cfg.tB : cfg.tP; }
+  function renderPhasebar() {
+    const s = st(), mid = midCycle();
+    const cfg = mid ? sim.cfg : s, phases = mid ? sim.phases : M.phasesFor(s);
+    const chips = $('chips');
+    chips.style.setProperty('--n', phases.length);
+    if (chips.children.length !== phases.length || chips.dataset.sig !== phases.join()) {
+      chips.innerHTML = phases.map(() => '<div class="chip"><span class="lab"></span><i class="bar"></i></div>').join('');
+      chips.dataset.sig = phases.join();
+    }
+    phases.forEach((ph, k) => {
+      const el = chips.children[k], on = sim.phase && mid && sim.phaseIdx === k;
+      el.className = 'chip ' + ph + (on ? ' on' : '');
+      el.querySelector('.lab').textContent = (ph === 'TMA' ? 'TMA' : ph === 'H2O' ? 'H₂O' : 'N₂ purge') + ' ' + fmt(durOf(ph, cfg)) + ' s';
+      el.querySelector('.bar').style.width = on ? (100 * Math.min(1, sim.tPhase / sim.phaseDur)) + '%' : '0';
+    });
+    // text
+    let nx = null, nxDur = 0;
+    if (!sim.done && sim.cycle > 0 && sim.phaseIdx < sim.phases.length - 1) { nx = sim.phases[sim.phaseIdx + 1]; nxDur = durOf(nx, sim.cfg); }
+    else if (!sim.done && sim.cycle < s.nc) { nx = 'TMA'; nxDur = s.tA; }
+    const nxText = nx ? PHNAME[nx] + (sim.cycle > 0 && nx === 'TMA' && !sim.phase ? ' of cycle ' + (sim.cycle + 1) : '') + ' (' + fmt(nxDur) + ' s)' : 'end of run';
+    let txt;
+    if (sim.done) txt = 'Run finished after ' + sim.cycle + ' cycle' + (sim.cycle === 1 ? '' : 's') + '.';
+    else if (sim.phase) {
+      const left = Math.max(0, sim.phaseDur - sim.tPhase);
+      txt = (running ? 'Now: ' : 'Paused during ') + PHNAME[sim.phase] + ' (cycle ' + sim.cycle + '), ' + fmt(left) + ' s left · Next: ' + nxText;
+    } else if (sim.t === 0) txt = 'Ready · First step: ' + PHNAME.TMA + ' (' + fmt(s.tA) + ' s)';
+    else txt = 'Paused after ' + PHNAME[lastEnded] + ' · Next: ' + nxText;
+    $('phasetext').textContent = txt;
+    const pend = $('pending');
+    if (pendingFrom && sim.cycle < pendingFrom) { pend.hidden = false; pend.textContent = 'New pulse and purge times take effect at the start of cycle ' + pendingFrom + '.'; }
+    else { pend.hidden = true; pendingFrom = 0; }
+  }
+
+  function updateReadout() {
+    const s = st(), k = M.counts(sim), gas = M.gas(sim);
+    $('rCycle').textContent = sim.cycle + ' of ' + Math.max(s.nc, sim.cycle);
+    $('rTime').textContent = fmt(sim.t) + ' s';
+    $('rOH').textContent = k.oh + ' of ' + G.NS;
+    $('rMe').textContent = k.me + ' of ' + 2 * G.NS;
+    $('rThick').textContent = fmt(k.ald * M.GPC) + ' Å';
+    const last = sim.log[sim.log.length - 1];
+    $('rGpc').textContent = last ? fmt(last.gAld, 2) + ' Å' : '–';
+    $('rGas').textContent = 'TMA ' + gas.TMA + ' · H₂O ' + gas.H2O;
+    $('rParts').textContent = sim.nParticles + (sim.nParticles ? ' (' + fmt(k.cvd * M.GPC) + ' Å)' : '');
+    $('play').textContent = primaryLabel();
+    $('saveRun').disabled = sim.t === 0;
+    if (running && sim.phase) {
+      let msg;
+      if (sim.phase === 'TMA') msg = k.oh === 0 ? 'Every OH site has reacted. Additional TMA bounces off the methyl-covered surface: the reaction is self-limiting.' : 'TMA reacts with surface OH groups: –OH + Al(CH₃)₃ → –O–Al(CH₃)₂ + CH₄.';
+      else if (sim.phase === 'H2O') msg = k.me === 0 ? 'All methyl groups have been replaced by OH. Additional water does not react.' : 'Water replaces surface methyl groups: –Al–CH₃ + H₂O → –Al–OH + CH₄.';
+      else msg = 'N₂ sweeps unreacted precursor and CH₄ toward the pump. A longer purge leaves less precursor in the gas to meet the next pulse.';
+      if (sim.parts.length || sim.nParticles > partsAtPhase) msg = 'Residual precursor met the other precursor in the gas phase and formed particles. They land as hatched deposits and add material that is not self-limiting.';
+      $('status').textContent = msg;
+    } else if (sim.done) $('status').textContent = finishMsg;
+  }
+
+  function makeFinishMsg() {
+    const L = sim.log; if (!L.length) return '';
+    const avg = a => a.reduce((u, v) => u + v, 0) / a.length;
+    const g = avg(L.map(c => c.gAld)), fa = avg(L.map(c => c.fracA)), fb = avg(L.map(c => c.fracB));
+    const parts = L.reduce((u, c) => u + c.parts, 0), cvd = M.counts(sim).cvd * M.GPC;
+    let m = 'Finished ' + sim.cycle + ' cycle' + (sim.cycle === 1 ? '' : 's') + '. Average ALD growth ' + fmt(g, 2) + ' Å per cycle.';
+    const shortA = fa < 0.95, shortB = fb < 0.95;
+    if (shortA) m += ' TMA pulses reacted with ' + Math.round(fa * 100) + '% of the OH sites on average; a longer TMA pulse would raise growth.';
+    if (shortB) m += ' H₂O pulses removed ' + Math.round(fb * 100) + '% of the CH₃ groups on average; a longer H₂O pulse would raise growth.';
+    if (!shortA && !shortB) m += g >= 1.04 ? ' Both half-reactions saturated, so growth is at the self-limiting value.' : ' Both half-reactions reached most of the sites, but particles that landed mid-cycle buried some reactive sites, so ALD growth is below 1.1 Å.';
+    if (parts) m += ' In addition, ' + parts + ' particle deposit' + (parts === 1 ? '' : 's') + ' from gas-phase reaction added ' + fmt(cvd) + ' Å; a longer purge reduces precursor overlap.';
+    return m;
+  }
+
+  function onEvent(ev) {
+    if (!ev) return;
+    if (ev.ended) { lastEnded = ev.ended; partsAtPhase = sim.nParticles; }
+    if (ev.finished) { running = false; finishMsg = makeFinishMsg(); return; }
+    if (ev.ended && ui.step.checked) {
+      running = false;
+      $('status').textContent = PHNAME[ev.ended] + ' finished.';
+    }
+  }
+
+  // ---------- reactor drawing ----------
+  function drawSite(g, i, s) {
+    const x0 = G.CX0 + i * G.COLW, cx = x0 + G.COLW / 2;
+    s.layers.forEach((t, k) => {
+      const yb = G.Y0 - k * G.L, yt = yb - G.L;
+      if (t === 'cvd') {
+        g.fillStyle = rHatch; g.fillRect(x0, yt, G.COLW, G.L);
+      } else {
+        g.fillStyle = '#e3ddef'; g.fillRect(x0, yt, G.COLW, G.L);
+        const off = (k % 2) ? 0 : G.COLW / 2;
+        ball(g, x0 + ((8 + off) % G.COLW), yt + G.L / 2, 3.6, COL.Al);
+        ball(g, x0 + ((23 + off) % G.COLW), yt + G.L / 2, 3.6, COL.O);
+      }
+    });
+    const ty = M.siteTopY(s);
+    if (s.flash > 0) { g.fillStyle = 'rgba(255,200,0,' + (0.45 * s.flash / 0.6) + ')'; g.fillRect(x0 + 1, ty - 36, G.COLW - 2, 36); }
+    if (s.top === 'OH') { bond(g, cx, ty, cx, ty - 7); hydroxyl(g, cx, ty - 7, -1.1); }
+    else {
+      bond(g, cx, ty, cx, ty - 17); ball(g, cx, ty - 6, 4.6, COL.O);
+      bond(g, cx, ty - 17, cx - 8, ty - 26); bond(g, cx, ty - 17, cx + 8, ty - 26);
+      ball(g, cx, ty - 17, 5.6, COL.Al);
+      methyl(g, cx - 8, ty - 26, -2.2);
+      if (s.top === 'Me2') methyl(g, cx + 8, ty - 26, -0.95); else hydroxyl(g, cx + 8, ty - 26, -0.6);
+    }
+  }
+  function drawReactor() {
+    const g = rctx, ph = sim.phase;
+    g.clearRect(0, 0, W, H); g.fillStyle = '#fff'; g.fillRect(0, 0, W, H);
+    g.fillStyle = '#f7f9fb'; g.fillRect(G.CX0, G.TOPWALL, G.CX1 - G.CX0, G.Y0 - G.TOPWALL);
+    g.fillStyle = '#b9bec6';
+    g.fillRect(G.CX0 - 6, G.TOPWALL - 6, G.CX1 - G.CX0 + 6, 6);
+    g.fillRect(G.CX0 - 6, G.TOPWALL, 6, 10); g.fillRect(G.CX0 - 6, 100, 6, G.Y0 - 100);
+    g.fillStyle = '#dfe3e8'; g.fillRect(0, 54, G.CX0 - 6, 46);
+    g.fillStyle = '#b9bec6'; g.fillRect(0, 50, G.CX0 - 6, 4); g.fillRect(0, 100, G.CX0 - 6, 4);
+    const src = [['TMA', ph === 'TMA'], ['H₂O', ph === 'H2O'], ['N₂', ph === 'purge']];
+    g.font = '16px ' + FONT; g.textAlign = 'left'; g.textBaseline = 'middle';
+    src.forEach(([lab, on], k) => {
+      const y = 126 + k * 24;
+      g.beginPath(); g.arc(10, y, 5.5, 0, 6.28); g.fillStyle = on ? '#2fb44a' : '#c9ccd2'; g.fill();
+      g.strokeStyle = '#777'; g.lineWidth = 0.7; g.stroke();
+      g.fillStyle = '#000'; g.fillText(lab, 20, y + 1);
+    });
+    g.fillStyle = '#000'; g.font = '18.4px ' + FONT; g.textAlign = 'right'; g.textBaseline = 'alphabetic';
+    g.fillText('to pump', W - 4, 32);
+    const arrowA = ph === 'purge' ? '#5d636b' : '#9aa0a8';
+    for (let y = 70; y < 370; y += 60) {
+      g.beginPath(); g.moveTo(G.CX1 + 8, y); g.lineTo(G.CX1 + 22, y); g.lineTo(G.CX1 + 17, y - 4); g.moveTo(G.CX1 + 22, y); g.lineTo(G.CX1 + 17, y + 4);
+      g.strokeStyle = arrowA; g.lineWidth = ph === 'purge' ? 2.2 : 1.5; g.stroke();
+    }
+    g.fillStyle = COL.Si; g.fillRect(G.CX0 - 6, G.Y0, G.CX1 - G.CX0 + 6, H - G.Y0);
+    for (let r = 0; r < 3; r++) for (let c = 0; c < G.NS * 2; c++) {
+      const x = G.CX0 + 7.75 + c * G.COLW / 2 + (r % 2 ? G.COLW / 4 : 0), y = G.Y0 + 9 + r * 15;
+      if (x < G.CX1 - 3) { g.beginPath(); g.arc(x, y, 4, 0, 6.28); g.fillStyle = '#aab1bb'; g.fill(); }
+    }
+    g.font = '16px ' + FONT; g.textAlign = 'left'; g.textBaseline = 'middle';
+    g.fillStyle = 'rgba(255,255,255,.8)'; g.fillRect(G.CX0 + 4, H - 25, g.measureText('Si substrate').width + 10, 22);
+    g.fillStyle = '#000'; g.fillText('Si substrate', G.CX0 + 9, H - 13);
+    sim.sites.forEach((s, i) => drawSite(g, i, s));
+    for (const q of sim.parts) {
+      g.save(); g.beginPath(); g.arc(q.x, q.y, 8, 0, 6.28); g.fillStyle = rHatch; g.fill(); g.strokeStyle = '#4f4860'; g.lineWidth = 1; g.stroke(); g.restore();
+    }
+    for (const m of sim.mols) {
+      if (m.type === 'TMA') { g.save(); g.translate(m.x, m.y); g.scale(0.8, 0.8); drawMol(g, { type: 'TMA', x: 0, y: 0, a: m.a }); g.restore(); }
+      else drawMol(g, m);
+    }
+    for (const b of sim.bursts) {
+      const k = 1 - b.life / 0.5;
+      g.beginPath(); g.arc(b.x, b.y, 6 + 14 * k, 0, 6.28);
+      g.strokeStyle = 'rgba(240,160,0,' + (1 - k) + ')'; g.lineWidth = 2; g.stroke();
+    }
+    g.fillStyle = '#000'; g.font = '18.4px ' + FONT; g.textAlign = 'left'; g.textBaseline = 'alphabetic';
+    g.fillText('inlet', 2, 43);
+  }
+
+  // ---------- mass plot ----------
+  function drawMassPlot() {
+    const c = pctx, s = st();
+    const planned = Math.max(s.nc, sim.cycle) * (s.tA + s.tB + 2 * s.tP);
+    const tmax = Math.max(planned, sim.t, saved ? saved.tmax : 0, 1);
+    let mmax = Math.max(s.nc, sim.cycle) * M.MASS_LAYER + 60;
+    for (const d of sim.hist) mmax = Math.max(mmax, d.m);
+    if (saved) for (const d of saved.hist) mmax = Math.max(mmax, d.m);
+    mmax *= 1.05;
+    const L0 = 76, T0 = 36, B0 = 56, R0 = 18;
+    const { X, Y, w, h } = axes(c, {
+      PW, PH, L0, R0, T0, B0, xmax: tmax, ymax: mmax, xlabel: 'time (s)', ylabel: 'mass gain (amu per site)', title: 'Simulated mass gain',
+      under: (X) => { for (const b of sim.bands) { c.fillStyle = PHCOL[b.type]; c.fillRect(X(b.t0), T0, Math.max(0.5, X(b.t1) - X(b.t0)), PH - T0 - B0); } }
+    });
+    // band labels, offset by type and kept clear of the curve
+    const BLAB = { TMA: ['TMA', 0.2], H2O: ['H₂O', 0.5], purge: ['N₂ purge', 0.8] };
+    c.fillStyle = '#000'; c.textAlign = 'center'; c.textBaseline = 'middle';
+    let hi = 0;
+    for (const b of sim.bands) {
+      const bw = X(b.t1) - X(b.t0);
+      const full = Math.max(bw, X(b.t0 + (b.dur || 0)) - X(b.t0));
+      const fs = Math.min(16, Math.floor(full));
+      if (fs < 10 || bw < fs) continue;
+      while (hi < sim.hist.length - 1 && sim.hist[hi + 1].t < b.t0) hi++;
+      let ymin = Infinity, ymax = -Infinity;
+      for (let k = hi; k < sim.hist.length && sim.hist[k].t <= b.t1 + 1e-9; k++) { const y = Y(sim.hist[k].m); ymin = Math.min(ymin, y); ymax = Math.max(ymax, y); }
+      if (saved) for (const d of saved.hist) if (d.t >= b.t0 && d.t <= b.t1) { const y = Y(d.m); ymin = Math.min(ymin, y); ymax = Math.max(ymax, y); }
+      const [lab, fy] = BLAB[b.type];
+      c.font = fs + 'px ' + FONT;
+      const half = c.measureText(lab).width / 2 + 4;
+      let cy = T0 + h * fy;
+      if (ymin <= ymax && cy + half > ymin - 6 && cy - half < ymax + 6) {
+        const above = Math.min(cy, ymin - 6 - half), below = Math.max(cy, ymax + 6 + half);
+        const okA = above - half >= T0 + 2, okB = below + half <= T0 + h - 2;
+        if (okA && (!okB || cy - above <= below - cy)) cy = above; else if (okB) cy = below; else cy = Math.max(above, T0 + half + 2);
+      }
+      c.save(); c.translate(X(b.t0) + bw / 2, cy); c.rotate(-Math.PI / 2); c.fillText(lab, 0, 1); c.restore();
+    }
+    if (saved) polyline(c, saved.hist.map(d => [d.t, d.m]), X, Y, '#444', 2, [7, 5]);
+    polyline(c, sim.hist.map(d => [d.t, d.m]), X, Y, '#98000D', 2.2);
+  }
+
+  // ---------- loop ----------
+  function renderFlat() { drawReactor(); drawMassPlot(); updateReadout(); renderPhasebar(); }
+  let last = null;
+  function tick(now) {
+    if (last === null) last = now;
+    const real = Math.min(0.05, (now - last) / 1000); last = now;
+    if (!$('viewFlat').hidden) {
+      if (running) {
+        acc += real * (+ui.speed.value);
+        let guard = 0;
+        while (acc >= M.DT && running && guard++ < 2000) { acc -= M.DT; onEvent(M.step(sim, st())); }
+        renderFlat();
+      } else if (sim.bursts.length || sim.sites.some(s => s.flash > 0)) {
+        for (const b of sim.bursts) b.life -= real; sim.bursts = sim.bursts.filter(b => b.life > 0);
+        for (const s of sim.sites) s.flash = Math.max(0, s.flash - real);
+        drawReactor();
+      }
+    }
+    if (!$('viewTrench').hidden) trenchTick(real);
+    requestAnimationFrame(tick);
+  }
+
+  $('play').addEventListener('click', () => {
+    if (running) { running = false; $('status').textContent = 'Paused.'; }
+    else {
+      if (sim.done) {
+        if (st().nc > sim.cycle) { sim.done = false; finishMsg = ''; }
+        else newSim();
+      }
+      running = true; acc = 0; partsAtPhase = sim.nParticles;
+    }
+    renderFlat();
+  });
+  $('reset').addEventListener('click', () => { newSim(); renderFlat(); });
+  ['tA', 'tB', 'tP'].forEach(k => ui[k].addEventListener('input', () => {
+    syncLabels();
+    if (midCycle()) pendingFrom = sim.cycle + 1;
+    renderFlat();
+  }));
+  ui.nc.addEventListener('input', () => { syncLabels(); renderFlat(); });
+  ui.speed.addEventListener('input', syncLabels);
+  ui.step.addEventListener('change', renderFlat);
+  $('saveRun').addEventListener('click', () => {
+    if (!sim.t) return;
+    const L = sim.log, cfgs = L.length ? L.map(c => c.cfg) : [sim.cfg || st()];
+    const same = cfgs.every(c => c.tA === cfgs[0].tA && c.tB === cfgs[0].tB && c.tP === cfgs[0].tP);
+    const c0 = cfgs[0];
+    const lab = same ? 'saved run: TMA ' + fmt(c0.tA) + ' s, H₂O ' + fmt(c0.tB) + ' s, purge ' + (c0.tP ? fmt(c0.tP) + ' s' : 'none') : 'saved run (settings changed during the run)';
+    saved = { hist: sim.hist.map(d => ({ t: d.t, m: d.m })), tmax: sim.t };
+    $('savedLabel').textContent = lab + '; ' + sim.nParticles + ' particle deposit' + (sim.nParticles === 1 ? '' : 's');
+    $('plotKey').hidden = false; $('clearRun').hidden = false;
+    $('status').textContent = 'Run saved. Change a setting, press Reset, and run again to compare.';
+    drawMassPlot();
+  });
+  $('clearRun').addEventListener('click', () => { saved = null; $('plotKey').hidden = true; $('clearRun').hidden = true; drawMassPlot(); });
+
+  // =====================================================================
+  //                           SATURATION VIEW
+  // =====================================================================
+  const SPW = 540, SPH = 400;
+  const s1 = setup($('satPlot1'), SPW, SPH), s2 = setup($('satPlot2'), SPW, SPH);
+  const sat = { A: [], B: [], running: false, ran: false };
+  const SAT_D = [0.25, 0.5, 0.75, 1, 1.5, 2, 2.5, 3, 4, 5];
+  function syncSat() {
+    $('satAVal').textContent = fmt(+$('satA').value) + ' s';
+    $('satBVal').textContent = fmt(+$('satB').value) + ' s';
+    $('satPVal').textContent = +$('satP').value === 0 ? 'none' : fmt(+$('satP').value) + ' s';
+  }
+  function drawSat() {
+    const o = { PW: SPW, PH: SPH, L0: 76, R0: 18, T0: 36, B0: 56, xmax: 5, xstep: 1 };
+    let a = axes(s1, Object.assign({}, o, { ymax: 1.3, ystep: 0.2, xlabel: 'pulse time (s)', ylabel: 'ALD growth per cycle (Å)', title: 'Growth per cycle vs. pulse time' }));
+    polyline(s1, [[0, 1.1], [5, 1.1]], a.X, a.Y, '#444', 1.5, [6, 5]);
+    polyline(s1, sat.A.map(p => [p.d, p.g]), a.X, a.Y, '#98000D', 2.2);
+    polyline(s1, sat.B.map(p => [p.d, p.g]), a.X, a.Y, '#1f5fbf', 2.2, [8, 5]);
+    sat.A.forEach(p => marker(s1, a.X(p.d), a.Y(p.g), 'circle', '#98000D'));
+    sat.B.forEach(p => marker(s1, a.X(p.d), a.Y(p.g), 'square', '#1f5fbf'));
+    a = axes(s2, Object.assign({}, o, { ymax: 1.05, ystep: 0.2, xlabel: 'pulse time (s)', ylabel: 'fraction converted in the pulse', title: 'Half-reaction completeness' }));
+    polyline(s2, sat.A.map(p => [p.d, p.fa]), a.X, a.Y, '#98000D', 2.2);
+    polyline(s2, sat.B.map(p => [p.d, p.fb]), a.X, a.Y, '#1f5fbf', 2.2, [8, 5]);
+    sat.A.forEach(p => marker(s2, a.X(p.d), a.Y(p.fa), 'circle', '#98000D'));
+    sat.B.forEach(p => marker(s2, a.X(p.d), a.Y(p.fb), 'square', '#1f5fbf'));
+    if (!sat.A.length && !sat.B.length) {
+      [s1, s2].forEach(c => { c.font = '16px ' + FONT; c.fillStyle = '#000'; c.textAlign = 'center'; c.fillText(sat.running ? 'Running…' : 'Press Run sweep to compute the curves.', SPW / 2 + 29, SPH / 2); });
+    }
+  }
+  function runSweep() {
+    if (sat.running) return;
+    sat.running = true; sat.ran = true; sat.A = []; sat.B = [];
+    $('runSweep').disabled = true; $('satNote').textContent = '';
+    const fixA = +$('satA').value, fixB = +$('satB').value, tP = +$('satP').value;
+    const jobs = [];
+    SAT_D.forEach(d => { jobs.push({ ser: 'A', d, st: { tA: d, tB: fixB, tP, nc: 2 } }); jobs.push({ ser: 'B', d, st: { tA: fixA, tB: d, tP, nc: 2 } }); });
+    let k = 0;
+    const avg = a => a.reduce((u, v) => u + v, 0) / a.length;
+    const next = () => {
+      if (k >= jobs.length) { finishSweep(fixA, fixB); return; }
+      const j = jobs[k++];
+      $('sweepProg').textContent = 'Running ' + k + ' of ' + jobs.length + '…';
+      const sm = M.runHeadless(SEED + 7, j.st);
+      const pt = { d: j.d, g: avg(sm.log.map(c => c.gAld)), fa: avg(sm.log.map(c => c.fracA)), fb: avg(sm.log.map(c => c.fracB)) };
+      sat[j.ser].push(pt);
+      drawSat();
+      setTimeout(next, 0);
+    };
+    drawSat(); setTimeout(next, 30);
+  }
+  function satTime(pts) {
+    const top = Math.max(...pts.map(p => p.g));
+    const p = pts.find(q => q.g >= 0.95 * top);
+    return p ? p.d : null;
+  }
+  function finishSweep(fixA, fixB) {
+    sat.running = false; $('runSweep').disabled = false; $('sweepProg').textContent = 'Done.';
+    const a = satTime(sat.A), b = satTime(sat.B);
+    const plateau = Math.max(...sat.A.map(p => p.g), ...sat.B.map(p => p.g));
+    let m = 'Growth per cycle levels off at about ' + fmt(plateau, 2) + ' Å. With the H₂O pulse fixed at ' + fmt(fixB) + ' s, it stops increasing once the TMA pulse reaches about ' + fmt(a) + ' s. With the TMA pulse fixed at ' + fmt(fixA) + ' s, it stops increasing once the H₂O pulse reaches about ' + fmt(b) + ' s. ';
+    if (b > a) m += 'The H₂O half-reaction needs the longer exposure, so it limits growth when both pulses are short: water reacts less readily and must remove two CH₃ groups per Al.';
+    else if (a > b) m += 'The TMA half-reaction needs the longer exposure, so it limits growth when both pulses are short.';
+    else m += 'Both half-reactions need about the same exposure at these settings.';
+    if (fixB < 3 || fixA < 2.5) m += ' One of the fixed pulses is short, so its half-reaction may cap growth below 1.1 Å on the other curve.';
+    $('satNote').textContent = m;
+    drawSat();
+  }
+  $('runSweep').addEventListener('click', runSweep);
+  ['satA', 'satB', 'satP'].forEach(id => $(id).addEventListener('input', syncSat));
+
+  // =====================================================================
+  //                              TRENCH VIEW
+  // =====================================================================
+  const TW = 600, TH = 440, TPW = 540, TPH = 400, TY = 70;
+  const tctx = setup($('trench'), TW, TH), tpctx = setup($('trPlot'), TPW, TPH);
+  const S_LIST = [0.01, 0.02, 0.05, 0.1, 0.2, 0.5, 1];
+  const tui = { ar: $('trAR'), s: $('trS'), tA: $('trA'), tB: $('trB'), nc: $('trN') };
+  const tst = () => ({ tA: +tui.tA.value, tB: +tui.tB.value, nc: +tui.nc.value });
+  let tr, trRunning = false;
+  function syncTr() {
+    $('trARVal').textContent = tui.ar.value;
+    $('trSVal').textContent = S_LIST[+tui.s.value];
+    $('trAVal').textContent = fmt(+tui.tA.value) + ' s';
+    $('trBVal').textContent = fmt(+tui.tB.value) + ' s';
+    $('trNVal').textContent = tui.nc.value;
+  }
+  function newTrench() {
+    tr = T.create(+tui.ar.value, S_LIST[+tui.s.value], SEED + 3); trRunning = false;
+    $('trStatus').textContent = '';
+  }
+  const lerpCol = (f) => { const a = [217, 48, 44], b = [74, 74, 74]; return 'rgb(' + a.map((v, i) => Math.round(v + (b[i] - v) * f)).join(',') + ')'; };
+  function drawTrench() {
+    const g = tctx, ar = tr.ar;
+    const k = Math.min((TH - TY - 30) / ar, (TW - 40) / (1 + 2 * T.LTOP));
+    const cx = TW / 2, PX = x => cx + x * k, PY = y => TY + y * k;
+    const ncMax = Math.max(+tui.nc.value, tr.cycle);
+    const ppc = Math.min(4, (k * 0.42) / ncMax);   // px of film per complete cycle
+    g.clearRect(0, 0, TW, TH);
+    g.fillStyle = '#f7f9fb'; g.fillRect(0, 0, TW, TY);
+    g.fillStyle = COL.Si; g.fillRect(0, TY, TW, TH - TY);
+    g.fillStyle = '#f7f9fb'; g.fillRect(PX(-0.5), TY, k, ar * k);
+    // film + surface state
+    const segFilm = seg => seg.layers / T.N * ppc;
+    const segMe = seg => (seg.me2 + seg.me1) / T.N;
+    const nTop = tr.nTop, segs = tr.segs;
+    g.lineCap = 'butt';
+    for (const seg of segs) {
+      const f = segFilm(seg), me = segMe(seg);
+      let x0 = PX(seg.x0), y0 = PY(seg.y0), x1 = PX(seg.x1), y1 = PY(seg.y1);
+      if (seg.kind === 'top' || seg.kind === 'bottom') {
+        const ya = Math.min(y0, y1);
+        // extend outermost top segments to the canvas edges
+        if (seg === segs[0]) x0 = 0;
+        if (seg === segs[segs.length - 1]) x1 = TW;
+        g.fillStyle = '#c9bce6'; g.fillRect(Math.min(x0, x1), ya - f, Math.abs(x1 - x0), f);
+        g.strokeStyle = lerpCol(me); g.lineWidth = 2.5; g.beginPath(); g.moveTo(x0, ya - f - 1.2); g.lineTo(x1, ya - f - 1.2); g.stroke();
+      } else {
+        const sgn = seg.kind === 'wallL' ? 1 : -1, xa = x0;
+        g.fillStyle = '#c9bce6'; g.fillRect(sgn > 0 ? xa : xa - f, Math.min(y0, y1), f, Math.abs(y1 - y0));
+        g.strokeStyle = lerpCol(me); g.lineWidth = 2.5; g.beginPath(); g.moveTo(xa + sgn * (f + 1.2), y0); g.lineTo(xa + sgn * (f + 1.2), y1); g.stroke();
+      }
+    }
+    void nTop;
+    // molecule paths
+    for (const p of tr.paths) {
+      const al = Math.max(0, 1 - p.age / 1.2);
+      if (al <= 0) continue;
+      g.save(); g.globalAlpha = al; g.strokeStyle = p.type === 'TMA' ? '#7a5fb0' : '#1f6fd1'; g.lineWidth = 1.3;
+      g.beginPath(); p.pts.forEach((q, i) => { const x = PX(q[0]), y = Math.max(2, PY(q[1])); i ? g.lineTo(x, y) : g.moveTo(x, y); }); g.stroke();
+      const lp = p.pts[p.pts.length - 1]; g.fillStyle = g.strokeStyle; g.beginPath(); g.arc(PX(lp[0]), Math.max(2, PY(lp[1])), 2.4, 0, 6.28); g.fill();
+      g.restore();
+    }
+    // flux arrows during pulses
+    if (tr.phase === 'TMA' || tr.phase === 'H2O') {
+      const col = tr.phase === 'TMA' ? '#7a5fb0' : '#1f6fd1';
+      for (const ax of [0.15, 0.5, 0.85]) {
+        const x = TW * ax; g.strokeStyle = col; g.lineWidth = 2;
+        g.beginPath(); g.moveTo(x, 30); g.lineTo(x, 52); g.lineTo(x - 5, 46); g.moveTo(x, 52); g.lineTo(x + 5, 46); g.stroke();
+      }
+    }
+    g.fillStyle = '#000'; g.font = '16px ' + FONT; g.textAlign = 'left'; g.textBaseline = 'alphabetic';
+    g.fillText(tr.phase === 'TMA' ? 'TMA exposure' : tr.phase === 'H2O' ? 'H₂O exposure' : tr.phase === 'purge' ? 'purge' : 'gas', 8, 20);
+    g.textAlign = 'right'; g.fillText('AR = ' + ar + ', s = ' + tr.s, TW - 8, 20);
+    g.textAlign = 'left'; g.fillStyle = 'rgba(255,255,255,.8)';
+    g.font = '16px ' + FONT; const lw = g.measureText('substrate').width + 10;
+    g.fillRect(8, TH - 26, lw, 22); g.fillStyle = '#000'; g.textBaseline = 'middle'; g.fillText('substrate', 13, TH - 14);
+    // depth ticks along the right wall
+    g.textAlign = 'left'; g.textBaseline = 'middle'; g.font = '14px ' + FONT;
+    const stepD = ar <= 5 ? 1 : ar <= 10 ? 2 : 5;
+    for (let d = 0; d <= ar + 1e-9; d += stepD) {
+      const y = PY(d), x = PX(0.5) + 6;
+      g.strokeStyle = '#555'; g.lineWidth = 1; g.beginPath(); g.moveTo(PX(0.5) + 2, y); g.lineTo(x, y); g.stroke();
+      g.fillStyle = '#000'; g.fillText(String(d), x + 3, y);
+    }
+  }
+  function drawTrPlot() {
+    const ar = tr.ar, pf = T.profile(tr);
+    const { X, Y } = axes(tpctx, { PW: TPW, PH: TPH, L0: 70, R0: 18, T0: 36, B0: 56, xmax: ar, ymax: 1.1, ystep: 0.2, xlabel: 'depth ÷ trench width', ylabel: 'fraction', title: 'Coverage along the sidewall' });
+    polyline(tpctx, pf.wall.map(p => [p.depth, p.thick]), X, Y, '#98000D', 2.4);
+    polyline(tpctx, pf.wall.map(p => [p.depth, p.me]), X, Y, '#1f5fbf', 2, [8, 5]);
+    marker(tpctx, X(0), Y(pf.top), 'square', '#98000D');
+    marker(tpctx, X(ar), Y(pf.bottom), 'diamond', '#98000D');
+  }
+  const TRNAME = { TMA: 'TMA exposure', H2O: 'H₂O exposure', purge: 'purge' };
+  function renderTrPhase() {
+    const s = tst(), mid = tr.cycle > 0 && !tr.done && (tr.phase || tr.phaseIdx < tr.phases.length - 1);
+    const cfg = mid ? tr.cfg : s, phases = ['TMA', 'purge', 'H2O', 'purge'];
+    const chips = $('trChips');
+    if (!chips.children.length) chips.innerHTML = phases.map(() => '<div class="chip"><span class="lab"></span><i class="bar"></i></div>').join('');
+    phases.forEach((ph, k) => {
+      const el = chips.children[k], on = tr.phase && mid && tr.phaseIdx === k;
+      el.className = 'chip ' + ph + (on ? ' on' : '');
+      el.querySelector('.lab').textContent = ph === 'TMA' ? 'TMA ' + fmt(cfg.tA) + ' s' : ph === 'H2O' ? 'H₂O ' + fmt(cfg.tB) + ' s' : 'purge';
+      el.querySelector('.bar').style.width = on ? (100 * Math.min(1, tr.tPhase / tr.phaseDur)) + '%' : '0';
+    });
+    let txt;
+    if (tr.done) txt = 'Finished ' + tr.cycle + ' cycle' + (tr.cycle === 1 ? '' : 's') + '.';
+    else if (tr.phase) {
+      const nxt = tr.phaseIdx < 3 ? phases[tr.phaseIdx + 1] : (tr.cycle < s.nc ? 'TMA' : null);
+      txt = (trRunning ? 'Now: ' : 'Paused during ') + TRNAME[tr.phase] + ' (cycle ' + tr.cycle + '), ' + fmt(Math.max(0, tr.phaseDur - tr.tPhase)) + ' s left · Next: ' + (nxt ? TRNAME[nxt] : 'end of run');
+    } else if (tr.t === 0) txt = 'Ready · First step: TMA exposure (' + fmt(s.tA) + ' s)';
+    else txt = 'Paused';
+    $('trPhasetext').textContent = txt;
+  }
+  function trReadout() {
+    const pf = T.profile(tr), done = T.completedCycles(tr);
+    $('trCyc').textContent = done + ' of ' + Math.max(+tui.nc.value, tr.cycle);
+    const pct = v => done ? Math.round(100 * v) + '% of ideal' : '–';
+    $('trTop').textContent = pct(pf.top);
+    const mid = pf.wall[Math.floor(pf.wall.length / 2)];
+    $('trMid').textContent = pct(mid.thick);
+    $('trBot').textContent = pct(pf.bottom);
+    $('trPlay').textContent = trRunning ? 'Pause' : tr.done ? (+tui.nc.value > tr.cycle ? 'Continue' : 'Run again') : 'Play';
+    if (trRunning && tr.phase) {
+      if (tr.phase === 'TMA') $('trStatus').textContent = 'TMA reacts with OH sites, starting near the opening. Once the upper surfaces are saturated, additional TMA travels deeper before it reacts.';
+      else if (tr.phase === 'H2O') $('trStatus').textContent = 'Water converts CH₃ groups back to OH and completes the film where TMA reacted. Sites left CH₃-terminated cannot react with the next TMA exposure.';
+      else $('trStatus').textContent = 'Purge (assumed complete in the trench view).';
+    } else if (tr.done) {
+      const b = pf.bottom, m = mid.thick;
+      let msg = 'After ' + tr.cycle + ' cycle' + (tr.cycle === 1 ? '' : 's') + ', the top has ' + Math.round(100 * pf.top) + '%, the mid-depth sidewall ' + Math.round(100 * m) + '%, and the bottom ' + Math.round(100 * b) + '% of the ideal film thickness.';
+      msg += b < 0.9 ? ' The bottom is undercoated; a longer exposure or a lower aspect ratio would coat it.' : ' The coating is conformal.';
+      $('trStatus').textContent = msg;
+    }
+  }
+  function renderTrench() { drawTrench(); drawTrPlot(); renderTrPhase(); trReadout(); }
+  function trenchTick(real) {
+    for (const p of tr.paths) p.age += real;
+    if (trRunning) {
+      let rem = real;
+      let guard = 0;
+      while (rem > 1e-6 && guard++ < 20) {
+        const before = tr.t;
+        const ev = T.step(tr, rem, tst(), 350);
+        rem -= (tr.t - before);
+        if (ev && ev.finished) { trRunning = false; break; }
+        if (!ev && tr.t === before) break;
+      }
+    }
+    renderTrench();
+  }
+  $('trPlay').addEventListener('click', () => {
+    if (trRunning) { trRunning = false; $('trStatus').textContent = 'Paused.'; }
+    else {
+      if (tr.done) { if (+tui.nc.value > tr.cycle) tr.done = false; else newTrench(); }
+      trRunning = true;
+    }
+    renderTrench();
+  });
+  $('trReset').addEventListener('click', () => { newTrench(); renderTrench(); });
+  [tui.ar, tui.s].forEach(el => el.addEventListener('input', () => { syncTr(); newTrench(); renderTrench(); }));
+  [tui.tA, tui.tB, tui.nc].forEach(el => el.addEventListener('input', () => { syncTr(); renderTrench(); }));
+
+  // ---------- tabs ----------
+  const tabs = { tabFlat: 'viewFlat', tabSat: 'viewSat', tabTrench: 'viewTrench' };
+  function showTab(id) {
+    Object.entries(tabs).forEach(([t, v]) => { const on = t === id; $(t).setAttribute('aria-selected', on); $(v).hidden = !on; });
+    if (id !== 'tabFlat' && running) { running = false; }
+    if (id !== 'tabTrench' && trRunning) { trRunning = false; }
+    if (id === 'tabFlat') renderFlat();
+    if (id === 'tabSat') { drawSat(); if (!sat.ran) runSweep(); }
+    if (id === 'tabTrench') renderTrench();
+  }
+  Object.keys(tabs).forEach(t => $(t).addEventListener('click', () => showTab(t)));
+  const hash = (location.hash || '').slice(1);
+
+  // ---------- start ----------
+  syncLabels(); syncSat(); syncTr();
+  newSim(); newTrench();
+  renderFlat();
+  if (hash === 'saturation') showTab('tabSat'); else if (hash === 'trench') showTab('tabTrench');
+  requestAnimationFrame(tick);
 })();
+
 </script>
+
 </body>
 </html>

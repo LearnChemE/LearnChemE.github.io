@@ -4,128 +4,119 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Refrigeration Cycle Coefficient of Performance</title>
+<script>
+window.MathJax = {
+  tex: { inlineMath: [['\\(','\\)']], displayMath: [['\\[','\\]']] },
+  chtml: { displayAlign: 'left', displayIndent: '2em' }
+};
+</script>
+<script id="MathJax-script" async src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-chtml.js"></script>
 <style>
   html,body{margin:0;padding:0;background:#fff;}
   #app{
     font-family:Helvetica,Arial,sans-serif;
+    font-size:17px;
     color:#000;
-    max-width:720px;
+    max-width:760px;
     margin:0 auto;
-    padding:14px 16px 18px;
+    padding:30px 12px 18px;   /* keep all controls below the top 40 px */
     position:relative;
+    box-sizing:border-box;
     -webkit-font-smoothing:antialiased;
   }
-  .title{
-    font-size:20px;
-    font-weight:normal;
-    text-align:center;
-    margin:2px 0 12px;
-  }
-  /* ---- slider row (3 sliders on one line) ---- */
+  /* ---- controls ---- */
   .sliders{
-    display:flex;
+    display:grid;
+    grid-template-columns:repeat(3,auto);
     justify-content:center;
-    gap:26px;
-    flex-wrap:nowrap;
-    margin:0 0 10px;
+    gap:8px 26px;
+    margin:0 0 8px;
   }
-  .sl{
-    display:flex;
-    flex-direction:column;
-    align-items:center;
-    flex:0 0 auto;
-  }
-  .sl .lab{font-size:13px;margin-bottom:3px;}
-  .sl .row{display:flex;align-items:center;gap:8px;}
-  .sl input[type=range]{
-    width:150px;
-  }
-  .sl input[type=range]:focus{outline:none;}
+  .sl{display:flex;flex-direction:column;align-items:flex-start;flex:0 0 auto;}
+  .sl label{font-size:17px;margin-bottom:2px;}
+  .sl .row{display:flex;align-items:center;gap:4px;}
+  .sl .val{font-size:17px;min-width:40px;text-align:left;font-variant-numeric:tabular-nums;}
+  .mode{display:flex;flex-direction:column;justify-content:center;align-self:center;gap:2px;font-size:17px;min-width:150px;}
+  .mode label{cursor:pointer;display:flex;align-items:center;gap:6px;}
+  .mode input{accent-color:#98000D;margin:0;width:16px;height:16px;}
 
-input[type="range"]{
-  --accent:#98000D;--grey:#999;--fill:50%;-webkit-appearance:none;appearance:none;width:100%;height:5px;border-radius:3px;outline:none;opacity:.95;margin-bottom:.5rem;-webkit-transition:.2s;transition:opacity .2s;background:var(--grey)}
-input[type="range"]::-webkit-slider-thumb{
-  -webkit-appearance:none;appearance:none;width:15px;height:15px;border:2px solid #fff;border-radius:50%;background:var(--accent);cursor:pointer;box-shadow:0 1px 2px rgba(0,0,0,.35)}
-input[type="range"]::-moz-range-thumb{
-  width:15px;height:15px;border:2px solid #fff;border-radius:50%;background:var(--accent);cursor:pointer;box-shadow:0 1px 2px rgba(0,0,0,.35)}
+  input[type="range"]{
+    -webkit-appearance:none;appearance:none;width:150px;height:5px;border-radius:3px;
+    outline:none;margin:0;background:#999;cursor:pointer;}
+  input[type="range"]::-webkit-slider-thumb{
+    -webkit-appearance:none;appearance:none;width:15px;height:15px;border:2px solid #fff;
+    border-radius:50%;background:#98000D;cursor:pointer;box-shadow:0 1px 2px rgba(0,0,0,.35)}
+  input[type="range"]::-moz-range-track{height:5px;border-radius:3px;background:#999;}
+  input[type="range"]::-moz-range-thumb{
+    width:15px;height:15px;border:2px solid #fff;border-radius:50%;background:#98000D;
+    cursor:pointer;box-shadow:0 1px 2px rgba(0,0,0,.35)}
+  input[type="range"]:focus-visible::-webkit-slider-thumb{outline:2px solid #333;}
 
+  /* ---- readouts ---- */
+  .cop{text-align:center;font-size:17px;margin:4px 0 2px;}
+  .energy{text-align:center;font-size:17px;margin:0 0 2px;}
+  .energy span{white-space:nowrap;margin:0 7px;}
+  .ql{color:#1133dd;} .qh{color:#d11;} .w{color:#7a1ea3;}
 
-  .sl .val{
-    font-size:13px;min-width:34px;text-align:right;
-    font-variant-numeric:tabular-nums;
-  }
-  /* ---- COP readout ---- */
-  .cop{
-    text-align:center;
-    font-size:15px;
-    font-weight:normal;
-    margin:6px 0 2px;
-  }
-  /* ---- figures ---- */
-  .figs{display:flex;flex-direction:column;align-items:center;}
-  canvas{display:block;}
-  /* ---- main area: buttons at left, figures center ---- */
-  .main{
-    position:relative;
-    margin-top:4px;
-  }
+  /* ---- main area ---- */
+  .main{position:relative;margin-top:4px;}
   .leftcol{
-    position:absolute;
-    left:0;
-    top:2px;
-    display:flex;
-    flex-direction:column;
-    gap:10px;
-    width:104px;
+    position:absolute;left:0;top:0;
+    display:flex;flex-direction:column;gap:10px;width:112px;z-index:5;
   }
-  .centercol{
-    display:flex;
-    flex-direction:column;
-    align-items:center;
-  }
-  /* ---- buttons & panels ---- */
   .leftcol button{
-    font-family:Helvetica,Arial,sans-serif;
-    font-size:15.6px;
-    color:#fff;
-    background:#8b1a1a;
-    border:1px solid #6e1313;
-    border-radius:3px;
-    padding:7px 10px;
-    cursor:pointer;
-    width:100%;
+    font-family:Helvetica,Arial,sans-serif;font-size:17px;font-weight:normal;
+    color:#fff;background:#98000D;border:1px solid #7a000a;border-radius:3px;
+    padding:6px 10px;cursor:pointer;width:100%;
   }
-  .leftcol button:hover{background:#7a1616;}
-  .leftcol button.active{background:#5e1010;border-color:#4d0d0d;}
+  .leftcol button:hover{background:#b0101e;}
+  .leftcol button.active{background:#5e0008;border-color:#4a0006;}
+  .centercol{display:flex;flex-direction:column;align-items:center;}
+  canvas{display:block;width:100%;max-width:460px;height:auto;}
+  #sys{margin-bottom:2px;}
+
+  /* ---- state table ---- */
+  table.states{border-collapse:collapse;font-size:16px;margin:6px auto 0;font-variant-numeric:tabular-nums;}
+  table.states th,table.states td{padding:2px 9px;text-align:right;}
+  table.states th{font-weight:normal;border-bottom:1px solid #000;}
+  table.states td:first-child,table.states th:first-child{text-align:center;}
+  table.states td:last-child,table.states th:last-child{text-align:left;}
+
+  /* ---- panels ---- */
   .panel{
-    display:none;
-    position:absolute;
-    left:130px;
-    right:16px;
-    top:120px;
-    z-index:20;
-    border:1px solid #9a9a9a;
-    background:#ffffff;
-    border-radius:3px;
-    padding:12px 16px;
-    max-height:470px;
-    overflow-y:auto;
-    box-shadow:0 4px 14px rgba(0,0,0,0.22);
-    font-size:13.5px;
-    line-height:1.5;
-    text-align:left;
-    color:#1a1a1a;
+    display:none;position:absolute;left:136px;right:12px;top:120px;z-index:20;
+    border:1px solid #9a9a9a;background:#fff;border-radius:3px;padding:12px 16px;
+    max-height:480px;overflow-y:auto;box-shadow:0 4px 14px rgba(0,0,0,0.22);
+    font-size:17px;line-height:1.45;text-align:left;color:#000;box-sizing:border-box;
   }
   .panel.show{display:block;}
+  .panel .ptitle{font-size:17px;font-weight:normal;color:#000;margin:0 0 6px;}
+  .panel .pclose{
+    position:sticky;top:0;float:right;margin:-6px -8px 0 8px;
+    background:none;border:none;padding:0 4px;cursor:pointer;
+    font-family:Helvetica,Arial,sans-serif;font-size:24px;line-height:1;color:#555;
+  }
+  .panel .pclose:hover{color:#000;}
+  .panel p{margin:0 0 8px;}
   .panel a{color:#1a4f8b;text-decoration:none;}
   .panel a:hover{text-decoration:underline;}
-  .panel .eqwrap{text-align:center;margin:14px 0;font-size:16px;}
-  .panel .frac{display:inline-block;vertical-align:middle;text-align:center;margin:0 6px;}
-  .panel .frac .num{display:block;padding:0 8px 2px;}
-  .panel .frac .den{display:block;padding:2px 8px 0;border-top:1px solid #1a1a1a;}
-  .panel .defs{margin:10px 0 4px;}
-  .panel .defs div{margin:4px 0;padding-left:18px;text-indent:-18px;}
-  .panel .v{font-style:italic;}
+  .panel .defs div{margin:3px 0;padding-left:18px;text-indent:-18px;}
+  .panel mjx-container[display="true"]{margin:8px 0 !important;}
+
+  /* ---- small screens ---- */
+  @media (max-width:720px){
+    .leftcol{position:static;flex-direction:row;justify-content:center;width:auto;margin:0 0 6px;}
+    .leftcol button{width:auto;}
+    .panel{left:8px;right:8px;}
+    input[type="range"]{width:130px;}
+    .sliders{grid-template-columns:repeat(2,auto);gap:8px 16px;}
+    .sl label{font-size:16px;}
+    table.states{font-size:15px;}
+    table.states th,table.states td{padding:2px 5px;}
+  }
+  @media (max-width:440px){
+    .sliders{grid-template-columns:auto;}
+  }
 </style>
 </head>
 <body>
@@ -133,16 +124,28 @@ input[type="range"]::-moz-range-thumb{
 
   <div class="sliders">
     <div class="sl">
-      <div class="lab">h<sub>A</sub> (kJ/kg)</div>
-      <div class="row"><input id="sA" type="range" min="600" max="1180" step="1" value="900"><span class="val" id="vA">900</span></div>
+      <label for="sTe">evaporator temperature (°C)</label>
+      <div class="row"><input id="sTe" type="range" min="-30" max="15" step="1" value="-10"><span class="val" id="vTe"></span></div>
     </div>
     <div class="sl">
-      <div class="lab">h<sub>B</sub> (kJ/kg)</div>
-      <div class="row"><input id="sB" type="range" min="600" max="1200" step="1" value="1000"><span class="val" id="vB">1000</span></div>
+      <label for="sTc">condenser temperature (°C)</label>
+      <div class="row"><input id="sTc" type="range" min="25" max="60" step="1" value="40"><span class="val" id="vTc"></span></div>
     </div>
     <div class="sl">
-      <div class="lab">h<sub>C</sub> = h<sub>D</sub> (kJ/kg)</div>
-      <div class="row"><input id="sC" type="range" min="400" max="800" step="1" value="500"><span class="val" id="vC">500</span></div>
+      <label for="sEta">compressor efficiency</label>
+      <div class="row"><input id="sEta" type="range" min="0.5" max="1" step="0.01" value="1"><span class="val" id="vEta"></span></div>
+    </div>
+    <div class="sl">
+      <label for="sSH">superheat (°C)</label>
+      <div class="row"><input id="sSH" type="range" min="0" max="20" step="1" value="0"><span class="val" id="vSH"></span></div>
+    </div>
+    <div class="sl">
+      <label for="sSC">subcooling (°C)</label>
+      <div class="row"><input id="sSC" type="range" min="0" max="15" step="1" value="0"><span class="val" id="vSC"></span></div>
+    </div>
+    <div class="mode" role="radiogroup" aria-label="operating mode">
+      <label><input type="radio" name="mode" id="mR" value="R" checked>refrigerator</label>
+      <label><input type="radio" name="mode" id="mH" value="H">heat pump</label>
     </div>
   </div>
 
@@ -154,356 +157,464 @@ input[type="range"]::-moz-range-thumb{
     </div>
     <div class="centercol">
       <div class="cop" id="cop"></div>
-      <div class="figs">
-        <canvas id="sys"></canvas>
-        <canvas id="ph"></canvas>
-      </div>
+      <div class="energy" id="energy"></div>
+      <canvas id="sys"></canvas>
+      <canvas id="ph"></canvas>
+      <table class="states" id="states"></table>
     </div>
   </div>
 
   <div class="panel" id="pDir">
-    This simulation illustrates how to calculate the coefficient of performance (COP) of an ideal
-    mechanical refrigeration system using a pressure&ndash;enthalpy diagram. Use the sliders to set the
-    enthalpies of the refrigerant at the four principal points in the cycle. The COP value is displayed
-    above a schematic drawing of the mechanical refrigeration system that shows where energy enters and
-    leaves and the refrigerant&rsquo;s flow direction. A plot of pressure versus enthalpy for the selected
-    cycle is shown below the drawing. The cold side of the cycle is shown in blue and the hot side in red.
+    <button class="pclose" aria-label="Close">&times;</button>
+    <div class="ptitle">Directions</div>
+    <p>This simulation shows how the coefficient of performance (COP) of a vapor-compression
+    refrigeration cycle using refrigerant R-134a is determined from the enthalpies of the refrigerant
+    at the four principal points A, B, C and D, and how the COP is located on a pressure&ndash;enthalpy
+    diagram.</p>
+    <p>Use the sliders to set the evaporator and condenser temperatures, the compressor efficiency, and
+    the amounts of superheat leaving the evaporator and subcooling leaving the condenser. The condenser
+    must be at least 15&nbsp;°C hotter than the evaporator; if a slider pushes the other temperature,
+    that temperature returns to its setting when the push is removed. Select refrigerator or heat pump
+    to change which heat flow is the useful one.</p>
+    <p>The schematic shows where energy enters and leaves; the arrow widths are proportional to the
+    energy per kilogram of refrigerant. On the pressure&ndash;enthalpy diagram (logarithmic pressure
+    scale), the black curve is the saturation dome, the cold side of the cycle is blue and the hot side
+    red. The dimension arrows show that the COP is a ratio of two horizontal distances. When the
+    compressor efficiency is less than 1, the dashed curve is the isentropic compression to point
+    B<sub>s</sub>. The table lists the conditions at each point.</p>
   </div>
 
   <div class="panel" id="pDet">
-    The coefficient of performance (COP) is calculated from the enthalpies of the refrigerant at the
-    four principal points A, B, C, and D of the cycle:
-    <div class="eqwrap">
-      COP =
-      <span class="frac">
-        <span class="num"><span class="v">h</span><sub>A</sub> &minus; <span class="v">h</span><sub>D</sub></span>
-        <span class="den"><span class="v">h</span><sub>B</sub> &minus; <span class="v">h</span><sub>A</sub></span>
-      </span>
-    </div>
-    where
+    <button class="pclose" aria-label="Close">&times;</button>
+    <div class="ptitle">Details</div>
+    <p>Per kilogram of refrigerant, the heat absorbed in the evaporator, the work supplied to the
+    compressor, and the heat rejected in the condenser are</p>
+    \[ q_L = h_A - h_D \qquad w = h_B - h_A \qquad q_H = h_B - h_C = q_L + w \]
+    <p>Expansion across the valve is isenthalpic, so \(h_D = h_C\). The coefficient of performance of
+    a refrigerator is the useful cooling divided by the work:</p>
+    \[ \mathrm{COP}_R = \frac{q_L}{w} = \frac{h_A - h_D}{h_B - h_A} \]
+    <p>For a heat pump, the useful effect is the heat delivered by the condenser:</p>
+    \[ \mathrm{COP}_{HP} = \frac{q_H}{w} = \frac{h_B - h_C}{h_B - h_A} = \mathrm{COP}_R + 1 \]
+    <p>Point A is at the evaporator pressure and temperature \(T_{evap} + \Delta T_{sh}\). Point
+    B<sub>s</sub> is at the condenser pressure with the same entropy as A (isentropic compression).
+    The actual compressor outlet B is found from the compressor isentropic efficiency:</p>
+    \[ \eta_c = \frac{h_{B_s} - h_A}{h_B - h_A} \quad\Rightarrow\quad h_B = h_A + \frac{h_{B_s} - h_A}{\eta_c} \]
+    <p>Point C is liquid at the condenser pressure and temperature \(T_{cond} - \Delta T_{sc}\); its
+    enthalpy is approximated by that of saturated liquid at the same temperature. The quality at D is</p>
+    \[ x_D = \frac{h_D - h_f}{h_g - h_f} \]
+    <p>where \(h_f\) and \(h_g\) are evaluated at \(T_{evap}\). Pressure drops in the heat exchangers and
+    lines are neglected. R-134a properties were calculated with CoolProp (IIR reference state:
+    \(h = 200\) kJ/kg for saturated liquid at 0&nbsp;°C). The curve drawn for compression when
+    \(\eta_c &lt; 1\) only indicates the end states; the actual path is not known.</p>
     <div class="defs">
-      <div>COP = coefficient of performance (dimensionless)</div>
-      <div><span class="v">h</span><sub>A</sub> = enthalpy of the refrigerant leaving the evaporator and entering the compressor (kJ/kg)</div>
-      <div><span class="v">h</span><sub>B</sub> = enthalpy leaving the compressor and entering the condenser (kJ/kg)</div>
-      <div><span class="v">h</span><sub>C</sub> = enthalpy leaving the condenser and entering the expansion valve (kJ/kg)</div>
-      <div><span class="v">h</span><sub>D</sub> = enthalpy leaving the expansion valve and entering the evaporator (kJ/kg); <span class="v">h</span><sub>D</sub> = <span class="v">h</span><sub>C</sub> because expansion across the valve is isenthalpic</div>
+      <div>\(\mathrm{COP}_R,\ \mathrm{COP}_{HP}\) = coefficients of performance of refrigerator and heat pump (dimensionless)</div>
+      <div>\(h_A\) = enthalpy leaving the evaporator and entering the compressor (kJ/kg)</div>
+      <div>\(h_B\) = enthalpy leaving the compressor and entering the condenser (kJ/kg)</div>
+      <div>\(h_{B_s}\) = enthalpy leaving an isentropic compressor (kJ/kg)</div>
+      <div>\(h_C\) = enthalpy leaving the condenser and entering the expansion valve (kJ/kg)</div>
+      <div>\(h_D\) = enthalpy leaving the expansion valve and entering the evaporator (kJ/kg)</div>
+      <div>\(h_f,\ h_g\) = enthalpies of saturated liquid and saturated vapor (kJ/kg)</div>
+      <div>\(q_L\) = heat absorbed in the evaporator per kg refrigerant (kJ/kg)</div>
+      <div>\(q_H\) = heat rejected in the condenser per kg refrigerant (kJ/kg)</div>
+      <div>\(T_{evap},\ T_{cond}\) = evaporator and condenser saturation temperatures (°C)</div>
+      <div>\(w\) = compressor work per kg refrigerant (kJ/kg)</div>
+      <div>\(x_D\) = quality (vapor mass fraction) at D</div>
+      <div>\(\Delta T_{sh}\) = superheat of vapor leaving the evaporator (°C)</div>
+      <div>\(\Delta T_{sc}\) = subcooling of liquid leaving the condenser (°C)</div>
+      <div>\(\eta_c\) = compressor isentropic efficiency</div>
     </div>
-    The numerator (<span class="v">h</span><sub>A</sub> &minus; <span class="v">h</span><sub>D</sub>) is the heat absorbed by the
-    refrigerant in the evaporator (the useful cooling), and the denominator (<span class="v">h</span><sub>B</sub> &minus;
-    <span class="v">h</span><sub>A</sub>) is the work supplied to the compressor. The pressure does not enter into the
-    calculation and is presented on an arbitrary scale.
   </div>
 
   <div class="panel" id="pAbo">
+    <button class="pclose" aria-label="Close">&times;</button>
+    <div class="ptitle">About</div>
     This simulation was created in the
     <a href="https://www.colorado.edu/chbe" target="_blank" rel="noopener">Department of Chemical and Biological Engineering</a>
     at University of Colorado Boulder for
     <a href="http://www.learncheme.com" target="_blank" rel="noopener">LearnChemE.com</a>
-    by John L. Falconer using Claude AI. It is a JavaScript/HTML5 implementation of a
+    by John L. Falconer using Claude AI. It is a JavaScript/HTML5 implementation, with additions, of a
     <a href="http://demonstrations.wolfram.com/RefrigerationCycleCoefficientOfPerformance/" target="_blank" rel="noopener">Mathematica simulation</a>
     by Mark D. Normand and Micha Peleg. It was prepared with financial support from the National Science
-    Foundation (DUE 2336987 and 2336988) in collaboration with Washington State University. Address any
-    questions or comments to LearnChemE@gmail.com.
+    Foundation (DUE 2336987 and 2336988). Address any questions or comments to LearnChemE@gmail.com.
   </div>
 </div>
 
 <script>
+var SAT=[[-40,51.21,148.14,374.0,0.79561,1.76434],[-39,53.95,149.4,374.64,0.80098,1.76291],[-38,56.82,150.66,375.27,0.80633,1.76152],[-37,59.8,151.92,375.9,0.81167,1.76016],[-36,62.91,153.18,376.54,0.817,1.75883],[-35,66.14,154.44,377.17,0.8223,1.75753],[-34,69.51,155.71,377.8,0.8276,1.75626],[-33,73.02,156.98,378.43,0.83288,1.75502],[-32,76.66,158.25,379.06,0.83814,1.75381],[-31,80.44,159.52,379.69,0.84339,1.75262],[-30,84.38,160.79,380.32,0.84863,1.75147],[-29,88.46,162.07,380.95,0.85385,1.75034],[-28,92.7,163.34,381.57,0.85906,1.74924],[-27,97.1,164.62,382.2,0.86425,1.74817],[-26,101.67,165.9,382.82,0.86943,1.74712],[-25,106.4,167.19,383.45,0.8746,1.74609],[-24,111.3,168.47,384.07,0.87975,1.74509],[-23,116.39,169.76,384.69,0.8849,1.74412],[-22,121.65,171.05,385.32,0.89002,1.74316],[-21,127.1,172.34,385.94,0.89514,1.74223],[-20,132.73,173.64,386.55,0.90025,1.74132],[-19,138.57,174.93,387.17,0.90534,1.74044],[-18,144.6,176.23,387.79,0.91042,1.73957],[-17,150.84,177.53,388.4,0.91549,1.73873],[-16,157.28,178.83,389.02,0.92054,1.7379],[-15,163.94,180.14,389.63,0.92559,1.7371],[-14,170.82,181.44,390.24,0.93062,1.73631],[-13,177.92,182.75,390.85,0.93564,1.73554],[-12,185.24,184.07,391.45,0.94066,1.73479],[-11,192.8,185.38,392.06,0.94566,1.73406],[-10,200.6,186.7,392.66,0.95065,1.73335],[-9,208.64,188.02,393.27,0.95563,1.73265],[-8,216.93,189.34,393.87,0.9606,1.73198],[-7,225.48,190.66,394.47,0.96556,1.73131],[-6,234.28,191.99,395.06,0.97051,1.73066],[-5,243.34,193.32,395.66,0.97544,1.73003],[-4,252.68,194.65,396.25,0.98037,1.72941],[-3,262.28,195.98,396.84,0.98529,1.72881],[-2,272.17,197.32,397.43,0.99021,1.72822],[-1,282.34,198.66,398.02,0.99511,1.72765],[0,292.8,200.0,398.6,1.0,1.72709],[1,303.56,201.34,399.19,1.00488,1.72654],[2,314.62,202.69,399.77,1.00976,1.726],[3,325.98,204.04,400.34,1.01463,1.72548],[4,337.66,205.4,400.92,1.01948,1.72496],[5,349.66,206.75,401.49,1.02434,1.72446],[6,361.98,208.11,402.06,1.02918,1.72397],[7,374.63,209.47,402.63,1.03401,1.72349],[8,387.61,210.84,403.2,1.03884,1.72302],[9,400.94,212.21,403.76,1.04366,1.72256],[10,414.61,213.58,404.32,1.04847,1.72211],[11,428.63,214.95,404.88,1.05328,1.72167],[12,443.01,216.33,405.43,1.05808,1.72124],[13,457.76,217.71,405.98,1.06287,1.72081],[14,472.88,219.09,406.53,1.06765,1.7204],[15,488.37,220.48,407.07,1.07243,1.71999],[16,504.25,221.87,407.61,1.07721,1.71958],[17,520.52,223.26,408.15,1.08197,1.71919],[18,537.18,224.66,408.69,1.08673,1.7188],[19,554.24,226.06,409.22,1.09149,1.71842],[20,571.71,227.47,409.75,1.09624,1.71804],[21,589.59,228.88,410.27,1.10099,1.71767],[22,607.89,230.29,410.79,1.10573,1.7173],[23,626.62,231.7,411.31,1.11046,1.71694],[24,645.78,233.12,411.82,1.11519,1.71658],[25,665.38,234.55,412.33,1.11992,1.71623],[26,685.43,235.97,412.84,1.12464,1.71587],[27,705.92,237.4,413.34,1.12936,1.71553],[28,726.88,238.84,413.84,1.13408,1.71518],[29,748.3,240.28,414.33,1.13879,1.71483],[30,770.2,241.72,414.82,1.1435,1.71449],[31,792.57,243.17,415.3,1.14821,1.71415],[32,815.43,244.62,415.78,1.15291,1.71381],[33,838.78,246.08,416.26,1.15761,1.71347],[34,862.63,247.54,416.72,1.16231,1.71313],[35,886.98,249.01,417.19,1.16701,1.71279],[36,911.85,250.48,417.65,1.1717,1.71245],[37,937.24,251.95,418.1,1.1764,1.7121],[38,963.15,253.43,418.55,1.18109,1.71176],[39,989.6,254.92,418.99,1.18578,1.71141],[40,1016.59,256.41,419.43,1.19048,1.71106],[41,1044.13,257.91,419.86,1.19517,1.7107],[42,1072.23,259.41,420.28,1.19986,1.71034],[43,1100.89,260.91,420.7,1.20455,1.70998],[44,1130.12,262.43,421.11,1.20925,1.70961],[45,1159.92,263.94,421.52,1.21394,1.70923],[46,1190.32,265.47,421.92,1.21864,1.70885],[47,1221.31,267.0,422.31,1.22334,1.70846],[48,1252.89,268.53,422.69,1.22804,1.70807],[49,1285.09,270.07,423.07,1.23275,1.70766],[50,1317.91,271.62,423.44,1.23745,1.70725],[51,1351.34,273.18,423.8,1.24216,1.70682],[52,1385.42,274.74,424.15,1.24688,1.70639],[53,1420.13,276.31,424.49,1.2516,1.70594],[54,1455.49,277.89,424.83,1.25633,1.70548],[55,1491.51,279.47,425.15,1.26106,1.70501],[56,1528.2,281.06,425.47,1.26579,1.70453],[57,1565.56,282.66,425.77,1.27054,1.70403],[58,1603.61,284.27,426.07,1.27529,1.70351],[59,1642.35,285.88,426.36,1.28005,1.70298],[60,1681.78,287.5,426.63,1.28482,1.70242],[61,1721.93,289.14,426.89,1.2896,1.70185],[62,1762.8,290.78,427.14,1.29439,1.70126],[63,1804.4,292.43,427.38,1.29919,1.70065],[64,1846.74,294.09,427.61,1.304,1.70001],[65,1889.82,295.76,427.82,1.30882,1.69935],[66,1933.66,297.44,428.02,1.31366,1.69866],[67,1978.28,299.14,428.2,1.31851,1.69794],[68,2023.67,300.84,428.36,1.32338,1.6972],[69,2069.85,302.55,428.52,1.32827,1.69642],[70,2116.83,304.28,428.65,1.33318,1.6956],[71,2164.62,306.02,428.77,1.3381,1.69476],[72,2213.23,307.78,428.86,1.34305,1.69387],[73,2262.68,309.55,428.94,1.34802,1.69294],[74,2312.97,311.33,429.0,1.35301,1.69197],[75,2364.12,313.13,429.03,1.35804,1.69095],[76,2416.14,314.94,429.04,1.36309,1.68987],[77,2469.05,316.78,429.03,1.36817,1.68875],[78,2522.85,318.63,428.98,1.37329,1.68756],[79,2577.56,320.5,428.91,1.37844,1.68631],[80,2633.2,322.39,428.81,1.38364,1.68499],[81,2689.78,324.3,428.68,1.38888,1.6836],[82,2747.32,326.24,428.51,1.39417,1.68213],[83,2805.83,328.21,428.3,1.39951,1.68056],[84,2865.33,330.2,428.05,1.40491,1.6789],[85,2925.83,332.22,427.76,1.41038,1.67713],[86,2987.37,334.28,427.42,1.41592,1.67524],[87,3049.94,336.38,427.02,1.42155,1.67322],[88,3113.59,338.51,426.55,1.42727,1.67105],[89,3178.33,340.69,426.02,1.43309,1.66871],[90,3244.18,342.93,425.42,1.43904,1.66618],[91,3311.18,345.22,424.72,1.44512,1.66343],[92,3379.35,347.59,423.92,1.45138,1.66042],[93,3448.72,350.03,422.99,1.45783,1.6571],[94,3519.33,352.58,421.92,1.46453,1.6534],[95,3591.23,355.25,420.67,1.47154,1.64925],[96,3664.47,358.07,419.18,1.47895,1.64449],[97,3739.1,361.12,417.39,1.48691,1.63893],[98,3815.2,364.47,415.14,1.49568,1.63219],[99,3892.9,368.34,412.16,1.5058,1.62353],[100,3972.38,373.3,407.68,1.51878,1.61093]];
+var CRIT=[101.06, 4059.3, 389.97];
+var SH=[[[374.0,1.76434],[375.5,1.77074],[377.0,1.7771],[378.51,1.78343],[380.02,1.78971],[381.53,1.79596],[383.05,1.80218],[384.58,1.80837],[386.1,1.81453],[387.64,1.82066],[389.18,1.82677],[390.72,1.83285],[392.27,1.8389],[393.83,1.84493],[395.39,1.85094],[396.96,1.85692],[398.54,1.86288],[400.12,1.86882],[401.7,1.87474],[403.3,1.88064],[404.9,1.88652],[406.5,1.89237],[408.11,1.89821],[409.73,1.90403],[411.36,1.90984],[412.99,1.91562],[414.63,1.92139],[416.27,1.92714],[417.93,1.93287],[419.58,1.93858],[421.25,1.94428],[422.92,1.94996],[424.6,1.95563],[426.28,1.96128],[427.97,1.96691],[429.67,1.97253],[431.37,1.97813],[433.09,1.98372],[434.8,1.98929],[436.53,1.99485],[438.26,2.00039],[439.99,2.00592],[441.74,2.01144],[443.49,2.01694],[445.25,2.02243],[447.01,2.0279],[448.78,2.03337],[450.56,2.03881],[452.34,2.04425],[454.13,2.04967],[455.93,2.05508],[457.73,2.06047],[459.54,2.06586],[461.35,2.07123],[463.18,2.07659],[465.01,2.08193],[466.84,2.08727],[468.68,2.09259],[470.53,2.0979],[472.39,2.1032],[474.25,2.10848],[476.12,2.11376],[477.99,2.11902],[479.87,2.12427],[481.76,2.12952],[483.66,2.13475],[485.56,2.13997],[487.46,2.14517],[489.38,2.15037],[491.3,2.15556],[493.22,2.16073]],[[375.27,1.76152],[376.78,1.76792],[378.3,1.77428],[379.81,1.78059],[381.33,1.78688],[382.86,1.79312],[384.39,1.79934],[385.92,1.80552],[387.46,1.81167],[389.01,1.8178],[390.56,1.82389],[392.11,1.82997],[393.67,1.83601],[395.24,1.84203],[396.81,1.84803],[398.39,1.85401],[399.97,1.85996],[401.56,1.86589],[403.16,1.8718],[404.76,1.87769],[406.37,1.88356],[407.99,1.88941],[409.61,1.89524],[411.24,1.90105],[412.87,1.90685],[414.51,1.91262],[416.16,1.91838],[417.82,1.92412],[419.48,1.92984],[421.14,1.93554],[422.82,1.94123],[424.5,1.94691],[426.18,1.95256],[427.87,1.9582],[429.57,1.96383],[431.28,1.96944],[432.99,1.97503],[434.71,1.98061],[436.44,1.98617],[438.17,1.99172],[439.91,1.99726],[441.65,2.00278],[443.41,2.00828],[445.16,2.01378],[446.93,2.01925],[448.7,2.02472],[450.48,2.03017],[452.26,2.03561],[454.05,2.04103],[455.85,2.04645],[457.66,2.05185],[459.47,2.05723],[461.28,2.06261],[463.11,2.06797],[464.94,2.07332],[466.77,2.07866],[468.62,2.08398],[470.47,2.08929],[472.32,2.09459],[474.19,2.09988],[476.06,2.10516],[477.93,2.11043],[479.81,2.11568],[481.7,2.12093],[483.6,2.12616],[485.5,2.13138],[487.41,2.13659],[489.32,2.14179],[491.24,2.14698],[493.17,2.15216],[495.1,2.15733]],[[376.54,1.75883],[378.06,1.76522],[379.59,1.77158],[381.11,1.77789],[382.65,1.78417],[384.18,1.79041],[385.72,1.79662],[387.27,1.8028],[388.82,1.80895],[390.37,1.81506],[391.94,1.82116],[393.5,1.82722],[395.07,1.83326],[396.65,1.83927],[398.23,1.84527],[399.82,1.85123],[401.41,1.85718],[403.01,1.8631],[404.62,1.869],[406.23,1.87489],[407.85,1.88075],[409.48,1.88659],[411.11,1.89241],[412.74,1.89821],[414.39,1.904],[416.04,1.90976],[417.69,1.91551],[419.36,1.92124],[421.03,1.92696],[422.7,1.93265],[424.38,1.93833],[426.07,1.944],[427.77,1.94964],[429.47,1.95527],[431.18,1.96089],[432.89,1.96649],[434.61,1.97207],[436.34,1.97764],[438.07,1.9832],[439.81,1.98874],[441.56,1.99427],[443.31,1.99978],[445.07,2.00527],[446.84,2.01076],[448.61,2.01623],[450.39,2.02168],[452.18,2.02713],[453.97,2.03256],[455.77,2.03797],[457.58,2.04338],[459.39,2.04877],[461.21,2.05414],[463.03,2.05951],[464.86,2.06486],[466.7,2.0702],[468.55,2.07553],[470.4,2.08085],[472.25,2.08615],[474.12,2.09144],[475.99,2.09672],[477.86,2.10199],[479.75,2.10725],[481.64,2.1125],[483.53,2.11773],[485.44,2.12296],[487.34,2.12817],[489.26,2.13337],[491.18,2.13856],[493.11,2.14374],[495.04,2.14891],[496.98,2.15407]],[[377.8,1.75626],[379.34,1.76265],[380.87,1.76901],[382.42,1.77532],[383.96,1.78159],[385.51,1.78783],[387.06,1.79404],[388.62,1.80021],[390.18,1.80635],[391.74,1.81246],[393.31,1.81855],[394.89,1.82461],[396.47,1.83064],[398.06,1.83665],[399.65,1.84263],[401.25,1.84859],[402.85,1.85453],[404.46,1.86045],[406.08,1.86634],[407.7,1.87222],[409.33,1.87807],[410.96,1.8839],[412.6,1.88972],[414.25,1.89551],[415.9,1.90129],[417.56,1.90705],[419.23,1.91279],[420.9,1.91851],[422.58,1.92421],[424.26,1.9299],[425.95,1.93557],[427.65,1.94123],[429.35,1.94687],[431.06,1.95249],[432.78,1.95809],[434.5,1.96369],[436.23,1.96926],[437.97,1.97482],[439.71,1.98037],[441.46,1.9859],[443.22,1.99142],[444.98,1.99692],[446.75,2.00241],[448.52,2.00788],[450.3,2.01334],[452.09,2.01879],[453.88,2.02423],[455.68,2.02965],[457.49,2.03505],[459.3,2.04045],[461.12,2.04583],[462.95,2.0512],[464.78,2.05656],[466.62,2.0619],[468.47,2.06723],[470.32,2.07255],[472.18,2.07786],[474.04,2.08316],[475.91,2.08844],[477.79,2.09371],[479.68,2.09897],[481.57,2.10422],[483.46,2.10946],[485.37,2.11469],[487.28,2.1199],[489.19,2.12511],[491.12,2.1303],[493.04,2.13548],[494.98,2.14065],[496.92,2.14582],[498.87,2.15097]],[[379.06,1.75381],[380.61,1.7602],[382.16,1.76656],[383.71,1.77287],[385.27,1.77914],[386.83,1.78537],[388.39,1.79157],[389.96,1.79774],[391.53,1.80388],[393.11,1.80999],[394.69,1.81607],[396.28,1.82212],[397.87,1.82815],[399.47,1.83415],[401.07,1.84013],[402.68,1.84608],[404.29,1.85201],[405.91,1.85792],[407.54,1.86381],[409.17,1.86968],[410.81,1.87552],[412.45,1.88135],[414.1,1.88715],[415.76,1.89294],[417.42,1.89871],[419.09,1.90446],[420.76,1.91019],[422.44,1.91591],[424.13,1.9216],[425.82,1.92728],[427.52,1.93295],[429.23,1.93859],[430.94,1.94422],[432.66,1.94984],[434.39,1.95544],[436.12,1.96102],[437.86,1.96659],[439.6,1.97214],[441.35,1.97768],[443.11,1.9832],[444.87,1.98871],[446.64,1.9942],[448.42,1.99968],[450.2,2.00515],[451.99,2.0106],[453.79,2.01604],[455.59,2.02147],[457.4,2.02688],[459.21,2.03228],[461.03,2.03766],[462.86,2.04304],[464.7,2.0484],[466.54,2.05374],[468.38,2.05908],[470.24,2.0644],[472.1,2.06972],[473.96,2.07501],[475.83,2.0803],[477.71,2.08558],[479.6,2.09084],[481.49,2.09609],[483.39,2.10133],[485.29,2.10656],[487.2,2.11178],[489.12,2.11699],[491.04,2.12219],[492.97,2.12737],[494.91,2.13255],[496.85,2.13771],[498.8,2.14286],[500.76,2.14801]],[[380.32,1.75147],[381.88,1.75787],[383.44,1.76422],[385.01,1.77053],[386.58,1.7768],[388.15,1.78303],[389.72,1.78923],[391.3,1.79539],[392.89,1.80153],[394.48,1.80763],[396.07,1.81371],[397.67,1.81975],[399.27,1.82578],[400.88,1.83177],[402.49,1.83774],[404.11,1.84369],[405.73,1.84962],[407.36,1.85552],[409.0,1.8614],[410.64,1.86726],[412.29,1.8731],[413.94,1.87892],[415.6,1.88472],[417.27,1.8905],[418.94,1.89626],[420.62,1.902],[422.3,1.90773],[423.99,1.91343],[425.69,1.91912],[427.39,1.9248],[429.1,1.93045],[430.81,1.93609],[432.53,1.94171],[434.26,1.94732],[435.99,1.95291],[437.73,1.95848],[439.48,1.96404],[441.23,1.96959],[442.99,1.97512],[444.76,1.98063],[446.53,1.98613],[448.31,1.99162],[450.09,1.99709],[451.88,2.00255],[453.68,2.00799],[455.49,2.01342],[457.3,2.01884],[459.11,2.02424],[460.94,2.02963],[462.76,2.03501],[464.6,2.04038],[466.44,2.04573],[468.29,2.05107],[470.15,2.0564],[472.01,2.06171],[473.87,2.06701],[475.75,2.07231],[477.63,2.07759],[479.51,2.08285],[481.41,2.08811],[483.31,2.09335],[485.21,2.09859],[487.12,2.10381],[489.04,2.10902],[490.97,2.11422],[492.9,2.11941],[494.83,2.12458],[496.78,2.12975],[498.73,2.13491],[500.68,2.14005],[502.65,2.14519]],[[381.57,1.74924],[383.15,1.75564],[384.73,1.76199],[386.3,1.7683],[387.88,1.77457],[389.47,1.7808],[391.05,1.787],[392.65,1.79316],[394.24,1.79929],[395.84,1.80539],[397.44,1.81146],[399.05,1.81751],[400.66,1.82352],[402.28,1.82951],[403.91,1.83548],[405.54,1.84142],[407.17,1.84734],[408.81,1.85324],[410.46,1.85911],[412.11,1.86497],[413.77,1.8708],[415.43,1.87661],[417.1,1.88241],[418.77,1.88818],[420.45,1.89393],[422.14,1.89967],[423.84,1.90539],[425.53,1.91109],[427.24,1.91677],[428.95,1.92243],[430.67,1.92808],[432.39,1.93371],[434.12,1.93933],[435.86,1.94492],[437.6,1.95051],[439.35,1.95607],[441.11,1.96163],[442.87,1.96716],[444.64,1.97268],[446.41,1.97819],[448.19,1.98368],[449.98,1.98916],[451.77,1.99463],[453.57,2.00008],[455.37,2.00551],[457.19,2.01093],[459.0,2.01634],[460.83,2.02174],[462.66,2.02712],[464.5,2.03249],[466.34,2.03785],[468.19,2.04319],[470.05,2.04853],[471.91,2.05384],[473.78,2.05915],[475.65,2.06445],[477.54,2.06973],[479.42,2.075],[481.32,2.08026],[483.22,2.08551],[485.13,2.09074],[487.04,2.09597],[488.96,2.10118],[490.88,2.10639],[492.82,2.11158],[494.75,2.11676],[496.7,2.12193],[498.65,2.12709],[500.61,2.13223],[502.57,2.13737],[504.54,2.1425]],[[382.82,1.74712],[384.41,1.75352],[386.0,1.75987],[387.59,1.76618],[389.19,1.77245],[390.78,1.77868],[392.38,1.78488],[393.98,1.79104],[395.59,1.79716],[397.2,1.80326],[398.82,1.80933],[400.44,1.81537],[402.06,1.82138],[403.69,1.82737],[405.32,1.83333],[406.96,1.83927],[408.61,1.84518],[410.26,1.85107],[411.92,1.85694],[413.58,1.86279],[415.24,1.86862],[416.92,1.87442],[418.6,1.88021],[420.28,1.88598],[421.97,1.89172],[423.67,1.89745],[425.37,1.90316],[427.08,1.90886],[428.79,1.91453],[430.52,1.92019],[432.24,1.92583],[433.98,1.93145],[435.71,1.93706],[437.46,1.94265],[439.21,1.94823],[440.97,1.95379],[442.73,1.95933],[444.5,1.96486],[446.28,1.97038],[448.06,1.97587],[449.85,1.98136],[451.65,1.98683],[453.45,1.99229],[455.25,1.99773],[457.07,2.00316],[458.89,2.00857],[460.72,2.01397],[462.55,2.01936],[464.39,2.02474],[466.23,2.0301],[468.08,2.03545],[469.94,2.04078],[471.81,2.04611],[473.68,2.05142],[475.55,2.05672],[477.44,2.06201],[479.33,2.06728],[481.22,2.07254],[483.12,2.0778],[485.03,2.08304],[486.95,2.08827],[488.87,2.09348],[490.79,2.09869],[492.73,2.10388],[494.67,2.10907],[496.61,2.11424],[498.56,2.1194],[500.52,2.12455],[502.49,2.12969],[504.46,2.13482],[506.43,2.13994]],[[384.07,1.74509],[385.68,1.7515],[387.28,1.75786],[388.88,1.76417],[390.49,1.77044],[392.1,1.77667],[393.71,1.78286],[395.32,1.78902],[396.94,1.79514],[398.56,1.80124],[400.19,1.8073],[401.82,1.81334],[403.45,1.81935],[405.09,1.82533],[406.74,1.83129],[408.39,1.83722],[410.05,1.84313],[411.71,1.84902],[413.37,1.85488],[415.04,1.86073],[416.72,1.86655],[418.41,1.87235],[420.09,1.87813],[421.79,1.88389],[423.49,1.88963],[425.2,1.89535],[426.91,1.90106],[428.63,1.90674],[430.35,1.91241],[432.08,1.91806],[433.82,1.9237],[435.56,1.92931],[437.31,1.93491],[439.06,1.9405],[440.82,1.94607],[442.59,1.95162],[444.36,1.95716],[446.14,1.96268],[447.92,1.96819],[449.71,1.97368],[451.51,1.97915],[453.32,1.98462],[455.13,1.99007],[456.94,1.9955],[458.76,2.00092],[460.59,2.00633],[462.43,2.01172],[464.27,2.0171],[466.12,2.02247],[467.97,2.02783],[469.83,2.03317],[471.69,2.0385],[473.57,2.04381],[475.45,2.04912],[477.33,2.05441],[479.22,2.05969],[481.12,2.06496],[483.02,2.07021],[484.93,2.07546],[486.85,2.08069],[488.77,2.08591],[490.7,2.09112],[492.63,2.09632],[494.57,2.1015],[496.52,2.10668],[498.47,2.11185],[500.43,2.117],[502.4,2.12214],[504.37,2.12728],[506.35,2.1324],[508.33,2.13751]],[[385.32,1.74316],[386.93,1.74957],[388.55,1.75593],[390.17,1.76225],[391.79,1.76852],[393.41,1.77475],[395.03,1.78094],[396.66,1.7871],[398.29,1.79323],[399.92,1.79932],[401.56,1.80538],[403.2,1.81141],[404.85,1.81742],[406.5,1.8234],[408.15,1.82935],[409.82,1.83528],[411.48,1.84119],[413.15,1.84707],[414.83,1.85293],[416.51,1.85877],[418.2,1.86458],[419.89,1.87038],[421.59,1.87616],[423.3,1.88191],[425.01,1.88765],[426.72,1.89336],[428.44,1.89906],[430.17,1.90474],[431.9,1.9104],[433.64,1.91605],[435.39,1.92168],[437.14,1.92729],[438.9,1.93288],[440.66,1.93846],[442.43,1.94402],[444.21,1.94957],[445.99,1.9551],[447.77,1.96061],[449.57,1.96611],[451.37,1.97159],[453.17,1.97707],[454.99,1.98252],[456.81,1.98796],[458.63,1.99339],[460.46,1.9988],[462.3,2.0042],[464.14,2.00959],[465.99,2.01496],[467.84,2.02032],[469.71,2.02567],[471.57,2.03101],[473.45,2.03633],[475.33,2.04164],[477.21,2.04693],[479.11,2.05222],[481.01,2.05749],[482.91,2.06275],[484.82,2.068],[486.74,2.07324],[488.66,2.07846],[490.59,2.08367],[492.53,2.08888],[494.47,2.09407],[496.42,2.09925],[498.37,2.10442],[500.34,2.10957],[502.3,2.11472],[504.28,2.11986],[506.25,2.12498],[508.24,2.1301],[510.23,2.1352]],[[386.55,1.74132],[388.19,1.74774],[389.82,1.75411],[391.45,1.76042],[393.08,1.7667],[394.71,1.77293],[396.35,1.77912],[397.99,1.78528],[399.63,1.7914],[401.28,1.7975],[402.92,1.80356],[404.58,1.80959],[406.24,1.81559],[407.9,1.82157],[409.57,1.82752],[411.24,1.83345],[412.91,1.83935],[414.6,1.84523],[416.28,1.85108],[417.98,1.85692],[419.67,1.86273],[421.38,1.86852],[423.09,1.87429],[424.8,1.88004],[426.52,1.88577],[428.25,1.89148],[429.98,1.89717],[431.72,1.90285],[433.46,1.9085],[435.21,1.91414],[436.96,1.91976],[438.72,1.92537],[440.49,1.93095],[442.26,1.93653],[444.04,1.94208],[445.82,1.94762],[447.62,1.95314],[449.41,1.95865],[451.21,1.96415],[453.02,1.96962],[454.84,1.97509],[456.66,1.98054],[458.49,1.98597],[460.32,1.99139],[462.16,1.9968],[464.0,2.00219],[465.85,2.00757],[467.71,2.01294],[469.58,2.01829],[471.45,2.02363],[473.32,2.02896],[475.2,2.03427],[477.09,2.03957],[478.99,2.04486],[480.89,2.05014],[482.79,2.05541],[484.71,2.06066],[486.63,2.0659],[488.55,2.07113],[490.48,2.07635],[492.42,2.08155],[494.36,2.08675],[496.31,2.09193],[498.27,2.09711],[500.23,2.10227],[502.2,2.10742],[504.17,2.11256],[506.15,2.11769],[508.14,2.12281],[510.13,2.12791],[512.13,2.13301]],[[387.79,1.73957],[389.43,1.74599],[391.08,1.75236],[392.72,1.75869],[394.37,1.76496],[396.01,1.7712],[397.66,1.77739],[399.32,1.78355],[400.97,1.78968],[402.63,1.79577],[404.29,1.80183],[405.95,1.80786],[407.62,1.81386],[409.3,1.81984],[410.98,1.82578],[412.66,1.83171],[414.35,1.83761],[416.04,1.84348],[417.74,1.84933],[419.44,1.85516],[421.15,1.86097],[422.86,1.86676],[424.58,1.87252],[426.31,1.87827],[428.04,1.88399],[429.77,1.8897],[431.51,1.89539],[433.26,1.90105],[435.01,1.90671],[436.77,1.91234],[438.53,1.91795],[440.3,1.92355],[442.08,1.92913],[443.86,1.9347],[445.65,1.94025],[447.44,1.94578],[449.24,1.9513],[451.05,1.9568],[452.86,1.96229],[454.68,1.96776],[456.5,1.97322],[458.33,1.97866],[460.17,1.98409],[462.01,1.9895],[463.86,1.9949],[465.71,2.00029],[467.57,2.00566],[469.43,2.01102],[471.31,2.01637],[473.18,2.0217],[475.07,2.02702],[476.96,2.03233],[478.86,2.03762],[480.76,2.04291],[482.67,2.04818],[484.58,2.05343],[486.5,2.05868],[488.43,2.06391],[490.36,2.06914],[492.3,2.07435],[494.25,2.07955],[496.2,2.08474],[498.16,2.08991],[500.12,2.09508],[502.09,2.10023],[504.07,2.10538],[506.05,2.11051],[508.04,2.11563],[510.03,2.12074],[512.03,2.12584],[514.04,2.13094]],[[389.02,1.7379],[390.68,1.74433],[392.34,1.75071],[393.99,1.75704],[395.65,1.76332],[397.31,1.76955],[398.98,1.77575],[400.64,1.78191],[402.31,1.78804],[403.98,1.79413],[405.65,1.80019],[407.33,1.80622],[409.01,1.81222],[410.69,1.81819],[412.38,1.82414],[414.08,1.83006],[415.78,1.83596],[417.48,1.84183],[419.19,1.84768],[420.9,1.8535],[422.62,1.85931],[424.35,1.86509],[426.07,1.87085],[427.81,1.87659],[429.55,1.88231],[431.29,1.88802],[433.05,1.8937],[434.8,1.89936],[436.57,1.90501],[438.33,1.91064],[440.11,1.91625],[441.89,1.92184],[443.67,1.92742],[445.46,1.93297],[447.26,1.93852],[449.06,1.94405],[450.87,1.94956],[452.69,1.95505],[454.51,1.96053],[456.33,1.966],[458.16,1.97145],[460.0,1.97689],[461.85,1.98231],[463.7,1.98772],[465.55,1.99311],[467.42,1.99849],[469.28,2.00386],[471.16,2.00921],[473.04,2.01455],[474.92,2.01987],[476.82,2.02519],[478.72,2.03049],[480.62,2.03578],[482.53,2.04105],[484.45,2.04632],[486.37,2.05157],[488.3,2.05681],[490.23,2.06204],[492.18,2.06725],[494.12,2.07246],[496.08,2.07765],[498.04,2.08283],[500.0,2.088],[501.97,2.09316],[503.95,2.09831],[505.93,2.10344],[507.92,2.10857],[509.92,2.11368],[511.92,2.11879],[513.93,2.12388],[515.94,2.12897]],[[390.24,1.73631],[391.91,1.74275],[393.59,1.74913],[395.26,1.75547],[396.93,1.76175],[398.61,1.768],[400.28,1.7742],[401.96,1.78036],[403.64,1.78649],[405.32,1.79258],[407.01,1.79864],[408.7,1.80467],[410.39,1.81067],[412.09,1.81664],[413.79,1.82259],[415.49,1.82851],[417.2,1.8344],[418.92,1.84027],[420.64,1.84612],[422.36,1.85194],[424.09,1.85774],[425.83,1.86352],[427.57,1.86928],[429.31,1.87501],[431.06,1.88073],[432.82,1.88643],[434.58,1.89211],[436.34,1.89777],[438.12,1.90341],[439.89,1.90903],[441.68,1.91463],[443.47,1.92022],[445.26,1.92579],[447.06,1.93135],[448.87,1.93689],[450.68,1.94241],[452.5,1.94791],[454.32,1.9534],[456.15,1.95888],[457.99,1.96434],[459.83,1.96978],[461.67,1.97521],[463.53,1.98063],[465.39,1.98603],[467.25,1.99142],[469.12,1.99679],[471.0,2.00215],[472.88,2.0075],[474.77,2.01283],[476.67,2.01815],[478.57,2.02346],[480.47,2.02875],[482.39,2.03404],[484.3,2.03931],[486.23,2.04456],[488.16,2.04981],[490.1,2.05504],[492.04,2.06026],[493.99,2.06547],[495.94,2.07067],[497.91,2.07585],[499.87,2.08103],[501.85,2.08619],[503.83,2.09134],[505.81,2.09649],[507.8,2.10162],[509.8,2.10674],[511.8,2.11184],[513.81,2.11694],[515.83,2.12203],[517.85,2.12711]],[[391.45,1.73479],[393.15,1.74125],[394.83,1.74764],[396.52,1.75398],[398.21,1.76027],[399.9,1.76652],[401.59,1.77272],[403.28,1.77889],[404.97,1.78502],[406.66,1.79111],[408.36,1.79717],[410.06,1.8032],[411.77,1.8092],[413.48,1.81518],[415.19,1.82112],[416.91,1.82704],[418.63,1.83293],[420.35,1.8388],[422.08,1.84464],[423.82,1.85046],[425.56,1.85626],[427.31,1.86204],[429.06,1.86779],[430.81,1.87352],[432.57,1.87924],[434.34,1.88493],[436.11,1.89061],[437.89,1.89626],[439.67,1.9019],[441.46,1.90752],[443.25,1.91312],[445.05,1.9187],[446.85,1.92427],[448.66,1.92981],[450.48,1.93535],[452.3,1.94086],[454.12,1.94636],[455.96,1.95185],[457.8,1.95732],[459.64,1.96277],[461.49,1.96821],[463.35,1.97364],[465.21,1.97905],[467.08,1.98444],[468.95,1.98982],[470.83,1.99519],[472.71,2.00055],[474.61,2.00589],[476.5,2.01121],[478.41,2.01653],[480.32,2.02183],[482.23,2.02712],[484.15,2.03239],[486.08,2.03766],[488.01,2.04291],[489.95,2.04815],[491.9,2.05337],[493.85,2.05859],[495.8,2.06379],[497.77,2.06898],[499.74,2.07416],[501.71,2.07933],[503.69,2.08449],[505.68,2.08963],[507.67,2.09477],[509.67,2.09989],[511.68,2.105],[513.69,2.11011],[515.71,2.1152],[517.73,2.12028],[519.76,2.12535]],[[392.66,1.73335],[394.37,1.73981],[396.08,1.74621],[397.78,1.75256],[399.48,1.75886],[401.18,1.76511],[402.88,1.77132],[404.59,1.77749],[406.29,1.78362],[408.0,1.78972],[409.71,1.79579],[411.43,1.80182],[413.14,1.80782],[414.86,1.81379],[416.59,1.81973],[418.32,1.82565],[420.05,1.83154],[421.79,1.83741],[423.53,1.84325],[425.28,1.84907],[427.03,1.85487],[428.78,1.86064],[430.54,1.86639],[432.31,1.87212],[434.08,1.87783],[435.86,1.88352],[437.64,1.88919],[439.42,1.89484],[441.22,1.90048],[443.01,1.90609],[444.82,1.91169],[446.63,1.91727],[448.44,1.92283],[450.26,1.92837],[452.08,1.9339],[453.91,1.93941],[455.75,1.94491],[457.59,1.95039],[459.44,1.95585],[461.29,1.9613],[463.15,1.96673],[465.02,1.97215],[466.89,1.97756],[468.77,1.98295],[470.65,1.98832],[472.54,1.99369],[474.43,1.99904],[476.33,2.00437],[478.24,2.00969],[480.15,2.015],[482.07,2.02029],[483.99,2.02558],[485.92,2.03085],[487.85,2.0361],[489.8,2.04135],[491.74,2.04658],[493.7,2.0518],[495.66,2.05701],[497.62,2.06221],[499.59,2.06739],[501.57,2.07256],[503.55,2.07773],[505.54,2.08288],[507.54,2.08802],[509.54,2.09315],[511.54,2.09826],[513.56,2.10337],[515.57,2.10847],[517.6,2.11355],[519.63,2.11863],[521.67,2.12369]],[[393.87,1.73198],[395.59,1.73845],[397.31,1.74486],[399.03,1.75122],[400.74,1.75752],[402.46,1.76378],[404.18,1.77],[405.89,1.77617],[407.61,1.78231],[409.33,1.78841],[411.06,1.79447],[412.78,1.80051],[414.51,1.80651],[416.25,1.81248],[417.98,1.81843],[419.72,1.82435],[421.47,1.83024],[423.22,1.8361],[424.97,1.84194],[426.73,1.84776],[428.49,1.85355],[430.26,1.85933],[432.03,1.86508],[433.81,1.8708],[435.59,1.87651],[437.37,1.8822],[439.17,1.88787],[440.96,1.89351],[442.76,1.89914],[444.57,1.90475],[446.38,1.91035],[448.2,1.91592],[450.03,1.92148],[451.86,1.92702],[453.69,1.93254],[455.53,1.93805],[457.38,1.94354],[459.23,1.94901],[461.08,1.95447],[462.95,1.95992],[464.82,1.96535],[466.69,1.97076],[468.57,1.97616],[470.45,1.98155],[472.35,1.98692],[474.24,1.99227],[476.15,1.99762],[478.05,2.00294],[479.97,2.00826],[481.89,2.01356],[483.82,2.01885],[485.75,2.02413],[487.69,2.02939],[489.63,2.03464],[491.58,2.03988],[493.53,2.04511],[495.5,2.05032],[497.46,2.05553],[499.44,2.06072],[501.42,2.0659],[503.4,2.07106],[505.39,2.07622],[507.39,2.08136],[509.39,2.0865],[511.4,2.09162],[513.42,2.09673],[515.44,2.10183],[517.46,2.10692],[519.49,2.112],[521.53,2.11707],[523.58,2.12213]],[[395.06,1.73066],[396.8,1.73715],[398.54,1.74357],[400.27,1.74994],[402.0,1.75626],[403.73,1.76252],[405.46,1.76874],[407.19,1.77492],[408.93,1.78106],[410.66,1.78717],[412.4,1.79324],[414.14,1.79927],[415.88,1.80528],[417.63,1.81125],[419.37,1.8172],[421.13,1.82312],[422.88,1.82901],[424.64,1.83487],[426.41,1.84071],[428.18,1.84653],[429.95,1.85232],[431.73,1.85809],[433.51,1.86384],[435.3,1.86957],[437.09,1.87527],[438.89,1.88096],[440.69,1.88662],[442.5,1.89227],[444.31,1.89789],[446.13,1.9035],[447.95,1.90909],[449.78,1.91466],[451.61,1.92021],[453.45,1.92575],[455.3,1.93127],[457.15,1.93677],[459.0,1.94226],[460.86,1.94773],[462.73,1.95318],[464.6,1.95862],[466.48,1.96405],[468.36,1.96945],[470.25,1.97485],[472.14,1.98023],[474.04,1.98559],[475.95,1.99095],[477.86,1.99628],[479.78,2.00161],[481.7,2.00692],[483.63,2.01222],[485.57,2.0175],[487.51,2.02277],[489.45,2.02803],[491.4,2.03327],[493.36,2.03851],[495.33,2.04373],[497.3,2.04894],[499.27,2.05413],[501.25,2.05932],[503.24,2.06449],[505.23,2.06965],[507.23,2.0748],[509.24,2.07994],[511.25,2.08507],[513.27,2.09019],[515.29,2.09529],[517.32,2.10039],[519.35,2.10547],[521.39,2.11054],[523.44,2.11561],[525.49,2.12066]],[[396.25,1.72941],[398.01,1.73592],[399.76,1.74235],[401.51,1.74873],[403.25,1.75505],[405.0,1.76133],[406.74,1.76756],[408.49,1.77374],[410.24,1.77989],[411.98,1.786],[413.73,1.79207],[415.49,1.79811],[417.24,1.80412],[419.0,1.81009],[420.76,1.81604],[422.53,1.82196],[424.29,1.82785],[426.07,1.83372],[427.84,1.83956],[429.62,1.84537],[431.41,1.85117],[433.2,1.85693],[434.99,1.86268],[436.79,1.86841],[438.59,1.87411],[440.4,1.87979],[442.21,1.88545],[444.03,1.8911],[445.85,1.89672],[447.68,1.90232],[449.51,1.90791],[451.35,1.91348],[453.2,1.91903],[455.04,1.92456],[456.9,1.93008],[458.76,1.93557],[460.62,1.94106],[462.49,1.94652],[464.37,1.95197],[466.25,1.95741],[468.14,1.96283],[470.03,1.96823],[471.93,1.97362],[473.83,1.979],[475.74,1.98436],[477.66,1.9897],[479.58,1.99504],[481.5,2.00036],[483.43,2.00566],[485.37,2.01095],[487.32,2.01623],[489.26,2.0215],[491.22,2.02675],[493.18,2.03199],[495.15,2.03722],[497.12,2.04243],[499.1,2.04764],[501.08,2.05283],[503.07,2.05801],[505.07,2.06318],[507.07,2.06833],[509.07,2.07348],[511.09,2.07861],[513.11,2.08373],[515.13,2.08884],[517.16,2.09394],[519.2,2.09903],[521.24,2.10411],[523.29,2.10918],[525.34,2.11423],[527.4,2.11928]],[[397.43,1.72822],[399.21,1.73474],[400.97,1.74119],[402.74,1.74758],[404.5,1.75391],[406.26,1.7602],[408.02,1.76643],[409.78,1.77263],[411.54,1.77878],[413.3,1.78489],[415.07,1.79097],[416.83,1.79702],[418.6,1.80303],[420.37,1.80901],[422.14,1.81495],[423.92,1.82088],[425.7,1.82677],[427.49,1.83263],[429.27,1.83848],[431.07,1.84429],[432.86,1.85008],[434.66,1.85585],[436.47,1.8616],[438.28,1.86732],[440.09,1.87302],[441.91,1.8787],[443.73,1.88436],[445.56,1.89],[447.39,1.89562],[449.23,1.90122],[451.08,1.90681],[452.92,1.91237],[454.78,1.91792],[456.64,1.92345],[458.5,1.92896],[460.37,1.93446],[462.24,1.93994],[464.12,1.9454],[466.01,1.95084],[467.9,1.95628],[469.8,1.96169],[471.7,1.96709],[473.61,1.97248],[475.52,1.97785],[477.44,1.9832],[479.36,1.98854],[481.29,1.99387],[483.23,1.99919],[485.17,2.00449],[487.11,2.00977],[489.06,2.01505],[491.02,2.02031],[492.99,2.02556],[494.95,2.03079],[496.93,2.03601],[498.91,2.04122],[500.9,2.04642],[502.89,2.05161],[504.89,2.05678],[506.89,2.06194],[508.9,2.0671],[510.92,2.07223],[512.94,2.07736],[514.96,2.08248],[517.0,2.08758],[519.03,2.09268],[521.08,2.09776],[523.13,2.10283],[525.18,2.1079],[527.25,2.11295],[529.31,2.11799]],[[398.6,1.72709],[400.39,1.73362],[402.18,1.74008],[403.96,1.74649],[405.74,1.75283],[407.51,1.75913],[409.29,1.76537],[411.06,1.77157],[412.84,1.77773],[414.61,1.78385],[416.39,1.78994],[418.17,1.79598],[419.95,1.802],[421.74,1.80798],[423.52,1.81393],[425.31,1.81986],[427.1,1.82575],[428.9,1.83162],[430.7,1.83746],[432.5,1.84328],[434.31,1.84907],[436.12,1.85484],[437.94,1.86058],[439.76,1.8663],[441.59,1.87201],[443.42,1.87768],[445.25,1.88334],[447.09,1.88898],[448.93,1.8946],[450.78,1.9002],[452.64,1.90578],[454.49,1.91134],[456.36,1.91689],[458.23,1.92241],[460.1,1.92792],[461.98,1.93341],[463.86,1.93889],[465.75,1.94435],[467.65,1.94979],[469.55,1.95522],[471.45,1.96063],[473.37,1.96603],[475.28,1.97141],[477.2,1.97677],[479.13,1.98213],[481.06,1.98746],[483.0,1.99279],[484.95,1.9981],[486.9,2.00339],[488.85,2.00867],[490.81,2.01394],[492.78,2.0192],[494.75,2.02444],[496.73,2.02967],[498.71,2.03489],[500.7,2.0401],[502.7,2.04529],[504.7,2.05047],[506.7,2.05564],[508.72,2.0608],[510.73,2.06594],[512.76,2.07107],[514.79,2.0762],[516.82,2.08131],[518.86,2.08641],[520.91,2.0915],[522.96,2.09657],[525.02,2.10164],[527.08,2.1067],[529.15,2.11174],[531.23,2.11678]],[[399.77,1.726],[401.58,1.73255],[403.38,1.73903],[405.18,1.74545],[406.97,1.75181],[408.76,1.75811],[410.55,1.76437],[412.34,1.77058],[414.13,1.77675],[415.92,1.78287],[417.71,1.78896],[419.5,1.79502],[421.3,1.80103],[423.1,1.80702],[424.89,1.81298],[426.7,1.8189],[428.5,1.8248],[430.31,1.83067],[432.12,1.83651],[433.94,1.84233],[435.76,1.84812],[437.58,1.85389],[439.41,1.85964],[441.24,1.86536],[443.08,1.87106],[444.92,1.87674],[446.76,1.88239],[448.61,1.88803],[450.47,1.89365],[452.33,1.89925],[454.19,1.90483],[456.06,1.91039],[457.94,1.91593],[459.81,1.92145],[461.7,1.92696],[463.59,1.93245],[465.48,1.93792],[467.38,1.94337],[469.29,1.94881],[471.2,1.95424],[473.11,1.95965],[475.03,1.96504],[476.96,1.97042],[478.89,1.97578],[480.83,1.98113],[482.77,1.98646],[484.72,1.99178],[486.67,1.99708],[488.63,2.00237],[490.59,2.00765],[492.56,2.01292],[494.54,2.01817],[496.52,2.02341],[498.5,2.02863],[500.5,2.03385],[502.49,2.03905],[504.5,2.04423],[506.51,2.04941],[508.52,2.05457],[510.54,2.05973],[512.57,2.06487],[514.6,2.06999],[516.64,2.07511],[518.68,2.08022],[520.73,2.08531],[522.78,2.0904],[524.84,2.09547],[526.91,2.10053],[528.98,2.10558],[531.06,2.11062],[533.14,2.11565]],[[400.92,1.72496],[402.75,1.73153],[404.57,1.73803],[406.38,1.74446],[408.19,1.75083],[410.0,1.75715],[411.81,1.76342],[413.61,1.76964],[415.41,1.77582],[417.22,1.78195],[419.02,1.78805],[420.83,1.79411],[422.64,1.80013],[424.45,1.80612],[426.26,1.81208],[428.08,1.81801],[429.9,1.82391],[431.72,1.82978],[433.54,1.83563],[435.37,1.84145],[437.2,1.84724],[439.04,1.85301],[440.88,1.85876],[442.72,1.86448],[444.57,1.87018],[446.42,1.87586],[448.28,1.88151],[450.14,1.88715],[452.0,1.89277],[453.87,1.89836],[455.75,1.90394],[457.63,1.9095],[459.51,1.91504],[461.4,1.92056],[463.29,1.92606],[465.19,1.93155],[467.1,1.93702],[469.01,1.94247],[470.92,1.94791],[472.84,1.95333],[474.77,1.95873],[476.7,1.96412],[478.63,1.96949],[480.57,1.97485],[482.52,1.9802],[484.47,1.98553],[486.43,1.99084],[488.39,1.99614],[490.36,2.00143],[492.33,2.0067],[494.31,2.01197],[496.29,2.01721],[498.28,2.02245],[500.28,2.02767],[502.28,2.03288],[504.28,2.03807],[506.3,2.04325],[508.31,2.04843],[510.34,2.05358],[512.37,2.05873],[514.4,2.06387],[516.44,2.06899],[518.49,2.0741],[520.54,2.0792],[522.59,2.08429],[524.66,2.08937],[526.72,2.09444],[528.8,2.0995],[530.88,2.10454],[532.96,2.10958],[535.06,2.1146]],[[402.06,1.72397],[403.91,1.73056],[405.75,1.73708],[407.58,1.74353],[409.41,1.74991],[411.23,1.75624],[413.05,1.76252],[414.87,1.76875],[416.69,1.77494],[418.51,1.78108],[420.33,1.78719],[422.15,1.79325],[423.98,1.79928],[425.8,1.80528],[427.63,1.81124],[429.45,1.81718],[431.28,1.82308],[433.12,1.82896],[434.96,1.8348],[436.8,1.84063],[438.64,1.84642],[440.49,1.85219],[442.34,1.85794],[444.19,1.86366],[446.05,1.86936],[447.92,1.87504],[449.78,1.8807],[451.66,1.88633],[453.53,1.89195],[455.41,1.89754],[457.3,1.90312],[459.19,1.90867],[461.08,1.91421],[462.98,1.91973],[464.89,1.92523],[466.8,1.93072],[468.71,1.93619],[470.63,1.94164],[472.55,1.94707],[474.48,1.95249],[476.42,1.95789],[478.36,1.96327],[480.3,1.96864],[482.25,1.974],[484.21,1.97934],[486.17,1.98467],[488.14,1.98998],[490.11,1.99528],[492.08,2.00056],[494.07,2.00583],[496.05,2.01109],[498.05,2.01633],[500.05,2.02156],[502.05,2.02677],[504.06,2.03198],[506.07,2.03717],[508.09,2.04235],[510.12,2.04752],[512.15,2.05267],[514.19,2.05781],[516.23,2.06294],[518.28,2.06806],[520.33,2.07317],[522.39,2.07827],[524.46,2.08335],[526.53,2.08843],[528.61,2.09349],[530.69,2.09854],[532.78,2.10358],[534.87,2.10861],[536.97,2.11363]],[[403.2,1.72302],[405.06,1.72963],[406.92,1.73617],[408.77,1.74264],[410.61,1.74904],[412.45,1.75538],[414.29,1.76167],[416.13,1.76792],[417.96,1.77411],[419.8,1.78027],[421.63,1.78638],[423.47,1.79245],[425.3,1.79849],[427.14,1.80449],[428.98,1.81046],[430.82,1.8164],[432.67,1.82231],[434.51,1.82819],[436.36,1.83404],[438.22,1.83986],[440.07,1.84566],[441.93,1.85143],[443.8,1.85718],[445.66,1.8629],[447.53,1.86861],[449.41,1.87428],[451.29,1.87994],[453.17,1.88558],[455.06,1.89119],[456.95,1.89679],[458.85,1.90236],[460.75,1.90792],[462.65,1.91345],[464.56,1.91897],[466.48,1.92447],[468.4,1.92995],[470.32,1.93542],[472.25,1.94087],[474.19,1.9463],[476.12,1.95171],[478.07,1.95711],[480.02,1.96249],[481.97,1.96786],[483.93,1.97321],[485.9,1.97855],[487.87,1.98387],[489.84,1.98918],[491.82,1.99448],[493.81,1.99976],[495.8,2.00502],[497.8,2.01027],[499.8,2.01551],[501.81,2.02074],[503.82,2.02595],[505.84,2.03115],[507.86,2.03634],[509.89,2.04151],[511.93,2.04668],[513.97,2.05183],[516.01,2.05696],[518.06,2.06209],[520.12,2.06721],[522.18,2.07231],[524.25,2.0774],[526.32,2.08248],[528.4,2.08755],[530.49,2.09261],[532.58,2.09766],[534.67,2.10269],[536.78,2.10772],[538.88,2.11273]],[[404.32,1.72211],[406.2,1.72875],[408.08,1.7353],[409.95,1.74179],[411.81,1.74821],[413.67,1.75457],[415.52,1.76087],[417.38,1.76713],[419.23,1.77334],[421.08,1.7795],[422.93,1.78562],[424.78,1.7917],[426.63,1.79775],[428.48,1.80376],[430.33,1.80973],[432.19,1.81568],[434.05,1.82159],[435.91,1.82747],[437.77,1.83333],[439.63,1.83915],[441.5,1.84496],[443.37,1.85073],[445.25,1.85648],[447.13,1.86221],[449.01,1.86791],[450.9,1.87359],[452.79,1.87924],[454.68,1.88488],[456.58,1.8905],[458.48,1.89609],[460.39,1.90166],[462.3,1.90722],[464.22,1.91275],[466.14,1.91827],[468.06,1.92377],[469.99,1.92925],[471.93,1.93471],[473.87,1.94016],[475.81,1.94559],[477.76,1.951],[479.72,1.9564],[481.68,1.96178],[483.64,1.96714],[485.61,1.97249],[487.58,1.97783],[489.56,1.98315],[491.55,1.98845],[493.54,1.99374],[495.53,1.99902],[497.54,2.00428],[499.54,2.00953],[501.55,2.01477],[503.57,2.01999],[505.59,2.0252],[507.62,2.03039],[509.65,2.03558],[511.69,2.04075],[513.73,2.04591],[515.78,2.05105],[517.84,2.05619],[519.9,2.06131],[521.96,2.06642],[524.03,2.07152],[526.11,2.0766],[528.19,2.08168],[530.28,2.08674],[532.37,2.0918],[534.47,2.09684],[536.57,2.10187],[538.68,2.10689],[540.8,2.11191]],[[405.43,1.72124],[407.33,1.7279],[409.23,1.73448],[411.12,1.74098],[413.0,1.74742],[414.87,1.7538],[416.75,1.76012],[418.62,1.76638],[420.48,1.7726],[422.35,1.77878],[424.21,1.78491],[426.08,1.791],[427.94,1.79705],[429.81,1.80307],[431.68,1.80905],[433.55,1.815],[435.42,1.82092],[437.29,1.82681],[439.17,1.83267],[441.04,1.8385],[442.93,1.8443],[444.81,1.85008],[446.7,1.85583],[448.59,1.86156],[450.48,1.86727],[452.38,1.87295],[454.28,1.87861],[456.19,1.88424],[458.1,1.88986],[460.01,1.89545],[461.93,1.90103],[463.85,1.90658],[465.78,1.91212],[467.71,1.91763],[469.65,1.92313],[471.59,1.92861],[473.53,1.93407],[475.48,1.93951],[477.44,1.94494],[479.4,1.95035],[481.36,1.95575],[483.33,1.96113],[485.31,1.96649],[487.29,1.97183],[489.27,1.97717],[491.26,1.98248],[493.25,1.98779],[495.25,1.99307],[497.26,1.99835],[499.27,2.00361],[501.28,2.00885],[503.3,2.01408],[505.33,2.0193],[507.36,2.02451],[509.4,2.0297],[511.44,2.03488],[513.48,2.04005],[515.54,2.0452],[517.59,2.05034],[519.66,2.05547],[521.73,2.06059],[523.8,2.0657],[525.88,2.07079],[527.96,2.07588],[530.05,2.08095],[532.15,2.08601],[534.25,2.09106],[536.36,2.09609],[538.47,2.10112],[540.59,2.10614],[542.71,2.11115]],[[406.53,1.7204],[408.45,1.72708],[410.37,1.73368],[412.28,1.74021],[414.18,1.74667],[416.07,1.75306],[417.96,1.7594],[419.85,1.76568],[421.73,1.77191],[423.61,1.7781],[425.49,1.78424],[427.37,1.79035],[429.25,1.79641],[431.13,1.80243],[433.01,1.80842],[434.9,1.81438],[436.78,1.82031],[438.67,1.8262],[440.56,1.83206],[442.45,1.8379],[444.34,1.84371],[446.24,1.84949],[448.14,1.85524],[450.04,1.86097],[451.95,1.86668],[453.86,1.87236],[455.77,1.87802],[457.69,1.88366],[459.61,1.88928],[461.54,1.89487],[463.47,1.90044],[465.4,1.906],[467.34,1.91153],[469.28,1.91705],[471.23,1.92255],[473.18,1.92802],[475.14,1.93349],[477.1,1.93893],[479.06,1.94435],[481.03,1.94976],[483.01,1.95516],[484.99,1.96053],[486.97,1.96589],[488.96,1.97124],[490.95,1.97657],[492.95,1.98188],[494.96,1.98718],[496.96,1.99247],[498.98,1.99774],[501.0,2.00299],[503.02,2.00823],[505.05,2.01346],[507.09,2.01868],[509.13,2.02388],[511.17,2.02907],[513.22,2.03425],[515.28,2.03941],[517.34,2.04456],[519.41,2.0497],[521.48,2.05482],[523.55,2.05994],[525.64,2.06504],[527.73,2.07013],[529.82,2.07521],[531.92,2.08028],[534.02,2.08533],[536.13,2.09038],[538.25,2.09541],[540.37,2.10044],[542.49,2.10545],[544.62,2.11045]],[[407.61,1.71958],[409.56,1.7263],[411.5,1.73293],[413.43,1.73948],[415.34,1.74595],[417.26,1.75237],[419.16,1.75872],[421.07,1.76502],[422.97,1.77127],[424.86,1.77747],[426.76,1.78362],[428.66,1.78973],[430.55,1.79581],[432.45,1.80184],[434.34,1.80784],[436.24,1.8138],[438.14,1.81973],[440.04,1.82563],[441.94,1.8315],[443.85,1.83734],[445.76,1.84316],[447.67,1.84894],[449.58,1.8547],[451.49,1.86043],[453.41,1.86614],[455.34,1.87183],[457.26,1.87749],[459.19,1.88313],[461.12,1.88875],[463.06,1.89434],[465.0,1.89992],[466.95,1.90547],[468.9,1.91101],[470.85,1.91652],[472.81,1.92202],[474.77,1.9275],[476.74,1.93296],[478.71,1.9384],[480.68,1.94382],[482.66,1.94923],[484.65,1.95462],[486.64,1.96],[488.63,1.96536],[490.63,1.9707],[492.63,1.97603],[494.64,1.98134],[496.66,1.98663],[498.67,1.99192],[500.7,1.99718],[502.73,2.00244],[504.76,2.00768],[506.8,2.0129],[508.84,2.01812],[510.89,2.02331],[512.95,2.0285],[515.01,2.03367],[517.07,2.03883],[519.14,2.04398],[521.22,2.04912],[523.3,2.05424],[525.38,2.05935],[527.47,2.06445],[529.57,2.06953],[531.67,2.07461],[533.78,2.07967],[535.89,2.08473],[538.01,2.08977],[540.13,2.0948],[542.26,2.09982],[544.4,2.10482],[546.54,2.10982]],[[408.69,1.7188],[410.66,1.72555],[412.62,1.7322],[414.56,1.73877],[416.5,1.74527],[418.43,1.75171],[420.36,1.75808],[422.28,1.76439],[424.2,1.77066],[426.11,1.77687],[428.02,1.78304],[429.93,1.78916],[431.85,1.79524],[433.76,1.80129],[435.67,1.8073],[437.58,1.81327],[439.49,1.81921],[441.41,1.82511],[443.32,1.83099],[445.24,1.83684],[447.16,1.84265],[449.09,1.84844],[451.01,1.85421],[452.94,1.85994],[454.87,1.86565],[456.81,1.87134],[458.74,1.87701],[460.69,1.88265],[462.63,1.88827],[464.58,1.89386],[466.53,1.89944],[468.49,1.905],[470.45,1.91053],[472.41,1.91605],[474.38,1.92154],[476.35,1.92702],[478.33,1.93248],[480.31,1.93792],[482.3,1.94335],[484.29,1.94875],[486.28,1.95414],[488.28,1.95952],[490.29,1.96487],[492.3,1.97021],[494.31,1.97554],[496.33,1.98085],[498.35,1.98614],[500.38,1.99142],[502.41,1.99669],[504.45,2.00194],[506.5,2.00718],[508.54,2.0124],[510.6,2.01761],[512.66,2.02281],[514.72,2.02799],[516.79,2.03316],[518.86,2.03832],[520.94,2.04346],[523.03,2.04859],[525.12,2.05371],[527.21,2.05882],[529.31,2.06391],[531.41,2.069],[533.53,2.07407],[535.64,2.07913],[537.76,2.08418],[539.89,2.08922],[542.02,2.09424],[544.16,2.09926],[546.3,2.10426],[548.45,2.10926]],[[409.75,1.71804],[411.74,1.72482],[413.72,1.7315],[415.69,1.7381],[417.65,1.74462],[419.6,1.75108],[421.54,1.75747],[423.48,1.7638],[425.41,1.77008],[427.35,1.77631],[429.28,1.78249],[431.2,1.78863],[433.13,1.79472],[435.06,1.80078],[436.98,1.8068],[438.91,1.81278],[440.84,1.81872],[442.77,1.82464],[444.7,1.83052],[446.63,1.83637],[448.56,1.8422],[450.5,1.84799],[452.44,1.85376],[454.38,1.8595],[456.32,1.86521],[458.27,1.87091],[460.22,1.87657],[462.17,1.88222],[464.13,1.88784],[466.09,1.89344],[468.06,1.89901],[470.02,1.90457],[472.0,1.91011],[473.97,1.91562],[475.95,1.92112],[477.94,1.9266],[479.92,1.93206],[481.92,1.9375],[483.91,1.94292],[485.91,1.94833],[487.92,1.95372],[489.93,1.95909],[491.94,1.96444],[493.96,1.96978],[495.99,1.97511],[498.01,1.98042],[500.05,1.98571],[502.09,1.99099],[504.13,1.99625],[506.18,2.0015],[508.23,2.00674],[510.29,2.01196],[512.35,2.01716],[514.42,2.02236],[516.49,2.02754],[518.57,2.0327],[520.65,2.03786],[522.74,2.043],[524.83,2.04813],[526.93,2.05324],[529.04,2.05835],[531.14,2.06344],[533.26,2.06852],[535.38,2.07359],[537.5,2.07864],[539.63,2.08369],[541.77,2.08872],[543.91,2.09374],[546.05,2.09876],[548.2,2.10376],[550.36,2.10875]],[[410.79,1.7173],[412.81,1.72411],[414.81,1.73083],[416.8,1.73745],[418.78,1.744],[420.75,1.75048],[422.71,1.75689],[424.67,1.76324],[426.62,1.76954],[428.57,1.77579],[430.52,1.78198],[432.46,1.78813],[434.41,1.79424],[436.35,1.8003],[438.29,1.80633],[440.23,1.81232],[442.18,1.81828],[444.12,1.8242],[446.06,1.83009],[448.01,1.83595],[449.96,1.84178],[451.91,1.84758],[453.86,1.85335],[455.81,1.8591],[457.77,1.86482],[459.73,1.87051],[461.69,1.87618],[463.66,1.88183],[465.63,1.88745],[467.6,1.89306],[469.58,1.89863],[471.56,1.90419],[473.54,1.90973],[475.53,1.91525],[477.52,1.92075],[479.51,1.92622],[481.51,1.93168],[483.51,1.93712],[485.52,1.94255],[487.53,1.94795],[489.55,1.95334],[491.57,1.95871],[493.6,1.96407],[495.62,1.96941],[497.66,1.97473],[499.7,1.98004],[501.74,1.98533],[503.79,1.9906],[505.84,1.99587],[507.9,2.00111],[509.96,2.00635],[512.03,2.01156],[514.1,2.01677],[516.18,2.02196],[518.26,2.02714],[520.35,2.0323],[522.44,2.03745],[524.54,2.04259],[526.64,2.04772],[528.75,2.05283],[530.86,2.05793],[532.98,2.06302],[535.1,2.0681],[537.23,2.07316],[539.36,2.07821],[541.5,2.08326],[543.64,2.08829],[545.79,2.09331],[547.95,2.09831],[550.11,2.10331],[552.27,2.1083]],[[411.82,1.71658],[413.87,1.72343],[415.89,1.73017],[417.9,1.73683],[419.9,1.74341],[421.89,1.74991],[423.88,1.75634],[425.85,1.76271],[427.82,1.76903],[429.79,1.77529],[431.75,1.7815],[433.72,1.78767],[435.67,1.79379],[437.63,1.79987],[439.59,1.80591],[441.55,1.81191],[443.51,1.81787],[445.46,1.8238],[447.42,1.8297],[449.38,1.83557],[451.34,1.8414],[453.31,1.84721],[455.27,1.85299],[457.24,1.85874],[459.21,1.86446],[461.18,1.87016],[463.16,1.87584],[465.14,1.88149],[467.12,1.88711],[469.1,1.89272],[471.09,1.8983],[473.08,1.90386],[475.08,1.9094],[477.08,1.91492],[479.08,1.92042],[481.09,1.9259],[483.1,1.93136],[485.11,1.9368],[487.13,1.94222],[489.15,1.94763],[491.18,1.95302],[493.21,1.95839],[495.24,1.96374],[497.28,1.96908],[499.33,1.9744],[501.38,1.97971],[503.43,1.985],[505.49,1.99027],[507.55,1.99553],[509.62,2.00078],[511.69,2.00601],[513.77,2.01122],[515.85,2.01643],[517.94,2.02161],[520.03,2.02679],[522.12,2.03195],[524.23,2.0371],[526.33,2.04224],[528.44,2.04736],[530.56,2.05247],[532.68,2.05757],[534.81,2.06265],[536.94,2.06773],[539.08,2.07279],[541.22,2.07784],[543.37,2.08288],[545.52,2.08791],[547.68,2.09292],[549.84,2.09793],[552.01,2.10292],[554.18,2.1079]],[[412.84,1.71587],[414.91,1.72276],[416.95,1.72954],[418.99,1.73623],[421.01,1.74283],[423.02,1.74936],[425.02,1.75582],[427.02,1.76221],[429.01,1.76855],[431.0,1.77483],[432.98,1.78106],[434.96,1.78724],[436.93,1.79337],[438.91,1.79946],[440.88,1.80551],[442.85,1.81153],[444.83,1.8175],[446.8,1.82344],[448.77,1.82935],[450.75,1.83522],[452.72,1.84107],[454.7,1.84688],[456.68,1.85267],[458.66,1.85842],[460.65,1.86415],[462.63,1.86986],[464.62,1.87553],[466.61,1.88119],[468.61,1.88682],[470.6,1.89243],[472.6,1.89801],[474.61,1.90357],[476.61,1.90911],[478.62,1.91463],[480.64,1.92013],[482.65,1.92562],[484.68,1.93108],[486.7,1.93652],[488.73,1.94194],[490.76,1.94735],[492.8,1.95274],[494.84,1.95811],[496.89,1.96346],[498.94,1.9688],[500.99,1.97412],[503.05,1.97942],[505.12,1.98471],[507.18,1.98999],[509.26,1.99525],[511.33,2.00049],[513.42,2.00572],[515.5,2.01093],[517.59,2.01613],[519.69,2.02132],[521.79,2.02649],[523.9,2.03165],[526.01,2.0368],[528.12,2.04193],[530.25,2.04705],[532.37,2.05216],[534.5,2.05726],[536.64,2.06234],[538.78,2.06741],[540.92,2.07247],[543.07,2.07752],[545.23,2.08255],[547.39,2.08758],[549.56,2.09259],[551.73,2.09759],[553.91,2.10258],[556.09,2.10756]],[[413.84,1.71518],[415.93,1.7221],[418.0,1.72892],[420.06,1.73564],[422.11,1.74228],[424.14,1.74883],[426.16,1.75532],[428.18,1.76173],[430.19,1.76809],[432.19,1.77439],[434.19,1.78064],[436.19,1.78683],[438.18,1.79298],[440.17,1.79909],[442.16,1.80515],[444.15,1.81118],[446.14,1.81716],[448.13,1.82312],[450.12,1.82903],[452.11,1.83492],[454.1,1.84077],[456.09,1.84659],[458.08,1.85238],[460.08,1.85814],[462.07,1.86388],[464.07,1.86959],[466.07,1.87527],[468.08,1.88093],[470.09,1.88656],[472.09,1.89217],[474.11,1.89776],[476.12,1.90333],[478.14,1.90887],[480.16,1.91439],[482.19,1.91989],[484.22,1.92538],[486.25,1.93084],[488.29,1.93628],[490.33,1.94171],[492.37,1.94711],[494.42,1.9525],[496.47,1.95787],[498.53,1.96323],[500.59,1.96856],[502.66,1.97388],[504.73,1.97919],[506.8,1.98448],[508.88,1.98975],[510.96,1.99501],[513.05,2.00025],[515.14,2.00548],[517.24,2.01069],[519.34,2.01589],[521.44,2.02108],[523.55,2.02625],[525.67,2.0314],[527.79,2.03655],[529.92,2.04168],[532.05,2.0468],[534.18,2.0519],[536.32,2.057],[538.46,2.06208],[540.61,2.06715],[542.77,2.0722],[544.93,2.07725],[547.09,2.08228],[549.26,2.0873],[551.44,2.09231],[553.62,2.09731],[555.8,2.1023],[557.99,2.10727]],[[414.82,1.71449],[416.94,1.72146],[419.04,1.72832],[421.12,1.73507],[423.19,1.74174],[425.24,1.74832],[427.29,1.75483],[429.32,1.76128],[431.35,1.76766],[433.38,1.77398],[435.4,1.78024],[437.41,1.78646],[439.42,1.79262],[441.43,1.79874],[443.44,1.80482],[445.44,1.81086],[447.45,1.81686],[449.45,1.82282],[451.45,1.82875],[453.46,1.83464],[455.46,1.8405],[457.47,1.84633],[459.48,1.85213],[461.49,1.8579],[463.5,1.86364],[465.51,1.86935],[467.52,1.87504],[469.54,1.88071],[471.56,1.88634],[473.58,1.89196],[475.61,1.89755],[477.63,1.90312],[479.67,1.90867],[481.7,1.91419],[483.74,1.9197],[485.78,1.92518],[487.82,1.93064],[489.87,1.93609],[491.92,1.94151],[493.98,1.94692],[496.04,1.95231],[498.1,1.95768],[500.17,1.96304],[502.24,1.96837],[504.32,1.97369],[506.4,1.979],[508.48,1.98429],[510.57,1.98956],[512.66,1.99481],[514.76,2.00006],[516.86,2.00528],[518.97,2.01049],[521.08,2.01569],[523.19,2.02088],[525.31,2.02605],[527.44,2.0312],[529.57,2.03634],[531.7,2.04147],[533.84,2.04659],[535.99,2.05169],[538.14,2.05678],[540.29,2.06186],[542.45,2.06693],[544.61,2.07198],[546.78,2.07702],[548.96,2.08205],[551.13,2.08707],[553.32,2.09208],[555.51,2.09708],[557.7,2.10206],[559.9,2.10703]],[[415.78,1.71381],[417.93,1.72082],[420.05,1.72772],[422.16,1.73452],[424.25,1.74122],[426.33,1.74783],[428.4,1.75437],[430.46,1.76084],[432.51,1.76724],[434.55,1.77358],[436.59,1.77987],[438.62,1.7861],[440.65,1.79229],[442.68,1.79843],[444.7,1.80452],[446.72,1.81057],[448.74,1.81658],[450.76,1.82256],[452.78,1.82849],[454.8,1.8344],[456.82,1.84027],[458.84,1.8461],[460.86,1.85191],[462.89,1.85769],[464.91,1.86344],[466.94,1.86916],[468.97,1.87485],[471.0,1.88052],[473.03,1.88616],[475.06,1.89178],[477.1,1.89738],[479.14,1.90295],[481.18,1.9085],[483.23,1.91403],[485.28,1.91954],[487.33,1.92502],[489.39,1.93049],[491.45,1.93594],[493.51,1.94136],[495.58,1.94677],[497.65,1.95216],[499.72,1.95753],[501.8,1.96289],[503.88,1.96823],[505.97,1.97355],[508.06,1.97885],[510.16,1.98414],[512.25,1.98941],[514.36,1.99467],[516.47,1.99991],[518.58,2.00513],[520.69,2.01034],[522.82,2.01554],[524.94,2.02072],[527.07,2.02589],[529.21,2.03104],[531.35,2.03619],[533.49,2.04131],[535.64,2.04643],[537.79,2.05153],[539.95,2.05662],[542.11,2.06169],[544.28,2.06676],[546.45,2.07181],[548.63,2.07685],[550.81,2.08188],[553.0,2.08689],[555.2,2.0919],[557.39,2.09689],[559.6,2.10187],[561.8,2.10684]],[[416.72,1.71313],[418.9,1.72019],[421.05,1.72714],[423.19,1.73397],[425.3,1.74071],[427.41,1.74735],[429.5,1.75392],[431.58,1.76042],[433.65,1.76685],[435.71,1.77321],[437.77,1.77952],[439.82,1.78577],[441.87,1.79198],[443.91,1.79813],[445.95,1.80424],[447.99,1.81031],[450.03,1.81633],[452.07,1.82232],[454.1,1.82827],[456.14,1.83418],[458.17,1.84006],[460.21,1.84591],[462.24,1.85172],[464.28,1.85751],[466.32,1.86327],[468.36,1.86899],[470.4,1.87469],[472.44,1.88037],[474.49,1.88602],[476.54,1.89164],[478.59,1.89724],[480.64,1.90282],[482.7,1.90837],[484.76,1.9139],[486.82,1.91941],[488.88,1.9249],[490.95,1.93037],[493.02,1.93582],[495.1,1.94125],[497.17,1.94666],[499.26,1.95205],[501.34,1.95742],[503.43,1.96278],[505.52,1.96812],[507.62,1.97344],[509.72,1.97874],[511.83,1.98403],[513.94,1.9893],[516.05,1.99456],[518.17,1.9998],[520.29,2.00502],[522.42,2.01023],[524.55,2.01543],[526.69,2.02061],[528.83,2.02578],[530.97,2.03093],[533.12,2.03607],[535.27,2.0412],[537.43,2.04631],[539.59,2.05141],[541.76,2.0565],[543.93,2.06157],[546.11,2.06663],[548.29,2.07168],[550.48,2.07672],[552.67,2.08174],[554.87,2.08676],[557.07,2.09176],[559.28,2.09675],[561.49,2.10173],[563.71,2.1067]],[[417.65,1.71245],[419.85,1.71956],[422.04,1.72655],[424.2,1.73343],[426.34,1.7402],[428.47,1.74689],[430.58,1.75349],[432.68,1.76001],[434.77,1.76647],[436.86,1.77286],[438.94,1.77919],[441.01,1.78547],[443.07,1.79169],[445.14,1.79786],[447.2,1.80399],[449.25,1.81007],[451.31,1.81611],[453.36,1.82211],[455.41,1.82807],[457.46,1.83399],[459.51,1.83989],[461.56,1.84574],[463.61,1.85157],[465.67,1.85736],[467.72,1.86313],[469.77,1.86886],[471.83,1.87457],[473.89,1.88025],[475.95,1.8859],[478.01,1.89153],[480.07,1.89714],[482.14,1.90272],[484.2,1.90828],[486.28,1.91381],[488.35,1.91933],[490.43,1.92482],[492.51,1.93029],[494.59,1.93574],[496.68,1.94117],[498.77,1.94659],[500.86,1.95198],[502.96,1.95735],[505.06,1.96271],[507.16,1.96805],[509.27,1.97337],[511.38,1.97868],[513.5,1.98396],[515.62,1.98924],[517.74,1.99449],[519.87,1.99973],[522.0,2.00496],[524.14,2.01017],[526.28,2.01536],[528.43,2.02054],[530.58,2.02571],[532.73,2.03086],[534.89,2.036],[537.05,2.04112],[539.22,2.04623],[541.39,2.05133],[543.57,2.05642],[545.75,2.06149],[547.94,2.06655],[550.13,2.0716],[552.33,2.07663],[554.53,2.08166],[556.73,2.08667],[558.94,2.09167],[561.16,2.09666],[563.38,2.10163],[565.61,2.1066]],[[418.55,1.71176],[420.79,1.71893],[423.0,1.72597],[425.19,1.73289],[427.36,1.73971],[429.51,1.74643],[431.65,1.75306],[433.77,1.75962],[435.89,1.7661],[437.99,1.77252],[440.09,1.77888],[442.18,1.78517],[444.27,1.79142],[446.35,1.79761],[448.43,1.80375],[450.5,1.80985],[452.57,1.81591],[454.64,1.82192],[456.71,1.8279],[458.78,1.83383],[460.85,1.83974],[462.91,1.8456],[464.98,1.85144],[467.05,1.85724],[469.11,1.86302],[471.18,1.86876],[473.25,1.87447],[475.32,1.88016],[477.39,1.88582],[479.47,1.89146],[481.55,1.89707],[483.62,1.90265],[485.71,1.90822],[487.79,1.91376],[489.88,1.91927],[491.97,1.92477],[494.06,1.93024],[496.15,1.9357],[498.25,1.94113],[500.35,1.94655],[502.46,1.95194],[504.57,1.95732],[506.68,1.96268],[508.79,1.96802],[510.91,1.97334],[513.04,1.97865],[515.16,1.98393],[517.29,1.98921],[519.43,1.99446],[521.57,1.9997],[523.71,2.00493],[525.86,2.01014],[528.01,2.01533],[530.16,2.02051],[532.32,2.02568],[534.49,2.03083],[536.66,2.03597],[538.83,2.04109],[541.01,2.0462],[543.19,2.0513],[545.38,2.05638],[547.57,2.06145],[549.76,2.06651],[551.97,2.07156],[554.17,2.07659],[556.38,2.08161],[558.6,2.08662],[560.82,2.09162],[563.04,2.0966],[565.27,2.10158],[567.5,2.10654]],[[419.43,1.71106],[421.7,1.71829],[423.94,1.72538],[426.16,1.73235],[428.36,1.73921],[430.54,1.74598],[432.7,1.75265],[434.85,1.75924],[436.99,1.76575],[439.11,1.7722],[441.23,1.77858],[443.34,1.7849],[445.45,1.79116],[447.55,1.79738],[449.65,1.80354],[451.74,1.80965],[453.83,1.81573],[455.92,1.82176],[458.0,1.82775],[460.09,1.8337],[462.17,1.83961],[464.25,1.84549],[466.33,1.85134],[468.42,1.85715],[470.5,1.86293],[472.58,1.86868],[474.66,1.87441],[476.75,1.8801],[478.84,1.88577],[480.93,1.89141],[483.02,1.89703],[485.11,1.90262],[487.2,1.90819],[489.3,1.91373],[491.4,1.91925],[493.5,1.92475],[495.6,1.93023],[497.71,1.93569],[499.82,1.94113],[501.93,1.94654],[504.05,1.95194],[506.17,1.95732],[508.29,1.96268],[510.42,1.96802],[512.55,1.97334],[514.69,1.97865],[516.82,1.98394],[518.97,1.98921],[521.11,1.99447],[523.26,1.99971],[525.41,2.00494],[527.57,2.01015],[529.73,2.01534],[531.9,2.02052],[534.07,2.02569],[536.24,2.03084],[538.42,2.03597],[540.61,2.0411],[542.79,2.0462],[544.98,2.0513],[547.18,2.05638],[549.38,2.06145],[551.59,2.06651],[553.8,2.07155],[556.01,2.07659],[558.23,2.08161],[560.46,2.08661],[562.69,2.09161],[564.92,2.09659],[567.16,2.10157],[569.4,2.10653]],[[420.28,1.71034],[422.59,1.71764],[424.87,1.72479],[427.11,1.73181],[429.34,1.73872],[431.55,1.74552],[433.73,1.75223],[435.91,1.75886],[438.07,1.76541],[440.22,1.77188],[442.36,1.77829],[444.49,1.78464],[446.62,1.79092],[448.74,1.79716],[450.86,1.80334],[452.97,1.80948],[455.08,1.81557],[457.18,1.82161],[459.28,1.82762],[461.38,1.83358],[463.48,1.83951],[465.58,1.8454],[467.68,1.85126],[469.78,1.85708],[471.87,1.86287],[473.97,1.86864],[476.07,1.87437],[478.17,1.88007],[480.27,1.88575],[482.37,1.89139],[484.48,1.89702],[486.58,1.90261],[488.69,1.90819],[490.8,1.91374],[492.91,1.91926],[495.03,1.92477],[497.14,1.93025],[499.26,1.93571],[501.39,1.94115],[503.51,1.94657],[505.64,1.95197],[507.77,1.95735],[509.91,1.96271],[512.04,1.96806],[514.19,1.97338],[516.33,1.97869],[518.48,1.98398],[520.63,1.98926],[522.79,1.99451],[524.95,1.99976],[527.11,2.00498],[529.28,2.01019],[531.45,2.01539],[533.63,2.02057],[535.81,2.02573],[537.99,2.03088],[540.18,2.03602],[542.38,2.04114],[544.57,2.04625],[546.78,2.05134],[548.98,2.05642],[551.19,2.06149],[553.41,2.06655],[555.63,2.07159],[557.85,2.07662],[560.08,2.08164],[562.31,2.08665],[564.55,2.09164],[566.8,2.09662],[569.04,2.10159],[571.3,2.10655]],[[421.11,1.70961],[423.46,1.71698],[425.77,1.72419],[428.05,1.73127],[430.3,1.73822],[432.54,1.74507],[434.75,1.75182],[436.95,1.75849],[439.14,1.76507],[441.31,1.77157],[443.48,1.77801],[445.63,1.78439],[447.78,1.7907],[449.92,1.79696],[452.05,1.80316],[454.18,1.80932],[456.31,1.81542],[458.43,1.82149],[460.55,1.82751],[462.67,1.83349],[464.79,1.83943],[466.9,1.84533],[469.02,1.8512],[471.13,1.85704],[473.24,1.86284],[475.36,1.86861],[477.47,1.87435],[479.58,1.88006],[481.7,1.88575],[483.82,1.8914],[485.93,1.89703],[488.05,1.90264],[490.17,1.90822],[492.3,1.91377],[494.42,1.9193],[496.55,1.92481],[498.68,1.9303],[500.81,1.93576],[502.94,1.94121],[505.08,1.94663],[507.22,1.95203],[509.37,1.95742],[511.51,1.96278],[513.66,1.96813],[515.82,1.97346],[517.97,1.97876],[520.13,1.98406],[522.3,1.98933],[524.46,1.99459],[526.63,1.99983],[528.81,2.00506],[530.99,2.01027],[533.17,2.01547],[535.36,2.02065],[537.55,2.02581],[539.74,2.03096],[541.94,2.0361],[544.14,2.04122],[546.35,2.04633],[548.56,2.05142],[550.78,2.0565],[553.0,2.06157],[555.23,2.06662],[557.45,2.07167],[559.69,2.0767],[561.93,2.08171],[564.17,2.08672],[566.42,2.09171],[568.67,2.09669],[570.93,2.10166],[573.19,2.10662]],[[421.92,1.70885],[424.3,1.71629],[426.65,1.72357],[428.96,1.73071],[431.25,1.73772],[433.51,1.74462],[435.75,1.75141],[437.98,1.75812],[440.19,1.76473],[442.39,1.77127],[444.57,1.77774],[446.75,1.78414],[448.92,1.79048],[451.08,1.79676],[453.24,1.80299],[455.39,1.80917],[457.53,1.8153],[459.68,1.82138],[461.81,1.82741],[463.95,1.83341],[466.08,1.83937],[468.21,1.84528],[470.34,1.85117],[472.47,1.85701],[474.6,1.86283],[476.73,1.86861],[478.86,1.87436],[480.99,1.88008],[483.12,1.88577],[485.25,1.89144],[487.38,1.89707],[489.51,1.90269],[491.65,1.90827],[493.78,1.91383],[495.92,1.91937],[498.06,1.92488],[500.21,1.93037],[502.35,1.93584],[504.5,1.94129],[506.65,1.94672],[508.8,1.95212],[510.96,1.95751],[513.11,1.96288],[515.28,1.96823],[517.44,1.97356],[519.61,1.97887],[521.78,1.98416],[523.95,1.98944],[526.13,1.9947],[528.31,1.99994],[530.5,2.00517],[532.69,2.01038],[534.88,2.01558],[537.08,2.02076],[539.28,2.02592],[541.49,2.03107],[543.7,2.03621],[545.91,2.04133],[548.13,2.04644],[550.35,2.05153],[552.57,2.05661],[554.8,2.06168],[557.04,2.06673],[559.28,2.07178],[561.52,2.0768],[563.77,2.08182],[566.02,2.08682],[568.28,2.09181],[570.54,2.09679],[572.81,2.10176],[575.08,2.10672]],[[422.69,1.70807],[425.12,1.71559],[427.5,1.72294],[429.85,1.73014],[432.17,1.73721],[434.46,1.74416],[436.73,1.751],[438.99,1.75774],[441.22,1.7644],[443.45,1.77098],[445.66,1.77748],[447.86,1.78391],[450.05,1.79028],[452.23,1.79658],[454.41,1.80283],[456.58,1.80903],[458.75,1.81518],[460.91,1.82128],[463.06,1.82734],[465.22,1.83335],[467.37,1.83932],[469.52,1.84525],[471.66,1.85115],[473.81,1.85701],[475.95,1.86284],[478.1,1.86863],[480.24,1.87439],[482.39,1.88012],[484.53,1.88582],[486.68,1.8915],[488.82,1.89714],[490.97,1.90276],[493.12,1.90835],[495.27,1.91392],[497.42,1.91946],[499.57,1.92498],[501.73,1.93048],[503.88,1.93595],[506.04,1.9414],[508.21,1.94683],[510.37,1.95224],[512.54,1.95764],[514.71,1.96301],[516.88,1.96836],[519.06,1.97369],[521.24,1.979],[523.42,1.9843],[525.61,1.98958],[527.8,1.99484],[529.99,2.00009],[532.19,2.00531],[534.39,2.01053],[536.59,2.01572],[538.8,2.0209],[541.01,2.02607],[543.23,2.03122],[545.45,2.03636],[547.67,2.04148],[549.9,2.04659],[552.13,2.05168],[554.37,2.05676],[556.61,2.06183],[558.85,2.06688],[561.1,2.07192],[563.35,2.07695],[565.61,2.08196],[567.87,2.08696],[570.14,2.09195],[572.41,2.09693],[574.68,2.1019],[576.96,2.10685]],[[423.44,1.70725],[425.9,1.71486],[428.33,1.72229],[430.71,1.72956],[433.07,1.73668],[435.39,1.74369],[437.69,1.75058],[439.98,1.75737],[442.24,1.76407],[444.49,1.77068],[446.73,1.77721],[448.95,1.78368],[451.17,1.79008],[453.37,1.79641],[455.57,1.80269],[457.76,1.80891],[459.94,1.81508],[462.12,1.8212],[464.3,1.82727],[466.47,1.8333],[468.64,1.83929],[470.81,1.84524],[472.97,1.85115],[475.13,1.85703],[477.29,1.86286],[479.46,1.86867],[481.61,1.87444],[483.77,1.88018],[485.93,1.88589],[488.09,1.89157],[490.25,1.89723],[492.42,1.90285],[494.58,1.90845],[496.74,1.91403],[498.91,1.91958],[501.07,1.9251],[503.24,1.93061],[505.41,1.93608],[507.59,1.94154],[509.76,1.94698],[511.94,1.95239],[514.12,1.95779],[516.3,1.96316],[518.49,1.96851],[520.67,1.97385],[522.87,1.97917],[525.06,1.98447],[527.26,1.98975],[529.46,1.99501],[531.66,2.00026],[533.87,2.00549],[536.08,2.0107],[538.3,2.0159],[540.52,2.02108],[542.74,2.02625],[544.96,2.0314],[547.19,2.03653],[549.43,2.04166],[551.67,2.04676],[553.91,2.05186],[556.15,2.05694],[558.4,2.062],[560.66,2.06706],[562.92,2.0721],[565.18,2.07712],[567.45,2.08214],[569.72,2.08714],[572.0,2.09213],[574.28,2.09711],[576.56,2.10207],[578.85,2.10702]],[[424.15,1.70639],[426.66,1.71409],[429.13,1.72161],[431.55,1.72895],[433.94,1.73614],[436.3,1.7432],[438.63,1.75015],[440.95,1.75699],[443.24,1.76373],[445.52,1.77038],[447.78,1.77695],[450.03,1.78345],[452.27,1.78988],[454.49,1.79624],[456.71,1.80255],[458.93,1.80879],[461.13,1.81499],[463.33,1.82113],[465.53,1.82722],[467.72,1.83327],[469.9,1.83928],[472.09,1.84524],[474.27,1.85117],[476.45,1.85706],[478.63,1.86291],[480.8,1.86873],[482.98,1.87451],[485.15,1.88026],[487.33,1.88598],[489.5,1.89167],[491.68,1.89734],[493.86,1.90297],[496.03,1.90858],[498.21,1.91416],[500.39,1.91972],[502.57,1.92525],[504.75,1.93076],[506.93,1.93624],[509.12,1.9417],[511.31,1.94714],[513.5,1.95256],[515.69,1.95796],[517.89,1.96334],[520.08,1.9687],[522.28,1.97404],[524.49,1.97936],[526.69,1.98466],[528.9,1.98994],[531.11,1.99521],[533.33,2.00046],[535.55,2.00569],[537.77,2.0109],[540.0,2.0161],[542.23,2.02128],[544.46,2.02645],[546.7,2.0316],[548.94,2.03674],[551.18,2.04186],[553.43,2.04697],[555.68,2.05207],[557.94,2.05715],[560.2,2.06221],[562.46,2.06726],[564.73,2.0723],[567.01,2.07733],[569.28,2.08234],[571.56,2.08735],[573.85,2.09233],[576.14,2.09731],[578.43,2.10227],[580.73,2.10723]],[[424.83,1.70548],[427.39,1.71329],[429.9,1.72089],[432.36,1.72832],[434.79,1.73558],[437.19,1.7427],[439.55,1.7497],[441.9,1.75659],[444.22,1.76338],[446.52,1.77008],[448.81,1.77669],[451.09,1.78322],[453.35,1.78968],[455.6,1.79608],[457.84,1.80241],[460.08,1.80868],[462.3,1.8149],[464.52,1.82107],[466.74,1.82718],[468.95,1.83325],[471.16,1.83927],[473.36,1.84526],[475.56,1.8512],[477.75,1.8571],[479.95,1.86297],[482.14,1.8688],[484.33,1.87459],[486.52,1.88036],[488.72,1.88609],[490.91,1.89179],[493.1,1.89746],[495.29,1.90311],[497.48,1.90872],[499.67,1.91431],[501.86,1.91988],[504.06,1.92542],[506.25,1.93093],[508.45,1.93642],[510.65,1.94189],[512.85,1.94733],[515.05,1.95276],[517.26,1.95816],[519.46,1.96354],[521.67,1.96891],[523.89,1.97425],[526.1,1.97957],[528.32,1.98488],[530.54,1.99016],[532.77,1.99543],[534.99,2.00068],[537.22,2.00592],[539.46,2.01113],[541.69,2.01633],[543.93,2.02152],[546.18,2.02669],[548.43,2.03184],[550.68,2.03698],[552.93,2.0421],[555.19,2.04721],[557.45,2.0523],[559.72,2.05738],[561.99,2.06245],[564.27,2.0675],[566.54,2.07254],[568.83,2.07757],[571.11,2.08258],[573.4,2.08758],[575.7,2.09257],[578.0,2.09755],[580.3,2.10251],[582.61,2.10746]],[[425.47,1.70453],[428.08,1.71245],[430.64,1.72015],[433.15,1.72765],[435.62,1.73499],[438.05,1.74218],[440.45,1.74925],[442.83,1.75619],[445.18,1.76303],[447.51,1.76977],[449.83,1.77642],[452.13,1.78299],[454.42,1.78949],[456.69,1.79592],[458.96,1.80228],[461.22,1.80858],[463.46,1.81482],[465.71,1.82101],[467.94,1.82715],[470.17,1.83324],[472.4,1.83928],[474.62,1.84528],[476.83,1.85124],[479.05,1.85716],[481.26,1.86304],[483.47,1.86889],[485.68,1.8747],[487.89,1.88047],[490.09,1.88621],[492.3,1.89193],[494.5,1.89761],[496.71,1.90326],[498.92,1.90889],[501.12,1.91449],[503.33,1.92006],[505.54,1.9256],[507.75,1.93112],[509.96,1.93662],[512.17,1.9421],[514.38,1.94755],[516.6,1.95298],[518.82,1.95838],[521.04,1.96377],[523.26,1.96914],[525.49,1.97448],[527.71,1.97981],[529.94,1.98512],[532.18,1.99041],[534.41,1.99568],[536.65,2.00093],[538.89,2.00617],[541.14,2.01139],[543.39,2.01659],[545.64,2.02178],[547.89,2.02695],[550.15,2.0321],[552.41,2.03724],[554.68,2.04236],[556.95,2.04747],[559.22,2.05257],[561.5,2.05765],[563.78,2.06272],[566.06,2.06777],[568.35,2.07281],[570.64,2.07784],[572.94,2.08285],[575.24,2.08785],[577.55,2.09284],[579.86,2.09781],[582.17,2.10277],[584.49,2.10773]],[[426.07,1.70351],[428.74,1.71155],[431.35,1.71936],[433.9,1.72696],[436.41,1.73438],[438.88,1.74164],[441.32,1.74877],[443.73,1.75577],[446.12,1.76266],[448.48,1.76945],[450.83,1.77615],[453.15,1.78276],[455.47,1.78929],[457.77,1.79575],[460.06,1.80214],[462.34,1.80847],[464.61,1.81474],[466.87,1.82096],[469.13,1.82712],[471.38,1.83323],[473.62,1.8393],[475.86,1.84532],[478.1,1.85129],[480.33,1.85723],[482.56,1.86313],[484.79,1.86899],[487.01,1.87481],[489.24,1.8806],[491.46,1.88635],[493.68,1.89208],[495.9,1.89777],[498.13,1.90343],[500.35,1.90907],[502.57,1.91468],[504.79,1.92026],[507.01,1.92581],[509.23,1.93134],[511.46,1.93684],[513.68,1.94232],[515.91,1.94778],[518.14,1.95322],[520.37,1.95863],[522.61,1.96402],[524.84,1.96939],[527.08,1.97474],[529.32,1.98007],[531.56,1.98538],[533.8,1.99068],[536.05,1.99595],[538.3,2.00121],[540.56,2.00645],[542.81,2.01167],[545.07,2.01687],[547.33,2.02206],[549.6,2.02723],[551.87,2.03239],[554.14,2.03753],[556.42,2.04265],[558.7,2.04776],[560.98,2.05286],[563.27,2.05794],[565.56,2.06301],[567.86,2.06806],[570.16,2.0731],[572.46,2.07813],[574.77,2.08314],[577.08,2.08814],[579.39,2.09313],[581.71,2.0981],[584.03,2.10307],[586.36,2.10802]],[[426.63,1.70242],[429.36,1.7106],[432.02,1.71852],[434.63,1.72622],[437.18,1.73373],[439.69,1.74107],[442.17,1.74827],[444.62,1.75533],[447.03,1.76228],[449.43,1.76912],[451.8,1.77586],[454.16,1.78252],[456.5,1.78909],[458.83,1.79559],[461.14,1.80201],[463.45,1.80837],[465.74,1.81467],[468.02,1.82091],[470.3,1.8271],[472.57,1.83323],[474.84,1.83932],[477.1,1.84536],[479.35,1.85136],[481.6,1.85731],[483.85,1.86322],[486.1,1.8691],[488.34,1.87494],[490.58,1.88074],[492.82,1.88651],[495.06,1.89224],[497.3,1.89795],[499.53,1.90362],[501.77,1.90927],[504.0,1.91488],[506.24,1.92047],[508.48,1.92603],[510.71,1.93157],[512.95,1.93708],[515.19,1.94257],[517.43,1.94803],[519.68,1.95347],[521.92,1.95889],[524.17,1.96429],[526.41,1.96966],[528.66,1.97502],[530.92,1.98035],[533.17,1.98567],[535.43,1.99097],[537.69,1.99624],[539.95,2.0015],[542.21,2.00675],[544.48,2.01197],[546.75,2.01718],[549.03,2.02237],[551.31,2.02754],[553.59,2.0327],[555.87,2.03784],[558.16,2.04297],[560.45,2.04808],[562.74,2.05318],[565.04,2.05826],[567.34,2.06333],[569.65,2.06838],[571.96,2.07342],[574.27,2.07845],[576.59,2.08346],[578.91,2.08846],[581.23,2.09345],[583.56,2.09842],[585.89,2.10339],[588.23,2.10834]],[[427.14,1.70126],[429.94,1.70959],[432.66,1.71763],[435.32,1.72544],[437.92,1.73305],[440.48,1.74047],[442.99,1.74774],[445.47,1.75487],[447.93,1.76188],[450.36,1.76877],[452.76,1.77556],[455.15,1.78226],[457.52,1.78888],[459.87,1.79541],[462.21,1.80188],[464.54,1.80827],[466.86,1.8146],[469.16,1.82087],[471.46,1.82708],[473.75,1.83324],[476.04,1.83935],[478.32,1.84541],[480.6,1.85142],[482.87,1.8574],[485.13,1.86333],[487.4,1.86922],[489.66,1.87507],[491.91,1.88089],[494.17,1.88667],[496.42,1.89242],[498.68,1.89814],[500.93,1.90382],[503.18,1.90948],[505.43,1.9151],[507.68,1.9207],[509.93,1.92627],[512.19,1.93182],[514.44,1.93734],[516.69,1.94283],[518.95,1.9483],[521.2,1.95375],[523.46,1.95917],[525.72,1.96458],[527.98,1.96996],[530.24,1.97532],[532.51,1.98066],[534.78,1.98598],[537.04,1.99128],[539.32,1.99656],[541.59,2.00182],[543.87,2.00707],[546.15,2.01229],[548.43,2.0175],[550.72,2.0227],[553.01,2.02787],[555.3,2.03303],[557.59,2.03818],[559.89,2.04331],[562.19,2.04842],[564.5,2.05352],[566.81,2.0586],[569.12,2.06367],[571.43,2.06873],[573.75,2.07377],[576.08,2.07879],[578.4,2.08381],[580.74,2.08881],[583.07,2.0938],[585.41,2.09877],[587.75,2.10373],[590.1,2.10868]],[[427.61,1.70001],[430.48,1.7085],[433.26,1.71669],[435.97,1.72461],[438.63,1.73232],[441.23,1.73983],[443.79,1.74718],[446.31,1.75438],[448.8,1.76146],[451.26,1.76841],[453.7,1.77525],[456.11,1.782],[458.51,1.78866],[460.89,1.79523],[463.26,1.80173],[465.61,1.80816],[467.95,1.81452],[470.29,1.82082],[472.61,1.82706],[474.92,1.83325],[477.23,1.83938],[479.53,1.84546],[481.82,1.8515],[484.11,1.85749],[486.4,1.86344],[488.68,1.86935],[490.96,1.87522],[493.24,1.88105],[495.51,1.88685],[497.78,1.89261],[500.05,1.89834],[502.32,1.90403],[504.58,1.9097],[506.85,1.91534],[509.12,1.92095],[511.38,1.92653],[513.65,1.93208],[515.92,1.93761],[518.19,1.94311],[520.45,1.94859],[522.72,1.95404],[525.0,1.95947],[527.27,1.96488],[529.54,1.97027],[531.82,1.97563],[534.09,1.98098],[536.37,1.9863],[538.66,1.99161],[540.94,1.99689],[543.23,2.00216],[545.52,2.00741],[547.81,2.01264],[550.1,2.01785],[552.4,2.02305],[554.7,2.02823],[557.0,2.03339],[559.31,2.03853],[561.62,2.04366],[563.93,2.04878],[566.25,2.05388],[568.57,2.05896],[570.89,2.06404],[573.22,2.06909],[575.55,2.07413],[577.88,2.07916],[580.22,2.08418],[582.56,2.08918],[584.9,2.09416],[587.25,2.09914],[589.61,2.1041],[591.96,2.10905]],[[428.02,1.69866],[430.97,1.70734],[433.82,1.71567],[436.59,1.72373],[439.3,1.73154],[441.95,1.73916],[444.55,1.74659],[447.11,1.75387],[449.64,1.76101],[452.14,1.76802],[454.61,1.77492],[457.06,1.78172],[459.49,1.78843],[461.9,1.79505],[464.29,1.80158],[466.67,1.80805],[469.04,1.81444],[471.39,1.82077],[473.74,1.82704],[476.08,1.83325],[478.4,1.83941],[480.73,1.84552],[483.04,1.85158],[485.35,1.85759],[487.66,1.86356],[489.96,1.86948],[492.25,1.87537],[494.55,1.88122],[496.84,1.88703],[499.13,1.89281],[501.41,1.89855],[503.7,1.90426],[505.98,1.90994],[508.26,1.91558],[510.54,1.9212],[512.83,1.92679],[515.11,1.93236],[517.39,1.93789],[519.67,1.9434],[521.95,1.94889],[524.24,1.95435],[526.52,1.95979],[528.81,1.9652],[531.1,1.97059],[533.38,1.97597],[535.67,1.98132],[537.97,1.98665],[540.26,1.99195],[542.56,1.99724],[544.86,2.00252],[547.16,2.00777],[549.46,2.013],[551.77,2.01822],[554.08,2.02342],[556.39,2.0286],[558.7,2.03376],[561.02,2.03891],[563.34,2.04404],[565.67,2.04916],[567.99,2.05426],[570.32,2.05935],[572.66,2.06442],[574.99,2.06948],[577.34,2.07452],[579.68,2.07955],[582.03,2.08457],[584.38,2.08957],[586.73,2.09456],[589.09,2.09953],[591.46,2.10449],[593.82,2.10944]],[[428.36,1.6972],[431.4,1.70608],[434.33,1.71458],[437.17,1.72278],[439.93,1.73072],[442.63,1.73844],[445.28,1.74596],[447.89,1.75332],[450.46,1.76054],[453.0,1.76762],[455.5,1.77458],[457.98,1.78143],[460.44,1.78818],[462.88,1.79485],[465.31,1.80143],[467.71,1.80793],[470.11,1.81436],[472.49,1.82072],[474.86,1.82702],[477.22,1.83326],[479.57,1.83944],[481.91,1.84558],[484.25,1.85166],[486.58,1.85769],[488.9,1.86368],[491.22,1.86963],[493.53,1.87553],[495.85,1.88139],[498.15,1.88722],[500.46,1.89301],[502.76,1.89877],[505.07,1.90449],[507.37,1.91018],[509.66,1.91584],[511.96,1.92147],[514.26,1.92707],[516.56,1.93264],[518.85,1.93819],[521.15,1.94371],[523.45,1.9492],[525.74,1.95467],[528.04,1.96012],[530.34,1.96554],[532.64,1.97094],[534.94,1.97631],[537.25,1.98167],[539.55,1.987],[541.86,1.99232],[544.17,1.99761],[546.48,2.00289],[548.8,2.00814],[551.11,2.01338],[553.43,2.0186],[555.75,2.0238],[558.07,2.02899],[560.4,2.03416],[562.73,2.03931],[565.06,2.04444],[567.4,2.04956],[569.73,2.05467],[572.08,2.05975],[574.42,2.06483],[576.77,2.06989],[579.12,2.07493],[581.48,2.07996],[583.83,2.08498],[586.2,2.08998],[588.56,2.09497],[590.93,2.09995],[593.3,2.10491],[595.68,2.10986]],[[428.65,1.6956],[431.79,1.70472],[434.79,1.71341],[437.7,1.72176],[440.53,1.72983],[443.29,1.73766],[445.99,1.74529],[448.64,1.75274],[451.25,1.76003],[453.83,1.76718],[456.37,1.7742],[458.89,1.78111],[461.38,1.78792],[463.85,1.79463],[466.3,1.80125],[468.73,1.8078],[471.15,1.81426],[473.56,1.82066],[475.96,1.82699],[478.34,1.83326],[480.71,1.83947],[483.08,1.84563],[485.44,1.85174],[487.79,1.85779],[490.13,1.8638],[492.47,1.86977],[494.81,1.87569],[497.14,1.88157],[499.46,1.88742],[501.79,1.89322],[504.11,1.899],[506.42,1.90473],[508.74,1.91044],[511.06,1.91611],[513.37,1.92175],[515.68,1.92736],[517.99,1.93294],[520.31,1.9385],[522.62,1.94403],[524.93,1.94953],[527.24,1.955],[529.55,1.96046],[531.87,1.96589],[534.18,1.97129],[536.5,1.97668],[538.82,1.98204],[541.13,1.98738],[543.45,1.9927],[545.78,1.998],[548.1,2.00328],[550.43,2.00854],[552.75,2.01378],[555.08,2.019],[557.42,2.02421],[559.75,2.0294],[562.09,2.03457],[564.43,2.03972],[566.77,2.04486],[569.12,2.04998],[571.47,2.05509],[573.82,2.06018],[576.18,2.06525],[578.54,2.07031],[580.9,2.07536],[583.27,2.08039],[585.64,2.08541],[588.01,2.09041],[590.38,2.0954],[592.76,2.10038],[595.15,2.10534],[597.53,2.11029]]];
+
+</script>
+<script>
 (function(){
   "use strict";
 
-  var state = { hA:900, hB:1000, hC:500 };
-
-  var sA=document.getElementById('sA'), sB=document.getElementById('sB'), sC=document.getElementById('sC');
-  var vA=document.getElementById('vA'), vB=document.getElementById('vB'), vC=document.getElementById('vC');
-  var copEl=document.getElementById('cop');
-
-  // ---------- canvas hi-DPI setup ----------
-  function setup(canvas, cssW, cssH){
-    var dpr = window.devicePixelRatio || 1;
-    canvas.style.width = cssW+'px';
-    canvas.style.height = cssH+'px';
-    canvas.width = Math.round(cssW*dpr);
-    canvas.height = Math.round(cssH*dpr);
-    var ctx = canvas.getContext('2d');
-    ctx.setTransform(dpr,0,0,dpr,0,0);
-    return ctx;
+  // ================= R-134a properties (tables from CoolProp) =================
+  function lerp(a,b,f){return a+(b-a)*f;}
+  // saturation: [T, P kPa, hf, hg, sf, sg], T = -40..100 step 1
+  function sat(T){
+    var x=T+40, i=Math.max(0,Math.min(SAT.length-2,Math.floor(x))), f=x-i;
+    var a=SAT[i], b=SAT[i+1];
+    return {T:T, P:Math.exp(lerp(Math.log(a[1]),Math.log(b[1]),f)),
+            hf:lerp(a[2],b[2],f), hg:lerp(a[3],b[3],f), sf:lerp(a[4],b[4],f), sg:lerp(a[5],b[5],f)};
   }
-  var sysCanvas=document.getElementById('sys');
-  var phCanvas=document.getElementById('ph');
-  var SYS_W=460, SYS_H=300, PH_W=460, PH_H=300;
-  var sctx=setup(sysCanvas,SYS_W,SYS_H);
-  var pctx=setup(phCanvas,PH_W,PH_H);
+  // superheated vapor at P = Psat(Ts): SH[(Ts+40)/2][dT/2] = [h, s], dT = 0..140 step 2
+  var NSH=SH[0].length;
+  function shRow(Ts){             // interpolated row at saturation temperature Ts
+    var x=(Ts+40)/2, i=Math.max(0,Math.min(SH.length-2,Math.floor(x))), f=x-i;
+    var r=new Array(NSH);
+    for(var k=0;k<NSH;k++) r[k]=[lerp(SH[i][k][0],SH[i+1][k][0],f), lerp(SH[i][k][1],SH[i+1][k][1],f)];
+    return r;
+  }
+  function rowAt(r,col,d){        // value in column col at superheat d
+    var x=d/2, k=Math.max(0,Math.min(NSH-2,Math.floor(x))), f=x-k;
+    return lerp(r[k][col],r[k+1][col],f);
+  }
+  function rowInv(r,col,v){       // superheat d at which column col equals v
+    if(v<=r[0][col]) return 0;
+    for(var k=0;k<NSH-1;k++){
+      if(v<=r[k+1][col]) return 2*(k+(v-r[k][col])/(r[k+1][col]-r[k][col]));
+    }
+    var n=NSH-1; return 2*(n-1+(v-r[n-1][col])/(r[n][col]-r[n-1][col]));
+  }
 
-  // ---------- generic helpers ----------
+  // ================= state =================
+  var req={Te:-10, Tc:40}, last='Te';
+  var st={Te:-10, Tc:40, eta:1, SH:0, SC:0, mode:'R'};
+  var MIN_DT=15;
+  var cyc=null;
+
+  function solve(){
+    // condenser at least MIN_DT above evaporator; moved slider wins, the other is pushed,
+    // and returns to its requested value when the push is removed
+    if(last==='Te'){ st.Te=req.Te; st.Tc=Math.max(req.Tc, st.Te+MIN_DT); }
+    else           { st.Tc=req.Tc; st.Te=Math.min(req.Te, st.Tc-MIN_DT); }
+    var e=sat(st.Te), c=sat(st.Tc);
+    var rE=shRow(st.Te), rC=shRow(st.Tc);
+    var hA=rowAt(rE,0,st.SH), sA=rowAt(rE,1,st.SH);
+    var dBs=rowInv(rC,1,sA), hBs=rowAt(rC,0,dBs);
+    var hB=hA+(hBs-hA)/st.eta;
+    var dB=rowInv(rC,0,hB);
+    var hC=sat(st.Tc-st.SC).hf, hD=hC;
+    var xD=(hD-e.hf)/(e.hg-e.hf);
+    // compression paths: isentrope and "actual" indication, sampled between the two pressures
+    var iso=[], act=[], N=40;
+    for(var k=0;k<=N;k++){
+      var Ts=st.Te+(st.Tc-st.Te)*k/N, r=shRow(Ts);
+      var hs=rowAt(r,0,rowInv(r,1,sA)), P=sat(Ts).P;
+      iso.push([hs,P]); act.push([hA+(hs-hA)/st.eta,P]);
+    }
+    cyc={Pe:e.P, Pc:c.P, hA:hA, hB:hB, hBs:hBs, hC:hC, hD:hD, xD:xD,
+         TA:st.Te+st.SH, TB:st.Tc+dB, TBs:st.Tc+dBs, TC:st.Tc-st.SC,
+         qL:hA-hD, w:hB-hA, qH:hB-hC, iso:iso, act:act};
+  }
+
+  // ================= DOM =================
+  var $=function(id){return document.getElementById(id);};
+  var sTe=$('sTe'), sTc=$('sTc'), sEta=$('sEta'), sSH=$('sSH'), sSC=$('sSC');
+
+  function setupCanvas(cv,W,H){
+    var dpr=window.devicePixelRatio||1;
+    cv.width=Math.round(W*dpr); cv.height=Math.round(H*dpr);
+    var ctx=cv.getContext('2d'); ctx.setTransform(dpr,0,0,dpr,0,0); return ctx;
+  }
+  var SYS_W=460, SYS_H=290, PH_W=460, PH_H=380;
+  var sctx=setupCanvas($('sys'),SYS_W,SYS_H);
+  var pctx=setupCanvas($('ph'),PH_W,PH_H);
+
+  // ---------- drawing helpers ----------
+  var FONT='Helvetica,Arial,sans-serif';
   function arrowHead(ctx,x,y,ang,size,color){
-    ctx.save();
-    ctx.fillStyle=color;
-    ctx.beginPath();
-    ctx.moveTo(x,y);
-    ctx.lineTo(x - size*Math.cos(ang - Math.PI/7), y - size*Math.sin(ang - Math.PI/7));
-    ctx.lineTo(x - size*Math.cos(ang + Math.PI/7), y - size*Math.sin(ang + Math.PI/7));
-    ctx.closePath();
-    ctx.fill();
+    ctx.save(); ctx.fillStyle=color; ctx.beginPath(); ctx.moveTo(x,y);
+    ctx.lineTo(x-size*Math.cos(ang-Math.PI/7), y-size*Math.sin(ang-Math.PI/7));
+    ctx.lineTo(x-size*Math.cos(ang+Math.PI/7), y-size*Math.sin(ang+Math.PI/7));
+    ctx.closePath(); ctx.fill(); ctx.restore();
+  }
+  function seg(ctx,x1,y1,x2,y2,color,w,dash){
+    ctx.save(); ctx.strokeStyle=color; ctx.lineWidth=w||1.5; ctx.lineCap='round';
+    if(dash) ctx.setLineDash(dash);
+    ctx.beginPath(); ctx.moveTo(x1,y1); ctx.lineTo(x2,y2); ctx.stroke(); ctx.restore();
+  }
+  // text with subscripts: parts = [[text, isSub], ...]
+  function rich(ctx,parts,x,y,size,color,align){
+    var sub=Math.round(size*0.72), w=0, i;
+    ctx.save(); ctx.fillStyle=color; ctx.textBaseline='middle';
+    for(i=0;i<parts.length;i++){ ctx.font=(parts[i][1]?sub:size)+'px '+FONT; w+=ctx.measureText(parts[i][0]).width; }
+    var cx = align==='left'?x : align==='right'?x-w : x-w/2;
+    ctx.textAlign='left'; ctx.strokeStyle='#fff'; ctx.lineWidth=4; ctx.lineJoin='round';
+    for(i=0;i<parts.length;i++){
+      ctx.font=(parts[i][1]?sub:size)+'px '+FONT;
+      ctx.strokeText(parts[i][0],cx,y+(parts[i][1]?size*0.3:0));
+      ctx.fillText(parts[i][0],cx,y+(parts[i][1]?size*0.3:0));
+      cx+=ctx.measureText(parts[i][0]).width;
+    }
+    ctx.restore(); return w;
+  }
+  function richWidth(ctx,parts,size){
+    var sub=Math.round(size*0.72), w=0; ctx.save();
+    for(var i=0;i<parts.length;i++){ ctx.font=(parts[i][1]?sub:size)+'px '+FONT; w+=ctx.measureText(parts[i][0]).width; }
+    ctx.restore(); return w;
+  }
+  // y-axis label: draw the text horizontally on an offscreen canvas exactly as the x-axis
+  // label is drawn (same font, size, color), then rotate that image 90 degrees onto the plot
+  function drawYLabel(ctx,text,cx,cy){
+    var dpr=window.devicePixelRatio||1, font='17px '+FONT;
+    var m=document.createElement('canvas').getContext('2d'); m.font=font;
+    var w=Math.ceil(m.measureText(text).width)+4, h=26;
+    var off=document.createElement('canvas');
+    off.width=Math.round(w*dpr); off.height=Math.round(h*dpr);
+    var o=off.getContext('2d'); o.setTransform(dpr,0,0,dpr,0,0);
+    o.font=font; o.fillStyle='#000'; o.textAlign='center'; o.textBaseline='middle';
+    o.fillText(text,w/2,h/2);
+    ctx.save(); ctx.translate(cx,cy); ctx.rotate(-Math.PI/2);
+    ctx.drawImage(off,-w/2,-h/2,w,h);
     ctx.restore();
   }
-  function seg(ctx,x1,y1,x2,y2,color,w){
-    ctx.save();
-    ctx.strokeStyle=color; ctx.lineWidth=w||1.5;
-    ctx.lineCap='round';
-    ctx.beginPath(); ctx.moveTo(x1,y1); ctx.lineTo(x2,y2); ctx.stroke();
-    ctx.restore();
-  }
-  function arrowLine(ctx,x1,y1,x2,y2,color,w,head){
-    seg(ctx,x1,y1,x2,y2,color,w);
-    arrowHead(ctx,x2,y2,Math.atan2(y2-y1,x2-x1),head||7,color);
-  }
+  function fmtCOP(c){ return c<1 ? c.toPrecision(2) : c.toPrecision(3); }
+  function r0(v){ return String(Math.round(v)).replace('-','−'); }
 
-  // ================= SCHEMATIC (top figure) =================
-  // world box -> screen, uniform scale, centered
-  var WXMIN=-0.34, WXMAX=1.62, WYMIN=-0.17, WYMAX=1.20, WPAD=8;
+  // ================= SCHEMATIC =================
+  var WXMIN=-0.34, WXMAX=1.62, WYMIN=-0.20, WYMAX=1.24, WPAD=6;
   var aw=SYS_W-2*WPAD, ah=SYS_H-2*WPAD;
   var sc=Math.min(aw/(WXMAX-WXMIN), ah/(WYMAX-WYMIN));
-  var oX=WPAD+(aw - sc*(WXMAX-WXMIN))/2;
-  var oY=WPAD+(ah - sc*(WYMAX-WYMIN))/2;
+  var oX=WPAD+(aw-sc*(WXMAX-WXMIN))/2, oY=WPAD+(ah-sc*(WYMAX-WYMIN))/2;
   function WX(x){return oX+(x-WXMIN)*sc;}
   function WY(y){return oY+(WYMAX-y)*sc;}
-
-  function wline(x1,y1,x2,y2,color,w){ seg(sctx,WX(x1),WY(y1),WX(x2),WY(y2),color,w); }
-  function wtext(t,x,y,color,size,align){
-    sctx.save();
-    sctx.fillStyle=color||'#000';
-    sctx.font=(size||12)+'px Helvetica,Arial,sans-serif';
-    sctx.textAlign=align||'center';
-    sctx.textBaseline='middle';
-    sctx.fillText(t,WX(x),WY(y));
-    sctx.restore();
+  function wline(x1,y1,x2,y2,c,w){ seg(sctx,WX(x1),WY(y1),WX(x2),WY(y2),c,w); }
+  function wtext(t,x,y,size,align,color){
+    sctx.save(); sctx.fillStyle=color||'#000'; sctx.font=(size||17)+'px '+FONT;
+    sctx.textAlign=align||'center'; sctx.textBaseline='middle';
+    sctx.fillText(t,WX(x),WY(y)); sctx.restore();
   }
-  // flow arrow in world coords (along a short segment)
-  function wflow(x1,y1,x2,y2,color){
-    arrowLine(sctx,WX(x1),WY(y1),WX(x2),WY(y2),color,1.8,8);
+  function wflow(x1,y1,x2,y2){
+    seg(sctx,WX(x1),WY(y1),WX(x2),WY(y2),'#000',1.8);
+    arrowHead(sctx,WX(x2),WY(y2),Math.atan2(WY(y2)-WY(y1),WX(x2)-WX(x1)),8,'#000');
   }
-  function warrowThick(x1,y1,x2,y2,color){
-    arrowLine(sctx,WX(x1),WY(y1),WX(x2),WY(y2),color,2.4,9);
+  // energy arrow whose width is proportional to the energy (Sankey style)
+  function fatArrow(x1,y1,x2,y2,q,color){
+    var t=2+0.055*q, head=Math.max(10,1.7*t+5);
+    var X1=WX(x1),Y1=WY(y1),X2=WX(x2),Y2=WY(y2), ang=Math.atan2(Y2-Y1,X2-X1);
+    var Xs=X2-head*0.8*Math.cos(ang), Ys=Y2-head*0.8*Math.sin(ang);
+    sctx.save(); sctx.strokeStyle=color; sctx.lineWidth=t; sctx.lineCap='butt';
+    sctx.beginPath(); sctx.moveTo(X1,Y1); sctx.lineTo(Xs,Ys); sctx.stroke(); sctx.restore();
+    sctx.save(); sctx.fillStyle=color; sctx.beginPath();
+    var hw=Math.max(t*0.95+4, head*0.55);
+    sctx.moveTo(X2,Y2);
+    sctx.lineTo(X2-head*Math.cos(ang)+hw*Math.sin(ang), Y2-head*Math.sin(ang)-hw*Math.cos(ang));
+    sctx.lineTo(X2-head*Math.cos(ang)-hw*Math.sin(ang), Y2-head*Math.sin(ang)+hw*Math.cos(ang));
+    sctx.closePath(); sctx.fill(); sctx.restore();
   }
 
   function drawSystem(){
+    var c=cyc, BK='#000', RED='#d11', BLUE='#1133dd', PUR='#7a1ea3', LW=1.6;
     sctx.clearRect(0,0,SYS_W,SYS_H);
-    var BK='#000', RED='#d11', BLUE='#1133dd', PUR='#7a1ea3';
-    var LW=1.6;
-
-    // --- connector lines (the loop) ---
-    wline(1,0.10,1,0.40,BK,LW);     // right lower (A -> compressor)
-    wline(1,0.60,1,0.90,BK,LW);     // right upper (compressor -> B)
-    wline(0.70,0.90,1,0.90,BK,LW);  // top right
-    wline(0,0.90,0.30,0.90,BK,LW);  // top left
-    wline(0,0.60,0,0.90,BK,LW);     // left upper (C -> valve)
-    wline(0,0.40,0,0.10,BK,LW);     // left lower (valve -> D)
-    wline(0.70,0.10,1,0.10,BK,LW);  // bottom right
-    wline(0,0.10,0.30,0.10,BK,LW);  // bottom left
-
-    // --- compressor (trapezoid on right edge) ---
-    wline(0.9,0.55,1.1,0.65,BK,LW);
-    wline(0.9,0.45,1.1,0.35,BK,LW);
-    wline(0.9,0.45,0.9,0.55,BK,LW);
-    wline(1.1,0.35,1.1,0.65,BK,LW);
-
-    // --- expansion valve (circle + X on left edge) ---
-    sctx.save();
-    sctx.strokeStyle=BK; sctx.lineWidth=LW;
-    sctx.beginPath();
-    sctx.arc(WX(0),WY(0.5),0.1*sc,0,Math.PI*2);
-    sctx.stroke();
-    sctx.restore();
-    var k=0.1*Math.SQRT1_2;
-    wline(k,0.5+k,-k,0.5-k,BK,LW);
-    wline(-k,0.5+k,k,0.5-k,BK,LW);
-
-    // --- condenser zigzag (red, top) ---
-    var cz=[[0.30,0.90],[0.35,0.95],[0.40,0.85],[0.45,0.95],[0.50,0.85],
-            [0.55,0.95],[0.60,0.85],[0.65,0.95],[0.70,0.90]];
-    for(var i=0;i<cz.length-1;i++) wline(cz[i][0],cz[i][1],cz[i+1][0],cz[i+1][1],RED,LW);
-
-    // --- evaporator zigzag (blue, bottom) ---
-    var ez=[[0.30,0.10],[0.35,0.15],[0.40,0.05],[0.45,0.15],[0.50,0.05],
-            [0.55,0.15],[0.60,0.05],[0.65,0.15],[0.70,0.10]];
-    for(var j=0;j<ez.length-1;j++) wline(ez[j][0],ez[j][1],ez[j+1][0],ez[j+1][1],BLUE,LW);
-
-    // --- flow-direction arrows on each side (A->B->C->D->A) ---
-    wflow(1,0.20,1,0.34,BK);        // right side: upward (A -> B)
-    wflow(0.93,0.90,0.79,0.90,BK);  // top: leftward (B -> C)
-    wflow(0,0.34,0,0.20,BK);        // left side: downward (C -> D)
-    wflow(0.79,0.10,0.93,0.10,BK);  // bottom: rightward (D -> A)
-
-    // --- energy in (purple, into compressor) ---
-    warrowThick(1.45,0.5,1.13,0.5,PUR);
-    wtext('energy in',1.30,0.40,BK,18);
-
-    // --- heat out (red, up out of condenser) ---
-    warrowThick(0.65,0.99,0.65,1.13,RED);
-    wtext('heat out',0.40,1.05,BK,18);
-
-    // --- heat in (blue, up into evaporator) ---
-    warrowThick(0.35,-0.08,0.35,0.05,BLUE);
-    wtext('heat in',0.60,-0.06,BK,18);
-
-    // --- component labels (non-bold) ---
-    wtext('compressor',1.14,0.60,BK,18,'left');
-    wtext('condenser',0.50,0.785,BK,18);
-    wtext('expansion',0.13,0.555,BK,18,'left');
-    wtext('valve',0.13,0.455,BK,18,'left');
-    wtext('evaporator',0.50,0.225,BK,18);
-
-    // --- state-point labels ---
-    wtext('A',1.0,0.05,BK,18);
-    wtext('B',1.0,0.95,BK,18);
-    wtext('C',0.0,0.95,BK,18);
-    wtext('D',0.0,0.05,BK,18);
+    // loop
+    wline(1,0.10,1,0.35,BK,LW);   wline(1,0.65,1,0.90,BK,LW);
+    wline(0.70,0.90,1,0.90,BK,LW); wline(0,0.90,0.30,0.90,BK,LW);
+    wline(0,0.60,0,0.90,BK,LW);   wline(0,0.40,0,0.10,BK,LW);
+    wline(0.70,0.10,1,0.10,BK,LW); wline(0,0.10,0.30,0.10,BK,LW);
+    // compressor: narrows in the flow direction (upward)
+    wline(0.88,0.35,1.12,0.35,BK,LW); wline(0.95,0.65,1.05,0.65,BK,LW);
+    wline(0.88,0.35,0.95,0.65,BK,LW); wline(1.12,0.35,1.05,0.65,BK,LW);
+    // expansion valve
+    sctx.save(); sctx.strokeStyle=BK; sctx.lineWidth=LW; sctx.beginPath();
+    sctx.arc(WX(0),WY(0.5),0.1*sc,0,Math.PI*2); sctx.stroke(); sctx.restore();
+    var k=0.1*Math.SQRT1_2; wline(k,0.5+k,-k,0.5-k,BK,LW); wline(-k,0.5+k,k,0.5-k,BK,LW);
+    // heat exchangers; the one giving the useful effect is drawn heavier
+    var cz=[[0.30,0.90],[0.35,0.95],[0.40,0.85],[0.45,0.95],[0.50,0.85],[0.55,0.95],[0.60,0.85],[0.65,0.95],[0.70,0.90]];
+    var ez=[[0.30,0.10],[0.35,0.15],[0.40,0.05],[0.45,0.15],[0.50,0.05],[0.55,0.15],[0.60,0.05],[0.65,0.15],[0.70,0.10]];
+    var wc=st.mode==='H'?3.2:LW, we=st.mode==='R'?3.2:LW;
+    for(var i=0;i<8;i++){ wline(cz[i][0],cz[i][1],cz[i+1][0],cz[i+1][1],RED,wc); wline(ez[i][0],ez[i][1],ez[i+1][0],ez[i+1][1],BLUE,we); }
+    // flow direction
+    wflow(1,0.18,1,0.31); wflow(0.93,0.90,0.79,0.90); wflow(0,0.34,0,0.20); wflow(0.79,0.10,0.93,0.10);
+    // energy arrows, width proportional to kJ/kg
+    fatArrow(1.47,0.5,1.10,0.5,c.w,PUR);
+    wtext('energy in',1.17,0.37,17,'left'); wtext(r0(c.w)+' kJ/kg',1.17,0.27,17,'left',PUR);
+    fatArrow(0.65,0.99,0.65,1.19,c.qH,RED);
+    wtext('heat out',0.57,1.13,17,'right'); wtext(r0(c.qH)+' kJ/kg',0.74,1.13,17,'left',RED);
+    fatArrow(0.35,-0.18,0.35,0.03,c.qL,BLUE);
+    wtext('heat in',0.27,-0.09,17,'right'); wtext(r0(c.qL)+' kJ/kg',0.44,-0.09,17,'left',BLUE);
+    // labels
+    wtext('compressor',1.10,0.72,17,'left');
+    wtext('condenser',0.50,0.785,17);
+    wtext('expansion',0.13,0.555,17,'left'); wtext('valve',0.13,0.455,17,'left');
+    wtext('evaporator',0.50,0.225,17);
+    wtext('A',1.0,0.03,17); wtext('B',1.0,0.97,17); wtext('C',0.0,0.97,17); wtext('D',0.0,0.03,17);
   }
 
-  // ================= PRESSURE-ENTHALPY (bottom figure) =================
-  var PL=40, PR=24, PT=20, PB=58;
-  var pAreaW=PH_W-PL-PR, pAreaH=PH_H-PT-PB;
-  var HMIN=200, HMAX=1400, PMIN=0, PMAX=100;
-  function PX(h){return PL+(h-HMIN)/(HMAX-HMIN)*pAreaW;}
-  function PY(p){return PT+(PMAX-p)/(PMAX-PMIN)*pAreaH;}
+  // ================= PRESSURE-ENTHALPY =================
+  var PL=64, PR=14, PT=12, PB=50;
+  var pW=PH_W-PL-PR, pH=PH_H-PT-PB;
+  var HMIN=100, HMAX=500, LPMIN=Math.log10(20), LPMAX=Math.log10(5000);
+  function PX(h){return PL+(h-HMIN)/(HMAX-HMIN)*pW;}
+  function PY(P){return PT+(LPMAX-Math.log10(P))/(LPMAX-LPMIN)*pH;}
+
+  // dimension line with arrowheads at both ends
+  function dim(x1,x2,y,color){
+    seg(pctx,x1,y,x2,y,color,1.5);
+    if(Math.abs(x2-x1)>16){ arrowHead(pctx,x1,y,Math.PI,7,color); arrowHead(pctx,x2,y,0,7,color); }
+    seg(pctx,x1,y-5,x1,y+5,color,1.2); seg(pctx,x2,y-5,x2,y+5,color,1.2);
+  }
+  function ext(x,y1,y2){ seg(pctx,x,y1,x,y2,'#888',1,[3,3]); }
 
   function drawPH(){
-    var hA=state.hA, hB=state.hB, hC=state.hC, hD=state.hC;
-    var BK='#000', RED='#d11', BLUE='#1133dd';
+    var c=cyc, BK='#000', RED='#d11', BLUE='#1133dd', PUR='#7a1ea3', GR='#666';
     pctx.clearRect(0,0,PH_W,PH_H);
 
-    // frame
-    pctx.save();
-    pctx.strokeStyle=BK; pctx.lineWidth=1;
-    pctx.strokeRect(PL+0.5,PT+0.5,pAreaW,pAreaH);
-    // x ticks + numbers (enthalpy)
-    pctx.fillStyle=BK;
-    pctx.font='16px Helvetica,Arial,sans-serif';
-    pctx.textAlign='center'; pctx.textBaseline='top';
-    var ticks=[200,400,600,800,1000,1200,1400];
-    for(var t=0;t<ticks.length;t++){
-      var xx=PX(ticks[t]);
-      pctx.beginPath(); pctx.moveTo(xx,PT+pAreaH); pctx.lineTo(xx,PT+pAreaH-6); pctx.stroke();
-      pctx.beginPath(); pctx.moveTo(xx,PT); pctx.lineTo(xx,PT+6); pctx.stroke();
-      pctx.fillText(String(ticks[t]),xx,PT+pAreaH+7);
+    // clip region for curves
+    pctx.save(); pctx.beginPath(); pctx.rect(PL,PT,pW,pH); pctx.clip();
+    // saturation dome
+    pctx.save(); pctx.strokeStyle=BK; pctx.lineWidth=1.4; pctx.beginPath();
+    var i, first=true;
+    for(i=0;i<SAT.length && SAT[i][0]<CRIT[0];i++){
+      var x=PX(SAT[i][2]), y=PY(SAT[i][1]); if(first){pctx.moveTo(x,y);first=false;} else pctx.lineTo(x,y);
     }
+    pctx.lineTo(PX(CRIT[2]),PY(CRIT[1]));
+    for(i=i-1;i>=0;i--) pctx.lineTo(PX(SAT[i][3]),PY(SAT[i][1]));
+    pctx.stroke(); pctx.restore();
     pctx.restore();
 
-    // axis labels (non-bold)
-    pctx.save();
-    pctx.fillStyle=BK;
-    pctx.font='18px Helvetica,Arial,sans-serif';
-    pctx.textAlign='center'; pctx.textBaseline='alphabetic';
-    pctx.fillText('enthalpy (kJ/kg)', PL+pAreaW/2, PH_H-7);
-    pctx.translate(20, PT+pAreaH/2);
-    pctx.rotate(-Math.PI/2);
-    pctx.textBaseline='middle';
-    pctx.fillText('pressure (arbitrary units)',0,0);
+    // frame and ticks
+    pctx.save(); pctx.strokeStyle=BK; pctx.lineWidth=1; pctx.fillStyle=BK;
+    pctx.strokeRect(PL+0.5,PT+0.5,pW,pH);
+    pctx.font='16px '+FONT; pctx.textAlign='center'; pctx.textBaseline='top';
+    for(var h=100;h<=500;h+=100){
+      var xx=PX(h);
+      pctx.beginPath(); pctx.moveTo(xx,PT+pH); pctx.lineTo(xx,PT+pH-6); pctx.moveTo(xx,PT); pctx.lineTo(xx,PT+6); pctx.stroke();
+      pctx.fillText(String(h),xx,PT+pH+6);
+    }
+    pctx.textAlign='right'; pctx.textBaseline='middle';
+    [20,50,100,200,500,1000,2000,5000].forEach(function(P){
+      var yy=PY(P);
+      pctx.beginPath(); pctx.moveTo(PL,yy); pctx.lineTo(PL+6,yy); pctx.moveTo(PL+pW,yy); pctx.lineTo(PL+pW-6,yy); pctx.stroke();
+      pctx.fillText(String(P),PL-5,yy);
+    });
+    // minor log ticks
+    [30,40,60,70,80,90,300,400,600,700,800,900,3000,4000].forEach(function(P){
+      var yy=PY(P); pctx.beginPath(); pctx.moveTo(PL,yy); pctx.lineTo(PL+3,yy); pctx.moveTo(PL+pW,yy); pctx.lineTo(PL+pW-3,yy); pctx.stroke();
+    });
+    pctx.font='17px '+FONT; pctx.textAlign='center'; pctx.textBaseline='alphabetic';
+    pctx.fillText('enthalpy (kJ/kg)',PL+pW/2,PH_H-6);
     pctx.restore();
+    drawYLabel(pctx,'pressure (kPa)',16,PT+pH/2);
 
     // cycle points
-    var A=[PX(hA),PY(30)], B=[PX(hB),PY(70)], C=[PX(hC),PY(70)], D=[PX(hD),PY(30)];
-
-    // cycle lines
-    seg(pctx,D[0],D[1],A[0],A[1],BLUE,2);   // D->A bottom (cold)
-    seg(pctx,A[0],A[1],B[0],B[1],BK,2);     // A->B right (compression)
-    seg(pctx,B[0],B[1],C[0],C[1],RED,2);    // B->C top (hot)
-    seg(pctx,C[0],C[1],D[0],D[1],BK,2);     // C->D left (expansion)
-
-    // process-direction arrowheads at segment midpoints
-    function midArrow(p1,p2,color){
-      var mx=(p1[0]+p2[0])/2, my=(p1[1]+p2[1])/2;
-      arrowHead(pctx,mx,my,Math.atan2(p2[1]-p1[1],p2[0]-p1[0]),9,color);
+    var A=[PX(c.hA),PY(c.Pe)], B=[PX(c.hB),PY(c.Pc)], C=[PX(c.hC),PY(c.Pc)], D=[PX(c.hD),PY(c.Pe)];
+    var Bs=[PX(c.hBs),PY(c.Pc)];
+    function path(pts,color,w,dash){
+      pctx.save(); pctx.strokeStyle=color; pctx.lineWidth=w; if(dash) pctx.setLineDash(dash);
+      pctx.beginPath(); pts.forEach(function(p,j){ var X=PX(p[0]),Y=PY(p[1]); if(j) pctx.lineTo(X,Y); else pctx.moveTo(X,Y); });
+      pctx.stroke(); pctx.restore();
     }
-    midArrow(D,A,BLUE);
-    midArrow(A,B,BK);
-    midArrow(B,C,RED);
-    midArrow(C,D,BK);
+    var lowEta = st.eta<0.995;
+    if(lowEta) path(c.iso,'#555',1.5,[5,4]);
+    path(c.act,BK,2);
+    var wE=st.mode==='R'?3:2, wC=st.mode==='H'?3:2;
+    seg(pctx,D[0],D[1],A[0],A[1],BLUE,wE);
+    seg(pctx,B[0],B[1],C[0],C[1],RED,wC);
+    seg(pctx,C[0],C[1],D[0],D[1],BK,2);
+    function midArrow(p1,p2,color){
+      arrowHead(pctx,(p1[0]+p2[0])/2,(p1[1]+p2[1])/2,Math.atan2(p2[1]-p1[1],p2[0]-p1[0]),9,color);
+    }
+    midArrow(D,A,BLUE); midArrow(B,C,RED); midArrow(C,D,BK);
+    var m=c.act[Math.floor(c.act.length/2)], m2=c.act[Math.floor(c.act.length/2)+1];
+    arrowHead(pctx,PX(m[0]),PY(m[1]),Math.atan2(PY(m2[1])-PY(m[1]),PX(m2[0])-PX(m[0])),9,BK);
 
-    // heat in arrow (blue, up into bottom line) + label
-    var hinx=PX(hD+0.30*(hA-hD));
-    arrowLine(pctx,hinx,PY(15),hinx,PY(27),BLUE,2,8);
-    pctx.save();
-    pctx.fillStyle=BLUE; pctx.font='18px Helvetica,Arial,sans-serif';
-    pctx.textAlign='center'; pctx.textBaseline='middle';
-    pctx.fillText('heat in',hinx,PY(8));
-    pctx.restore();
+    // dimension arrows showing the horizontal distances in the COP
+    var yb=D[1]+30, ya=C[1]-30;
+    if(st.mode==='R'){
+      ext(D[0],D[1]+3,yb+5); ext(A[0],A[1]+3,yb+5); ext(B[0],B[1]+3,yb+5);
+      dim(D[0],A[0],yb,BLUE); dim(A[0],B[0],yb,PUR);
+      var pL=[['q',0],['L',1],[' = '+r0(c.qL)+' kJ/kg',0]], pw=[['w = '+r0(c.w)+' kJ/kg',0]];
+      var wL=richWidth(pctx,pL,16), wW=richWidth(pctx,pw,16);
+      var cL=(D[0]+A[0])/2, cW=Math.min((A[0]+B[0])/2, PL+pW-2-wW/2);
+      rich(pctx,pL,cL,yb+16,16,BLUE,'center');
+      var overlap = (cL+wL/2+8) > (cW-wW/2);
+      rich(pctx,pw,cW,yb+(overlap?35:16),16,PUR,'center');
+    } else {
+      ext(C[0],C[1]-3,ya-5); ext(B[0],B[1]-3,ya-5);
+      ext(A[0],A[1]+3,yb+5); ext(B[0],B[1]+3,yb+5);
+      dim(C[0],B[0],ya,RED); dim(A[0],B[0],yb,PUR);
+      var pH2=[['q',0],['H',1],[' = '+r0(c.qH)+' kJ/kg',0]], pw2=[['w = '+r0(c.w)+' kJ/kg',0]];
+      var wW2=richWidth(pctx,pw2,16);
+      rich(pctx,pH2,(C[0]+B[0])/2,ya-15,16,RED,'center');
+      rich(pctx,pw2,Math.min((A[0]+B[0])/2,PL+pW-2-wW2/2),yb+16,16,PUR,'center');
+    }
 
-    // heat out arrow (red, up out of top line) + label
-    var houtx=PX(hC+0.30*(hB-hC));
-    arrowLine(pctx,houtx,PY(73),houtx,PY(86),RED,2,8);
-    pctx.save();
-    pctx.fillStyle=RED; pctx.font='18px Helvetica,Arial,sans-serif';
-    pctx.textAlign='center'; pctx.textBaseline='middle';
-    pctx.fillText('heat out',houtx,PY(93));
-    pctx.restore();
-
-    // state-point markers
-    function dot(p,color){ pctx.save(); pctx.fillStyle=color; pctx.beginPath();
-      pctx.arc(p[0],p[1],4,0,Math.PI*2); pctx.fill(); pctx.restore(); }
+    // markers and labels
+    function dot(p,color,hollow){ pctx.save(); pctx.beginPath(); pctx.arc(p[0],p[1],4,0,Math.PI*2);
+      if(hollow){ pctx.fillStyle='#fff'; pctx.fill(); pctx.strokeStyle=color; pctx.lineWidth=1.5; pctx.stroke(); }
+      else { pctx.fillStyle=color; pctx.fill(); } pctx.restore(); }
+    if(lowEta){ dot(Bs,'#555',true); rich(pctx,[['B',0],['s',1]],Bs[0]-10,Bs[1]+16,16,'#555','right'); }
     dot(A,BLUE); dot(D,BLUE); dot(B,RED); dot(C,RED);
-
-    // state-point labels (non-bold, black)
-    pctx.save();
-    pctx.fillStyle=BK; pctx.font='18px Helvetica,Arial,sans-serif';
-    pctx.textAlign='center'; pctx.textBaseline='middle';
-    pctx.fillText('A',PX(hA+20),PY(22));
-    pctx.fillText('B',PX(hB+20),PY(75));
-    pctx.fillText('C',PX(hC-20),PY(75));
-    pctx.fillText('D',PX(hD-20),PY(22));
-    pctx.restore();
+    rich(pctx,[['A',0]],A[0]+9,A[1]-2,17,BK,'left');
+    rich(pctx,[['B',0]],B[0]+9,B[1]-2,17,BK,'left');
+    rich(pctx,[['C',0]],C[0]-9,C[1]-2,17,BK,'right');
+    rich(pctx,[['D',0]],D[0]-9,D[1]-2,17,BK,'right');
   }
 
-  // ================= COP formatting =================
-  function formatCOP(cop){
-    if(cop < 1.0) return cop.toPrecision(2);   // 2 significant digits
-    return cop.toPrecision(3);                 // 3 significant digits
-  }
-
-  // ================= constraints + render =================
-  function applyConstraints(){
-    if(state.hA>1180) state.hA=1180; if(state.hA<600) state.hA=600;
-    // hB must exceed hA by at least 20 (compressor adds energy)
-    if(state.hB < state.hA+20) state.hB = state.hA+20;
-    if(state.hB>1200) state.hB=1200; if(state.hB<600) state.hB=600;
-    // hC ( = hD ) must not exceed hA
-    if(state.hC > state.hA) state.hC = state.hA;
-    if(state.hC>800) state.hC=800; if(state.hC<400) state.hC=400;
+  // ================= readouts =================
+  function sub(t,s){ return t+'<sub>'+s+'</sub>'; }
+  function renderText(){
+    var c=cyc, cop = st.mode==='R' ? c.qL/c.w : c.qH/c.w;
+    $('cop').innerHTML = st.mode==='R'
+      ? 'coefficient of performance, '+sub('COP','R')+' = '+sub('q','L')+'/w = '+fmtCOP(cop)
+      : 'coefficient of performance, '+sub('COP','HP')+' = '+sub('q','H')+'/w = '+fmtCOP(cop);
+    $('energy').innerHTML =
+      '<span class="ql">'+sub('q','L')+' = '+r0(c.qL)+' kJ/kg</span> '+
+      '<span class="w">w = '+r0(c.w)+' kJ/kg</span> '+
+      '<span class="qh">'+sub('q','H')+' = '+sub('q','L')+' + w = '+r0(c.qH)+' kJ/kg</span>';
+    var xs = Math.round(c.xD*100)/100;
+    var rows=[
+      ['A', c.TA, c.Pe, c.hA, st.SH>0?'superheated vapor':'saturated vapor'],
+      ['B', c.TB, c.Pc, c.hB, 'superheated vapor'],
+      ['C', c.TC, c.Pc, c.hC, st.SC>0?'subcooled liquid':'saturated liquid'],
+      ['D', st.Te, c.Pe, c.hD, 'liquid + vapor, <span style="white-space:nowrap">x = '+xs.toFixed(2)+'</span>']
+    ];
+    var html='<tr><th>point</th><th>T (°C)</th><th>P (kPa)</th><th>h (kJ/kg)</th><th>phase</th></tr>';
+    rows.forEach(function(r){
+      html+='<tr><td>'+r[0]+'</td><td>'+r0(r[1])+'</td><td>'+r0(r[2])+'</td><td>'+r0(r[3])+'</td><td>'+r[4]+'</td></tr>';
+    });
+    $('states').innerHTML=html;
   }
 
   function render(){
-    applyConstraints();
-    sA.value=state.hA; sB.value=state.hB; sC.value=state.hC;
-    vA.textContent=state.hA; vB.textContent=state.hB; vC.textContent=state.hC;
-    var cop=(state.hA-state.hC)/(state.hB-state.hA);
-    copEl.textContent='coefficient of performance (COP) = '+formatCOP(cop);
-    drawSystem();
-    drawPH();
+    solve();
+    sTe.value=st.Te; sTc.value=st.Tc;
+    $('vTe').textContent=r0(st.Te); $('vTc').textContent=r0(st.Tc);
+    $('vEta').textContent=st.eta.toFixed(2); $('vSH').textContent=r0(st.SH); $('vSC').textContent=r0(st.SC);
+    renderText(); drawSystem(); drawPH();
   }
 
-  sA.addEventListener('input',function(){ state.hA=parseInt(sA.value,10); render(); });
-  sB.addEventListener('input',function(){ state.hB=parseInt(sB.value,10); render(); });
-  sC.addEventListener('input',function(){ state.hC=parseInt(sC.value,10); render(); });
+  sTe.addEventListener('input',function(){ req.Te=+sTe.value; last='Te'; render(); });
+  sTc.addEventListener('input',function(){ req.Tc=+sTc.value; last='Tc'; render(); });
+  sEta.addEventListener('input',function(){ st.eta=+sEta.value; render(); });
+  sSH.addEventListener('input',function(){ st.SH=+sSH.value; render(); });
+  sSC.addEventListener('input',function(){ st.SC=+sSC.value; render(); });
+  $('mR').addEventListener('change',function(){ st.mode='R'; render(); });
+  $('mH').addEventListener('change',function(){ st.mode='H'; render(); });
 
-  // ================= panel buttons =================
-  var appEl=document.getElementById('app');
-  var panels={ bDir:'pDir', bDet:'pDet', bAbo:'pAbo' };
-  ['bDir','bDet','bAbo'].forEach(function(id){
-    var btn=document.getElementById(id);
+  // ================= panels =================
+  var appEl=$('app'), panels={bDir:'pDir',bDet:'pDet',bAbo:'pAbo'};
+  function closeAll(){
+    ['pDir','pDet','pAbo'].forEach(function(p){ $(p).classList.remove('show'); });
+    ['bDir','bDet','bAbo'].forEach(function(b){ $(b).classList.remove('active'); });
+  }
+  Array.prototype.forEach.call(document.querySelectorAll('.panel .pclose'),function(x){ x.addEventListener('click',closeAll); });
+  document.addEventListener('keydown',function(e){ if(e.key==='Escape') closeAll(); });
+  document.addEventListener('pointerdown',function(e){
+    if(e.target.closest('.panel') || e.target.closest('.leftcol button')) return;
+    closeAll();
+  });
+  Object.keys(panels).forEach(function(id){
+    var btn=$(id);
     btn.addEventListener('click',function(){
-      var pid=panels[id];
-      var pan=document.getElementById(pid);
-      var open=pan.classList.contains('show');
-      // close all
-      ['pDir','pDet','pAbo'].forEach(function(p){ document.getElementById(p).classList.remove('show'); });
-      ['bDir','bDet','bAbo'].forEach(function(b){ document.getElementById(b).classList.remove('active'); });
+      var pan=$(panels[id]), open=pan.classList.contains('show');
+      closeAll();
       if(!open){
-        // place the panel just below the clicked button, overlaying the figures
-        var top = btn.getBoundingClientRect().bottom - appEl.getBoundingClientRect().top + 6;
-        pan.style.top = top + 'px';
-        pan.scrollTop = 0;
-        pan.classList.add('show');
-        btn.classList.add('active');
+        var top=btn.getBoundingClientRect().bottom-appEl.getBoundingClientRect().top+6;
+        pan.style.top=top+'px'; pan.scrollTop=0;
+        pan.classList.add('show'); btn.classList.add('active');
       }
     });
   });

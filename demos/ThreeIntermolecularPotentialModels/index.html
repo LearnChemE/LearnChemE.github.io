@@ -1,70 +1,36 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
 <title>Three Intermolecular Potential Models</title>
 <style>
   :root{
     --ink:#16212c;
     --ink-soft:#51606d;
     --ink-faint:#8695a2;
-    --paper:#e9edf1;
+    --paper:#fff;
     --panel:#ffffff;
     --line:#cad3db;
     --line-soft:#e1e7ec;
     --accent:#9e1f24;
     --accent-ink:#ffffff;
-    --accent-soft:#e4eef5;
-    --accent-hover:#164a70;
+    --accent-soft:#f6e7e8;
     --well-fill:#f3f5f7;
     --curveA:#2455c9;
     --curveB:#1a8f4c;
     --curveAB:#d9720f;
+    --annot:#5b6b79;
+    --annot-line:#8695a2;
+    --zero-line:#9aa7b2;
     --shadow:0 12px 32px -12px rgba(22,33,44,0.28);
-    --help-bg:#c0272d;
-    --help-bg-hover:#9e1f24;
-    --help-ink:#ffffff;
-  }
-  /* @media (prefers-color-scheme: dark){
-    :root:not([data-theme="light"]){
-      --ink:#e8edf2;
-      --ink-soft:#a9b7c3;
-      --ink-faint:#72808c;
-      --paper:#121820;
-      --panel:#1a232d;
-      --line:#334150;
-      --line-soft:#28323d;
-      --accent:#5aa3d6;
-      --accent-ink:#0b1620;
-      --accent-soft:#233647;
-      --accent-hover:#7ab6e0;
-      --well-fill:#0f151b;
-      --curveA:#6a92ff;
-      --curveB:#3ed488;
-      --curveAB:#ffab52;
-      --shadow:0 12px 32px -12px rgba(0,0,0,0.6);
-    }
-  } */
-  :root[data-theme="dark"]{
-    --ink:#e8edf2;
-    --ink-soft:#a9b7c3;
-    --ink-faint:#72808c;
-    --paper:#121820;
-    --panel:#1a232d;
-    --line:#334150;
-    --line-soft:#28323d;
-    --accent:#5aa3d6;
-    --accent-ink:#0b1620;
-    --accent-soft:#233647;
-    --accent-hover:#7ab6e0;
-    --well-fill:#0f151b;
-    --curveA:#6a92ff;
-    --curveB:#3ed488;
-    --curveAB:#ffab52;
-    --shadow:0 12px 32px -12px rgba(0,0,0,0.6);
   }
 
   *{ box-sizing:border-box; }
   body{
     background:var(--paper);
     color:var(--ink);
-    font-family:Verdana, Geneva, Tahoma, sans-serif;
+    font-family:"Helvetica Neue", Helvetica, Arial, sans-serif;
     padding:28px 16px 48px;
     -webkit-font-smoothing:antialiased;
   }
@@ -163,30 +129,44 @@
     font-size:13.8px;
     font-weight:400;
     padding:7px 13px;
-    border:1px solid var(--help-bg);
+    border:1px solid #c0272d;
     border-radius:4px;
-    background:var(--help-bg);
-    color:var(--help-ink);
+    background:#c0272d;
+    color:#ffffff;
     cursor:pointer;
   }
   .helpbtns button:hover{
-    background:var(--help-bg-hover);
-    border-color:var(--help-bg-hover);
+    background:#9e1f24;
+    border-color:#9e1f24;
   }
   .helpbtns button.active{
     box-shadow:inset 0 0 0 2px rgba(255,255,255,0.55);
+  }
+  button:focus-visible, input:focus-visible{
+    outline:2px solid var(--accent);
+    outline-offset:2px;
   }
 
   /* ---- sliders ---- */
   .sliderbank{
     display:grid;
     grid-template-columns:1fr 1fr;
-    gap:4px 28px;
+    gap:0 28px;
     padding:16px 22px 4px;
   }
+  /* label on top; slider (half the column width) with its value beside it */
   .slider-field{
-    padding:8px 0 14px;
+    padding:6px 0 4px;
+    display:grid;
+    grid-template-columns:50% auto;
+    justify-content:start;
+    align-items:center;
+    column-gap:12px;
   }
+  .slider-field .slider-label{ display:contents; }
+  .slider-field .slider-label label{ grid-column:1 / -1; grid-row:1; margin-bottom:6px; }
+  .slider-field .slider-label .val{ grid-column:2; grid-row:2; }
+  .slider-field input[type="range"]{ grid-column:1; grid-row:2; margin-bottom:0; }
   .slider-field.hidden{
     visibility:hidden;
     pointer-events:none;
@@ -213,12 +193,31 @@
     text-align:right;
   }
 
-input[type="range"]{
-    --accent:#98000D;--grey:#999;--fill:50%;-webkit-appearance:none;appearance:none;width:100%;height:5px;border-radius:3px;outline:none;opacity:.95;margin-bottom:.5rem;-webkit-transition:.2s;transition:opacity .2s;background:var(--grey)}
+  input[type="range"]{
+    --fill:50%;-webkit-appearance:none;appearance:none;width:100%;height:5px;border-radius:3px;opacity:.95;margin-bottom:.5rem;
+    background:linear-gradient(to right, var(--accent) 0%, var(--accent) var(--fill), #b9c2ca var(--fill), #b9c2ca 100%)}
 input[type="range"]::-webkit-slider-thumb{
     -webkit-appearance:none;appearance:none;width:15px;height:15px;border:2px solid #fff;border-radius:50%;background:var(--accent);cursor:pointer;box-shadow:0 1px 2px rgba(0,0,0,.35)}
 input[type="range"]::-moz-range-thumb{
     width:15px;height:15px;border:2px solid #fff;border-radius:50%;background:var(--accent);cursor:pointer;box-shadow:0 1px 2px rgba(0,0,0,.35)}
+
+  @media (max-width:640px){
+    .sliderbank{ grid-template-columns:1fr; }
+    .controlbar, .sliderbank{ padding-left:14px; padding-right:14px; }
+    .platepane{ margin-left:12px; margin-right:12px; }
+  }
+
+  /* ---- readout of computed mixture quantities ---- */
+  .readout{
+    display:flex;
+    flex-wrap:wrap;
+    gap:6px 22px;
+    padding:0 22px 4px;
+    font-size:14px;
+    color:var(--ink-soft);
+    font-variant-numeric:tabular-nums;
+  }
+  .readout b{ color:var(--ink); font-weight:700; }
 
   /* ---- plot pane ---- */
   .platepane{
@@ -233,6 +232,10 @@ input[type="range"]::-moz-range-thumb{
   .plot .framelabel{ font-size:14.4px; fill:var(--ink-soft); }
   .plot .ticklabel{ font-size:13.3px; fill:var(--ink); }
   .plot .curvelabel{ font-size:13px; font-weight:700; }
+  /* light halo so labels stay readable where they cross a curve or wall */
+  .plot .curvelabel text, .plot .annot text{
+    paint-order:stroke; stroke:var(--well-fill); stroke-width:3.5px; stroke-linejoin:round;
+  }
   .plot .annot text{ font-size:12.7px; fill:var(--ink-soft); }
 
   /* ---- overlay panels (Directions / Details / About) ---- */
@@ -260,7 +263,7 @@ input[type="range"]::-moz-range-thumb{
   }
   .panel-head h2{
     font-family:"Helvetica Neue", Helvetica, Arial, sans-serif;
-    font-size:14px;
+    font-size:15.4px;
     font-weight:700;
     color:var(--ink);
     margin:0;
@@ -283,35 +286,38 @@ input[type="range"]::-moz-range-thumb{
   .panel-body{
     padding:14px 20px 20px;
     overflow-y:auto;
-    font-size:13px;
+    font-size:14.3px;
     line-height:1.55;
     color:var(--ink);
   }
-  .panel-body p{ margin:0 0 12px; }
-  .panel-body .eq{ margin:14px 0; text-align:left; }
-  .panel-body .eq mjx-container[display="true"]{ margin:0.6em 0 !important; text-align:left !important; }
-  .panel-body .eqnote{ color:var(--ink); font-size:13px; }
-  .panel-body ul{ margin:0 0 12px; padding-left:20px; }
-  .panel-body li{ margin-bottom:6px; }
+  .panel-body p{ margin:0 0 6px; }
+  .panel-body .eq{ margin:2px 0; padding-left:0.75em; text-align:left; } /* ~3 spaces */
+  .panel-body .eq mjx-container[display="true"]{ margin:0.25em 0 !important; text-align:left !important; }
+  .panel-body .eqnote{ color:var(--ink); font-size:14.3px; }
+  .panel-body ul{ margin:0 0 6px; padding-left:20px; }
+  .panel-body li{ margin-bottom:2px; }
   .panel-body a{ color:var(--accent); }
   .panel-body h3{
     font-family:"Helvetica Neue", Helvetica, Arial, sans-serif;
-    font-size:13.5px;
+    font-size:14.85px;
     font-weight:700;
     color:var(--ink-soft);
     margin:18px 0 8px;
   }
   .panel-body h3:first-child{ margin-top:0; }
+  .panel-body h3.symhead{ font-size:14.3px; color:var(--ink); margin-bottom:4px; }
   .symtable{
     display:grid;
     grid-template-columns:auto 1fr;
     gap:6px 12px;
     margin:10px 0 14px;
-    font-size:13px;
+    font-size:14.3px;
     color:var(--ink);
   }
   .symtable div:nth-child(odd){ font-weight:400; text-align:center; }
 </style>
+</head>
+<body>
 
 <div class="wrap">
   <div class="console">
@@ -340,43 +346,45 @@ input[type="range"]::-moz-range-thumb{
 
     <div class="sliderbank">
       <div class="slider-field">
-        <div class="slider-label"><span>binary interaction parameter <i>k</i></span><span class="val" id="kVal">&minus;1.50</span></div>
+        <div class="slider-label"><label for="kSlider">binary interaction parameter <i>k</i></label><span class="val" id="kVal">&minus;1.50</span></div>
         <input type="range" id="kSlider" min="-1.5" max="0.95" step="0.05" value="-1.5" />
       </div>
       <div class="slider-field" id="lambdaField">
-        <div class="slider-label"><span>relative width &lambda;</span><span class="val" id="lambdaVal">1.5</span></div>
+        <div class="slider-label"><label for="lambdaSlider">relative width &lambda;</label><span class="val" id="lambdaVal">1.5</span></div>
         <input type="range" id="lambdaSlider" min="1.3" max="1.7" step="0.1" value="1.5" />
       </div>
       <div class="slider-field">
-        <div class="slider-label"><span>attractive strength ratio &epsilon;<sub>B</sub> / &epsilon;<sub>A</sub></span><span class="val" id="epsVal">2.00</span></div>
+        <div class="slider-label"><label for="epsSlider">attractive strength ratio &epsilon;<sub>B</sub> / &epsilon;<sub>A</sub></label><span class="val" id="epsVal">2.00</span></div>
         <input type="range" id="epsSlider" min="0.05" max="3" step="0.05" value="2" />
       </div>
       <div class="slider-field">
-        <div class="slider-label"><span>diameter ratio &sigma;<sub>B</sub> / &sigma;<sub>A</sub></span><span class="val" id="sigVal">4.0</span></div>
+        <div class="slider-label"><label for="sigSlider">diameter ratio &sigma;<sub>B</sub> / &sigma;<sub>A</sub></label><span class="val" id="sigVal">4.0</span></div>
         <input type="range" id="sigSlider" min="1" max="5" step="0.1" value="4" />
       </div>
     </div>
 
+    <div class="readout" id="readout" aria-live="polite"></div>
+
     <div class="platepane">
-      <svg class="plot" id="plotSvg" viewBox="0 0 660 430" xmlns="http://www.w3.org/2000/svg"></svg>
+      <svg class="plot" id="plotSvg" viewBox="0 0 660 430" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Plot of reduced intermolecular potential energy versus reduced distance for the A–A, B–B and A–B pairs"></svg>
 
       <div class="panel" id="panelDirections">
-        <div class="panel-head"><h2>Directions</h2><button class="panel-close" data-close="panelDirections">&times;</button></div>
+        <div class="panel-head"><h2>Directions</h2><button class="panel-close" aria-label="Close" data-close="panelDirections">&times;</button></div>
         <div class="panel-body">
-          <p>This simulation considers three models for intermolecular potentials: square-well, Sutherland, and Lennard-Jones. Potentials for molecule A (blue), molecule B (green), and an A&ndash;B mixture (orange) are shown.</p>
+          <p>This simulation considers three models for intermolecular potentials: square-well, Sutherland, and Lennard-Jones. The pair potentials are shown for two A molecules (A&ndash;A, blue, solid), two B molecules (B&ndash;B, green, solid), and one A molecule with one B molecule (A&ndash;B, orange, short dashes).</p>
           <p>Choose a potential model with the buttons at top left. Use the sliders to change the parameters:</p>
           <ul>
-            <li>The binary interaction parameter <i>k</i> represents how non-ideal the mixture is (<i>k</i> = 0 is the ideal case).</li>
+            <li>The binary interaction parameter <i>k</i> corrects the A&ndash;B attractive strength relative to the geometric mean of the A&ndash;A and B&ndash;B values (<i>k</i> = 0 means no correction).</li>
             <li>The attractive-strength ratio &epsilon;<sub>B</sub>/&epsilon;<sub>A</sub> is the relative well depth of B to A.</li>
             <li>The diameter ratio &sigma;<sub>B</sub>/&sigma;<sub>A</sub> is the relative size of the molecules.</li>
             <li>The relative width &lambda; (square-well only) is the ratio of the attractive diameter to the repulsive diameter.</li>
           </ul>
-          <p>Check &ldquo;show labels for B&rdquo; to mark &sigma;, &lambda;&sigma;, and &epsilon; directly on curve B. Click Details for the governing equations.</p>
+          <p>The computed A&ndash;B parameters &epsilon;<sub>AB</sub> and &sigma;<sub>AB</sub> are shown above the plot. Check &ldquo;show labels for B&rdquo; to mark &sigma;, &epsilon; (and &lambda;&sigma; for the square well) directly on the B&ndash;B curve. Click Details for the governing equations.</p>
         </div>
       </div>
 
       <div class="panel" id="panelDetails">
-        <div class="panel-head"><h2>Details</h2><button class="panel-close" data-close="panelDetails">&times;</button></div>
+        <div class="panel-head"><h2>Details</h2><button class="panel-close" aria-label="Close" data-close="panelDetails">&times;</button></div>
         <div class="panel-body">
           <h3>Square-well potential</h3>
           <div class="eq">\[ u(r)=\begin{cases} \infty & r \le \sigma \\ -\epsilon & \sigma < r \le \lambda\sigma \\ 0 & r > \lambda\sigma \end{cases} \]</div>
@@ -387,26 +395,30 @@ input[type="range"]::-moz-range-thumb{
           <h3>Lennard&ndash;Jones potential</h3>
           <div class="eq">\[ u(r)=4\epsilon\left[\left(\dfrac{\sigma}{r}\right)^{12}-\left(\dfrac{\sigma}{r}\right)^{6}\right] \]</div>
 
+          <p class="eqnote">The Lennard-Jones repulsion is soft: <i>u</i> = 0 at <i>r</i> = &sigma;, <i>u</i> is finite for <i>r</i> &lt; &sigma;, and the minimum <i>u</i> = &minus;&epsilon; is at <i>r</i> = 2<sup>1/6</sup>&sigma; &asymp; 1.12&sigma;.</p>
+
+          <h3>Mixture (A&ndash;B) parameters</h3>
+          <p class="eqnote">The attractive-strength parameter of the mixture is given by</p>
+          <div class="eq">\[ \epsilon_{AB} = (1-k)\sqrt{\epsilon_A \epsilon_B} \]</div>
+          <p class="eqnote">where <i>k</i> is the binary interaction parameter. With <i>k</i> = 0 this is the geometric-mean (Berthelot) rule. A negative <i>k</i> makes the A&ndash;B attraction stronger than the geometric mean &radic;(&epsilon;<sub>A</sub>&epsilon;<sub>B</sub>); a positive <i>k</i> makes it weaker.</p>
+          <p class="eqnote">The molecular-diameter parameter of the mixture is given by</p>
+          <div class="eq">\[ \sigma_{AB} = \frac{\sigma_A+\sigma_B}{2} \]</div>
+          <p class="eqnote">Molecule A is the reference molecule, with &epsilon;<sub>A</sub> = 1 and &sigma;<sub>A</sub> = 1; all plotted quantities are scaled by these values.</p>
+
+          <h3 class="symhead">Symbols</h3>
           <div class="symtable">
             <div>u</div><div>intermolecular potential energy</div>
             <div>r</div><div>distance between molecular centers</div>
             <div>&sigma;</div><div>molecular diameter</div>
             <div>&epsilon;</div><div>depth of the potential well</div>
             <div>&lambda;</div><div>well width for the square-well potential</div>
+            <div><i>k</i></div><div>binary interaction parameter</div>
           </div>
-
-          <h3>Mixture (A&ndash;B) parameters</h3>
-          <p class="eqnote">The attractive-strength parameter of the mixture is given by</p>
-          <div class="eq">\[ \epsilon_{AB} = (1-k)\sqrt{\epsilon_A \epsilon_B} \]</div>
-          <p class="eqnote">where <i>k</i> is the binary interaction parameter. A larger negative <i>k</i> represents stronger A&ndash;B interactions relative to A&ndash;A or B&ndash;B; a smaller positive <i>k</i> represents weaker interactions.</p>
-          <p class="eqnote">The molecular-diameter parameter of the mixture is given by</p>
-          <div class="eq">\[ \sigma_{AB} = \frac{\sigma_A+\sigma_B}{2} \]</div>
-          <p class="eqnote">Molecule A is the reference molecule, with &epsilon;<sub>A</sub> = 1 and &sigma;<sub>A</sub> = 1; all plotted quantities are scaled by these values.</p>
         </div>
       </div>
 
       <div class="panel" id="panelAbout">
-        <div class="panel-head"><h2>About</h2><button class="panel-close" data-close="panelAbout">&times;</button></div>
+        <div class="panel-head"><h2>About</h2><button class="panel-close" aria-label="Close" data-close="panelAbout">&times;</button></div>
         <div class="panel-body">
           <p>This simulation was created in the <a href="https://www.colorado.edu/chbe" target="_blank" rel="noopener">Department of Chemical and Biological Engineering</a> at University of Colorado Boulder for <a href="http://www.learncheme.com" target="_blank" rel="noopener">LearnChemE.com</a> by John&nbsp;L.&nbsp;Falconer using Claude AI. It is a JavaScript/HTML5 implementation of a <a href="https://demonstrations.wolfram.com/ThreeIntermolecularPotentialModels/" target="_blank" rel="noopener">Mathematica simulation</a> by Megan E. Maguire and Rachael L. Baumann. It was prepared with financial support from the National Science Foundation (DUE 2336987 and 2336988). Address any questions or comments to LearnChemE@gmail.com.</p>
         </div>
@@ -453,7 +465,7 @@ input[type="range"]::-moz-range-thumb{
 
   // ---------- plot geometry ----------
   var W = 660, H = 430;
-  var ML = 74, MR = 18, MT = 18, MB = 56;
+  var ML = 68, MR = 18, MT = 18, MB = 46;
   var PW = W - ML - MR, PH = H - MT - MB;
   var X0 = 0, X1 = 10, Y0 = -5, Y1 = 3;
 
@@ -468,41 +480,41 @@ input[type="range"]::-moz-range-thumb{
   }
 
   // ---------- potential functions ----------
+  // Each returns an array of [r, u] points in reduced units (sigma_A, eps_A).
   function sw_curve(eps, sig, lambda){
-    // returns array of {wall:[ [r,yBottom],[r,yTop] ], seg:[[r0,u0],[r1,u1], ...]}
-    var yTop = Y1;
-    var pts = [];
-    pts.push([sig, yTop]);
-    pts.push([sig, -eps]);
-    pts.push([lambda*sig, -eps]);
-    pts.push([lambda*sig, 0]);
-    pts.push([X1, 0]);
-    return pts;
+    return [
+      [sig, Y1],            // hard wall
+      [sig, -eps],
+      [lambda*sig, -eps],   // flat well
+      [lambda*sig, 0],
+      [X1, 0]
+    ];
   }
 
   function suth_curve(eps, sig){
-    var pts = [];
-    pts.push([sig, Y1]);
-    pts.push([sig, -eps]);
+    var pts = [[sig, Y1]];  // hard wall; the loop supplies (sig, -eps)
     var N = 120;
     for (var i=0;i<=N;i++){
       var r = sig + (X1-sig)*i/N;
-      var u = -eps*Math.pow(sig/r,6);
-      pts.push([r,u]);
+      pts.push([r, -eps*Math.pow(sig/r,6)]);
     }
     return pts;
   }
 
   function lj_curve(eps, sig){
+    // LJ repulsion is soft, not a wall at r = sigma: start where u = Y1,
+    // i.e. 4 eps (x^2 - x) = Y1 with x = (sigma/r)^6.
+    var x = (1 + Math.sqrt(1 + Y1/eps)) / 2;
+    var rStart = sig / Math.pow(x, 1/6);
     var pts = [];
-    pts.push([sig, Y1]);
-    pts.push([sig, 0]);
-    var N = 160;
+    // dense, quadratically spaced sampling near the wall and well,
+    // coarser far out where the curve is flat
+    var N = 300;
     for (var i=0;i<=N;i++){
-      var r = sig + (X1-sig)*i/N;
+      var s = i/N;
+      var r = rStart + (X1 - rStart)*s*s;
       var sr6 = Math.pow(sig/r,6);
-      var u = 4*eps*(sr6*sr6 - sr6);
-      pts.push([r,u]);
+      pts.push([r, 4*eps*(sr6*sr6 - sr6)]);
     }
     return pts;
   }
@@ -522,17 +534,16 @@ input[type="range"]::-moz-range-thumb{
     return lj_curve(eps, sig);
   }
 
-  // ---------- annotation geometry (curve B only) ----------
+  // ---------- annotation geometry (B–B curve only) ----------
   function annotate(g, kind, eps, sig, lambda){
     function arrow(x1,y1,x2,y2){
-      var line = el("line", {x1:xPix(x1),y1:yPix(y1),x2:xPix(x2),y2:yPix(y2),
-        stroke:"#8695a2","stroke-width":1,"marker-start":"url(#arrowStart)","marker-end":"url(#arrowEnd)"});
-      g.appendChild(line);
+      g.appendChild(el("line", {x1:xPix(x1),y1:yPix(y1),x2:xPix(x2),y2:yPix(y2),
+        stroke:"var(--annot-line)","stroke-width":1,"marker-start":"url(#arrowStart)","marker-end":"url(#arrowEnd)"}));
     }
     // text label with a subscripted "B", e.g. prefix="σ"/"λσ"/"ε" -> σ_B, λσ_B, ε_B
     function label(x,y,prefix,anchor,dy,dxPx){
       var t = el("text", {x:xPix(x)+(dxPx||0),y:yPix(y)+(dy||0),"text-anchor":anchor||"middle"});
-      t.style.fill = "#5b6b79";
+      t.style.fill = "var(--annot)";
       t.style.fontSize = "12.7px";
       var tMain = el("tspan", {});
       tMain.textContent = prefix;
@@ -544,7 +555,10 @@ input[type="range"]::-moz-range-thumb{
     }
     if (kind === "sw"){
       arrow(0, 2, sig, 2); label(sig/2, 2, "σ", "middle", -6);
-      arrow(0, -0.5, lambda*sig, -0.5); label((lambda*sig)/2, -0.5, "λσ", "middle", 14);
+      arrow(0, -0.5, lambda*sig, -0.5);
+      // keep the λσ label off the well floor when the floor sits just below the arrow
+      var below = !(eps > 0.4 && eps < 0.95);
+      label((lambda*sig)/2, -0.5, "λσ", "middle", below ? 14 : -6);
       var xa = 1.1*lambda*sig;
       arrow(xa, 0, xa, -eps);
       label(xa, -eps/2, "ε", "start", 4, 6);
@@ -552,28 +566,40 @@ input[type="range"]::-moz-range-thumb{
       arrow(0, 2, sig, 2); label(sig/2, 2, "σ", "middle", -6);
       var xb = 0.9*sig;
       arrow(xb, 0, xb, -eps);
-      label(xb, -eps/2, "ε", "start", 4, 6);
+      label(xb, -eps/2, "ε", "end", 4, -6);   // left of the arrow, clear of the wall
     } else {
       arrow(0, 0.25, sig, 0.25); label(sig/2, 0.25, "σ", "middle", -6);
       var rmin = Math.pow(2,1/6)*sig;
-      var umin = -eps; // LJ minimum value at r = 2^(1/6) sigma
-      arrow(rmin, 0, rmin, umin);
-      label(rmin, umin/2, "ε", "start", -4, 6);
+      arrow(rmin, 0, rmin, -eps);             // LJ minimum is -eps at r = 2^(1/6) sigma
+      label(rmin, -eps/2, "ε", "start", 4, 6);
     }
+  }
+
+  // ---------- computed-parameter readout ----------
+  var readout = document.getElementById("readout");
+  function updateReadout(epsAB, sigAB){
+    var html =
+      "<span>&epsilon;<sub>AB</sub> / &epsilon;<sub>A</sub> = <b>" + fmt(epsAB,2) + "</b></span>" +
+      "<span>&sigma;<sub>AB</sub> / &sigma;<sub>A</sub> = <b>" + fmt(sigAB,2) + "</b></span>";
+    if (state.potential === "lj"){
+      html += "<span>A&ndash;B minimum at <i>r</i> / &sigma;<sub>A</sub> = <b>" +
+        fmt(Math.pow(2,1/6)*sigAB,2) + "</b></span>";
+    } else if (state.potential === "sw"){
+      html += "<span>A&ndash;B well edge &lambda;&sigma;<sub>AB</sub> / &sigma;<sub>A</sub> = <b>" +
+        fmt(state.lambda*sigAB,2) + "</b></span>";
+    }
+    readout.innerHTML = html;
   }
 
   // ---------- draw ----------
   function draw(){
     while (svg.firstChild) svg.removeChild(svg.firstChild);
-    svg.setAttribute("viewBox", "0 0 " + W + " " + H);
-    svg.setAttribute("class","plot");
 
     var defs = el("defs", {});
-    [["arrowStart",0],["arrowEnd",1]].forEach(function(a){
-      var m = el("marker", {id:a[0], markerWidth:8, markerHeight:8, refX:a[1]?6:2, refY:3, orient:"auto"});
-      var p = el("path", {d:"M0,0 L6,3 L0,6 Z", fill:"#8695a2"});
-      if (!a[1]) p.setAttribute("d","M6,0 L0,3 L6,6 Z");
-      m.appendChild(p);
+    // both arrowheads put their tip exactly on the line's endpoint
+    [["arrowStart","M6,0 L0,3 L6,6 Z",0],["arrowEnd","M0,0 L6,3 L0,6 Z",6]].forEach(function(a){
+      var m = el("marker", {id:a[0], markerWidth:8, markerHeight:8, refX:a[2], refY:3, orient:"auto"});
+      m.appendChild(el("path", {d:a[1], fill:"var(--annot-line)"}));
       defs.appendChild(m);
     });
     svg.appendChild(defs);
@@ -594,10 +620,13 @@ input[type="range"]::-moz-range-thumb{
     yticks.forEach(function(yv){
       var y = yPix(yv);
       svg.appendChild(el("line",{x1:ML,y1:y,x2:ML+PW,y2:y,stroke:"var(--line-soft)","stroke-width":1}));
-      var t = el("text",{x:ML-8,y:y+3,"text-anchor":"end"});
-      t.setAttribute("class","ticklabel"); t.textContent = yv;
+      var t = el("text",{x:ML-8,y:y+4,"text-anchor":"end"});
+      t.setAttribute("class","ticklabel"); t.textContent = fmt(yv,0);
       svg.appendChild(t);
     });
+
+    // u = 0 reference line: every well depth is measured from here
+    svg.appendChild(el("line",{x1:ML,y1:yPix(0),x2:ML+PW,y2:yPix(0),stroke:"var(--zero-line)","stroke-width":1.2}));
 
     // frame: bottom/left carry the tick numbers, so draw them darker than the plain top/right border
     svg.appendChild(el("line",{x1:ML,y1:MT,x2:ML+PW,y2:MT,stroke:"var(--line)","stroke-width":1.2}));
@@ -618,54 +647,46 @@ input[type="range"]::-moz-range-thumb{
       t.appendChild(tSub);
       return t;
     }
-    svg.appendChild(subLabel(ML+PW/2, H-10, "(distance between molecular centers) / ", "σ"));
-    svg.appendChild(subLabel(0, 0, "(intermolecular potential energy) / ", "ε", "translate(30," + (MT+PH/2) + ") rotate(-90)"));
+    svg.appendChild(subLabel(ML+PW/2, MT+PH+38, "(distance between molecular centers) / ", "σ"));
+    svg.appendChild(subLabel(0, 0, "(intermolecular potential energy) / ", "ε", "translate(31," + (MT+PH/2) + ") rotate(-90)"));
 
     // clip
-    var clipId = "plotclip";
-    var clip = el("clipPath",{id:clipId});
+    var clip = el("clipPath",{id:"plotclip"});
     clip.appendChild(el("rect",{x:ML,y:MT,width:PW,height:PH}));
     defs.appendChild(clip);
-
-    var plotG = el("g",{"clip-path":"url(#"+clipId+")"});
+    var plotG = el("g",{"clip-path":"url(#plotclip)"});
     svg.appendChild(plotG);
 
     var epsAB = (1 - state.k) * Math.sqrt(epsA * state.epsB);
     var sigAB = (sigA + state.sigB) / 2;
+    updateReadout(epsAB, sigAB);
 
+    // A–A and B–B: solid. A–B: short dashes.
     var curves = [
-      { pts: curveFor(state.potential, epsA, sigA, state.lambda), color: "var(--curveA)", label:"A", sig: sigA },
-      { pts: curveFor(state.potential, state.epsB, state.sigB, state.lambda), color: "var(--curveB)", label:"B", sig: state.sigB },
-      { pts: curveFor(state.potential, epsAB, sigAB, state.lambda), color: "var(--curveAB)", label:"A+B", sig: sigAB }
+      { pts: curveFor(state.potential, epsA, sigA, state.lambda), color: "var(--curveA)", label:"A–A", sig: sigA, eps: epsA, dash:null },
+      { pts: curveFor(state.potential, state.epsB, state.sigB, state.lambda), color: "var(--curveB)", label:"B–B", sig: state.sigB, eps: state.epsB, dash:null },
+      { pts: curveFor(state.potential, epsAB, sigAB, state.lambda), color: "var(--curveAB)", label:"A–B", sig: sigAB, eps: epsAB, dash:"4,3" }
     ];
 
-    // A: solid. B and A+B: dashes that run parallel to the path (ordinary
-    // stroke-dasharray), same stroke weight; A+B uses a shorter dash so it
-    // stays visually distinct from B despite the shared style and thickness.
-    var dashArr = ["0", "7,4", "4,3"];
-    var strokeW = [2.4, 2.4, 2.4];
-
-    curves.forEach(function(c, idx){
-      var p = el("path", {d: pathFor(c.pts), fill:"none", stroke:c.color, "stroke-width":strokeW[idx]});
-      if (dashArr[idx] !== "0") p.setAttribute("stroke-dasharray", dashArr[idx]);
-      p.setAttribute("stroke-linejoin","round");
+    curves.forEach(function(c){
+      var p = el("path", {d: pathFor(c.pts), fill:"none", stroke:c.color, "stroke-width":2.4, "stroke-linejoin":"round"});
+      if (c.dash) p.setAttribute("stroke-dasharray", c.dash);
       plotG.appendChild(p);
     });
 
     if (state.labels){
-      var annG = el("g", {});
+      var annG = el("g", {class:"annot"});
       annotate(annG, state.potential, state.epsB, state.sigB, state.lambda);
       plotG.appendChild(annG);
     }
 
-    // curve labels, placed directly beside each curve (next to its repulsive wall)
+    // curve labels, placed just right of where each curve leaves the top of the plot
     var lg = el("g", {class:"curvelabel"});
-    var placed = []; // track used [x,y] slots (px) to nudge apart near-coincident labels
-    curves.forEach(function(c, idx){
+    var placed = [];
+    curves.forEach(function(c){
       var lx = xPix(Math.min(c.sig, X1)) + 6;
       var ly = MT + 16;
-      // stagger vertically if another label landed within ~16px horizontally
-      while (placed.some(function(p){ return Math.abs(p[0]-lx) < 30 && Math.abs(p[1]-ly) < 14; })){
+      while (placed.some(function(p){ return Math.abs(p[0]-lx) < 38 && Math.abs(p[1]-ly) < 14; })){
         ly += 16;
       }
       placed.push([lx,ly]);
@@ -675,9 +696,19 @@ input[type="range"]::-moz-range-thumb{
       lg.appendChild(t);
     });
     svg.appendChild(lg);
-  }
 
+  }
   // ---------- events ----------
+  // filled portion of each slider track
+  function setFill(sl){
+    var pct = (sl.value - sl.min) / (sl.max - sl.min) * 100;
+    sl.style.setProperty("--fill", pct + "%");
+  }
+  [kSlider, lambdaSlider, epsSlider, sigSlider].forEach(function(sl){
+    setFill(sl);
+    sl.addEventListener("input", function(){ setFill(sl); });
+  });
+
   setterBtns.forEach(function(b){
     b.addEventListener("click", function(){
       setterBtns.forEach(function(x){ x.classList.remove("active"); });
@@ -746,6 +777,16 @@ input[type="range"]::-moz-range-thumb{
   document.querySelectorAll(".panel-close").forEach(function(btn){
     btn.addEventListener("click", function(){ closeAllPanels(); });
   });
+  // close an open panel when the user clicks anywhere outside it
+  // (the help buttons handle their own open/close toggling)
+  document.addEventListener("click", function(e){
+    if (!document.querySelector(".panel.open")) return;
+    if (e.target.closest(".panel") || e.target.closest(".helpbtns")) return;
+    closeAllPanels();
+  });
+  document.addEventListener("keydown", function(e){
+    if (e.key === "Escape") closeAllPanels();
+  });
 
   // ---------- init ----------
   kVal.textContent = fmt(state.k,2);
@@ -755,3 +796,5 @@ input[type="range"]::-moz-range-thumb{
   draw();
 })();
 </script>
+</body>
+</html>

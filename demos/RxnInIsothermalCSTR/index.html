@@ -14,8 +14,9 @@
   #app{
     font-family:"Helvetica Neue",Helvetica,Arial,sans-serif;
     color:var(--ink);
-    width:1060px;
+    max-width:1060px;
     margin:14px auto 14px 40px;
+    padding-right:8px;
     position:relative;
     -webkit-font-smoothing:antialiased;
   }
@@ -30,43 +31,43 @@
     display:flex;
     align-items:center;
     gap:24px;
-    margin:6px 0;
+    margin:1px 0;
     flex-wrap:wrap;
   }
   .ctrl-row.row1{ gap:14px; flex-wrap:nowrap; }
   .infobar{ display:flex; gap:10px; align-self:center; }
-  .order-group{ display:inline-flex; flex-direction:column; align-items:center; gap:3px; }
+  .order-group{ display:inline-flex; flex-direction:row; align-items:center; gap:8px; }
   .order-label{ font-size:16.9px; white-space:nowrap; }
   .slider-group{ display:flex; align-items:center; gap:8px; }
   .slider-label{ font-size:16.1px; white-space:nowrap; }
-  input[type=range]{
-    -webkit-appearance:none;
-    appearance:none;
-    width:140px;
-    height:3px;
-    background:#b8b8b8;
-    border-radius:2px;
-    outline:none;
-    cursor:pointer;
-    margin:0;
-  }
-  input[type=range]::-webkit-slider-thumb{
-    -webkit-appearance:none; appearance:none;
-    width:13px; height:13px; border-radius:50%;
-    background:#5b6066; border:1px solid #3a3d42; cursor:pointer;
-  }
-  input[type=range]::-moz-range-thumb{
-    width:13px; height:13px; border-radius:50%;
-    background:#5b6066; border:1px solid #3a3d42; cursor:pointer;
-  }
+  input[type="range"]{--accent:#98000D;--grey:#999;--fill:50%;-webkit-appearance:none;appearance:none;width:100%;height:5px;border-radius:3px;outline:none;opacity:.95;margin-bottom:.5rem;-webkit-transition:.2s;transition:opacity .2s;background:var(--grey)}
+  input[type="range"]::-webkit-slider-thumb{-webkit-appearance:none;appearance:none;width:15px;height:15px;border:2px solid #fff;border-radius:50%;background:var(--accent);cursor:pointer;box-shadow:0 1px 2px rgba(0,0,0,.35)}
+  input[type="range"]::-moz-range-thumb{width:15px;height:15px;border:2px solid #fff;border-radius:50%;background:var(--accent);cursor:pointer;box-shadow:0 1px 2px rgba(0,0,0,.35)}
+  /* layout in this sim: fixed-width sliders on one line with their labels */
+  .slider-group input[type="range"]{ width:140px; margin:0; cursor:pointer; }
   .readout{
-    font-size:16.1px; min-width:46px; text-align:left;
+    font-size:16.1px; min-width:122px; text-align:left; white-space:nowrap;
     font-variant-numeric:tabular-nums;
   }
   .k-label{ font-size:16.1px; white-space:nowrap; }
+  /* fixed label column so all three sliders start at the same x */
+  .slider-label, .k-label{ width:196px; flex:0 0 196px; }
+  /* inlet/outlet table + composition key: shown instead of canvas side labels on narrow screens */
+  .streams{ display:none; margin:6px 2px 0 2px; font-size:16px; }
+  .streams table{ border-collapse:collapse; width:100%; max-width:420px; font-variant-numeric:tabular-nums; }
+  .streams th, .streams td{ padding:3px 8px; text-align:right; border-bottom:1px solid #e2e2e2; white-space:nowrap; }
+  .streams th{ font-weight:normal; color:#000; border-bottom:1px solid #999; }
+  .streams th:first-child, .streams td:first-child{ text-align:left; padding-left:2px; }
+  .streams .xrow td{ border-bottom:none; padding-top:6px; }
+  .ckey{ margin:12px 2px 4px 2px; max-width:300px; }
+  .ckey .ckt{ font-size:16px; color:#000; margin-bottom:10px; }
+  .ckey .bar{ position:relative; height:12px; border:1px solid #777; }
+  .ckey .mk{ position:absolute; top:-9px; width:0; height:0; margin-left:-5px;
+             border-left:5px solid transparent; border-right:5px solid transparent; border-top:7px solid #000; }
+  .ckey .ends{ display:flex; justify-content:space-between; font-size:15px; color:#000; margin-top:2px; }
   .setterbar{ display:inline-flex; border:1px solid #9a9a9a; border-radius:3px; overflow:hidden; }
   .setterbar button{
-    font-family:inherit; font-size:14px;
+    font-family:inherit; font-size:15.4px;
     border:none; background:#ececec; color:#222;
     padding:3px 11px; cursor:pointer; line-height:1.1;
   }
@@ -74,8 +75,18 @@
   .setterbar button.sel{ background:var(--darkred); color:#fff; }
   .setterbar sup{ font-size:9px; }
   /* ---- figure ---- */
-  .figwrap{ margin:6px 0 4px 0; }
-  canvas{ display:block; width:600px; height:400px; }
+  .figwrap{ margin:6px 0 4px 0; display:flex; flex-wrap:wrap; gap:10px 14px; align-items:flex-end; }
+  .figbox{ flex:1 1 560px; max-width:600px; }
+  .plotbox{ flex:1 1 340px; max-width:420px; }
+  .plothead{ display:flex; align-items:center; gap:8px; font-size:15px; margin:0 0 2px 6px; }
+  .plothead .setterbar button{ font-size:13.5px; }
+  .plothead .setterbar button{ padding-top:4px; padding-bottom:4px; line-height:1.2; }
+  /* keep the subscript from enlarging the line box so the text sits centered */
+  .plothead .setterbar sub{ font-size:.72em; line-height:0; vertical-align:baseline; position:relative; top:.28em; }
+  canvas{ display:block; width:100%; height:auto; }
+  #cv{ max-width:600px; aspect-ratio:3/2; }
+  #pv{ max-width:420px; aspect-ratio:21/20; touch-action:pan-y; cursor:crosshair; }
+  .setterbar button:focus-visible, .infobar button:focus-visible, input[type="range"]:focus-visible{ outline:2px solid #2a6cb8; outline-offset:2px; }
   /* ---- info buttons / panels ---- */
   /* .infobar-bottom-unused{} */
   .infobar button{
@@ -90,6 +101,7 @@
     display:none;
     position:absolute;
     width:430px;
+    max-width:calc(100vw - 16px);
     box-sizing:border-box;
     background:#fff;
     border:1px solid var(--panelborder);
@@ -102,118 +114,202 @@
     z-index:20;
   }
   .panel.show{ display:block; }
+  #panelDet{ width:537.5px; padding:0; overflow:hidden; }   /* 25% wider than the other panels */
+  /* long Details panel: inner scroll area; the x stays pinned at the top right */
+  #panelDet .pscroll{ max-height:70vh; overflow-y:scroll; padding:12px 14px; box-sizing:border-box;
+                      scrollbar-width:thin; scrollbar-color:#9a9a9a #eeeeee; }
+  /* always-visible scroll bar (some systems hide overlay scroll bars until scrolling) */
+  #panelDet .pscroll::-webkit-scrollbar{ width:10px; }
+  #panelDet .pscroll::-webkit-scrollbar-track{ background:#eeeeee; }
+  #panelDet .pscroll::-webkit-scrollbar-thumb{ background:#9a9a9a; border-radius:5px; border:2px solid #eeeeee; }
+  #panelDet .pclose{ z-index:2; right:22px; background:#fff; border-radius:3px; }
+  .panel .ptitle{ font-weight:bold; margin:0 0 9px 0; padding-right:22px; }
+  .panel .pclose{
+    position:absolute; top:6px; right:8px;
+    width:24px; height:24px; padding:0; border:none; background:none;
+    font-family:inherit; font-size:22px; line-height:22px; color:#555; cursor:pointer;
+  }
+  .panel .pclose:hover{ color:var(--darkred); }
   .panel p{ margin:0 0 9px 0; }
   .panel p:last-child{ margin-bottom:0; }
   .panel .eq{ margin:4px 0 9px 14px; font-style:italic; }
   .panel a{ color:var(--darkred); text-decoration:none; }
   .panel a:hover{ text-decoration:underline; }
+  .tau{ font-family:"Times New Roman",Times,Georgia,Cambria,"STIX Two Text",serif; font-style:italic; font-size:1.12em; line-height:1; }
   i.var{ font-style:italic; }
   sub{ font-size:.72em; } sup{ font-size:.72em; }
+  /* MathJax inside panels */
+  .panel mjx-container[display="true"]{ margin:4px 0 10px 0 !important; overflow-x:auto; overflow-y:hidden; }
+  .panel .nomhead{ font-weight:bold; margin-top:12px; }
+  .panel table.nom{ border-collapse:collapse; width:100%; }
+  .panel table.nom td{ vertical-align:top; padding:2px 0; }
+  .panel table.nom td:first-child{ white-space:nowrap; padding-right:12px; }
+
+  /* ---- small screens ---- */
+  @media (max-width:700px){
+    #app{ margin:8px; padding-right:0; }
+    .ctrl-row, .ctrl-row.row1{ flex-wrap:wrap; gap:8px 14px; }
+    .slider-group{ flex-wrap:wrap; width:100%; gap:4px 8px; }
+    .slider-label, .k-label, .readout{ font-size:15px; }
+    .slider-label, .k-label{ flex:0 0 100%; width:auto; }
+    /* info buttons first, above the sliders */
+    .infobar{ order:-1; width:100%; }
+    .streams{ display:block; }
+    .slider-group input[type="range"]{ flex:1 1 auto; width:auto; min-width:120px; }
+    .infobar button{ font-size:15px; padding:4px 11px; }
+    .order-label{ font-size:15px; }
+    .panel{ font-size:13px; }
+    .panel mjx-container[display="true"]{ font-size:95%; }
+    .figbox, .plotbox{ flex-basis:100%; max-width:100%; }
+    .readout{ min-width:0; }
+  }
+  /* bigger slider thumbs for touch screens */
+  @media (pointer:coarse){
+    .slider-group input[type="range"]{ height:5px; padding:10px 0; background-clip:content-box; }
+    input[type=range]::-webkit-slider-thumb{ width:22px; height:22px; }
+    input[type=range]::-moz-range-thumb{ width:22px; height:22px; }
+    .setterbar button{ padding:6px 14px; }
+  }
 </style>
+<script>
+  window.MathJax = {
+    tex: { inlineMath: [['\\(', '\\)']], displayMath: [['\\[', '\\]']] },
+    chtml: { scale: 1.0, displayAlign: 'left', displayIndent: '12px' },   // left-justified, indented about 3 spaces
+    options: { enableMenu: false }
+  };
+</script>
+<script defer src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-chtml.js" id="MathJax-script"></script>
 </head>
 <body>
 <div id="app">
   <div class="controls">
     <div class="ctrl-row row1">
       <div class="slider-group">
-        <span class="slider-label"><i class="var">C</i><sub>A0</sub> (mol/L)</span>
+        <label class="slider-label" for="ca0">feed concentration <i class="var">C</i><sub>A,0</sub></label>
         <input type="range" id="ca0" min="0.1" max="1" step="0.05" value="0.5">
-        <span class="readout" id="ca0out">0.50</span>
+        <output class="readout" id="ca0out" for="ca0">0.50 mol/L</output>
       </div>
       <div class="infobar">
-        <button id="btnDir">Directions</button>
-        <button id="btnDet">Details</button>
+        <button id="btnDir" type="button">Directions</button>
+        <button id="btnDet" type="button">Details</button>
+        <button id="btnAbt" type="button">About</button>
       </div>
     </div>
 
     <div class="ctrl-row row1">
       <div class="slider-group">
-        <span class="slider-label">volumetric flow rate (L/min)</span>
-        <input type="range" id="nu0" min="10" max="50" step="0.5" value="30">
-        <span class="readout" id="nu0out">30.0</span>
+        <label class="slider-label" for="nu0">volumetric flow rate <i class="var">v</i></label>
+        <input type="range" id="nu0" min="10" max="100" step="0.5" value="30">
+        <output class="readout" id="nu0out" for="nu0">30.0 L/min</output>
       </div>
-      <div class="infobar">
-        <button id="btnAbt">About</button>
+      <div class="order-group">
+        <span class="order-label" id="orderlbl">reaction order</span>
+        <div class="setterbar" id="orderbar" role="group" aria-labelledby="orderlbl">
+          <button type="button" data-n="1" class="sel" aria-pressed="true">1<sup>st</sup></button>
+          <button type="button" data-n="2" aria-pressed="false">2<sup>nd</sup></button>
+        </div>
       </div>
     </div>
 
     <div class="ctrl-row">
       <div class="slider-group">
-        <span class="k-label">reaction rate constant <i class="var">k</i> (<span id="kunits"></span>)</span>
-        <input type="range" id="k" min="0.001" max="0.07" step="0.003" value="0.04">
-        <span class="readout" id="kout">0.040</span>
-      </div>
-      <div class="order-group">
-        <span class="order-label">reaction order</span>
-        <div class="setterbar" id="orderbar">
-          <button data-n="1" class="sel">1<sup>st</sup></button>
-          <button data-n="2">2<sup>nd</sup></button>
-        </div>
+        <label class="k-label" for="k">rate constant <i class="var">k</i></label>
+        <input type="range" id="k" min="0.005" max="0.07" step="0.005" value="0.04">
+        <output class="readout" id="kout" for="k">0.040 min<sup>&minus;1</sup></output>
       </div>
     </div>
   </div>
 
   <div class="figwrap">
-    <canvas id="cv" width="1200" height="800"></canvas>
+    <div class="figbox">
+      <canvas id="cv" width="1200" height="800" role="img" aria-label="CSTR schematic"></canvas>
+      <div class="streams" id="streams" aria-live="polite"></div>
+    </div>
+    <div class="plotbox">
+      <div class="plothead">
+        <span id="plotlbl">plot</span>
+        <div class="setterbar" id="plotbar" role="group" aria-labelledby="plotlbl">
+          <button type="button" data-y="X" class="sel" aria-pressed="true">conversion <i>X</i><sub>A</sub></button>
+          <button type="button" data-y="C" aria-pressed="false">concentration <i>C</i><sub>A</sub></button>
+        </div>
+      </div>
+      <canvas id="pv" width="840" height="800" role="img" aria-label="plot versus residence time"></canvas>
+    </div>
   </div>
 
   <div class="panel" id="panelDir">
-    <p>In this Demonstration, the liquid-phase reaction <i>A</i> &#10230; <i>B</i> takes place in an
-    isothermal, continuous stirred-tank reactor (CSTR). Use the sliders to set the feed concentration of
-    <i>A</i>, <i class="var">C</i><sub>A,0</sub>, the volumetric flow rate <i class="var">v</i>, and the
-    rate constant <i class="var">k</i>. Use the buttons to select the reaction order with respect to
-    <i>A</i> (first, second). The rate constant has the same numerical value when the reaction order
-    changes, but its units are different. The figure shows the feed molar flow rate
-    <i class="var">F</i><sub>A,0</sub>, the feed concentration <i class="var">C</i><sub>A,0</sub>, the
-    outlet molar flow rates <i class="var">F</i><sub>A</sub>, <i class="var">F</i><sub>B</sub>, and the
-    outlet concentrations <i class="var">C</i><sub>A</sub>, <i class="var">C</i><sub>B</sub>. Note that
-    the outlet concentrations are identical to the concentrations in the reactor. The reactor residence
-    time τ = <i class="var">V</i>/<i class="var">v</i> is also calculated.</p>
+    <button class="pclose" type="button" aria-label="Close Directions">&times;</button>
+    <p class="ptitle">Directions</p>
+    <p>In this simulation, the liquid-phase reaction \(A \rightarrow B\) takes place in an isothermal,
+    continuous stirred-tank reactor (CSTR) with a volume of 1000 L. Use the sliders to set the feed
+    concentration of \(A\), \(C_{A,0}\), the volumetric flow rate \(v\), and the rate constant \(k\). Use
+    the buttons to select the reaction order with respect to \(A\) (first or second). The rate constant has
+    the same numerical value when the reaction order changes, but its units are different.</p>
+    <p>The figure shows the feed molar flow rate \(F_{A,0}\), the feed concentration \(C_{A,0}\), the
+    outlet molar flow rates \(F_A\) and \(F_B\), the outlet concentrations \(C_A\) and \(C_B\), the
+    residence time \(\tau = V/v\), and the conversion of \(A\), \(X_A\). The outlet concentrations are the
+    same as the concentrations in the reactor. The color of the liquid shows its composition, from pure
+    \(A\) (blue) to pure \(B\) (pink).</p>
+    <p>The plot shows the conversion (or the concentration of \(A\)) versus residence time for first- and
+    second-order reactions. The selected order is the solid line, and the dot marks the current operating
+    point. Use the buttons above the plot to switch between \(X_A\) and \(C_A\), and hover over the plot
+    to read values.</p>
   </div>
 
   <div class="panel" id="panelDet">
-    <p>The constant-density, liquid-phase reaction takes place in an isothermal CSTR:
-    <i>A</i> &#8594; <i>B</i>, with reaction rate</p>
-    <p class="eq">&minus;<i class="var">r</i><sub>A</sub> = <i class="var">r</i><sub>B</sub> =
-    <i class="var">k</i> <i class="var">C</i><sub>A</sub><sup><i>m</i></sup>,</p>
-    <p>where <i class="var">C</i><sub>A</sub> is the concentration of component <i>A</i>,
-    <i class="var">r</i><sub>i</sub> is the rate of reaction of component <i>i</i>, <i>m</i> is the order
-    of reaction with respect to <i>A</i>, and <i class="var">k</i> is the rate constant.</p>
+    <button class="pclose" type="button" aria-label="Close Details">&times;</button>
+    <div class="pscroll">
+    <p class="ptitle">Details</p>
+    <p>The constant-density, liquid-phase reaction \(A \rightarrow B\) takes place in an isothermal CSTR,
+    with reaction rate</p>
+    \[ -r_A = r_B = k\,C_A^{\,m} . \]
 
     <p>Mass balances on each component:</p>
-    <p class="eq">component <i>A</i>:&nbsp;&nbsp;<i class="var">F</i><sub>A,0</sub> &minus;
-    <i class="var">F</i><sub>A</sub> + <i class="var">r</i><sub>A</sub><i class="var">V</i> = 0,</p>
-    <p class="eq">component <i>B</i>:&nbsp;&nbsp;<i class="var">F</i><sub>B,0</sub> &minus;
-    <i class="var">F</i><sub>B</sub> + <i class="var">r</i><sub>B</sub><i class="var">V</i> = 0.</p>
+    \[ \begin{alignedat}{2}
+      &\text{component } A\!: &\quad&  F_{A,0} - F_A + r_A V = 0, \\
+      &\text{component } B\!: &\quad&  F_{B,0} - F_B + r_B V = 0.
+    \end{alignedat} \]
 
     <p>Mass balances in terms of volumetric flow rates and concentrations:</p>
-    <p class="eq">component <i>A</i>:&nbsp;&nbsp;<i class="var">C</i><sub>A,0</sub><i class="var">v</i>
-    &minus; <i class="var">C</i><sub>A</sub><i class="var">v</i> +
-    <i class="var">r</i><sub>A</sub><i class="var">V</i> = 0,</p>
-    <p class="eq">component <i>B</i>:&nbsp;&nbsp;<i class="var">C</i><sub>B,0</sub><i class="var">v</i>
-    &minus; <i class="var">C</i><sub>B</sub><i class="var">v</i> +
-    <i class="var">r</i><sub>B</sub><i class="var">V</i> = 0.</p>
+    \[ \begin{alignedat}{2}
+      &\text{component } A\!: &\quad&  C_{A,0}\,v - C_A\,v + r_A V = 0, \\
+      &\text{component } B\!: &\quad&  C_{B,0}\,v - C_B\,v + r_B V = 0.
+    \end{alignedat} \]
 
-    <p><i class="var">F</i><sub>i,0</sub> is the molar flow rate of component <i>i</i> at the inlet;
-    <i class="var">F</i><sub>i</sub> is the molar flow rate of component <i>i</i> at the outlet;
-    <i class="var">C</i><sub>i,0</sub> and <i class="var">C</i><sub>i</sub> are molar concentrations of
-    component <i>i</i> at the inlet and outlet, respectively; and <i class="var">v</i> is the volumetric
-    flow rate, which is equal at the inlet and outlet for constant-density reactions.</p>
+    <p>The volumetric flow rate \(v\) is the same at the inlet and outlet because the density is constant.
+    The solutions to these mass balances for first- and second-order reactions are:</p>
+    \[ \begin{alignedat}{2}
+      &\text{first order:}  &\quad& C_A(\tau) = \frac{C_{A,0}}{1 + k\tau}, \\
+      &                     &\quad& C_B(\tau) = C_{B,0} + C_{A,0} - C_A(\tau), \\[6pt]
+      &\text{second order:} &\quad& C_A(\tau) = \frac{-1 + \sqrt{1 + 4k\tau C_{A,0}}}{2k\tau}, \\
+      &                     &\quad& C_B(\tau) = C_{B,0} + C_{A,0} - C_A(\tau),
+    \end{alignedat} \]
+    <p>where \(\tau = V/v\) is the residence time in the reactor. The conversion of \(A\) is</p>
+    \[ X_A = \frac{F_{A,0} - F_A}{F_{A,0}} = 1 - \frac{C_A}{C_{A,0}} . \]
+    <p>For a first-order reaction, \(X_A = k\tau/(1 + k\tau)\) does not depend on \(C_{A,0}\); for a
+    second-order reaction, the conversion increases as \(C_{A,0}\) increases.</p>
 
-    <p>The solutions to these mass balances for first- and second-order reactions are:</p>
-    <p class="eq">first-order:&nbsp;&nbsp;<i class="var">C</i><sub>A</sub>(τ) =
-    <i class="var">C</i><sub>A,0</sub> / (1 + <i class="var">k</i>τ),&nbsp;&nbsp;
-    <i class="var">C</i><sub>B</sub>(τ) = <i class="var">C</i><sub>B,0</sub> +
-    <i class="var">C</i><sub>A,0</sub> &minus; <i class="var">C</i><sub>A</sub>(τ),</p>
-    <p class="eq">second-order:&nbsp;&nbsp;<i class="var">C</i><sub>A</sub>(τ) =
-    [&minus;1 + &radic;(1 + 4<i class="var">k</i>τ<i class="var">C</i><sub>A,0</sub>)] / (2<i class="var">k</i>τ),&nbsp;&nbsp;
-    <i class="var">C</i><sub>B</sub>(τ) = <i class="var">C</i><sub>B,0</sub> +
-    <i class="var">C</i><sub>A,0</sub> &minus; <i class="var">C</i><sub>A</sub>(τ),</p>
-    <p>where τ = <i class="var">V</i>/<i class="var">v</i> is the residence time in
-    the reactor.</p>
+    <p class="nomhead">Symbols</p>
+    <table class="nom">
+      <tr><td>\(A,\ B\)</td><td>reactant and product</td></tr>
+      <tr><td>\(C_A,\ C_B\)</td><td>concentrations of \(A\) and \(B\) in the reactor and at the outlet (mol/L)</td></tr>
+      <tr><td>\(C_{A,0},\ C_{B,0}\)</td><td>inlet (feed) concentrations of \(A\) and \(B\) (mol/L); \(C_{B,0} = 0\) in this simulation</td></tr>
+      <tr><td>\(F_{A,0},\ F_{B,0}\)</td><td>inlet molar flow rates of \(A\) and \(B\) (mol/min)</td></tr>
+      <tr><td>\(F_A,\ F_B\)</td><td>outlet molar flow rates of \(A\) and \(B\) (mol/min)</td></tr>
+      <tr><td>\(k\)</td><td>rate constant (min\(^{-1}\) for first order; L/(mol&middot;min) for second order)</td></tr>
+      <tr><td>\(m\)</td><td>reaction order with respect to \(A\)</td></tr>
+      <tr><td>\(r_A,\ r_B\)</td><td>rates of reaction of \(A\) and \(B\) (mol/(L&middot;min)); \(r_A &lt; 0\) because \(A\) is consumed</td></tr>
+      <tr><td>\(V\)</td><td>reactor volume (L); 1000 L = 1.0 m\(^3\)</td></tr>
+      <tr><td>\(v\)</td><td>volumetric flow rate (L/min)</td></tr>
+      <tr><td>\(X_A\)</td><td>conversion of \(A\)</td></tr>
+      <tr><td>\(\tau\)</td><td>residence time, \(V/v\) (min)</td></tr>
+    </table>
+    </div>
   </div>
 
   <div class="panel" id="panelAbt">
+    <button class="pclose" type="button" aria-label="Close About">&times;</button>
+    <p class="ptitle">About</p>
     <p>This simulation was created in the
     <a href="https://www.colorado.edu/chbe" target="_blank" rel="noopener">Department of Chemical and
     Biological Engineering</a> at University of Colorado Boulder for
@@ -221,8 +317,7 @@
     John L. Falconer using Claude AI. It is a JavaScript/HTML5 implementation of a
     <a href="https://demonstrations.wolfram.com/ReactionInAnIsothermalContinuousStirredTankReactorCSTR/"
     target="_blank" rel="noopener">Mathematica simulation</a> by Neil Hendren. It was prepared with
-    financial support from the National Science Foundation (DUE 2336987 and 2336988) in collaboration
-    with Washington State University. Address any questions or comments to LearnChemE@gmail.com.</p>
+    financial support from the National Science Foundation (DUE 2336987 and 2336988). Address any questions or comments to LearnChemE@gmail.com.</p>
   </div>
 </div>
 
@@ -231,200 +326,176 @@
   "use strict";
 
   // ---------- state ----------
-  var state = { CA0:0.5, nu0:30, k:0.04, n:1 };
-  var V = 1000; // L (fixed reactor volume)
+  var state = { CA0:0.5, nu0:30, k:0.04, n:1, plotY:"X" };
+  var V = 1000;                 // L (fixed reactor volume)
+  var TAU_MAX = 100;            // plot range (v = 10 L/min gives tau = 100 min)
+  var COL1 = "#b8232f", COL2 = "#2a6cb8";     // 1st-order, 2nd-order curves
+  var LIQ_A = [205,228,250], LIQ_B = [246,190,200]; // liquid color: pure A (blue) -> pure B (pink)
+  var SERIF = '"Times New Roman", Times, Georgia, serif';
+  var SANS  = 'Helvetica, Arial, sans-serif';
 
   // ---------- elements ----------
   var $ = function(id){ return document.getElementById(id); };
-  var ca0 = $("ca0"), nu0 = $("nu0"), k = $("k");
+  var ca0 = $("ca0"), nu0 = $("nu0"), kIn = $("k");
   var ca0out = $("ca0out"), nu0out = $("nu0out"), kout = $("kout");
-  var kunits = $("kunits");
   var cv = $("cv"), ctx = cv.getContext("2d");
+  var pv = $("pv"), pctx = pv.getContext("2d");
 
-  // ---------- helpers ----------
-  function roundTo(x, inc){ return Math.round(x/inc)*inc; }
-  function fixed(x, d){ return x.toFixed(d); }
+  // ---------- number formatting ----------
+  // significant figures without exponent notation
+  function sig(x, n){
+    n = n || 3;
+    if(!isFinite(x)) return "–";
+    if(x === 0) return "0";
+    var d = n - 1 - Math.floor(Math.log10(Math.abs(x)));
+    d = Math.max(0, Math.min(5, d));
+    return x.toFixed(d);
+  }
+  function kUnitsHTML(n){ return n===1 ? "min<sup>&minus;1</sup>" : "L/(mol&middot;min)"; }
 
-  // ---------- physics (steady-state isothermal CSTR mass balance) ----------
+  // ---------- physics (steady-state isothermal CSTR, C_B,0 = 0) ----------
   // C_A,0 - C_A - k C_A^m tau = 0
+  function solveCA(CA0, kk, tau, n){
+    if(tau <= 0) return CA0;
+    if(n === 1) return CA0/(1 + kk*tau);
+    var a = kk*tau;                         // a C_A^2 + C_A - C_A,0 = 0
+    return (-1 + Math.sqrt(1 + 4*a*CA0))/(2*a);
+  }
   function compute(){
-    var CA0 = state.CA0, nu = state.nu0, kk = state.k, n = state.n;
-    var tau = V/nu;                       // residence time
-    var cA;
-    if(n===1){
-      cA = CA0/(1 + kk*tau);              // first order
-    } else {
-      var a = kk*tau;                     // second order: a cA^2 + cA - CA0 = 0
-      cA = (-1 + Math.sqrt(1 + 4*a*CA0))/(2*a);
-    }
-    var cB  = CA0 - cA;
-    var FA0 = CA0*nu;
-    var FA  = cA*nu;
-    var FB  = cB*nu;
-    return { tau:tau, cA:cA, cB:cB, FA0:FA0, FA:FA, FB:FB };
+    var CA0 = state.CA0, nu = state.nu0;
+    var tau = V/nu;
+    var cA = solveCA(CA0, state.k, tau, state.n);
+    var cB = CA0 - cA;
+    return { tau:tau, cA:cA, cB:cB, X:1 - cA/CA0,
+             FA0:CA0*nu, FA:cA*nu, FB:cB*nu };
   }
 
-  // ---------- canvas rich text (sub/super/italic) ----------
-  // segment: {s:string, k:'n'|'i'|'sub'|'sup'}
-  function measureRich(segs, fpx){
+  // ---------- canvas rich text ----------
+  // segment kinds: 'n' normal, 'i' italic, 'g' Greek (serif italic), 'sub', 'sup', 'b' bold
+  function setFont(c, g, sz){
+    if(g.k === 'g') c.font = 'italic ' + (sz*1.1) + 'px ' + SERIF;
+    else c.font = ({i:'italic ', b:'bold ', bi:'italic bold '}[g.k] || '') + sz + 'px ' + SANS;
+  }
+  function segSize(g, fpx){ return (g.k==='sub'||g.k==='sup') ? fpx*0.72 : fpx; }
+  function measureRich(c, segs, fpx){
     var w = 0;
-    for(var i=0;i<segs.length;i++){
-      var g = segs[i];
-      var sz = (g.k==='sub'||g.k==='sup') ? fpx*0.72 : fpx;
-      ctx.font = (g.k==='i' ? 'italic ' : '') + sz + 'px Helvetica, Arial, sans-serif';
-      w += ctx.measureText(g.s).width;
-    }
+    for(var i=0;i<segs.length;i++){ var sz = segSize(segs[i], fpx); setFont(c, segs[i], sz); w += c.measureText(segs[i].s).width; }
     return w;
   }
-  // x,y = left baseline anchor
-  function drawRich(segs, x, y, fpx, color){
-    ctx.fillStyle = color; ctx.textBaseline = 'alphabetic'; ctx.textAlign = 'left';
+  // x,y = left baseline. If maxRight is given, the text shrinks to fit.
+  function drawRich(c, segs, x, y, fpx, color, maxRight){
+    if(maxRight){
+      var w0 = measureRich(c, segs, fpx);
+      if(x + w0 > maxRight) fpx *= (maxRight - x)/w0;
+    }
+    c.fillStyle = color; c.textBaseline = 'alphabetic'; c.textAlign = 'left';
     var cx = x;
     for(var i=0;i<segs.length;i++){
-      var g = segs[i];
-      var sub = g.k==='sub', sup = g.k==='sup', ital = g.k==='i';
-      var sz = (sub||sup) ? fpx*0.72 : fpx;
-      ctx.font = (ital ? 'italic ' : '') + sz + 'px Helvetica, Arial, sans-serif';
-      var dy = sub ? fpx*0.22 : (sup ? -fpx*0.42 : 0);
-      ctx.fillText(g.s, cx, y+dy);
-      cx += ctx.measureText(g.s).width;
+      var g = segs[i], sz = segSize(g, fpx);
+      setFont(c, g, sz);
+      var dy = g.k==='sub' ? fpx*0.22 : (g.k==='sup' ? -fpx*0.42 : 0);
+      c.fillText(g.s, cx, y+dy);
+      cx += c.measureText(g.s).width;
     }
     return cx - x;
   }
+  function I(s){ return {s:s,k:'i'}; }
+  function T(s){ return {s:s,k:'n'}; }
+  function G(s){ return {s:s,k:'g'}; }
+  function B(s){ return {s:s,k:'b'}; }
+  function SB(s){ return {s:s,k:'sub'}; }
+  function SP(s){ return {s:s,k:'sup'}; }
 
-  // ---------- coordinate transform (world -> canvas px, on 600x400 logical) ----------
+  // ---------- figure coordinates (world -> 600x400 logical px) ----------
   var SXR = 600/10.5, SYR = 400/10;
   function X(x){ return (x+0.25)*SXR; }
   function Y(y){ return (10-y)*SYR; }
 
-  function ellipse(cx,cy,rx,ry,a0,a1,ccw){
-    ctx.ellipse(X(cx),Y(cy), rx*SXR, ry*SYR, 0, a0, a1, ccw);
-  }
   function rectW(x0,y0,x1,y1){ ctx.rect(X(x0),Y(y1),(x1-x0)*SXR,(y1-y0)*SYR); }
   function lineW(x0,y0,x1,y1){ ctx.beginPath(); ctx.moveTo(X(x0),Y(y0)); ctx.lineTo(X(x1),Y(y1)); ctx.stroke(); }
-
   function arrowW(x0,y0,x1,y1,head){
     ctx.beginPath(); ctx.moveTo(X(x0),Y(y0)); ctx.lineTo(X(x1),Y(y1)); ctx.stroke();
-    var ang = Math.atan2(Y(y1)-Y(y0), X(x1)-X(x0));
-    var h = head||9;
-    ctx.beginPath();
-    ctx.moveTo(X(x1),Y(y1));
+    var ang = Math.atan2(Y(y1)-Y(y0), X(x1)-X(x0)), h = head||9;
+    ctx.beginPath(); ctx.moveTo(X(x1),Y(y1));
     ctx.lineTo(X(x1)-h*Math.cos(ang-0.4), Y(y1)-h*Math.sin(ang-0.4));
     ctx.lineTo(X(x1)-h*Math.cos(ang+0.4), Y(y1)-h*Math.sin(ang+0.4));
     ctx.closePath(); ctx.fillStyle="#000"; ctx.fill();
   }
-
-  // lower-half filled ellipse (world lower half = canvas angles 0..PI)
-  function bowl(cx,cy,rx,ry){
-    ctx.beginPath();
-    ctx.ellipse(X(cx),Y(cy), rx*SXR, ry*SYR, 0, 0, Math.PI, false);
-    ctx.closePath();
-  }
-  function bowlArc(cx,cy,rx,ry){
-    ctx.beginPath();
-    ctx.ellipse(X(cx),Y(cy), rx*SXR, ry*SYR, 0, 0, Math.PI, false);
-  }
-  // uniform cubic B-spline through control pts (world) -> filled path
-  function bsplineFill(rawpts){
+  function bowl(cx,cy,rx,ry){ ctx.beginPath(); ctx.ellipse(X(cx),Y(cy), rx*SXR, ry*SYR, 0, 0, Math.PI, false); ctx.closePath(); }
+  function bowlArc(cx,cy,rx,ry){ ctx.beginPath(); ctx.ellipse(X(cx),Y(cy), rx*SXR, ry*SYR, 0, 0, Math.PI, false); }
+  // clamped uniform cubic B-spline through control points (world) -> closed path
+  function bsplinePath(rawpts){
     function seg(p0,p1,p2,p3,t){
       var t2=t*t, t3=t2*t;
-      var b0=(-t3+3*t2-3*t+1)/6, b1=(3*t3-6*t2+4)/6,
-          b2=(-3*t3+3*t2+3*t+1)/6, b3=t3/6;
-      return [b0*p0[0]+b1*p1[0]+b2*p2[0]+b3*p3[0],
-              b0*p0[1]+b1*p1[1]+b2*p2[1]+b3*p3[1]];
+      var b0=(-t3+3*t2-3*t+1)/6, b1=(3*t3-6*t2+4)/6, b2=(-3*t3+3*t2+3*t+1)/6, b3=t3/6;
+      return [b0*p0[0]+b1*p1[0]+b2*p2[0]+b3*p3[0], b0*p0[1]+b1*p1[1]+b2*p2[1]+b3*p3[1]];
     }
-    // clamp: repeat the end control points so the curve reaches the pipe mouth
     var f=rawpts[0], l=rawpts[rawpts.length-1];
     var pts=[f,f].concat(rawpts).concat([l,l]);
     ctx.beginPath(); var first=true;
     for(var i=1;i<pts.length-2;i++){
       for(var t=0;t<=1.0001;t+=0.1){
         var p=seg(pts[i-1],pts[i],pts[i+1],pts[i+2],t);
-        if(first){ ctx.moveTo(X(p[0]),Y(p[1])); first=false; }
-        else ctx.lineTo(X(p[0]),Y(p[1]));
+        if(first){ ctx.moveTo(X(p[0]),Y(p[1])); first=false; } else ctx.lineTo(X(p[0]),Y(p[1]));
       }
     }
     ctx.closePath();
   }
+  function mix(a, b, f){
+    f = Math.max(0, Math.min(1, f));
+    return "rgb(" + Math.round(a[0]+(b[0]-a[0])*f) + "," + Math.round(a[1]+(b[1]-a[1])*f) + "," + Math.round(a[2]+(b[2]-a[2])*f) + ")";
+  }
 
-  // ---------- the reactor schematic ----------
-  function drawReactor(){
-    var LIGHTBLUE="#e9f3fc", GRAY85="#d9d9d9", GRAY60="#999999", BROWN="#b89c8f";
+  // ---------- reactor schematic ----------
+  function drawReactor(Xconv){
+    var FEED = mix(LIQ_A, LIQ_B, 0), LIQ = mix(LIQ_A, LIQ_B, Xconv);
+    var GRAY85="#d9d9d9", GRAY60="#999999", BROWN="#b89c8f";
     ctx.lineJoin="round"; ctx.lineCap="round";
 
-    // ===== fills (back to front) =====
-    // outer bottom bowl (gray)
+    // fills (back to front)
     ctx.fillStyle=GRAY85; bowl(5,2,2.25,1.1); ctx.fill();
-
-    // inlet & outlet pipes (light blue)
-    ctx.fillStyle=LIGHTBLUE;
-    ctx.beginPath(); rectW(1.5,7.0,3.0,7.5); ctx.fill();
-    ctx.beginPath(); rectW(7.0,2.0,8.5,2.5); ctx.fill();
-
-    // inflow stream curve (light blue)
-    bsplineFill([[3,7.5],[3.5,7.5],[4,7.25],[4.5,5.5],[4,5.5],
+    ctx.fillStyle=FEED; ctx.beginPath(); rectW(1.5,7.0,3.0,7.5); ctx.fill();    // inlet pipe
+    ctx.fillStyle=LIQ;  ctx.beginPath(); rectW(7.0,2.0,8.5,2.5); ctx.fill();    // outlet pipe
+    bsplinePath([[3,7.5],[3.5,7.5],[4,7.25],[4.5,5.5],[4,5.5],
                  [3.75,5.5],[3.75,6.75],[3.1,7],[3,7],[2.5,7]]);
-    ctx.fillStyle=LIGHTBLUE; ctx.fill();
+    ctx.fillStyle=FEED; ctx.fill();                                           // inflow stream
+    ctx.fillStyle=LIQ; bowl(5,2,2.0,0.75); ctx.fill();                        // liquid, bottom
+    ctx.beginPath(); rectW(3,2,7.25,6); ctx.fill();                           // liquid body
 
-    // inner bottom bowl (light blue)
-    ctx.fillStyle=LIGHTBLUE; bowl(5,2,2.0,0.75); ctx.fill();
-    // main liquid body (light blue)
-    ctx.beginPath(); rectW(3,2,7.25,6); ctx.fill();
-
-    // left wall (gray)
-    ctx.fillStyle=GRAY85; ctx.beginPath(); rectW(2.75,2,3,7); ctx.fill();
-    // right wall + top rim (gray polygon)
-    ctx.beginPath();
-    ctx.moveTo(X(2.75),Y(7.5)); ctx.lineTo(X(2.75),Y(7.75));
-    ctx.lineTo(X(7.25),Y(7.75)); ctx.lineTo(X(7.25),Y(2.5));
-    ctx.lineTo(X(7.0),Y(2.5));  ctx.lineTo(X(7.0),Y(7.5));
+    ctx.fillStyle=GRAY85; ctx.beginPath(); rectW(2.75,2,3,7); ctx.fill();     // left wall
+    ctx.beginPath();                                                          // right wall + rim
+    ctx.moveTo(X(2.75),Y(7.5)); ctx.lineTo(X(2.75),Y(7.75)); ctx.lineTo(X(7.25),Y(7.75));
+    ctx.lineTo(X(7.25),Y(2.5)); ctx.lineTo(X(7.0),Y(2.5)); ctx.lineTo(X(7.0),Y(7.5));
     ctx.closePath(); ctx.fill();
-    // top dome (gray upper half)
-    ctx.beginPath();
-    ctx.ellipse(X(5),Y(7.75), 2.1*SXR, 0.5*SYR, 0, Math.PI, 2*Math.PI, false);
-    ctx.closePath(); ctx.fill();
+    ctx.beginPath(); ctx.ellipse(X(5),Y(7.75), 2.1*SXR, 0.5*SYR, 0, Math.PI, 2*Math.PI, false); ctx.closePath(); ctx.fill();
 
-    // ===== outlines =====
-    ctx.strokeStyle="#000"; ctx.lineWidth=1; ctx.fillStyle="none";
-    bowlArc(5,2,2.0,0.75); ctx.stroke();      // inner bottom arc
-    bowlArc(5,2,2.25,1.1); ctx.stroke();      // outer bottom arc
-    // left wall outline
+    // outlines
+    ctx.strokeStyle="#000"; ctx.lineWidth=1;
+    bowlArc(5,2,2.0,0.75); ctx.stroke();
+    bowlArc(5,2,2.25,1.1); ctx.stroke();
+    ctx.beginPath(); ctx.moveTo(X(3),Y(2)); ctx.lineTo(X(3),Y(7)); ctx.lineTo(X(2.75),Y(7)); ctx.lineTo(X(2.75),Y(2)); ctx.stroke();
     ctx.beginPath();
-    ctx.moveTo(X(3),Y(2)); ctx.lineTo(X(3),Y(7));
-    ctx.lineTo(X(2.75),Y(7)); ctx.lineTo(X(2.75),Y(2)); ctx.stroke();
-    // right wall + rim outline
-    ctx.beginPath();
-    ctx.moveTo(X(2.75),Y(7.5)); ctx.lineTo(X(2.75),Y(7.75));
-    ctx.lineTo(X(7.25),Y(7.75)); ctx.lineTo(X(7.25),Y(2.5));
-    ctx.lineTo(X(7.0),Y(2.5));  ctx.lineTo(X(7.0),Y(7.5)); ctx.stroke();
-    // top dome outline
-    ctx.beginPath();
-    ctx.ellipse(X(5),Y(7.75), 2.1*SXR, 0.5*SYR, 0, Math.PI, 2*Math.PI, false);
-    ctx.stroke();
+    ctx.moveTo(X(2.75),Y(7.5)); ctx.lineTo(X(2.75),Y(7.75)); ctx.lineTo(X(7.25),Y(7.75));
+    ctx.lineTo(X(7.25),Y(2.5)); ctx.lineTo(X(7.0),Y(2.5)); ctx.lineTo(X(7.0),Y(7.5)); ctx.stroke();
+    ctx.beginPath(); ctx.ellipse(X(5),Y(7.75), 2.1*SXR, 0.5*SYR, 0, Math.PI, 2*Math.PI, false); ctx.stroke();
 
-    // ===== baffles (brown) + connectors =====
+    // baffles
     ctx.fillStyle=BROWN;
     ctx.beginPath(); rectW(3.15,2.6,3.45,5.5); ctx.fill();
     ctx.beginPath(); rectW(6.55,2.6,6.85,5.5); ctx.fill();
-    ctx.strokeStyle="#000";
-    lineW(3,3,3.15,3); lineW(3,5,3.15,5);
-    lineW(6.85,3,7,3); lineW(6.85,5,7,5);
+    lineW(3,3,3.15,3); lineW(3,5,3.15,5); lineW(6.85,3,7,3); lineW(6.85,5,7,5);
 
-    // ===== impeller shaft =====
+    // impeller shaft and blades
     ctx.fillStyle=GRAY60; ctx.beginPath(); rectW(4.95,3.5,5.05,8.5); ctx.fill();
-
-    // ===== impeller blades =====
-    ctx.fillStyle=GRAY85; ctx.strokeStyle="#666"; ctx.lineWidth=1;
-    ctx.beginPath();
+    ctx.fillStyle=GRAY85; ctx.strokeStyle="#666"; ctx.beginPath();
     for(var t=0;t<=2*Math.PI+0.001;t+=0.08){
-      var px = 5 + Math.cos(t);
-      var py = 3.5 + 0.8*Math.sin(t)*Math.cos(t);
+      var px = 5 + Math.cos(t), py = 3.5 + 0.8*Math.sin(t)*Math.cos(t);
       if(t===0) ctx.moveTo(X(px),Y(py)); else ctx.lineTo(X(px),Y(py));
     }
     ctx.closePath(); ctx.fill(); ctx.stroke();
 
-    // ===== recirculation arrow =====
-    ctx.strokeStyle="#000"; ctx.lineWidth=1; ctx.beginPath();
+    // recirculation arrow
+    ctx.strokeStyle="#000"; ctx.beginPath();
     var started=false;
     for(var a=0.6*Math.PI;a<=2.45*Math.PI;a+=0.1){
       var rx2=5+0.4*Math.cos(a), ry2=4.2+0.125*Math.sin(a);
@@ -441,141 +512,382 @@
       ctx.closePath(); ctx.fillStyle="#000"; ctx.fill();
     })();
 
-    // ===== motor on top =====
-    ctx.fillStyle=GRAY85; ctx.strokeStyle="#000"; ctx.lineWidth=1;
+    // motor
+    ctx.fillStyle=GRAY85; ctx.strokeStyle="#000";
     ctx.beginPath(); rectW(4.75,8.5,5.25,9.75); ctx.fill(); ctx.stroke();
     lineW(4.75,8.9,5.25,8.9); lineW(4.75,9.3,5.25,9.3);
 
-    // ===== pipe outlines + arrows (drawn last, on top) =====
-    ctx.strokeStyle="#000"; ctx.lineWidth=1;
-    lineW(1.5,7.0,3.0,7.0); lineW(1.5,7.5,3.0,7.5);   // inlet
-    lineW(7.0,2.0,8.5,2.0); lineW(7.0,2.5,8.5,2.5);   // outlet
+    // pipe outlines + flow arrows
+    lineW(1.5,7.0,3.0,7.0); lineW(1.5,7.5,3.0,7.5);
+    lineW(7.0,2.0,8.5,2.0); lineW(7.0,2.5,8.5,2.5);
     arrowW(1.0,7.25,2.0,7.25);
     arrowW(7.75,2.25,9.0,2.25);
   }
 
-  // ---------- labels ----------
-  function I(s){ return {s:s,k:'i'}; }
-  function T(s){ return {s:s,k:'n'}; }
-  function SB(s){ return {s:s,k:'sub'}; }
-  function SP(s){ return {s:s,k:'sup'}; }
+  // composition color bar with a marker at the current conversion
+  function drawColorKey(Xconv, F){
+    var x0 = X(-0.1), x1 = X(2.35), yTop = Y(2.55), h = 11;
+    var g = ctx.createLinearGradient(x0, 0, x1, 0);
+    g.addColorStop(0, mix(LIQ_A, LIQ_B, 0)); g.addColorStop(1, mix(LIQ_A, LIQ_B, 1));
+    ctx.fillStyle = g; ctx.fillRect(x0, yTop, x1-x0, h);
+    ctx.strokeStyle = "#777"; ctx.lineWidth = 1; ctx.strokeRect(x0+0.5, yTop+0.5, x1-x0-1, h-1);
+    var mx = x0 + (x1-x0)*Math.max(0, Math.min(1, Xconv));
+    ctx.fillStyle = "#000"; ctx.beginPath();
+    ctx.moveTo(mx, yTop-1); ctx.lineTo(mx-5, yTop-8); ctx.lineTo(mx+5, yTop-8); ctx.closePath(); ctx.fill();
+    var f = F*0.95;
+    drawRich(ctx, [T("liquid composition")], x0, yTop-12, f, "#000", X(2.7));
+    drawRich(ctx, [T("pure "), I("A")], x0, yTop+h+f+1, f*0.95, "#000");
+    var wB = measureRich(ctx, [T("pure "), I("B")], f*0.95);
+    drawRich(ctx, [T("pure "), I("B")], x1 - wB, yTop+h+f+1, f*0.95, "#000");
+  }
 
-  function drawLabels(r){
-    var F = 16;                 // label font px (logical, scaled by DPR)
-    var CA0 = state.CA0, n = state.n;
-
-    // decimals (match Mathematica)
-    var cDec = (r.cA < 0.03) ? 3 : 2;
-    var fDec = (r.FA < 0.2) ? 2 : 1;
-
-    var vStr   = "1.0";
-    var tauStr = String(Math.trunc(r.tau));
-    var ca0Str = fixed(roundTo(CA0,0.1), 2);
-    var cAStr  = fixed(roundTo(r.cA,0.001), cDec);
-    var cBStr  = fixed(roundTo(r.cB,0.001), cDec);
-    var FA0Str = fixed(roundTo(r.FA0,0.1), 1);
-    var FAStr  = fixed(roundTo(r.FA,0.01), fDec);
-    var FBStr  = fixed(roundTo(r.FB,0.01), fDec);
-
+  function drawLabels(r, F){
+    var tauS = r.tau.toFixed(1);
     // inside reactor
-    drawRich([I("V"),T(" = "+vStr+" m"),SP("3")], X(3.35), Y(6.55), F, "#000");
-    drawRich([T("\u03C4 = "+tauStr+" min")],        X(5.25), Y(6.55), F, "#000");
-    drawRich([I("C"),SB("A"),T(" = "+cAStr+" mol/L")], X(3.95), Y(2.55), F, "#000");
-    drawRich([I("C"),SB("B"),T(" = "+cBStr+" mol/L")], X(3.95), Y(1.95), F, "#000");
+    drawRich(ctx, [I("V"), T(" = 1000 L")], X(3.3), Y(6.55), F, "#000", X(4.88));
+    drawRich(ctx, [G("τ"), T(" = "+tauS+" min")], X(5.15), Y(6.55), F, "#000", X(6.95));
+    drawRich(ctx, [I("C"),SB("A"),T(" = "+sig(r.cA)+" mol/L")], X(3.9), Y(2.55), F, "#000", X(6.5));
+    drawRich(ctx, [I("C"),SB("B"),T(" = "+sig(r.cB)+" mol/L")], X(3.9), Y(1.95), F, "#000", X(6.95));
 
     // feed (upper left)
-    drawRich([I("F"),SB("A,0"),T(" = "+FA0Str+" mol/min")], X(-0.2), Y(6.5), F, "#000");
-    drawRich([I("C"),SB("A,0"),T(" = "+ca0Str+" mol/L")],   X(-0.2), Y(5.75), F, "#000");
+    var L = X(-0.2), Lmax = X(2.68);
+    drawRich(ctx, [I("F"),SB("A,0"),T(" = "+sig(r.FA0)+" mol/min")], L, Y(6.5),  F, "#000", Lmax);
+    drawRich(ctx, [I("C"),SB("A,0"),T(" = "+state.CA0.toFixed(2)+" mol/L")], L, Y(5.8), F, "#000", Lmax);
+    drawRich(ctx, [I("v"),T(" = "+state.nu0.toFixed(1)+" L/min")], L, Y(5.1), F, "#000", Lmax);
+
+    // conversion (left, middle)
+    drawRich(ctx, [T("conversion")], L, Y(4.35), F, "#000", Lmax);
+    drawRich(ctx, [I("X"), SB("A"), T(" = "+sig(r.X))], L, Y(3.7), F, "#000", Lmax);
 
     // outlet (right)
-    drawRich([I("F"),SB("A"),T(" = "+FAStr+" mol/min")], X(7.55), Y(3.5), F, "#000");
-    drawRich([I("C"),SB("A"),T(" = "+cAStr+" mol/L")],   X(7.55), Y(2.8), F, "#000");
-    drawRich([I("F"),SB("B"),T(" = "+FBStr+" mol/min")], X(7.55), Y(1.6), F, "#000");
-    drawRich([I("C"),SB("B"),T(" = "+cBStr+" mol/L")],   X(7.55), Y(0.95), F, "#000");
+    var R = X(7.55), Rmax = 598;
+    drawRich(ctx, [I("v"),T(" = "+state.nu0.toFixed(1)+" L/min")], R, Y(4.2), F, "#000", Rmax);
+    drawRich(ctx, [I("F"),SB("A"),T(" = "+sig(r.FA)+" mol/min")], R, Y(3.5), F, "#000", Rmax);
+    drawRich(ctx, [I("C"),SB("A"),T(" = "+sig(r.cA)+" mol/L")],   R, Y(2.8), F, "#000", Rmax);
+    drawRich(ctx, [I("F"),SB("B"),T(" = "+sig(r.FB)+" mol/min")], R, Y(1.6), F, "#000", Rmax);
+    drawRich(ctx, [I("C"),SB("B"),T(" = "+sig(r.cB)+" mol/L")],   R, Y(0.95), F, "#000", Rmax);
   }
 
-  function drawTitle(){
-    var F = 17;
-    var segs = [ T("A \u27F6 B") ];
-    var rate = [ I("r"), SB("A"), T(" = "+fixed(state.k,3)+" "), I("C"), SB("A") ];
-    if(state.n===2) rate.push(SP("2"));
-    rate.push(T(" mol/(L\u00B7min)"));
-
-    // place: A->B on the left, rate roughly centered-right (mimic Spacer[90])
+  function drawTitle(F, left, right){
     var y = 22;
-    drawRich(segs, X(2.2), y, F, "#000");
-    var rateW = measureRich(rate, F);
-    drawRich(rate, 600 - rateW - 70, y, F, "#000");
+    drawRich(ctx, [I("A"), T(" ⟶ "), I("B")], left, y, F*1.06, "#000");
+    var rate = [ T("−"), I("r"), SB("A"), T(" = "+state.k.toFixed(3)+" "), I("C"), SB("A") ];
+    if(state.n===2) rate.push(SP("2"));
+    rate.push(T(" mol/(L·min)"));
+    var rateW = measureRich(ctx, rate, F*1.06);
+    drawRich(ctx, rate, Math.max(X(5.45), right - rateW - 40), y, F*1.06, "#000", right - 2);
   }
+
+  function pixelRatio(){ return Math.min(3, Math.max(2, window.devicePixelRatio || 1)); }
+  // text grows (up to 30%) when the figure is displayed narrower than its design width
+  function fontScale(canvas, designW, maxS){
+    var w = canvas.clientWidth || designW;
+    return Math.max(1, Math.min(maxS, designW/w));
+  }
+
+  // narrow screens: crop the schematic to the reactor and move stream values to an HTML table
+  var narrowMQ = window.matchMedia("(max-width:700px)");
+  function renderStreams(r){
+    var box = $("streams");
+    if(!narrowMQ.matches){ box.innerHTML = ""; return; }
+    function row(lab, a, b){ return "<tr><td>"+lab+"</td><td>"+a+"</td><td>"+b+"</td></tr>"; }
+    var v = state.nu0.toFixed(1) + " L/min";
+    var A = LIQ_A, Bc = LIQ_B;
+    box.innerHTML =
+      "<table><tr><th></th><th>inlet</th><th>outlet</th></tr>" +
+      row("<i>v</i>", v, v) +
+      row("<i>F</i><sub>A</sub>", sig(r.FA0)+" mol/min", sig(r.FA)+" mol/min") +
+      row("<i>F</i><sub>B</sub>", "0 mol/min", sig(r.FB)+" mol/min") +
+      row("<i>C</i><sub>A</sub>", state.CA0.toFixed(2)+" mol/L", sig(r.cA)+" mol/L") +
+      row("<i>C</i><sub>B</sub>", "0 mol/L", sig(r.cB)+" mol/L") +
+      "<tr class='xrow'><td colspan='3' style='text-align:left'>conversion <i>X</i><sub>A</sub> = "+sig(r.X)+"</td></tr></table>" +
+      "<div class='ckey'><div class='ckt'>liquid composition</div>" +
+      "<div class='bar' style='background:linear-gradient(to right,rgb("+A+"),rgb("+Bc+"))'>" +
+      "<div class='mk' style='left:"+(100*Math.max(0,Math.min(1,r.X))).toFixed(1)+"%'></div></div>" +
+      "<div class='ends'><span>pure <i>A</i></span><span>pure <i>B</i></span></div></div>";
+  }
+
+  function renderFigure(r){
+    var DPR = pixelRatio();
+    var narrow = narrowMQ.matches;
+    var ox = narrow ? X(1.0) : 0;          // crop left edge (world x = 1.0) when narrow
+    var LW = narrow ? 470 : 600;           // logical width
+    cv.style.aspectRatio = LW + "/400";
+    cv.style.maxWidth = LW + "px";
+    cv.width = LW*DPR; cv.height = 400*DPR;
+    ctx.setTransform(DPR,0,0,DPR,0,0);
+    ctx.clearRect(0,0,LW,400);
+    ctx.translate(-ox, 0);
+    var F = 16*fontScale(cv, LW, 1.3);
+    drawReactor(r.X);
+    if(narrow){
+      // only the labels inside the reactor; stream values are in the table below
+      drawRich(ctx, [I("V"), T(" = 1000 L")], X(3.3), Y(6.55), F, "#000", X(4.88));
+      drawRich(ctx, [G("τ"), T(" = "+r.tau.toFixed(1)+" min")], X(5.15), Y(6.55), F, "#000", X(6.95));
+      drawRich(ctx, [I("C"),SB("A"),T(" = "+sig(r.cA)+" mol/L")], X(3.6), Y(2.55), F, "#000", X(6.9));
+      drawRich(ctx, [I("C"),SB("B"),T(" = "+sig(r.cB)+" mol/L")], X(3.6), Y(1.95), F, "#000", X(6.9));
+      drawTitle(F, X(1.1), ox + LW);
+    } else {
+      drawColorKey(r.X, F);
+      drawLabels(r, F);
+      drawTitle(F, X(2.2), 600);
+    }
+    renderStreams(r);
+    cv.setAttribute("aria-label",
+      "CSTR schematic. Feed: C_A,0 = " + state.CA0.toFixed(2) + " mol/L, v = " + state.nu0.toFixed(1) +
+      " L/min, F_A,0 = " + sig(r.FA0) + " mol/min. Reactor volume 1000 L, residence time " + r.tau.toFixed(1) +
+      " min. Outlet: C_A = " + sig(r.cA) + " mol/L, C_B = " + sig(r.cB) + " mol/L, F_A = " + sig(r.FA) +
+      " mol/min, F_B = " + sig(r.FB) + " mol/min. Conversion X_A = " + sig(r.X) + ".");
+  }
+
+  // ---------- plot: X_A or C_A versus tau ----------
+  var PW = 420, PH = 400;
+  var PM = { l:66, r:16, t:18, b:62 };
+  var hoverTau = null;
+  function px(t){ return PM.l + (PW-PM.l-PM.r)*t/TAU_MAX; }
+  // X_A in [0,1]; C_A in [0,1] mol/L, or [0,0.2] mol/L when C_A,0 < 0.2 so small feeds aren't squashed
+  function yMax(){ return (state.plotY==="C" && state.CA0 < 0.2 - 1e-9) ? 0.2 : 1; }
+  function py(v){ return PH-PM.b - (PH-PM.t-PM.b)*v/yMax(); }
+  function yVal(CA0, cA){ return state.plotY==="X" ? 1 - cA/CA0 : cA; }
+
+  function renderPlot(r){
+    var DPR = pixelRatio(), c = pctx;
+    pv.width = PW*DPR; pv.height = PH*DPR;
+    c.setTransform(DPR,0,0,DPR,0,0);
+    c.clearRect(0,0,PW,PH);
+    var fs = fontScale(pv, PW, 1.3), F = 16*fs, TF = 14*fs;
+    var x0 = PM.l, x1 = PW-PM.r, y0 = PH-PM.b, y1 = PM.t;
+
+    // grid + ticks
+    c.lineWidth = 1; c.textBaseline = "middle";
+    for(var i=0;i<=5;i++){
+      var ym = yMax(), v = i*ym/5, yy = Math.round(py(v))+0.5;
+      c.strokeStyle = i===0 ? "#888" : "#e6e6e6"; c.lineWidth = i===0 ? 1.5 : 1;   // x axis line
+      c.beginPath(); c.moveTo(x0, yy); c.lineTo(x1, yy); c.stroke();
+      c.fillStyle = "#333"; c.font = F + "px " + SANS; c.textAlign = "right";
+      c.fillText(v.toFixed(ym < 1 ? 2 : 1), x0-6, yy);   // 0.00–0.20 or 0.0–1.0
+    }
+    c.textBaseline = "top"; c.textAlign = "center";
+    for(var t=0;t<=TAU_MAX;t+=20){
+      var xx = Math.round(px(t))+0.5;
+      c.strokeStyle = t===0 ? "#888" : "#e6e6e6"; c.lineWidth = t===0 ? 1.5 : 1;   // y axis line
+      c.beginPath(); c.moveTo(xx, y0); c.lineTo(xx, y1); c.stroke();
+      c.fillStyle = "#333"; c.font = F + "px " + SANS;
+      c.fillText(String(t), xx, y0+6);
+    }
+    // axis titles
+    var xt = [T("residence time "), G("τ"), T(" (min)")];
+    var AF = F + 2*fs;                 // axis-title font: 2 px larger than tick labels
+    var xtW = measureRich(c, xt, AF);
+    drawRich(c, xt, (x0+x1)/2 - xtW/2, PH-17, AF, "#111");
+    var yt = state.plotY==="X" ? [T("conversion "), I("X"), SB("A")] : [I("C"), SB("A"), T(" (mol/L)")];
+    c.save(); c.translate(24, (y0+y1)/2); c.rotate(-Math.PI/2);
+    var ytW = measureRich(c, yt, AF);
+    drawRich(c, yt, -ytW/2, 0, AF, "#111");
+    c.restore();
+
+    // curves: selected order solid, other order dashed
+    var CA0 = state.CA0, kk = state.k;
+    [state.n===1 ? 2 : 1, state.n].forEach(function(n){
+      var sel = (n === state.n);
+      c.strokeStyle = n===1 ? COL1 : COL2;
+      c.lineWidth = sel ? 2.5 : 1.75;
+      c.setLineDash(sel ? [] : [6,4]);
+      c.beginPath();
+      for(var t=0;t<=TAU_MAX+0.001;t+=0.5){
+        var yv = yVal(CA0, solveCA(CA0, kk, t, n));
+        if(t===0) c.moveTo(px(t), py(yv)); else c.lineTo(px(t), py(yv));
+      }
+      c.stroke();
+    });
+    c.setLineDash([]);
+
+    // direct labels at the right end of each curve: upper curve labeled above, lower curve below
+    var LF = 16*fs;                    // on-curve label font: 16 px, in the curve's color
+    var tL = TAU_MAX*0.97;
+    var lv = { 1: yVal(CA0, solveCA(CA0, kk, tL, 1)), 2: yVal(CA0, solveCA(CA0, kk, tL, 2)) };
+    var upper = lv[1] >= lv[2] ? 1 : 2;
+    [1,2].forEach(function(n){
+      var sel = (n === state.n), above = (n === upper);
+      var label = (n===1 ? "1st order" : "2nd order");
+      c.font = (sel ? "bold " : "") + LF + "px " + SANS;
+      c.textAlign = "right"; c.textBaseline = above ? "bottom" : "top";
+      // clear the curve over the whole width of the label
+      var wL = c.measureText(label).width, xa = x1 - 6 - wL, xb = x1 - 2, ext = above ? Infinity : -Infinity;
+      for(var xs = xa; xs <= xb; xs += 2){
+        var ts = (xs - PM.l)/(PW - PM.l - PM.r)*TAU_MAX;
+        var yp = py(yVal(CA0, solveCA(CA0, kk, ts, n)));
+        ext = above ? Math.min(ext, yp) : Math.max(ext, yp);
+      }
+      var ly = ext + (above ? -5 : 5);
+      if(above) ly = Math.max(y1 + LF + 2, ly); else ly = Math.min(y0 - LF - 4, ly);
+      c.fillStyle = "rgba(255,255,255,0.85)";
+      var w = c.measureText(label).width;
+      c.fillRect(x1 - 4 - w - 2, above ? ly - LF - 1 : ly - 1, w + 4, LF + 3);
+      c.fillStyle = n===1 ? COL1 : COL2;
+      c.fillText(label, x1 - 4, ly);
+    });
+
+    // operating point
+    var opY = yVal(CA0, r.cA), mx = px(r.tau), my = py(opY);
+    c.strokeStyle = "#999"; c.lineWidth = 1; c.setLineDash([3,3]);
+    c.beginPath(); c.moveTo(mx, y0); c.lineTo(mx, my); c.lineTo(x0, my); c.stroke();
+    c.setLineDash([]);
+    c.beginPath(); c.arc(mx, my, 5.5, 0, 2*Math.PI);
+    c.fillStyle = state.n===1 ? COL1 : COL2; c.fill();
+    c.lineWidth = 2; c.strokeStyle = "#fff"; c.stroke();
+
+    // hover crosshair + tooltip
+    if(hoverTau !== null){
+      var hx = px(hoverTau);
+      c.strokeStyle = "#555"; c.lineWidth = 1;
+      c.beginPath(); c.moveTo(Math.round(hx)+0.5, y0); c.lineTo(Math.round(hx)+0.5, y1); c.stroke();
+      var v1 = yVal(CA0, solveCA(CA0, kk, hoverTau, 1)), v2 = yVal(CA0, solveCA(CA0, kk, hoverTau, 2));
+      [[v1,COL1],[v2,COL2]].forEach(function(p){
+        c.beginPath(); c.arc(hx, py(p[0]), 4, 0, 2*Math.PI);
+        c.fillStyle = p[1]; c.fill(); c.lineWidth = 1.5; c.strokeStyle = "#fff"; c.stroke();
+      });
+      var sym = state.plotY==="X" ? "X" : "C";
+      var unit = state.plotY==="X" ? "" : " mol/L";
+      var lines = [
+        [G("τ"), T(" = "+hoverTau.toFixed(1)+" min")],
+        [T("1st: "), I(sym), SB("A"), T(" = "+sig(v1)+unit)],
+        [T("2nd: "), I(sym), SB("A"), T(" = "+sig(v2)+unit)]
+      ];
+      var tf = TF, lh = tf*1.45, bw = 0;
+      lines.forEach(function(L){ bw = Math.max(bw, measureRich(c, L, tf)); });
+      bw += 30; var bh = lines.length*lh + 8;
+      var bx = hx + 12; if(bx + bw > x1) bx = hx - 12 - bw;
+      var by = y1 + 6;
+      c.fillStyle = "rgba(255,255,255,0.95)"; c.strokeStyle = "#bbb"; c.lineWidth = 1;
+      c.beginPath(); c.rect(bx+0.5, by+0.5, bw, bh); c.fill(); c.stroke();
+      lines.forEach(function(L, i){
+        var col = "#111";
+        drawRich(c, L, bx+8, by + 4 + lh*(i+0.72), tf, col);
+      });
+      // small color swatches beside the order lines
+      c.fillStyle = COL1; c.fillRect(bx+bw-15, by+4+lh*1+lh*0.3, 8, 8);
+      c.fillStyle = COL2; c.fillRect(bx+bw-15, by+4+lh*2+lh*0.3, 8, 8);
+    }
+
+    pv.setAttribute("aria-label",
+      (state.plotY==="X" ? "Conversion X_A" : "Concentration C_A") +
+      " versus residence time from 0 to 100 min for first- and second-order reactions. Current operating point: tau = " +
+      r.tau.toFixed(1) + " min, " + (state.plotY==="X" ? "X_A = " + sig(r.X) : "C_A = " + sig(r.cA) + " mol/L") + ".");
+  }
+
+  function plotPointerMove(e){
+    var rect = pv.getBoundingClientRect();
+    var lx = (e.clientX - rect.left) * PW / rect.width;
+    var ly = (e.clientY - rect.top) * PH / rect.height;
+    if(lx < PM.l || lx > PW-PM.r || ly < PM.t-10 || ly > PH-PM.b+10){ if(hoverTau!==null){ hoverTau=null; renderPlot(compute()); } return; }
+    hoverTau = Math.max(0, Math.min(TAU_MAX, (lx-PM.l)/(PW-PM.l-PM.r)*TAU_MAX));
+    renderPlot(compute());
+  }
+  pv.addEventListener("pointermove", plotPointerMove);
+  pv.addEventListener("pointerdown", plotPointerMove);
+  pv.addEventListener("pointerleave", function(){ hoverTau = null; renderPlot(compute()); });
 
   // ---------- main render ----------
   function render(){
-    var DPR = 2; // hi-DPI
-    cv.width = 600*DPR; cv.height = 400*DPR;
-    ctx.setTransform(DPR,0,0,DPR,0,0);
-    ctx.clearRect(0,0,600,400);
-
     var r = compute();
-    drawReactor();
-    drawLabels(r);
-    drawTitle();
+    renderFigure(r);
+    renderPlot(r);
   }
 
   // ---------- UI wiring ----------
-  function updateUnits(){
-    kunits.innerHTML = (state.n===1) ? "min<sup>&minus;1</sup>" : "L/(mol&middot;min)";
+  function syncControls(){
+    ca0.value = state.CA0; nu0.value = state.nu0; kIn.value = state.k;
+    ca0out.textContent = state.CA0.toFixed(2) + " mol/L";
+    nu0out.textContent = state.nu0.toFixed(1) + " L/min";
+    kout.innerHTML = state.k.toFixed(3) + " " + kUnitsHTML(state.n);
+    Array.prototype.forEach.call($("orderbar").querySelectorAll("button"), function(b){
+      var on = parseInt(b.getAttribute("data-n"),10) === state.n;
+      b.classList.toggle("sel", on); b.setAttribute("aria-pressed", on ? "true" : "false");
+    });
+    Array.prototype.forEach.call($("plotbar").querySelectorAll("button"), function(b){
+      var on = b.getAttribute("data-y") === state.plotY;
+      b.classList.toggle("sel", on); b.setAttribute("aria-pressed", on ? "true" : "false");
+    });
   }
 
-  ca0.addEventListener("input", function(){
-    state.CA0 = parseFloat(this.value); ca0out.textContent = fixed(state.CA0,2); render();
+  ca0.addEventListener("input", function(){ state.CA0 = parseFloat(this.value); syncControls(); render(); });
+  nu0.addEventListener("input", function(){ state.nu0 = parseFloat(this.value); syncControls(); render(); });
+  kIn.addEventListener("input", function(){ state.k   = parseFloat(this.value); syncControls(); render(); });
+
+  Array.prototype.forEach.call($("orderbar").querySelectorAll("button"), function(b){
+    b.addEventListener("click", function(){ state.n = parseInt(b.getAttribute("data-n"),10); syncControls(); render(); });
   });
-  nu0.addEventListener("input", function(){
-    state.nu0 = parseFloat(this.value); nu0out.textContent = fixed(state.nu0,1); render();
-  });
-  k.addEventListener("input", function(){
-    state.k = parseFloat(this.value); kout.textContent = fixed(state.k,3); render();
+  Array.prototype.forEach.call($("plotbar").querySelectorAll("button"), function(b){
+    b.addEventListener("click", function(){ state.plotY = b.getAttribute("data-y"); syncControls(); render(); });
   });
 
-  var bar = $("orderbar");
-  Array.prototype.forEach.call(bar.querySelectorAll("button"), function(b){
-    b.addEventListener("click", function(){
-      Array.prototype.forEach.call(bar.querySelectorAll("button"), function(x){ x.classList.remove("sel"); });
-      b.classList.add("sel");
-      state.n = parseInt(b.getAttribute("data-n"),10);
-      updateUnits(); render();
-    });
-  });
-
-  // info panels (toggle, one at a time)
-  var app = document.getElementById("app");
+  // ---------- info panels ----------
+  var app = $("app");
   var panels = {Dir:$("panelDir"), Det:$("panelDet"), Abt:$("panelAbt")};
   var btns   = {Dir:$("btnDir"),   Det:$("btnDet"),   Abt:$("btnAbt")};
   function placePanel(key){
     var b = btns[key], p = panels[key];
-    var appW = app.clientWidth;
-    var pw = p.offsetWidth || 430;
-    // a few pixels below the button, starting just to the right of it
+    var appW = app.clientWidth, pw = p.offsetWidth || 430;
     var top  = b.offsetTop + b.offsetHeight + 6;
-    var left = b.offsetLeft + b.offsetWidth + 8;
-    if(left + pw + 6 > appW) left = appW - pw - 6;  // keep on-canvas
+    var left = b.offsetLeft + b.offsetWidth + 8;    // Directions and About open to the right of their buttons
+    if(key === "Det"){
+      // Details opens below all the controls, lined up with the Directions button, so it never covers the sliders
+      var ctl = document.querySelector(".controls");
+      top  = ctl.offsetTop + ctl.offsetHeight + 4;
+      left = btns.Dir.offsetLeft;
+    }
+    if(left + pw > appW) left = appW - pw;
     if(left < 0) left = 0;
-    p.style.top  = top  + "px";
-    p.style.left = left + "px";
+    p.style.top = top + "px"; p.style.left = left + "px";
+    var sc = p.querySelector(".pscroll");
+    if(sc){
+      var avail = window.innerHeight - p.getBoundingClientRect().top - 12;
+      sc.style.maxHeight = Math.max(220, avail) + "px";
+    }
   }
-  function toggle(key){
-    var open = panels[key].classList.contains("show");
+  function closeAll(){
     for(var kk in panels){ panels[kk].classList.remove("show"); btns[kk].classList.remove("active"); }
-    if(!open){ panels[key].classList.add("show"); btns[key].classList.add("active"); placePanel(key); }
   }
-  btns.Dir.addEventListener("click", function(){ toggle("Dir"); });
-  btns.Det.addEventListener("click", function(){ toggle("Det"); });
-  btns.Abt.addEventListener("click", function(){ toggle("Abt"); });
+  function openKey(){
+    for(var kk in panels){ if(panels[kk].classList.contains("show")) return kk; }
+    return null;
+  }
+  // clicking the same button again closes its panel; another button switches panels
+  function toggle(key){
+    var wasOpen = panels[key].classList.contains("show");
+    closeAll();
+    if(!wasOpen){ panels[key].classList.add("show"); btns[key].classList.add("active"); placePanel(key); }
+  }
+  ["Dir","Det","Abt"].forEach(function(key){
+    btns[key].addEventListener("click", function(e){ e.stopPropagation(); toggle(key); });
+  });
+  // the x in each panel's upper-right corner closes it
+  Array.prototype.forEach.call(document.querySelectorAll(".panel .pclose"), function(x){
+    x.addEventListener("click", function(e){ e.stopPropagation(); closeAll(); });
+  });
+  // close on a click/tap anywhere outside the open panel
+  document.addEventListener("click", function(e){
+    var kk = openKey();
+    if(kk && !panels[kk].contains(e.target)) closeAll();
+  });
+  // close on Esc
+  document.addEventListener("keydown", function(e){
+    if(e.key === "Escape" || e.key === "Esc") closeAll();
+  });
+  // re-render (text size depends on displayed width) and keep an open panel in place
+  var resizeTimer = null;
+  window.addEventListener("resize", function(){
+    if(resizeTimer) cancelAnimationFrame(resizeTimer);
+    resizeTimer = requestAnimationFrame(function(){
+      render();
+      var kk = openKey(); if(kk) placePanel(kk);
+    });
+  });
 
+  if(narrowMQ.addEventListener) narrowMQ.addEventListener("change", render);
   // init
-  ca0out.textContent = fixed(state.CA0,2);
-  nu0out.textContent = fixed(state.nu0,1);
-  kout.textContent   = fixed(state.k,3);
-  updateUnits();
+  syncControls();
   render();
 })();
 </script>

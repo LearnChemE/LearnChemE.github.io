@@ -12,8 +12,7 @@ window.MathJax = {
   startup: { typeset: false }
 };
 </script>
-<script src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-svg.js" id="MathJax-script" async></script>
-
+<script src="https://cdnjs.cloudflare.com/ajax/libs/mathjax/3.2.2/es5/tex-svg.min.js" async></script>
 <style>
 :root{
   --bg:#fff; --card:#fff; --line:#dbe2ea;
@@ -53,9 +52,15 @@ aside{grid-row-start:span 2;}
 .ctl label{gap:8px}
 .ctl label b{font-weight:400;font-variant-numeric:tabular-nums;white-space:nowrap}
 .ctl small{color:#000;display:block;font-size:14px;font-weight:400}
-input[type="range"]{--accent:#98000D;--grey:#999;--fill:50%;-webkit-appearance:none;appearance:none;width:100%;height:5px;border-radius:3px;outline:none;opacity:.95;margin-bottom:.5rem;-webkit-transition:.2s;transition:opacity .2s;background:var(--grey)}
+input[type="range"]{--accent:#98000D;--grey:#999;--fill:50%;-webkit-appearance:none;appearance:none;width:100%;height:5px;border-radius:3px;opacity:.95;margin-bottom:.5rem;-webkit-transition:.2s;transition:opacity .2s;background:var(--grey)}
 input[type="range"]::-webkit-slider-thumb{-webkit-appearance:none;appearance:none;width:15px;height:15px;border:2px solid #fff;border-radius:50%;background:var(--accent);cursor:pointer;box-shadow:0 1px 2px rgba(0,0,0,.35)}
 input[type="range"]::-moz-range-thumb{width:15px;height:15px;border:2px solid #fff;border-radius:50%;background:var(--accent);cursor:pointer;box-shadow:0 1px 2px rgba(0,0,0,.35)}
+/* visible keyboard focus */
+input[type="range"]:focus{outline:none}
+input[type="range"]:focus-visible{outline:2px solid #1d5f99;outline-offset:6px;border-radius:3px}
+input[type="range"]:focus-visible::-webkit-slider-thumb{box-shadow:0 0 0 3px #fff,0 0 0 5px #1d5f99}
+input[type="range"]:focus-visible::-moz-range-thumb{box-shadow:0 0 0 3px #fff,0 0 0 5px #1d5f99}
+button:focus-visible,.chk input:focus-visible{outline:2px solid #1d5f99;outline-offset:2px}
 .presets{display:flex;flex-wrap:wrap;gap:5px;margin-bottom:6px}
 .presets button{font:inherit;font-size:15px;font-weight:400;border:1px solid #4a9fd8;background:#5aaee6;color:#fff;border-radius:6px;padding:5px 7px;cursor:pointer}
 .presets button:hover{background:#4a9fd8}
@@ -63,7 +68,7 @@ input[type="range"]::-moz-range-thumb{width:15px;height:15px;border:2px solid #f
 .grpHead{font-size:17px;font-weight:600;color:#000;margin:14px 0 2px}
 .grp .ctl{margin-left:14px}
 .right{display:grid;gap:16px;min-width:0}
-.top{display:grid;grid-template-columns:minmax(300px,1.15fr) minmax(260px,1fr);gap:16px}
+.top{display:grid;grid-template-columns:minmax(min(300px,100%),1.15fr) minmax(min(260px,100%),1fr);gap:16px}
 @media(max-width:1340px){.top{grid-template-columns:1fr}}
 canvas{width:100%;display:block}
 .stats{display:block}
@@ -75,8 +80,8 @@ canvas{width:100%;display:block}
 .stat span{display:block;font-size:17px;color:#000;font-weight:400}
 .stat b{font-size:17px;font-weight:400;color:#000;font-variant-numeric:tabular-nums}
 .stat i{font-style:normal;font-size:17px;color:#000}
-.charts{display:grid;grid-column:2;grid-row:2;grid-template-columns:repeat(auto-fit,minmax(min(100%,260px),1fr));gap:10px}
-.charts .card{padding:10px}
+.charts{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(320px,100%),1fr));gap:16px}
+.msg b{font-weight:600}
 .msg{padding:8px 10px;border-radius:7px;font-size:16px;margin-top:8px;display:none;color:#000;max-width:fit-content}
 .msg.warn{background:#fff4e0;border:1px solid #f1cf94;display:inline-block}
 .msg.ok{background:#e8f6ec;border:1px solid #b7e2c3;display:inline-block}
@@ -85,7 +90,6 @@ canvas{width:100%;display:block}
 .chk{font-size:17px;color:#000;font-weight:400;display:flex;align-items:center;gap:7px;margin-top:9px}
 </style>
 </head>
-
 <body>
 <header>
   <div></div>
@@ -126,8 +130,8 @@ canvas{width:100%;display:block}
     <p>$$h = h_{in} + \frac{L}{G}\,c_L\,(T - T_{cold})$$</p>
     <p>where $h^*$ is the enthalpy of saturated air at the local water temperature $T$. The simulation finds the value of $T_{cold}$ that makes the Merkel integral equal to the packing capability $K_aV/L$.</p>
     <p>Air humidity through the fill is found by integrating</p>
-    <p>$$\frac{dW}{dx} = W^*-W$$</p>
-    <p>over the dimensionless height $x$ (0 at the bottom, 1 at the top), and the air dry-bulb temperature follows from the local $h$ and $W$.</p>
+    <p>$$\frac{dW}{dz} = \frac{L}{G}\,\frac{K_aV}{L}\,(W^*-W)$$</p>
+    <p>over the normalized fill height $z$ (0 at the bottom, 1 at the top), where $W^*$ is the humidity of saturated air at the local water temperature. The transfer coefficient is assumed uniform through the fill, so $z$ is proportional to the Merkel integral accumulated from the bottom. The air dry-bulb temperature follows from the local $h$ and $W$.</p>
     <p>Evaporation, blowdown, and makeup water are</p>
     <p>$$E = G\,(W_{out}-W_{in}) \qquad B=\frac{E}{COC-1} \qquad \text{makeup} = E + B$$</p>
     <p class="symTitle">Terms used in the results</p>
@@ -209,6 +213,8 @@ canvas{width:100%;display:block}
 (function(){
 "use strict";
 var FONT = "'Helvetica Neue',Helvetica,Arial,sans-serif";
+/* one color for water and one for air, used by the schematic and every chart */
+var WATER="#1d5fd0",AIR="#d97706",SAT="#15803d",HOT="#dc2f2f";
 /* ---------- psychrometrics ---------- */
 var P=101.325, CL=4.186;
 function Psat(T){return Math.pow(10,8.07131-1730.63/(233.426+T))*0.133322;}
@@ -240,28 +246,72 @@ function merkel(Tc,Th,LG,hin){
   }
   return s*dT/3;
 }
-function solveTc(Th,Twb,LG,hin,M){
-  var lo=Twb+0.001,hi=Th;
-  if(hi<=lo)return Th;
-  for(var k=0;k<50;k++){
+/* Solve merkel(Tc) = M for the cold water temperature. merkel() falls monotonically as Tc
+   rises (merkel(Th) = 0), so the root is bracketed on [Twb, Th] only if merkel(Twb) > M.
+   Status:
+     "ok"       - bracketed and the final residual is within 0.1 %
+     "wetbulb"  - merkel(Twb) <= M: the packing could cool the water past the thermodynamic
+                  wet bulb. That is impossible physically; it happens because the simplified
+                  enthalpy model puts saturated-air enthalpy at the wet bulb slightly above the
+                  inlet-air enthalpy. Tc is held at the wet bulb (zero approach).
+     "residual" - bracketed, but the final residual is above 0.1 % (e.g. at a sharp pinch) */
+function solveTcFull(Th,Twb,LG,hin,M){
+  if(Th<=Twb)return {Tc:Th,status:"ok",merkel:0};
+  var mWb=merkel(Twb,Th,LG,hin);
+  if(isFinite(mWb)&&mWb<=M)return {Tc:Twb,status:"wetbulb",merkel:mWb};
+  var lo=Twb,hi=Th;
+  for(var k=0;k<60;k++){
     var mid=(lo+hi)/2;
     if(merkel(mid,Th,LG,hin)>M)lo=mid;else hi=mid;
   }
-  return (lo+hi)/2;
+  var Tc=hi,mk=merkel(Tc,Th,LG,hin);
+  return {Tc:Tc,status:Math.abs(mk-M)<=1e-3*M?"ok":"residual",merkel:mk};
+}
+function solveTc(Th,Twb,LG,hin,M){return solveTcFull(Th,Twb,LG,hin,M).Tc;}
+/* Limiting L/G for a fixed cold-water target Tc: the largest L/G whose operating line
+   h = hin + L/G*cL*(T - Tc) stays below the saturation curve over the WHOLE fill, Tc < T <= Th.
+   The pinch can be inside the fill (where the line is tangent to the curve), not just at the
+   hot end, so take the minimum of (h*(T) - hin)/(cL*(T - Tc)) over the full range. */
+function limitingLG(Tc,Th,hin){
+  if(Th-Tc<0.05)return Infinity;
+  function f(T){return (hSat(T)-hin)/(CL*(T-Tc));}
+  var n=400,best=Infinity,bi=n;
+  for(var i=1;i<=n;i++){var v=f(Tc+(Th-Tc)*i/n);if(v<best){best=v;bi=i;}}
+  /* refine around the best sample (golden section) */
+  var a=Tc+(Th-Tc)*Math.max(bi-1,0.5)/n,b=Tc+(Th-Tc)*Math.min(bi+1,n)/n,gr=0.6180339887;
+  for(var k=0;k<40;k++){
+    var x1=b-gr*(b-a),x2=a+gr*(b-a);
+    if(f(x1)<f(x2))b=x2;else a=x1;
+  }
+  return Math.min(best,f((a+b)/2),f(Th));
+}
+/* Air leaving a slice of fill with enthalpy h and total water content Wt (kg/kg dry air).
+   If Wt exceeds what saturated air can hold at the vapor-only temperature, split it: the air
+   is saturated at T and the excess Wt - Ws(T) is condensed liquid (mist), with T found from
+   h = 1.006 T + Ws(T)(2501 + 1.86 T) + (Wt - Ws(T)) cL T. */
+function airState(h,Wt){
+  var T=Tdbfrom(h,Wt);
+  if(Wt<=Ws(T))return {T:T,Wv:Wt,liq:0};
+  var lo=-40,hi=T;
+  function g(t){var ws=Ws(t);return 1.006*t+ws*(2501+1.86*t)+(Wt-ws)*CL*t-h;}
+  for(var k=0;k<60;k++){var m=(lo+hi)/2;if(g(m)>0)hi=m;else lo=m;}
+  var Tm=(lo+hi)/2,ws=Ws(Tm);
+  return {T:Tm,Wv:ws,liq:Math.max(Wt-ws,0)};
 }
 function compute(s){
   var r={};
   r.Win=Wfrom(s.Tdb,s.Twb);
   r.hin=hAir(s.Tdb,r.Win);
   r.coolable=s.Th>s.Twb+0.3;
-  r.Tc=r.coolable?solveTc(s.Th,s.Twb,s.LG,r.hin,s.M):s.Th;
+  var sol=r.coolable?solveTcFull(s.Th,s.Twb,s.LG,r.hin,s.M):{Tc:s.Th,status:"ok",merkel:0};
+  r.Tc=sol.Tc;r.solveStatus=sol.status;r.merkelAtTc=sol.merkel;
   r.Th=s.Th;
   r.range=s.Th-r.Tc; r.approach=r.Tc-s.Twb;
   r.eff=r.coolable?r.range/(s.Th-s.Twb):0;
   r.hout=r.hin+s.LG*CL*r.range;
   r.Q=s.L*CL*r.range/1000; // MW
   r.G=s.L/s.LG;
-  r.LGmax=r.range>0.05?(hSat(s.Th)-r.hin)/(CL*r.range):Infinity;
+  r.LGmax=r.coolable?limitingLG(r.Tc,s.Th,r.hin):Infinity;
   /* profiles */
   var n=300,T=[],h=[],hs=[],W=[],Ta=[],z=[],x=[];
   var dT=r.range/n, a=s.LG*CL;
@@ -280,13 +330,22 @@ function compute(s){
       var k2=(Ws(t)-wp)*a*integrand(t);
       w=w+0.5*(k1+k2)*dT;
     }
-    x.push(xc);W.push(w);Ta.push(Tdbfrom(hh,w));
+    x.push(xc);W.push(w);Ta.push(airState(hh,w).T);
   }
   var xt=x[n]||1;
   for(i=0;i<=n;i++)z.push(x[i]/xt);
   r.prof={T:T,h:h,hs:hs,W:W,Ta:Ta,z:z};
-  r.Wout=W[n];r.Taout=Ta[n];
-  r.fog=r.Wout>Ws(r.Taout)+1e-5;
+  /* outlet: if the vapor-only state would be supersaturated, split into saturated air + mist */
+  r.hout=h[n];r.Wout=W[n];
+  var outSt=airState(r.hout,r.Wout);
+  r.Taout=outSt.T;r.mist=outSt.liq;r.WoutVap=outSt.Wv;
+  /* visible plume: does mixing the exhaust with ambient air cross the saturation curve?
+     (mixing is linear in h and W per kg dry air) */
+  r.plume=r.mist>1e-6;r.plumeLiq=r.mist;
+  for(var mi=1;mi<100;mi++){
+    var f=mi/100,mh=f*r.hout+(1-f)*r.hin,mw=f*r.Wout+(1-f)*r.Win,ms=airState(mh,mw);
+    if(ms.liq>1e-6){r.plume=true;if(ms.liq>r.plumeLiq)r.plumeLiq=ms.liq;}
+  }
   r.evap=r.G*(r.Wout-r.Win);          // kg/s
   r.evapPct=r.evap/s.L*100;
   r.blow=r.evap/Math.max(s.COC-1,0.01);
@@ -338,8 +397,8 @@ document.addEventListener("keydown",function(e){if(e.key==="Escape")closeAllPane
 /* ---------- state & UI ---------- */
 var S={Th:40,Tdb:30,Twb:22,LG:1.2,M:1.5,L:100,COC:4};
 var defs=[
- {k:"Tdb",g:"Inlet air temperatures",name:"Dry bulb", u:"°C", min:5,max:45,step:0.5,d:1},
- {k:"Twb",g:"Inlet air temperatures",name:"Wet bulb", u:"°C", min:2,max:45,step:0.5,d:1,note:"Cannot exceed dry bulb"},
+ {k:"Tdb",g:"Inlet air temperatures",name:"Dry bulb",aria:"Inlet air dry-bulb temperature", u:"°C", min:5,max:45,step:0.5,d:1},
+ {k:"Twb",g:"Inlet air temperatures",name:"Wet bulb",aria:"Inlet air wet-bulb temperature", u:"°C", min:2,max:45,step:0.5,d:1,note:"Cannot exceed dry bulb"},
  {k:"Th", g:"Water",name:"Hot water inlet temperature", u:"°C", min:25,max:60,step:0.5,d:1},
  {k:"L",  g:"Water",name:"Inlet water flow rate, L", u:"kg/s", min:10,max:500,step:5,d:0},
  {k:"LG", g:"Water",name:"Water-to-air mass ratio, L/G", u:"", min:0.4,max:3,step:0.05,d:2,note:"kg water per kg dry air"},
@@ -365,9 +424,12 @@ defs.forEach(function(d){
     host=grps[d.g];
   }
   var div=document.createElement("div");div.className="ctl";
-  div.innerHTML='<label><span>'+d.name+'</span><b id="v_'+d.k+'"></b></label>'+
-   '<input type="range" id="r_'+d.k+'" min="'+d.min+'" max="'+d.max+'" step="'+d.step+'">'+
-   (d.note?'<small>'+d.note+'</small>':'');
+  /* explicit accessible name (the visible label also holds the live value, so it would be a
+     poor name), the note as its description, and a value text with units (set in syncUI) */
+  div.innerHTML='<label for="r_'+d.k+'"><span>'+d.name+'</span><b id="v_'+d.k+'" aria-hidden="true"></b></label>'+
+   '<input type="range" id="r_'+d.k+'" min="'+d.min+'" max="'+d.max+'" step="'+d.step+'"'+
+   ' aria-label="'+(d.aria||d.name)+'"'+(d.note?' aria-describedby="n_'+d.k+'"':'')+'>'+
+   (d.note?'<small id="n_'+d.k+'">'+d.note+'</small>':'');
   host.appendChild(div);
   els[d.k]={r:div.querySelector("input"),v:div.querySelector("b"),d:d};
   els[d.k].r.addEventListener("input",function(){S[d.k]=parseFloat(this.value);selPreset(null);onInput(d.k);});
@@ -377,6 +439,7 @@ function syncUI(){
   defs.forEach(function(d){
     var e=els[d.k];e.r.value=S[d.k];
     e.v.textContent=S[d.k].toFixed(d.d)+(d.u?" "+d.u:"");
+    e.r.setAttribute("aria-valuetext",S[d.k].toFixed(d.d)+(d.u?" "+d.u:""));
   });
 }
 /* ---------- minimum heat duty ----------
@@ -420,7 +483,8 @@ Object.keys(presets).forEach(function(n){
 });
 var statsEl=document.getElementById("stats"),msgEl=document.getElementById("msg");
 var animOn=true;
-document.getElementById("animToggle").onchange=function(){animOn=this.checked;};
+var schemDirty=true,schemKey="";
+document.getElementById("animToggle").onchange=function(){animOn=this.checked;schemDirty=true;};
 
 /* ---------- chart helpers ---------- */
 function niceTicks(a,b,n){
@@ -435,15 +499,15 @@ function niceTicks(a,b,n){
   }
   return out;
 }
+/* Size a canvas for crisp drawing at the device pixel ratio.
+   The logical (CSS) height is read once from the markup and kept separately: cv.height is the
+   backing-store size, so reading it back would compound the dpr scaling on every draw. The
+   backing buffer is only reallocated when its pixel dimensions actually change. */
 function setup(cv){
-  /* Keep the CSS (logical) height fixed and separate from the backing-store height.
-     Setting cv.height also rewrites the height attribute, so reading the attribute back
-     on the next redraw would multiply it by devicePixelRatio every frame on HiDPI screens. */
-  if(!cv.dataset.cssH)cv.dataset.cssH=cv.getAttribute("height");
-  var dpr=window.devicePixelRatio||1,h=parseInt(cv.dataset.cssH,10);
-  cv.style.height=h+"px";
-  var w=cv.clientWidth;
-  cv.width=Math.round(w*dpr);cv.height=Math.round(h*dpr);
+  if(!cv._lh){cv._lh=parseInt(cv.getAttribute("height"),10)||300;cv.style.height=cv._lh+"px";}
+  var dpr=window.devicePixelRatio||1,w=cv.clientWidth,h=cv._lh;
+  var bw=Math.round(w*dpr),bh=Math.round(h*dpr);
+  if(cv.width!==bw||cv.height!==bh){cv.width=bw;cv.height=bh;}
   var c=cv.getContext("2d");c.setTransform(dpr,0,0,dpr,0,0);c.clearRect(0,0,w,h);
   return {c:c,w:w,h:h};
 }
@@ -474,7 +538,7 @@ function rotatedLabel(ctx,text,x,y,font,color){
   ctx.restore();
 }
 function axes(g,x0,x1,y0,y1,xl,yl){
-  var compact=g.w<360,pl=compact?50:64,pr=compact?10:16,pt=compact?10:14,pb=compact?42:48,c=g.c;
+  var pl=64,pr=16,pt=14,pb=48,c=g.c;
   var X=function(v){return pl+(v-x0)/(x1-x0)*(g.w-pl-pr);};
   var Y=function(v){return g.h-pb-(v-y0)/(y1-y0)*(g.h-pt-pb);};
   c.font="16px "+FONT;c.fillStyle="#000";c.strokeStyle="#e5eaf0";c.lineWidth=1;
@@ -563,7 +627,7 @@ function chart1(r){
     c.beginPath();
     p.T.forEach(function(t,i){var xx=A.X(t),yy=A.Y(p.hs[i]);i?c.lineTo(xx,yy):c.moveTo(xx,yy);});
     for(var i=p.T.length-1;i>=0;i--)c.lineTo(A.X(p.T[i]),A.Y(p.h[i]));
-    c.closePath();c.fillStyle="rgba(29,95,208,0.10)";c.fill();
+    c.closePath();c.fillStyle="rgba(217,119,6,0.10)";c.fill();
   }
   line(c,sat,"#15803d",2.2);
 
@@ -571,8 +635,8 @@ function chart1(r){
      saturation-curve label below can be placed to avoid colliding with them */
   var airInLb=null,airOutLb=null,otherBoxes=[];
   if(r.range>0.05){
-    airInLb=calcLabelX(c,"air in (bottom)",A.X(r.Tc),A.Y(r.hin)+18,"#1d5fd0",A,g);
-    airOutLb=calcLabelX(c,"air out (top)",A.X(S.Th),A.Y(r.hout)-12,"#1d5fd0",A,g,true);
+    airInLb=calcLabelX(c,"air in (bottom)",A.X(r.Tc),A.Y(r.hin)+18,AIR,A,g);
+    airOutLb=calcLabelX(c,"air out (top)",A.X(S.Th),A.Y(r.hout)-12,AIR,A,g,true);
     otherBoxes.push(airInLb,airOutLb);
   }
 
@@ -611,8 +675,8 @@ function chart1(r){
   var satNeedsBg=satClearance<6;
 
   if(r.range>0.05){
-    line(c,[[A.X(r.Tc),A.Y(r.hin)],[A.X(S.Th),A.Y(r.hout)]],"#1d5fd0",2.6);
-    dot(c,A.X(r.Tc),A.Y(r.hin),5,"#1d5fd0");dot(c,A.X(S.Th),A.Y(r.hout),5,"#1d5fd0");
+    line(c,[[A.X(r.Tc),A.Y(r.hin)],[A.X(S.Th),A.Y(r.hout)]],AIR,2.6);
+    dot(c,A.X(r.Tc),A.Y(r.hin),5,AIR);dot(c,A.X(S.Th),A.Y(r.hout),5,AIR);
   }
   c.beginPath();c.moveTo(A.X(S.Twb),A.pt);c.lineTo(A.X(S.Twb),g.h-A.pb);
   c.strokeStyle="#9ca3af";c.setLineDash([5,4]);c.lineWidth=1;c.stroke();c.setLineDash([]);
@@ -651,6 +715,9 @@ function chart1(r){
     A.Y(y0+(y1-y0)*0.12),
     g.h-A.pb-38
   ];
+  /* on narrow (phone) charts the four preferred spots are often all taken, so also scan the
+     full height of the plot before falling back */
+  for(var yy0=A.pt+22;yy0<=g.h-A.pb-38;yy0+=8)wbCandidates.push(yy0);
   var wbLb=null;
   for(var wi=0;wi<wbCandidates.length;wi++){
     var cand=calcLabelXLines(c,["inlet wet bulb","(coldest possible)"],A.X(S.Twb),wbCandidates[wi],"#6b7280",A,g,null,18);
@@ -659,7 +726,16 @@ function chart1(r){
     if(!clash&&shadedClash(cand))clash=true;
     if(!clash){wbLb=cand;break;}
   }
-  if(!wbLb)wbLb=calcLabelXLines(c,["inlet wet bulb","(coldest possible)"],A.X(S.Twb),g.h-A.pb-38,"#6b7280",A,g,null,18);
+  if(!wbLb){
+    /* nothing is fully clear: take the spot that overlaps the other labels least */
+    var bestA=Infinity;
+    for(wi=0;wi<wbCandidates.length;wi++){
+      var cd=calcLabelXLines(c,["inlet wet bulb","(coldest possible)"],A.X(S.Twb),wbCandidates[wi],"#6b7280",A,g,null,18),ar=0;
+      for(oi=0;oi<otherBoxes.length;oi++){var ob=otherBoxes[oi];
+        ar+=Math.max(0,Math.min(cd.right,ob.right)-Math.max(cd.left,ob.left))*Math.max(0,Math.min(cd.bottom,ob.bottom)-Math.max(cd.top,ob.top));}
+      if(ar<bestA){bestA=ar;wbLb=cd;}
+    }
+  }
   drawLinesCalc(c,wbLb);
   wbLabelArrow(c,wbLb,A.X(S.Twb));
   if(satNeedsBg)bgRect(c,satLb);
@@ -670,8 +746,11 @@ function chart1(r){
    unambiguous even when it lands away from the line's x position */
 function vLineLabelArrow(c,lb,lineX,col){
   var midY=(lb.top+lb.bottom)/2;
-  var tailX=lb.al==="left"?lb.left-3:lb.right+3;
-  var tipX=lineX+(lb.al==="left"?3:-3);
+  /* go by where the label actually is relative to the line, not by its text alignment
+     (a label clamped against the plot edge can be left-aligned yet sit left of the line) */
+  var rightOfLine=(lb.left+lb.right)/2>lineX;
+  var tailX=rightOfLine?lb.left-3:lb.right+3;
+  var tipX=lineX+(rightOfLine?3:-3);
   if(Math.abs(tailX-tipX)<5)return;
   arrow(c,tailX,midY,tipX,midY,col,1.3);
 }
@@ -686,15 +765,15 @@ function chart2(r){
   var wl=[],al=[];
   for(var i=0;i<p.T.length;i+=3){wl.push([A.X(p.T[i]),A.Y(p.z[i])]);al.push([A.X(p.Ta[i]),A.Y(p.z[i])]);}
   wl.push([A.X(p.T[p.T.length-1]),A.Y(1)]);al.push([A.X(p.Ta[p.Ta.length-1]),A.Y(1)]);
-  line(c,wl,"#1d5fd0",2.6);line(c,al,"#d97706",2.6);
-  dot(c,A.X(S.Th),A.Y(1),4.5,"#1d5fd0");dot(c,A.X(r.Tc),A.Y(0),4.5,"#1d5fd0");
-  dot(c,A.X(r.Taout),A.Y(1),4.5,"#d97706");dot(c,A.X(S.Tdb),A.Y(0),4.5,"#d97706");
-  labelX(c,"water in "+S.Th.toFixed(1)+" °C",A.X(S.Th),A.Y(1)+16,"#1d5fd0",A,g,true);
-  labelX(c,"water out "+r.Tc.toFixed(1)+" °C",A.X(r.Tc),A.Y(0)-10,"#1d5fd0",A,g);
+  line(c,wl,WATER,2.6);line(c,al,AIR,2.6);
+  dot(c,A.X(S.Th),A.Y(1),4.5,WATER);dot(c,A.X(r.Tc),A.Y(0),4.5,WATER);
+  dot(c,A.X(r.Taout),A.Y(1),4.5,AIR);dot(c,A.X(S.Tdb),A.Y(0),4.5,AIR);
+  labelX(c,"water in "+S.Th.toFixed(1)+" °C",A.X(S.Th),A.Y(1)+16,WATER,A,g,true);
+  labelX(c,"water out "+r.Tc.toFixed(1)+" °C",A.X(r.Tc),A.Y(0)-10,WATER,A,g);
   var aoIdx=0;for(var ii=0;ii<p.z.length;ii++){if(p.z[ii]<=0.78)aoIdx=ii;}
   var aoT=p.Ta[aoIdx],aoZ=p.z[aoIdx];
-  labelX(c,"air out "+r.Taout.toFixed(1)+" °C",A.X(aoT),A.Y(aoZ)-10,"#d97706",A,g,true);
-  labelX(c,"air in "+S.Tdb.toFixed(1)+" °C",A.X(S.Tdb),A.Y(0)-26,"#d97706",A,g);
+  labelX(c,"air out "+r.Taout.toFixed(1)+" °C",A.X(aoT),A.Y(aoZ)-10,AIR,A,g,true);
+  labelX(c,"air in "+S.Tdb.toFixed(1)+" °C",A.X(S.Tdb),A.Y(0)-26,AIR,A,g);
   /* drawn last, with a white backing plate, since the water/air curves run right through
      this label's position */
   var wbLb2=calcLabelXLines(c,["inlet wet bulb","(coldest possible)"],A.X(S.Twb),A.Y(0.5),"#6b7280",A,g,null,18);
@@ -738,6 +817,12 @@ function chart3(r){
     wbLimLb=calcLabelX(c,"wet bulb (lower limit)",g.w-A.pr-5,c1+18,"#6b7280",A,g,true);
     hotInLb=calcLabelX(c,"hot water in",g.w-A.pr-5,c2-7,"#6b7280",A,g,true);
   }
+  /* when the cold water sits at (or just above) the wet bulb, the operating point and the dotted
+     limiting-L/G line run along the wet-bulb line - put that label below its line instead */
+  var tcYpx=A.Y(r.Tc);
+  if(tcYpx>=wbLimLb.top-4&&tcYpx<=wbLimLb.bottom+4){
+    wbLimLb=calcLabelX(c,"wet bulb (lower limit)",g.w-A.pr-5,c1+18,"#6b7280",A,g,true);
+  }
   var kavLb={left:A.pl+9,right:A.pl+9+c.measureText("KaV/L = "+S.M.toFixed(2)).width,top:A.pt+18-13,bottom:A.pt+18+5};
   /* geometry for the green "Tc value" label, computed up front (not drawn yet) so the red
      "limiting L/G" label below can avoid it too - they can land close together when the
@@ -747,7 +832,7 @@ function chart3(r){
   c.font="16px "+FONT;
   var tcW=c.measureText(tcText).width,tcLeft=tcAl==="left"?tcX:tcX-tcW;
   var tcValLb={lines:[tcText],x:tcX,al:tcAl,w:tcW,y:tcY,lineH:17,col:"#15803d",left:tcLeft,right:tcLeft+tcW,top:tcY-13,bottom:tcY+5};
-  line(c,pts.map(function(p){return [A.X(p[0]),A.Y(p[1])];}),"#1d5fd0",2.6);
+  line(c,pts.map(function(p){return [A.X(p[0]),A.Y(p[1])];}),WATER,2.6);
   /* draw the current-L/G line before the "limiting L/G" label below, so that label's white
      background covers it where the two are close together (as it already covers the blue
      curve) instead of the green line being painted on top of the label afterward */
@@ -756,7 +841,14 @@ function chart3(r){
   if(isFinite(r.LGmax)&&r.LGmax>lo&&r.LGmax<hi){
     c.beginPath();c.moveTo(A.X(r.LGmax),A.pt);c.lineTo(A.X(r.LGmax),g.h-A.pb);
     c.strokeStyle="#dc2f2f";c.setLineDash([6,4]);c.lineWidth=1.4;c.stroke();c.setLineDash([]);
-    var lgPt=pts[0];for(var pi=0;pi<pts.length;pi++){if(Math.abs(pts[pi][0]-r.LGmax)<Math.abs(lgPt[0]-r.LGmax))lgPt=pts[pi];}
+    /* the limit is for the current cold-water target, so the label goes at that temperature */
+    var lgPt=[r.LGmax,r.Tc];
+    /* dotted line at the current cold-water temperature from the operating point to the
+       limit, with an open circle where that target meets the limiting L/G */
+    c.beginPath();c.moveTo(A.X(S.LG),A.Y(r.Tc));c.lineTo(A.X(r.LGmax),A.Y(r.Tc));
+    c.strokeStyle="#dc2f2f";c.setLineDash([2,3]);c.lineWidth=1.2;c.stroke();c.setLineDash([]);
+    c.beginPath();c.arc(A.X(r.LGmax),A.Y(r.Tc),4.5,0,7);c.fillStyle="#fff";c.fill();
+    c.strokeStyle="#dc2f2f";c.lineWidth=1.6;c.stroke();
     /* the operating-point dot (and the green L/G line through it) is also something the label
        must not sit on - when the operating L/G is near the limit the dot lands right where the
        label would go. Try above/below the curve on either side of the dashed line, then near
@@ -768,21 +860,24 @@ function chart3(r){
     var lgCandidates=[[yC-16,false],[yC+22,false],[yC-16,true],[yC+22,true],
       [yC-40,false],[yC+46,false],[yC-40,true],[yC+46,true],
       [g.h-A.pb-10,false],[g.h-A.pb-10,true],[A.pt+40,false],[A.pt+40,true]];
-    var lgLb=null,avoid=[wbLimLb,hotInLb,kavLb,tcValLb,dotLb],soft=[opLineLb];
+    var limDot={left:A.X(r.LGmax)-6,right:A.X(r.LGmax)+6,top:A.Y(r.Tc)-6,bottom:A.Y(r.Tc)+6};
+    var lgLb=null,avoid=[wbLimLb,hotInLb,kavLb,tcValLb,dotLb,limDot],soft=[opLineLb];
     /* test the whole footprint: the label plus its connector arrow over to the dashed line */
     function lgSpan(lc){var lx=A.X(r.LGmax);return {left:Math.min(lc.left,lx-2),right:Math.max(lc.right,lx+2),top:lc.top,bottom:lc.bottom};}
     function lgHits(lc,list){var sp=lgSpan(lc);for(var ai=0;ai<list.length;ai++){if(boxOverlap(sp,list[ai]))return true;}return false;}
-    function lgFits(lc){return lc.top>=A.pt+2&&lc.bottom<=g.h-A.pb-2;}
+    function lgFits(lc){var lx=A.X(r.LGmax);return lc.top>=A.pt+2&&lc.bottom<=g.h-A.pb-2&&(lc.right<=lx-2||lc.left>=lx+2);}
     /* first pass: avoid everything including the green line; second pass: allow crossing
        the green line (the label's white plate covers it) but never the dot */
-    for(var pass=0;pass<2&&!lgLb;pass++){
+    /* passes: 0 = clear of everything at the normal gap, 1 = may cross the green line,
+       2 and 3 = the same with a tighter gap to the dashed line (narrow phone charts) */
+    for(var pass=0;pass<4&&!lgLb;pass++){
       for(var li=0;li<lgCandidates.length;li++){
-        var lc=calcLabelX(c,"limiting L/G",A.X(r.LGmax),lgCandidates[li][0],"#dc2f2f",A,g,lgCandidates[li][1],16);
-        if(!lgFits(lc)||lgHits(lc,avoid)||(pass===0&&lgHits(lc,soft)))continue;
+        var lc=calcLabelX(c,"limiting L/G",A.X(r.LGmax),lgCandidates[li][0],"#dc2f2f",A,g,lgCandidates[li][1],pass<2?16:6);
+        if(!lgFits(lc)||lgHits(lc,avoid)||(pass%2===0&&lgHits(lc,soft)))continue;
         lgLb=lc;break;
       }
     }
-    if(!lgLb)lgLb=calcLabelX(c,"limiting L/G",A.X(r.LGmax),lgCandidates[0],"#dc2f2f",A,g,false,16);
+    if(!lgLb)lgLb=calcLabelX(c,"limiting L/G",A.X(r.LGmax),lgCandidates[0][0],"#dc2f2f",A,g,false,16);
     /* the short connector arrow between the label and the dashed line sits outside lgLb's own
        box, so a plain bgRect(lgLb) leaves the curve showing through under the arrow whenever it
        crosses there - widen the backing plate to span from the label all the way to the line */
@@ -790,7 +885,7 @@ function chart3(r){
     var lgBg={left:Math.min(lgLb.left,lgLineX-2),right:Math.max(lgLb.right,lgLineX+2),top:lgLb.top,bottom:lgLb.bottom};
     bgRect(c,lgBg);
     drawLinesCalc(c,lgLb);
-    vLineLabelArrow(c,lgLb,lgLineX,"#dc2f2f");
+    if(lgLb.right<=lgLineX-2||lgLb.left>=lgLineX+2)vLineLabelArrow(c,lgLb,lgLineX,"#dc2f2f");
   }
   dot(c,A.X(S.LG),A.Y(r.Tc),5.5,"#15803d");
   bgRect(c,wbLimLb);bgRect(c,hotInLb);
@@ -822,17 +917,38 @@ function results(r){
    '</div><div class="statGrp">'+
    stat("heat duty",isFinite(r.Q)?r.Q.toPrecision(3):"—","MW")+
    '</div>';
-  var m=[],cls="ok";
-  if(!r.coolable){m.push("Hot water is not meaningfully warmer than the wet bulb, so the tower cannot cool it.");cls="warn";}
-  else{
-    if(S.LG>r.LGmax*0.98&&isFinite(r.LGmax))m.push("L/G is at or above the limiting value: the air cannot carry away that much heat.");
-    if(r.approach<1.5)m.push("Approach below about 1.5 °C is uneconomical in practice: the tower would be huge for very little gain.");
-    if(r.fog)m.push("Exit air is supersaturated, so expect a visible plume.");
-    if(qLimited)m.push("That slider stopped where the heat duty reaches its 1.5 MW minimum.");
-    cls=m.length?"warn":"ok";
-    if(!m.length)m.push("Operating point is within a reasonable design window.");
+  /* status describes the calculation, not design economics:
+     Invalid inlet state       - the inlet conditions give the model nothing to solve
+     Cooling model out of range - the Merkel equation has no acceptable root for these inputs
+     Solved                     - the root was bracketed and the final residual is small
+     followed by notes about how the result was obtained */
+  var title,detail="",notes=[],cls;
+  var rhIn=RHfrom(S.Tdb,S.Twb);
+  if(S.Twb>S.Tdb+1e-9||rhIn<0.05-1e-6){
+    title="Invalid inlet state";cls="warn";
+    detail=S.Twb>S.Tdb?"The wet bulb is above the dry bulb.":"The inlet relative humidity is below 5%.";
+  }else if(!r.coolable){
+    title="Invalid inlet state";cls="warn";
+    detail="The hot water ("+S.Th.toFixed(1)+" °C) is not meaningfully warmer than the inlet wet bulb ("+S.Twb.toFixed(1)+" °C), so there is no driving force for evaporative cooling.";
+  }else if(r.solveStatus==="wetbulb"){
+    title="Cooling model out of range";cls="warn";
+    detail="The Merkel integral reaches only "+r.merkelAtTc.toFixed(2)+" at the wet bulb, less than KaV/L = "+S.M.toFixed(2)+", so there is no root above the wet bulb. This comes from the simplified enthalpy model, which puts saturated-air enthalpy at the wet bulb slightly above the inlet-air enthalpy. The cold water is held at the wet bulb.";
+  }else if(r.solveStatus==="residual"){
+    title="Cooling model out of range";cls="warn";
+    detail="The root is bracketed, but the Merkel integral at the reported temperature is "+r.merkelAtTc.toFixed(3)+" vs. KaV/L = "+S.M.toFixed(2)+" (residual above 0.1%), so the results are approximate.";
+  }else{
+    title="Solved";cls="ok";
+    var res=Math.abs(r.merkelAtTc-S.M)/S.M*100;
+    detail="The Merkel integral is "+r.merkelAtTc.toFixed(3)+" at a cold water temperature of "+r.Tc.toFixed(2)+" °C, matching KaV/L = "+S.M.toFixed(2)+" (residual "+(res<0.005?"&lt; 0.01":res.toFixed(2))+"%).";
   }
-  msgEl.className="msg "+cls;msgEl.textContent=m.join(" ");
+  if(r.coolable&&title!=="Invalid inlet state"){
+    if(S.LG>r.LGmax*0.98&&isFinite(r.LGmax))notes.push("L/G is within 2% of the limiting value ("+r.LGmax.toFixed(2)+") for this cold water temperature, so the air is nearly saturated somewhere in the fill.");
+    if(r.mist>1e-6)notes.push("The vapor-only outlet state would be supersaturated, so the exit air is split into saturated air at "+r.Taout.toFixed(1)+" °C plus "+(r.mist*1000).toFixed(2)+" g of condensed mist per kg of dry air.");
+    if(r.plume)notes.push("Mixing the exhaust with the ambient air crosses the saturation curve, so a visible plume is likely.");
+  }
+  if(qLimited)notes.push("That slider stopped where the heat duty reaches its 1.5 MW minimum.");
+  msgEl.className="msg "+cls;
+  msgEl.innerHTML="<b>"+title+".</b> "+detail+(notes.length?" "+notes.join(" "):"");
 }
 
 /* ---------- schematic animation ---------- */
@@ -853,9 +969,34 @@ function arrow(c,x1,y1,x2,y2,col,lw){
 function drawSchem(ts){
   requestAnimationFrame(drawSchem);
   if(!R)return;
+  /* when paused, redraw only if inputs, layout, or pixel ratio changed */
+  var key=sc.clientWidth+"x"+(window.devicePixelRatio||1);
+  if(!animOn&&!schemDirty&&key===schemKey){last=ts;return;}
+  schemDirty=false;schemKey=key;
   var dt=Math.min((ts-last)/1000,0.05);last=ts;if(!animOn)dt=0;
   var g=setup(sc),c=g.c,w=g.w,h=g.h;
-  var tx=w*0.25,tw=w*0.31,ty=74,tb=h-70,th=tb-ty;
+  /* Layout. Wide canvases keep the proportional layout. Narrow ones (phones) use shorter labels,
+     a smaller font and heat exchanger, and size the tower from the measured label widths so
+     the fixed-pixel pipework and labels always fit on either side of it. */
+  /* use the compact layout only when the wide one would not fit: its air-in labels must fit
+     in the quarter of the width left of the tower */
+  c.font="16px "+FONT;
+  var wideAirW=Math.max(c.measureText(S.Tdb.toFixed(0)+" °C dry").width,c.measureText(S.Twb.toFixed(0)+" °C wet").width);
+  var compact=w*0.25<wideAirW+46||w<360,fs=compact?13:16,FNT=fs+"px "+FONT,lh=compact?16:18;
+  var airL=compact?["air in",S.Tdb.toFixed(0)+" °C db",S.Twb.toFixed(0)+" °C wb"]:["air in",S.Tdb.toFixed(0)+" °C dry",S.Twb.toFixed(0)+" °C wet"];
+  var hotL=[compact?"hot in":"hot water in",S.Th.toFixed(1)+" °C"];
+  var coldL=[compact?"cold out":"cold water out",R.Tc.toFixed(1)+" °C"];
+  var airArrow=compact?18:28,airTextGap=compact?24:42;
+  var hxW=compact?66:92,hxH=compact?40:48,hxFs=compact?12:14.3;
+  c.font=FNT;
+  function maxW(a){var m=0;a.forEach(function(t){m=Math.max(m,c.measureText(t).width);});return m;}
+  var tx,tw,hxGap;
+  if(compact){
+    tx=Math.ceil(maxW(airL)+airTextGap+4);
+    hxGap=Math.max(20,Math.ceil(14+maxW(hotL)-0.72*hxW));
+    tw=Math.min(w*0.45,w-tx-(hxGap+hxW+4));
+  }else{tx=w*0.25;tw=w*0.31;hxGap=50;}
+  var ty=74,tb=h-70,th=tb-ty;
   c.fillStyle="#eef2f6";c.strokeStyle="#7b8a99";c.lineWidth=2;
   c.beginPath();c.rect(tx,ty,tw,th);c.fill();c.stroke();
   var fy=ty+th*0.25,fh=th*0.5;
@@ -864,7 +1005,7 @@ function drawSchem(ts){
   for(var k=0;k<=8;k++){var yy=fy+fh*k/8;c.beginPath();c.moveTo(tx+4,yy);c.lineTo(tx+tw-4,yy);c.stroke();}
   for(k=1;k<10;k++){var xx=tx+tw*k/10;c.beginPath();c.moveTo(xx,fy);c.lineTo(xx,fy+fh);c.stroke();}
   c.fillStyle="#7fb0ee";c.fillRect(tx+3,tb-th*0.14,tw-6,th*0.14-2);
-  var hotC=[220,47,47],coldC=[47,125,225];
+  var hotC=[220,47,47],coldC=[29,95,208];
   var frac=R.range>0.05?1:0;
   drops.forEach(function(d){
     d.y+=d.v*dt*(0.6+0.4*(S.L/250));if(d.y>1){d.y=0;d.x=Math.random();}
@@ -885,8 +1026,8 @@ function drawSchem(ts){
     var ax=tx+12+((k*37)%100)/100*(tw-24),ay2=tb-th*0.16-ph*(th*0.7);
     c.beginPath();c.arc(ax,ay2,2,0,7);c.fill();
   }
-  var pa=R.fog?0.55:0.2;
-  puffs.forEach(function(p){
+  var pa=R.plume?Math.min(0.75,0.3+R.plumeLiq*150):0;
+  if(pa>0)puffs.forEach(function(p){
     p.p+=dt*0.22;if(p.p>1)p.p-=1;
     var px=fx+p.dx*tw*0.4*p.p*2,py=ty-14-p.p*46,rr=6+p.p*16;
     c.fillStyle="rgba(190,205,222,"+(pa*(1-p.p))+")";c.beginPath();c.arc(px,py,rr,0,7);c.fill();
@@ -894,63 +1035,62 @@ function drawSchem(ts){
   var basinY=tb-th*0.07,hotInY=ty+th*0.1-18,rx=tx+tw,fillMidY=ty+th*0.5;
   /* heat exchanger: level with the fill, close to the tower - cold water enters its
      bottom (riser up from the basin) and leaves its top (riser up to the hot-water-in line) */
-  var hxW=92,hxH=48,hxX=rx+50,hxY=fillMidY-hxH/2,riser1X=hxX+hxW*0.28,riser2X=hxX+hxW*0.72;
-  c.font="16px "+FONT;
-  var cwY1=basinY-28,cwY2=basinY-9,cwT1="cold water out",cwT2=R.Tc.toFixed(1)+" °C";
+  var hxX=rx+hxGap,hxY=fillMidY-hxH/2,riser1X=hxX+hxW*0.28,riser2X=hxX+hxW*0.72;
+  c.font=FNT;
+  var cwY1=basinY-(compact?24:28),cwY2=basinY-(compact?8:9),cwT1=coldL[0],cwT2=coldL[1];
   var cwW=Math.max(c.measureText(cwT1).width,c.measureText(cwT2).width);
   var cwBoxX=tx+tw+7,cwBoxTop=cwY1-13;
   /* route the entry riser around the "cold water out" label instead of straight through it:
      hug the tower edge up past the label, then jog right into the exchanger above it */
   var jogY=cwBoxTop-6;
-  c.strokeStyle="#1d5fd0";c.lineWidth=2.4;c.setLineDash([]);
+  c.strokeStyle=WATER;c.lineWidth=2.4;c.setLineDash([]);
   c.beginPath();c.moveTo(rx+4,basinY);c.lineTo(rx+4,jogY);c.lineTo(riser1X,jogY);c.stroke();
-  arrow(c,riser1X,jogY,riser1X,hxY+hxH,"#1d5fd0");
+  arrow(c,riser1X,jogY,riser1X,hxY+hxH,WATER);
   c.fillStyle="#fff";c.strokeStyle="#7b8a99";c.lineWidth=1.6;
   c.beginPath();c.rect(hxX,hxY,hxW,hxH);c.fill();c.stroke();
-  c.fillStyle="#000";c.font="14.3px "+FONT;c.textAlign="center";
+  c.fillStyle="#000";c.font=hxFs+"px "+FONT;c.textAlign="center";
   c.fillText("heat",hxX+hxW/2,hxY+hxH/2-2);
-  c.fillText("exchanger",hxX+hxW/2,hxY+hxH/2+15);
+  c.fillText("exchanger",hxX+hxW/2,hxY+hxH/2+hxFs+1);
   c.textAlign="left";
-  c.strokeStyle="#1d5fd0";c.lineWidth=2.4;c.setLineDash([]);
+  c.strokeStyle=WATER;c.lineWidth=2.4;c.setLineDash([]);
   c.beginPath();c.moveTo(riser2X,hxY);c.lineTo(riser2X,hotInY);c.stroke();
-  arrow(c,riser2X,hotInY,rx+6,hotInY,"#1d5fd0");
-  arrow(c,tx-32,tb-th*0.03,tx-4,tb-th*0.15,"#d97706");
-  c.font="16px "+FONT;
+  arrow(c,riser2X,hotInY,rx+6,hotInY,WATER);
+  arrow(c,tx-4-airArrow,tb-th*0.03,tx-4,tb-th*0.15,AIR);
+  c.font=FNT;
   var bdLines=["blowdown",R.blow.toFixed(2)+" kg/s"],mkLines=["makeup",R.makeup.toFixed(2)+" kg/s"];
   var bdW=Math.max(c.measureText(bdLines[0]).width,c.measureText(bdLines[1]).width);
   var mkW=Math.max(c.measureText(mkLines[0]).width,c.measureText(mkLines[1]).width);
   var midX=tx+tw/2,bdmkGap=16;
   var bdX=midX-bdmkGap/2-bdW/2,mkX=midX+bdmkGap/2+mkW/2;
-  arrow(c,bdX,tb+3,bdX,tb+21,"#1d5fd0",2.2);
-  arrow(c,mkX,tb+21,mkX,tb+3,"#1d5fd0",2.2);
+  arrow(c,bdX,tb+3,bdX,tb+21,WATER,2.2);
+  arrow(c,mkX,tb+21,mkX,tb+3,WATER,2.2);
   c.textAlign="left";
-  c.fillStyle="#1d5fd0";c.fillText("hot water in",tx+tw+8,ty+th*0.1+4);
-  c.fillText(S.Th.toFixed(1)+" °C",tx+tw+8,ty+th*0.1+23);
+  c.fillStyle=WATER;c.fillText(hotL[0],tx+tw+8,ty+th*0.1+4);
+  c.fillText(hotL[1],tx+tw+8,ty+th*0.1+4+lh+1);
   c.fillStyle="#fff";c.fillRect(cwBoxX,cwBoxTop,cwW+6,(cwY2-cwY1)+18);
-  c.fillStyle="#1d5fd0";c.fillText(cwT1,cwBoxX+3,cwY1);
+  c.fillStyle=WATER;c.fillText(cwT1,cwBoxX+3,cwY1);
   c.fillText(cwT2,cwBoxX+3,cwY2);
-  c.fillStyle="#d97706";c.textAlign="right";
-  c.fillText("air in",tx-42,tb-th*0.14-16);
-  c.fillText(S.Tdb.toFixed(0)+" °C dry",tx-42,tb-th*0.14+2);
-  c.fillText(S.Twb.toFixed(0)+" °C wet",tx-42,tb-th*0.14+20);
+  c.fillStyle=AIR;c.textAlign="right";
+  for(var ai=0;ai<3;ai++)c.fillText(airL[ai],tx-airTextGap,tb-th*0.14-16+ai*lh);
   c.textAlign="center";
-  c.fillStyle="#d97706";
-  c.fillText("air out: "+R.Taout.toFixed(1)+" °C"+(R.fog?" (plume)":""),fx,20);
-  var fpY=fy+fh/2+4,fpW=c.measureText("fill / packing").width;
+  c.fillStyle=AIR;
+  c.fillText("air out: "+R.Taout.toFixed(1)+" °C"+(R.plume?" (plume)":""),fx,20);
+  var fpTxt=compact?"fill":"fill / packing",fpY=fy+fh/2+4,fpW=c.measureText(fpTxt).width;
   c.fillStyle="#fff";c.fillRect(fx-fpW/2-4,fpY-13,fpW+8,18);
   c.fillStyle="#000";
-  c.fillText("fill / packing",fx,fpY);
+  c.fillText(fpTxt,fx,fpY);
   c.fillText("basin",fx,tb-7);
-  c.fillStyle="#1d5fd0";
-  c.fillText("blowdown",bdX,tb+36);
-  c.fillText(R.blow.toFixed(2)+" kg/s",bdX,tb+54);
-  c.fillText("makeup",mkX,tb+36);
-  c.fillText(R.makeup.toFixed(2)+" kg/s",mkX,tb+54);
+  c.fillStyle=WATER;
+  var bmY=tb+(compact?34:36);
+  c.fillText("blowdown",bdX,bmY);
+  c.fillText(R.blow.toFixed(2)+" kg/s",bdX,bmY+lh);
+  c.fillText("makeup",mkX,bmY);
+  c.fillText(R.makeup.toFixed(2)+" kg/s",mkX,bmY+lh);
 }
 
 /* ---------- main ---------- */
 function update(){
-  R=compute(S);R.LGnorm=S.LG;
+  R=compute(S);R.LGnorm=S.LG;schemDirty=true;
   results(R);chart1(R);chart2(R);chart3(R);
 }
 window.addEventListener("resize",update);

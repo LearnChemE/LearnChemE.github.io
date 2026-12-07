@@ -4,6 +4,20 @@
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Binomial Distribution via Coin Flips</title>
+<script>
+  window.MathJax = {
+    tex: { inlineMath: [['\\(', '\\)']], displayMath: [['\\[', '\\]']] },
+    chtml: { displayAlign: 'left', displayIndent: '2em' },
+    startup: {
+      typeset: false,
+      ready: function () {
+        MathJax.startup.defaultReady();
+        if (document.getElementById('details').style.display === 'block') typesetDetails();
+      }
+    }
+  };
+</script>
+<script async src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-chtml.js"></script>
 <style>
   body {
     font-family: Helvetica, Arial, sans-serif;
@@ -14,15 +28,11 @@
     justify-content: center;
   }
   #container {
-    width: 780px;
+    width: 920px;
     max-width: 100%;
+    position: relative;
   }
-  #title {
-    text-align: center;
-    font-size: 24px;
-    margin: 8px 0 14px 0;
-    font-weight: normal;
-  }
+  .controls.left { justify-content: flex-start; }
   .controls {
     display: flex;
     justify-content: center;
@@ -31,13 +41,15 @@
     gap: 6px 10px;
     margin-bottom: 8px;
   }
-  .ctl-label {
-    font-size: 16px;
-  }
-  .setter-group {
+  .ctl-label { font-size: 16px; }
+  .ctl-item {
     display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    white-space: nowrap;
   }
-  .setter-group button {
+  .setter-group { display: inline-flex; flex-wrap: wrap; }
+  .setter-group button, .plain-btn {
     font-family: Helvetica, Arial, sans-serif;
     font-size: 15px;
     padding: 4px 10px;
@@ -45,6 +57,7 @@
     background-color: #fdfdfd;
     cursor: pointer;
     margin: 0;
+    color: #000;
   }
   .setter-group button + button { border-left: none; }
   .setter-group button:first-child { border-radius: 4px 0 0 4px; }
@@ -54,21 +67,20 @@
     box-shadow: inset 0 1px 3px rgba(0,0,0,0.35);
   }
   .setter-group button:hover:not(.selected) { background-color: #ececec; }
-  #flipBtn {
+  #tabGroup button { padding: 4px 8px; }
+  .plain-btn { border-radius: 4px; padding: 4px 14px; }
+  .plain-btn:hover:not(:disabled) { background-color: #ececec; }
+  .plain-btn:active:not(:disabled) { background-color: #d8d8d8; }
+  .plain-btn:disabled { color: #999; cursor: default; }
+  label.ctl-label { cursor: pointer; display: inline-flex; align-items: center; gap: 4px; }
+  input[type="checkbox"] { width: 16px; height: 16px; margin: 0; accent-color: #98000D; cursor: pointer; }
+  select {
     font-family: Helvetica, Arial, sans-serif;
-    font-size: 15px;
-    padding: 5px 16px;
-    border: 1px solid #a0a0a0;
-    border-radius: 4px;
-    background-color: #fdfdfd;
-    cursor: pointer;
+    font-size: 16px;
+    padding: 1px 2px;
+    width: auto;
   }
-  #flipBtn:hover { background-color: #ececec; }
-  #flipBtn:active { background-color: #d8d8d8; }
   input[type="range"] {
-    --accent: #98000D;
-    --grey: #999;
-    --fill: 50%;
     -webkit-appearance: none;
     appearance: none;
     width: 150px;
@@ -78,10 +90,11 @@
     opacity: .95;
     margin: 0;
     vertical-align: middle;
-    -webkit-transition: .2s;
     transition: opacity .2s;
-    background: var(--grey);
+    background: #999;
   }
+  input[type="range"].short { width: 110px; }
+  input[type="range"]:disabled { opacity: .4; }
   input[type="range"]::-webkit-slider-thumb {
     -webkit-appearance: none;
     appearance: none;
@@ -89,7 +102,7 @@
     height: 15px;
     border: 2px solid #fff;
     border-radius: 50%;
-    background: var(--accent);
+    background: #98000D;
     cursor: pointer;
     box-shadow: 0 1px 2px rgba(0,0,0,.35);
   }
@@ -98,23 +111,30 @@
     height: 15px;
     border: 2px solid #fff;
     border-radius: 50%;
-    background: var(--accent);
+    background: #98000D;
     cursor: pointer;
     box-shadow: 0 1px 2px rgba(0,0,0,.35);
   }
-  #phVal {
-    font-size: 16px;
-    display: inline-block;
-    min-width: 34px;
-  }
+  .num { font-size: 16px; display: inline-block; min-width: 30px; }
   #plotCanvas {
     display: block;
-    margin: 4px auto 10px auto;
+    margin: 4px auto 6px auto;
     background: #ffffff;
+    touch-action: none;
   }
-  #panelButtons {
+  #stats {
     text-align: center;
-    margin: 12px 0 8px 0;
+    font-size: 16px;
+    line-height: 1.5;
+    min-height: 48px;
+  }
+  #stats .row { display: block; }
+  #panelButtons {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: flex-end;
+    width: 200px;
+    gap: 6px 6px;
   }
   #panelButtons button {
     font-family: Helvetica, Arial, sans-serif;
@@ -122,42 +142,57 @@
     color: #ffffff;
     border: none;
     border-radius: 5px;
-    padding: 9px 22px;
+    padding: 4px 12px;
     font-size: 17px;
-    margin: 0 8px;
+    margin: 0;
     cursor: pointer;
   }
   #panelButtons button:hover { background-color: #7a000a; }
+  #panelButtons button.active { background-color: #4d0007; }
   #panelWrap {
-    position: relative;
+    position: absolute;
+    top: 0;
+    right: 0;
+    z-index: 10;
   }
   .panel {
     display: none;
     position: absolute;
-    bottom: calc(100% + 4px);
-    left: 50%;
-    transform: translateX(-50%);
-    width: 90%;
+    top: calc(100% + 6px);
+    right: 0;
+    width: 600px;
+    max-width: calc(100vw - 20px);
+    max-height: 470px;
     box-sizing: border-box;
     border: 1px solid #b0b0b0;
     border-radius: 6px;
     background-color: #fafafa;
     box-shadow: 0 3px 12px rgba(0,0,0,0.25);
-    padding: 12px 34px 12px 18px;
     font-size: 16px;
     line-height: 1.45;
     text-align: left;
     z-index: 10;
+    overflow: hidden;
   }
+  .panel-body {
+    max-height: 470px;
+    box-sizing: border-box;
+    overflow-y: auto;
+    padding: 12px 34px 12px 18px;
+  }
+  .panel-body p { margin: 0 0 8px 0; }
+  #details p { margin: 0 0 8px 0; }
+  #details mjx-container[display="true"] { margin: -4px 0 8px 0 !important; }
   .panel-close {
     position: absolute;
     top: 6px;
-    right: 10px;
+    right: 14px;
     font-size: 22px;
     line-height: 1;
     color: #555555;
     cursor: pointer;
     user-select: none;
+    z-index: 1;
   }
   .panel-close:hover { color: #98000D; }
   .panel a { color: #98000D; }
@@ -166,87 +201,108 @@
     font-weight: bold;
     margin-bottom: 6px;
   }
+  @media (max-width: 700px) {
+    #panelWrap { position: relative; margin-bottom: 8px; }
+    #panelButtons { width: auto; justify-content: center; }
+    .panel { top: calc(100% + 4px); right: 0; width: 100%; max-width: none; }
+  }
+  .symbols { margin: 4px 0 0 0; padding-left: 0; list-style: none; }
+  .symbols li { margin: 2px 0; }
 </style>
 </head>
 <body>
 <div id="container">
-
-  <div class="controls">
-    <span class="setter-group" id="tabGroup">
-      <button data-val="1" class="selected">coin flips</button>
-      <button data-val="2">probability mass function</button>
-      <button data-val="3">binomial distribution</button>
-    </span>
-    <span style="display:inline-flex; align-items:center; gap:8px; white-space:nowrap;">
-      <span class="ctl-label">probability of heads (%)</span>
-      <input type="range" id="phSlider" min="0" max="100" step="1" value="50">
-      <span id="phVal">50</span>
-    </span>
-  </div>
-
-  <div class="controls">
-    <span class="ctl-label">coin flips per trial</span>
-    <span class="setter-group" id="flipsGroup">
-      <button data-val="5">5</button>
-      <button data-val="10">10</button>
-      <button data-val="20" class="selected">20</button>
-    </span>
-    <span class="ctl-label" style="margin-left:8px;">number of trials</span>
-    <span class="setter-group" id="trialsGroup">
-      <button data-val="1">1</button>
-      <button data-val="10">10</button>
-      <button data-val="100" class="selected">100</button>
-      <button data-val="1000">1,000</button>
-      <button data-val="10000">10,000</button>
-    </span>
-    <button id="flipBtn" style="margin-left:12px;">flip coins</button>
-  </div>
-
-  <canvas id="plotCanvas" width="600" height="400"></canvas>
-
   <div id="panelWrap">
   <div id="panelButtons">
-    <button onclick="togglePanel('directions')">Directions</button>
-    <button onclick="togglePanel('details')">Details</button>
-    <button onclick="togglePanel('about')">About</button>
+    <button data-panel="directions">Directions</button>
+    <button data-panel="details">Details</button>
+    <button data-panel="about">About</button>
   </div>
 
   <div id="directions" class="panel">
-    <span class="panel-close" onclick="togglePanel('directions')">&#215;</span>
+    <span class="panel-close" data-close="directions">&#215;</span>
+    <div class="panel-body">
     <div class="panel-title">Directions</div>
-    In this Demonstration, you can set the number of coin flips per trial to 5,
-    10 or 20, and the number of heads is recorded. Set the total number of
-    trials (from 1 to 10,000) with a button. When the probability of heads is
-    50%, the distribution closely resembles a normal distribution as the number
-    of trials and the number of coin flips per trial increase. As the sample
-    size increases, the distribution more closely resembles a true binomial
-    distribution. Make a weighted coin by changing the probability of landing
-    on heads using the slider; 0% means the coin always lands on tails and 100%
-    means the coin always lands on heads. Click "flip coins" to generate a new
-    set of coin flips. Use buttons to view a bar chart of the coin flips, the
-    probability distribution (also known as the probability mass function), or
-    the binomial distribution. The probability mass function is the number of
-    flips in a trial that resulted in <i>x</i> heads divided by the number of
-    flips.
+    <p>This simulation shows how the binomial distribution arises from flipping
+    coins. An experiment consists of flipping a coin <i>N</i> times and counting
+    the number of heads, <i>x</i>. The experiment is repeated <i>T</i> times, and
+    the results are compared with the binomial distribution. The same model
+    describes, for example, the number of defective parts in a batch when each
+    part has the same chance of being defective.</p>
+    <p>Set the number of coin flips per experiment (1 to 100) and the number of
+    experiments (1 to 10,000) with buttons. Make a weighted coin by changing the
+    probability of heads with the slider; 0% means the coin always lands on
+    tails and 100% means it always lands on heads. Click "flip coins" to
+    generate a new set of coin flips or "add 10" to add ten more experiments.</p>
+    <p>The histogram shows the number of experiments that resulted in <i>x</i>
+    heads. The probability mass function is that number divided by the number
+    of experiments. "coin sequences" shows the heads (H) and tails (T) for the
+    last 10 experiments. Check "binomial" to show the binomial distribution
+    (black circles) and "normal approximation" to show the normal curve that has
+    the same mean and standard deviation. Check "shade" to shade
+    <i>x</i> &#8805; <i>k</i> or <i>x</i> &#8804; <i>k</i> and compare the
+    measured fraction of experiments with the binomial probability. Hover over
+    or tap the plot to read values.</p>
+    <p>As the number of experiments increases, the measured distribution
+    approaches the binomial distribution. As the number of flips per experiment
+    increases, the binomial distribution approaches a normal distribution, as
+    long as the probability of heads is not close to 0% or 100%.</p>
+    </div>
   </div>
 
   <div id="details" class="panel">
-    <span class="panel-close" onclick="togglePanel('details')">&#215;</span>
+    <span class="panel-close" data-close="details">&#215;</span>
+    <div class="panel-body">
     <div class="panel-title">Details</div>
-    To generate the bar graph, first a list is made of 100 possible outcomes. A
-    "1" in the list means heads and a "0" means tails. If the probability of
-    flipping heads is 50%, then the list contains 50 ones and 50 zeros. If the
-    probability of flipping heads is 70%, then the list contains 70 ones and 30
-    zeros. Numbers are then randomly selected from the list. If 5 is selected
-    for "coin flips per trial," then a number is selected from the list five
-    times, and these numbers are summed. For example, for five flips in a
-    trial, if the random numbers selected from the list are 1, 0, 0, 1, 1, then
-    the number of heads in that trial is three. This process is repeated for
-    each trial.
+    <p>Each coin flip is simulated by drawing a random number <i>r</i> between
+    0 and 1; the flip is heads if <i>r</i> &lt; <i>p</i>. The number of heads
+    <i>x</i> in <i>N</i> flips is counted, and this is repeated for <i>T</i>
+    experiments. The same random numbers are used when <i>p</i> or <i>N</i>
+    is changed, so the plots change smoothly; "flip coins" draws a new set of
+    random numbers.</p>
+    <p>The binomial distribution is the probability of <i>x</i> heads in
+    <i>N</i> flips:</p>
+    \[ P(x) = \frac{N!}{x!\,(N-x)!}\,p^{x}\,(1-p)^{N-x} \]
+    <p>The expected number of experiments with <i>x</i> heads is</p>
+    \[ E(x) = T\,P(x) \]
+    <p>and the measured probability mass function is</p>
+    \[ f(x) = \frac{n_x}{T} \]
+    <p>The mean and standard deviation of the binomial distribution are</p>
+    \[ \mu = N p \qquad \sigma = \sqrt{N p\,(1-p)} \]
+    <p>The measured mean and standard deviation are</p>
+    \[ \bar{x} = \frac{1}{T}\sum_{i=1}^{T} x_i \qquad
+       s = \sqrt{\frac{1}{T-1}\sum_{i=1}^{T}\left(x_i-\bar{x}\right)^2} \]
+    <p>The normal approximation to the binomial distribution is</p>
+    \[ P(x) \approx \frac{1}{\sigma\sqrt{2\pi}}\,
+       \exp\!\left[-\frac{(x-\mu)^2}{2\sigma^2}\right] \]
+    <p>which is usually a good approximation when \(Np \ge 5\) and
+    \(N(1-p) \ge 5\).</p>
+    <p>The binomial probabilities of the shaded regions are</p>
+    \[ P(x \ge k) = \sum_{x=k}^{N} P(x) \qquad P(x \le k) = \sum_{x=0}^{k} P(x) \]
+    <p>Symbols:</p>
+    <ul class="symbols">
+      <li>\(E(x)\) = expected number of experiments with <i>x</i> heads</li>
+      <li>\(f(x)\) = measured probability of <i>x</i> heads</li>
+      <li>\(k\) = number of heads at the edge of the shaded region</li>
+      <li>\(N\) = coin flips per experiment</li>
+      <li>\(n_x\) = number of experiments with <i>x</i> heads</li>
+      <li>\(p\) = probability of heads (fraction)</li>
+      <li>\(P(x)\) = binomial probability of <i>x</i> heads</li>
+      <li>\(r\) = random number between 0 and 1</li>
+      <li>\(s\) = measured standard deviation of the number of heads</li>
+      <li>\(T\) = number of experiments</li>
+      <li>\(x\) = number of heads in an experiment</li>
+      <li>\(x_i\) = number of heads in experiment <i>i</i></li>
+      <li>\(\bar{x}\) = measured mean number of heads</li>
+      <li>\(\mu\) = mean of the binomial distribution</li>
+      <li>\(\sigma\) = standard deviation of the binomial distribution</li>
+    </ul>
+    </div>
   </div>
 
   <div id="about" class="panel">
-    <span class="panel-close" onclick="togglePanel('about')">&#215;</span>
+    <span class="panel-close" data-close="about">&#215;</span>
+    <div class="panel-body">
     <div class="panel-title">About</div>
     This simulation was created in the
     <a href="https://www.colorado.edu/chbe" target="_blank" rel="noopener">Department
@@ -260,20 +316,93 @@
     financial support from the National Science Foundation (DUE 2336987 and
     2336988). Address any
     questions or comments to LearnChemE@gmail.com.
+    </div>
   </div>
   </div>
+
+  <div id="controlsArea">
+
+  <div class="controls left beside">
+    <span class="setter-group" id="tabGroup">
+      <button data-val="1" class="selected">histogram</button>
+      <button data-val="2">probability mass function</button>
+      <button data-val="3">coin sequences</button>
+    </span>
+    <span class="ctl-item">
+      <label class="ctl-label" for="phSlider">probability of heads (%)</label>
+      <input type="range" id="phSlider" min="0" max="100" step="1" value="50">
+      <span id="phVal" class="num">50</span>
+    </span>
+  </div>
+
+  <div class="controls left">
+    <span class="ctl-label">coin flips per experiment</span>
+    <span class="setter-group" id="flipsGroup">
+      <button data-val="1">1</button>
+      <button data-val="2">2</button>
+      <button data-val="5">5</button>
+      <button data-val="10">10</button>
+      <button data-val="20" class="selected">20</button>
+      <button data-val="50">50</button>
+      <button data-val="100">100</button>
+    </span>
+  </div>
+
+  <div class="controls" id="expRow">
+    <span class="ctl-label">number of experiments</span>
+    <span class="setter-group" id="trialsGroup">
+      <button data-val="1">1</button>
+      <button data-val="10">10</button>
+      <button data-val="100" class="selected">100</button>
+      <button data-val="1000">1,000</button>
+      <button data-val="10000">10,000</button>
+    </span>
+    <button id="flipBtn" class="plain-btn">flip coins</button>
+    <button id="addBtn" class="plain-btn">add 10</button>
+  </div>
+
+  <div class="controls">
+    <label class="ctl-label"><input type="checkbox" id="binomChk" checked> binomial</label>
+    <label class="ctl-label"><input type="checkbox" id="normalChk"> normal approximation</label>
+    <span class="ctl-item" style="margin-left:8px;">
+      <label class="ctl-label"><input type="checkbox" id="shadeChk"> shade</label>
+      <select id="shadeSel" aria-label="shaded region">
+        <option value="ge">x &#8805; k</option>
+        <option value="le">x &#8804; k</option>
+      </select>
+      <label class="ctl-label" for="kSlider"><i>k</i></label>
+      <input type="range" id="kSlider" class="short" min="0" max="20" step="1" value="12">
+      <span id="kVal" class="num">12</span>
+    </span>
+  </div>
+
+  </div>
+
+  <canvas id="plotCanvas" width="600" height="400"
+          aria-label="plot of the simulated coin flips"></canvas>
+
+  <div id="stats"></div>
+
 </div>
 
 <script>
 "use strict";
 
 /* ---------------- state ---------------- */
+const MAXT = 10000;     // largest number of experiments
+const MAXN = 100;       // largest number of flips per experiment
 const state = {
-  tab: 1,        // 1 = coin flips, 2 = pmf, 3 = binomial distribution
+  tab: 1,        // 1 = histogram, 2 = pmf, 3 = coin sequences
   pheads: 50,    // probability of heads (%)
-  flips: 20,     // coin flips per trial
-  trials: 100,   // number of trials
-  seed: 1        // random seed; "flip coins" changes it
+  flips: 20,     // N, coin flips per experiment
+  trials: 100,   // T, number of experiments
+  seed: 1,       // random seed; "flip coins" changes it
+  binom: true,   // show binomial distribution
+  normal: false, // show normal approximation
+  shade: false,  // shade x >= k or x <= k
+  shadeMode: 'ge',
+  k: 12,
+  hover: null    // {x, y} in canvas coordinates, or null
 };
 
 /* ---------------- seeded RNG (mulberry32) ---------------- */
@@ -286,58 +415,70 @@ function mulberry32(a) {
   };
 }
 
-/* ---------------- simulation (mirrors the Mathematica code) ------------
-   selection: list of 100 outcomes, 1 (heads) for the first pheads entries,
-   0 (tails) for the rest. Each flip randomly chooses one entry from the
-   list; the heads in each trial are summed, and the counts of trials with
-   x heads (x = 0..flips) are tabulated.                                    */
-let data1 = [];   // number of heads in each trial
-let data2 = [];   // data2[x] = number of trials with x heads
+/* ---------------- simulation ----------------
+   Each flip is heads if r < p. All flips are stored so the coin
+   sequences can be shown, and experiments can be appended.        */
+const flipsArr = new Uint8Array(MAXT * MAXN);  // flipsArr[t*MAXN + f] = 1 for heads
+const heads = new Int32Array(MAXT);            // heads in experiment t
+let counts = [];                               // counts[x] = experiments with x heads
+let rng = null;
+let sumX = 0, sumX2 = 0;
 
-function runSimulation() {
-  const rng = mulberry32(state.seed);
-  const selection = new Array(100);
-  for (let x = 1; x <= 100; x++) selection[x - 1] = (x <= state.pheads) ? 1 : 0;
+function regenerate() {
+  rng = mulberry32(state.seed);
+  const target = state.trials;
+  state.trials = 0;
+  counts = new Array(state.flips + 1).fill(0);
+  sumX = 0; sumX2 = 0;
+  addExperiments(target);
+}
 
-  data1 = new Array(state.trials);
-  for (let t = 0; t < state.trials; t++) {
+function addExperiments(m) {
+  const p = state.pheads / 100;
+  const N = state.flips;
+  const end = Math.min(MAXT, state.trials + m);
+  for (let t = state.trials; t < end; t++) {
     let sum = 0;
-    for (let f = 0; f < state.flips; f++) {
-      sum += selection[Math.floor(rng() * 100)];
+    const base = t * MAXN;
+    for (let f = 0; f < N; f++) {
+      const h = (rng() < p) ? 1 : 0;
+      flipsArr[base + f] = h;
+      sum += h;
     }
-    data1[t] = sum;
+    heads[t] = sum;
+    counts[sum]++;
+    sumX += sum;
+    sumX2 += sum * sum;
   }
-  data2 = new Array(state.flips + 1).fill(0);
-  for (let t = 0; t < state.trials; t++) data2[data1[t]]++;
+  state.trials = end;
 }
 
-/* ---------------- math helpers ---------------- */
-// log-gamma (Lanczos approximation), for binomial coefficients at large n
-function lgamma(z) {
-  const g = [676.5203681218851, -1259.1392167224028, 771.32342877765313,
-    -176.61502916214059, 12.507343278686905, -0.13857109526572012,
-    9.9843695780195716e-6, 1.5056327351493116e-7];
-  if (z < 0.5) {
-    return Math.log(Math.PI / Math.sin(Math.PI * z)) - lgamma(1 - z);
+/* ---------------- theory ---------------- */
+const lnFact = new Float64Array(MAXN + 1);
+for (let i = 1; i <= MAXN; i++) lnFact[i] = lnFact[i - 1] + Math.log(i);
+
+function binomialPMF(N, p) {
+  const P = new Array(N + 1).fill(0);
+  if (p <= 0) { P[0] = 1; return P; }
+  if (p >= 1) { P[N] = 1; return P; }
+  const lp = Math.log(p), lq = Math.log(1 - p);
+  for (let x = 0; x <= N; x++) {
+    P[x] = Math.exp(lnFact[N] - lnFact[x] - lnFact[N - x] + x * lp + (N - x) * lq);
   }
-  z -= 1;
-  let x = 0.99999999999980993;
-  for (let i = 0; i < 8; i++) x += g[i] / (z + i + 1);
-  const t = z + 7.5;
-  return 0.5 * Math.log(2 * Math.PI) + (z + 0.5) * Math.log(t) - t + Math.log(x);
+  return P;
 }
 
-// 10 * Binomial[n, x] p^x (1-p)^(n-x), evaluated for continuous x (as in the CDF)
-function binomialCurve(x, n, p) {
-  if (x < 0 || x > n) return 0;
-  if (p <= 0) return (x < 1e-9) ? 10 : 0;
-  if (p >= 1) return (Math.abs(x - n) < 1e-9) ? 10 : 0;
-  const lnY = Math.log(10) + lgamma(n + 1) - lgamma(x + 1) - lgamma(n - x + 1)
-            + x * Math.log(p) + (n - x) * Math.log(1 - p);
-  return Math.exp(lnY);
+function normalPDF(x, mu, sigma) {
+  const z = (x - mu) / sigma;
+  return Math.exp(-0.5 * z * z) / (sigma * Math.sqrt(2 * Math.PI));
 }
 
-// nice tick step for an axis
+function inShade(x) {
+  if (!state.shade) return false;
+  return (state.shadeMode === 'ge') ? (x >= state.k) : (x <= state.k);
+}
+
+/* ---------------- axis helpers ---------------- */
 function niceStep(range, targetTicks) {
   const raw = range / targetTicks;
   const mag = Math.pow(10, Math.floor(Math.log10(raw)));
@@ -351,360 +492,511 @@ function niceStep(range, targetTicks) {
 }
 
 function formatTick(v, step) {
-  if (step >= 1) {
-    return v.toLocaleString('en-US');
-  }
-  const dec = Math.max(0, -Math.floor(Math.log10(step)) );
+  if (step >= 1) return Math.round(v).toLocaleString('en-US');
+  const dec = Math.max(0, -Math.floor(Math.log10(step) + 1e-9));
   return v.toFixed(dec);
 }
 
-/* ---------------- canvas setup (hi-DPI) ---------------- */
+function fmt(v, d) {
+  return v.toLocaleString('en-US', { minimumFractionDigits: d, maximumFractionDigits: d });
+}
+
+/* ---------------- canvas setup (hi-DPI, responsive) ---------------- */
 const canvas = document.getElementById('plotCanvas');
 const ctx = canvas.getContext('2d');
-const W = 600, H = 400;
-function setupHiDPI() {
+const W = 600, H = 400;                 // logical drawing size
+let cssScale = 1;
+
+function setupCanvas() {
+  const avail = document.getElementById('container').clientWidth;
+  const cssW = Math.min(W, avail);
+  cssScale = cssW / W;
   const dpr = window.devicePixelRatio || 1;
-  canvas.width = W * dpr;
-  canvas.height = H * dpr;
-  canvas.style.width = W + 'px';
-  canvas.style.height = H + 'px';
-  ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+  canvas.style.width = cssW + 'px';
+  canvas.style.height = (H * cssScale) + 'px';
+  canvas.width = Math.round(cssW * dpr);
+  canvas.height = Math.round(H * cssScale * dpr);
+  ctx.setTransform(dpr * cssScale, 0, 0, dpr * cssScale, 0, 0);
 }
 
-/* ---------------- drawing ---------------- */
-// plot area padding: {{left, right}, {bottom, top}} = {{65,15},{50,15}}
+let dprQuery = null;
+function watchDPR() {
+  if (dprQuery) dprQuery.removeEventListener('change', onDPRChange);
+  dprQuery = window.matchMedia('(resolution: ' + (window.devicePixelRatio || 1) + 'dppx)');
+  dprQuery.addEventListener('change', onDPRChange);
+}
+function onDPRChange() { setupCanvas(); redraw(); watchDPR(); }
+window.addEventListener('resize', () => { setupCanvas(); alignPanelButtons(); redraw(); });
+
+// line up the right edge of the Directions/Details/About buttons with the plot frame
+function alignPanelButtons() {
+  const wrap = document.getElementById('panelWrap');
+  const beside = document.querySelectorAll('.controls.beside');
+  if (window.innerWidth <= 700) {
+    wrap.style.right = '';
+    beside.forEach(r => { r.style.paddingRight = ''; });
+    alignRows();
+    return;
+  }
+  const cont = document.getElementById('container').getBoundingClientRect();
+  const frameRight = canvas.getBoundingClientRect().right - PAD.right * cssScale;
+  wrap.style.right = Math.max(0, cont.right - frameRight) + 'px';
+  // keep the top rows from running under the buttons
+  const btnLeft = Math.min(...[...document.querySelectorAll('#panelButtons button')]
+                    .map(b => b.getBoundingClientRect().left));
+  beside.forEach(r => { r.style.paddingRight = Math.max(0, cont.right - btnLeft + 8) + 'px'; });
+  alignRows();
+}
+
+// line up the left-justified rows with the start of the "number of experiments" row
+function alignRows() {
+  const rows = document.querySelectorAll('.controls.left');
+  rows.forEach(r => { r.style.paddingLeft = '0px'; });
+  if (window.innerWidth <= 700) return;
+  const exp = document.getElementById('expRow');
+  const left = exp.firstElementChild.getBoundingClientRect().left - exp.getBoundingClientRect().left;
+  rows.forEach(r => { r.style.paddingLeft = Math.max(0, left) + 'px'; });
+}
+
+/* ---------------- drawing primitives ---------------- */
+// plot area padding (canvas px)
 const PAD = { left: 80, right: 15, bottom: 55, top: 15 };
-const LABEL_FONT = 20;   // axis labels (17 * 1.2)
-const TICK_FONT = 17;    // tick numbers (14 * 1.2)
-const YLABEL_X = 13;     // x position of rotated y-axis labels
+const PW = W - PAD.left - PAD.right, PH = H - PAD.top - PAD.bottom;
+const LABEL_FONT = 20;   // axis labels
+const TICK_FONT = 17;    // tick numbers
+const FONT = 'Helvetica, Arial, sans-serif';
+const BAR_COLOR = 'rgb(0, 153, 217)', BAR_EDGE = 'rgb(0, 110, 160)';
+const PMF_LINE = 'rgb(0, 200, 0)', PMF_POINT = 'rgb(0, 178, 0)';
+const SHADE_COLOR = 'rgb(235, 130, 0)', SHADE_EDGE = 'rgb(180, 95, 0)';
+const NORMAL_COLOR = '#98000D';
 
-function drawFrame() {
-  ctx.strokeStyle = '#000000';
-  ctx.lineWidth = 1;
-  ctx.strokeRect(PAD.left + 0.5, PAD.top + 0.5,
-                 W - PAD.left - PAD.right - 1, H - PAD.top - PAD.bottom - 1);
-}
+let X0, X1, Y0, Y1;       // current axis ranges
+function xPix(x) { return PAD.left + (x - X0) / (X1 - X0) * PW; }
+function yPix(y) { return H - PAD.bottom - (y - Y0) / (Y1 - Y0) * PH; }
+function xData(px) { return X0 + (px - PAD.left) / PW * (X1 - X0); }
 
-function xPix(x, xmin, xmax) {
-  return PAD.left + (x - xmin) / (xmax - xmin) * (W - PAD.left - PAD.right);
-}
-function yPix(y, ymin, ymax) {
-  return H - PAD.bottom - (y - ymin) / (ymax - ymin) * (H - PAD.top - PAD.bottom);
-}
-
-// draw text with an italic first character (e.g. "x number of heads per trial")
-function drawMixedLabel(italicPart, normalPart, cx, cy, size, rotate) {
+// draw a label made of [text, italic] parts, centered at (cx, cy)
+function drawParts(parts, cx, cy, size, rotate, align) {
   ctx.save();
   ctx.translate(cx, cy);
   if (rotate) ctx.rotate(-Math.PI / 2);
-  ctx.font = 'italic ' + size + 'px Helvetica, Arial, sans-serif';
-  const wI = ctx.measureText(italicPart).width;
-  ctx.font = size + 'px Helvetica, Arial, sans-serif';
-  const wN = ctx.measureText(normalPart).width;
-  const total = wI + wN;
+  let total = 0;
+  const widths = parts.map(([s, it]) => {
+    ctx.font = (it ? 'italic ' : '') + size + 'px ' + FONT;
+    const w = ctx.measureText(s).width;
+    total += w;
+    return w;
+  });
+  let x = (align === 'left') ? 0 : (align === 'right') ? -total : -total / 2;
   ctx.textAlign = 'left';
   ctx.textBaseline = 'middle';
   ctx.fillStyle = '#000000';
-  ctx.font = 'italic ' + size + 'px Helvetica, Arial, sans-serif';
-  ctx.fillText(italicPart, -total / 2, 0);
-  ctx.font = size + 'px Helvetica, Arial, sans-serif';
-  ctx.fillText(normalPart, -total / 2 + wI, 0);
+  parts.forEach(([s, it], i) => {
+    ctx.font = (it ? 'italic ' : '') + size + 'px ' + FONT;
+    ctx.fillText(s, x, 0);
+    x += widths[i];
+  });
   ctx.restore();
+  return total;
 }
 
-function drawYTicks(ymin, ymax, step, xLeft, xRight) {
-  let maxW = 0;
-  ctx.font = TICK_FONT + 'px Helvetica, Arial, sans-serif';
-  ctx.fillStyle = '#000000';
+// frame, ticks on all four sides, tick numbers, axis labels
+function drawAxes(N, integerY, yParts) {
   ctx.strokeStyle = '#000000';
   ctx.lineWidth = 1;
+  ctx.strokeRect(PAD.left + 0.5, PAD.top + 0.5, PW - 1, PH - 1);
+
+  // y ticks
+  let stepY = niceStep(Y1 - Y0, 6);
+  if (integerY) stepY = Math.max(1, Math.round(stepY));
+  ctx.font = TICK_FONT + 'px ' + FONT;
+  ctx.fillStyle = '#000000';
   ctx.textAlign = 'right';
   ctx.textBaseline = 'middle';
-  const start = Math.ceil(ymin / step) * step;
-  for (let v = start; v <= ymax + 1e-9; v += step) {
-    const py = yPix(v, ymin, ymax);
+  let maxW = 0;
+  for (let i = 0; i * stepY <= Y1 + 1e-9; i++) {
+    const v = i * stepY;
+    const py = Math.round(yPix(v)) + 0.5;
     ctx.beginPath();
-    ctx.moveTo(xLeft, py); ctx.lineTo(xLeft + 6, py);   // left tick (inward)
-    ctx.moveTo(xRight, py); ctx.lineTo(xRight - 6, py); // right tick (inward)
+    ctx.moveTo(PAD.left, py); ctx.lineTo(PAD.left + 6, py);
+    ctx.moveTo(W - PAD.right, py); ctx.lineTo(W - PAD.right - 6, py);
     ctx.stroke();
-    const lbl = formatTick(v, step);
+    const lbl = formatTick(v, stepY);
     maxW = Math.max(maxW, ctx.measureText(lbl).width);
-    ctx.fillText(lbl, xLeft - 6, py);
+    ctx.fillText(lbl, PAD.left - 6, py);
   }
-  return maxW;
+
+  // x ticks
+  const stepX = Math.max(1, niceStep(N, 6));
+  ctx.textAlign = 'center';
+  ctx.textBaseline = 'top';
+  for (let x = 0; x <= N; x += stepX) {
+    const px = Math.round(xPix(x)) + 0.5;
+    ctx.beginPath();
+    ctx.moveTo(px, H - PAD.bottom); ctx.lineTo(px, H - PAD.bottom - 6);
+    ctx.moveTo(px, PAD.top); ctx.lineTo(px, PAD.top + 6);
+    ctx.stroke();
+    ctx.fillText(String(x), px, H - PAD.bottom + 6);
+  }
+
+  drawParts([['x', true], [' number of heads per experiment', false]],
+            PAD.left + PW / 2, H - 13, LABEL_FONT, false);
+  const yLabelX = PAD.left - 6 - maxW - LABEL_FONT / 2 - 6;
+  drawParts(yParts, yLabelX, PAD.top + PH / 2, LABEL_FONT, true);
 }
 
-/* ---- view 1: bar chart of coin flips ---- */
-function drawBarChart() {
-  const n = state.flips;
-  const xmin = 0, xmax = n + 2;               // bar for x heads centered at x+1
-  const maxCount = Math.max(1, Math.max(...data2));
-  const ymin = 0, ymax = maxCount * 1.08;     // 8% headroom (Scaled[0.08])
+// text with a translucent white background, so it stays readable over bars
+function labelText(text, x, y, align, color) {
+  ctx.font = '16px ' + FONT;
+  const w = ctx.measureText(text).width;
+  const left = (align === 'right') ? x - w : x;
+  ctx.fillStyle = 'rgba(255,255,255,0.85)';
+  ctx.fillRect(left - 2, y - 9, w + 4, 18);
+  ctx.fillStyle = color;
+  ctx.textAlign = 'left';
+  ctx.textBaseline = 'middle';
+  ctx.fillText(text, left, y);
+}
 
-  // bars
-  ctx.fillStyle = 'rgb(0, 153, 217)';         // RGBColor[0, 0.6, 0.85]
-  const barW = 0.8;
-  for (let x = 0; x <= n; x++) {
-    if (data2[x] === 0) continue;
-    const x0 = xPix(x + 1 - barW / 2, xmin, xmax);
-    const x1 = xPix(x + 1 + barW / 2, xmin, xmax);
-    const y0 = yPix(0, ymin, ymax);
-    const y1 = yPix(data2[x], ymin, ymax);
-    ctx.fillRect(x0, y1, x1 - x0, y0 - y1);
-    ctx.strokeStyle = 'rgb(0, 110, 160)';
-    ctx.lineWidth = 0.5;
-    ctx.strokeRect(x0, y1, x1 - x0, y0 - y1);
+/* ---------------- views 1 and 2: histogram and PMF ---------------- */
+function drawDistribution(isPMF) {
+  const N = state.flips, T = state.trials, p = state.pheads / 100;
+  const P = binomialPMF(N, p);
+  const scale = isPMF ? 1 / T : 1;               // measured value = counts[x] * scale
+  const theory = P.map(v => isPMF ? v : v * T);  // binomial value in plot units
+  const mu = N * p, sigma = Math.sqrt(N * p * (1 - p));
+  const showNormal = state.normal && sigma > 0;
+  const normScale = isPMF ? 1 : T;
+
+  X0 = -0.5 - 0.02 * N; X1 = N + 0.5 + 0.02 * N;
+  let maxV = 0;
+  for (let x = 0; x <= N; x++) maxV = Math.max(maxV, counts[x] * scale);
+  if (state.binom) for (let x = 0; x <= N; x++) maxV = Math.max(maxV, theory[x]);
+  if (showNormal) maxV = Math.max(maxV, normScale * normalPDF(mu, mu, sigma));
+  if (maxV === 0) maxV = 1;
+  Y0 = 0; Y1 = maxV * (isPMF ? 1.08 : 1.12);
+
+  const spacing = PW / (X1 - X0);               // px per unit of x
+  const yBase = yPix(0);
+
+  // shaded background strip for the selected region
+  if (state.shade) {
+    const lo = (state.shadeMode === 'ge') ? state.k - 0.5 : X0;
+    const hi = (state.shadeMode === 'ge') ? X1 : state.k + 0.5;
+    ctx.fillStyle = 'rgba(235, 130, 0, 0.08)';
+    ctx.fillRect(xPix(lo), PAD.top, xPix(hi) - xPix(lo), PH);
   }
 
-  // bar value labels (only nonzero counts), white background, size 16
-  ctx.font = '16px Helvetica, Arial, sans-serif';
+  if (!isPMF) {
+    // bars
+    const barW = 0.8;
+    for (let x = 0; x <= N; x++) {
+      if (counts[x] === 0) continue;
+      const x0 = xPix(x - barW / 2), x1 = xPix(x + barW / 2);
+      const y1 = yPix(counts[x]);
+      const sh = inShade(x);
+      ctx.fillStyle = sh ? SHADE_COLOR : BAR_COLOR;
+      ctx.fillRect(x0, y1, x1 - x0, yBase - y1);
+      ctx.strokeStyle = sh ? SHADE_EDGE : BAR_EDGE;
+      ctx.lineWidth = 0.5;
+      ctx.strokeRect(x0, y1, x1 - x0, yBase - y1);
+    }
+  } else {
+    // stems and points
+    const r = Math.min(5.4, spacing * 0.32);
+    for (let x = 0; x <= N; x++) {
+      const v = counts[x] * scale;
+      const px = xPix(x);
+      ctx.strokeStyle = inShade(x) ? SHADE_COLOR : PMF_LINE;
+      ctx.lineWidth = Math.min(1.5, spacing * 0.2);
+      ctx.beginPath();
+      ctx.moveTo(px, yBase); ctx.lineTo(px, yPix(v));
+      ctx.stroke();
+    }
+    for (let x = 0; x <= N; x++) {
+      ctx.fillStyle = inShade(x) ? SHADE_COLOR : PMF_POINT;
+      ctx.beginPath();
+      ctx.arc(xPix(x), yPix(counts[x] * scale), r, 0, 2 * Math.PI);
+      ctx.fill();
+    }
+  }
+
+  // normal approximation curve
+  if (showNormal) {
+    ctx.strokeStyle = NORMAL_COLOR;
+    ctx.lineWidth = 2.5;
+    ctx.beginPath();
+    const M = 400;
+    for (let i = 0; i <= M; i++) {
+      const x = X0 + (X1 - X0) * i / M;
+      const px = xPix(x), py = yPix(normScale * normalPDF(x, mu, sigma));
+      if (i === 0) ctx.moveTo(px, py); else ctx.lineTo(px, py);
+    }
+    ctx.stroke();
+  }
+
+  // binomial markers (open black circles)
+  const rTheory = Math.max(2, Math.min(isPMF ? 7.5 : 5.5, spacing * 0.38));
+  if (state.binom) {
+    ctx.strokeStyle = '#000000';
+    ctx.lineWidth = rTheory > 4 ? 2 : 1.2;
+    for (let x = 0; x <= N; x++) {
+      if (theory[x] < Y1 * 0.003) continue;       // skip markers lying on the axis
+      ctx.beginPath();
+      ctx.arc(xPix(x), yPix(theory[x]), rTheory, 0, 2 * Math.PI);
+      ctx.stroke();
+    }
+  }
+
+  // count labels above bars, only when there is room for them
+  let countLabels = false;
+  if (!isPMF) {
+    ctx.font = '16px ' + FONT;
+    let widest = 0;
+    for (let x = 0; x <= N; x++) {
+      if (counts[x] > 0) widest = Math.max(widest, ctx.measureText(counts[x].toLocaleString('en-US')).width);
+    }
+    if (widest + 2 <= spacing) {
+      countLabels = true;
+      ctx.textAlign = 'center';
+      ctx.textBaseline = 'bottom';
+      for (let x = 0; x <= N; x++) {
+        if (counts[x] === 0) continue;
+        let top = yPix(counts[x]);
+        if (state.binom && theory[x] >= Y1 * 0.003) top = Math.min(top, yPix(theory[x]) - rTheory - 1);
+        ctx.fillStyle = '#000000';
+        ctx.fillText(counts[x].toLocaleString('en-US'), xPix(x), top - 2);
+      }
+    }
+  }
+
+  // labels placed on the curves
+  if (state.binom) {
+    let xl, yl;
+    if (sigma > 0) {
+      xl = Math.max(0, Math.round(mu - 1.3 * sigma));
+      if (xl === Math.round(mu) && xl > 0) xl--;
+      // below-left of the marker when count labels sit above the bars
+      labelText('binomial', xPix(xl) - rTheory - 6, yPix(theory[xl]) + (countLabels ? 16 : -6),
+                'right', '#000000');
+    } else {
+      xl = Math.round(mu); yl = theory[xl];
+      const right = xl < N / 2 || N === 0;
+      labelText('binomial', xPix(xl) + (right ? 1 : -1) * (rTheory + 8), yPix(yl) + 14,
+                right ? 'left' : 'right', '#000000');
+    }
+  }
+  if (showNormal) {
+    const xr = mu + 1.4 * sigma;
+    labelText('normal', xPix(xr) + 8, yPix(normScale * normalPDF(xr, mu, sigma)) - 8, 'left', NORMAL_COLOR);
+  }
+
+  drawAxes(N, !isPMF, isPMF
+    ? [['probability of ', false], ['x', true], [' heads per experiment', false]]
+    : [['number of experiments with ', false], ['x', true], [' heads', false]]);
+
+  drawHover(isPMF, P);
+}
+
+// hover / tap readout
+function drawHover(isPMF, P) {
+  const hv = state.hover;
+  if (!hv) return;
+  if (hv.x < PAD.left || hv.x > W - PAD.right || hv.y < PAD.top || hv.y > H - PAD.bottom) return;
+  const N = state.flips, T = state.trials;
+  const x = Math.round(xData(hv.x));
+  if (x < 0 || x > N) return;
+
+  // highlight column
+  const px = xPix(x), half = Math.max(2, PW / (X1 - X0) * 0.5);
+  ctx.fillStyle = 'rgba(0,0,0,0.06)';
+  ctx.fillRect(px - half, PAD.top + 1, 2 * half, PH - 2);
+
+  const lines = [
+    [['x', true], [' = ' + x + ' heads', false]],
+    [['experiments with ' + x + ' heads: ' + counts[x].toLocaleString('en-US'), false]],
+    [['measured probability: ' + fmt(counts[x] / T, 4), false]],
+    [['binomial probability: ' + fmt(P[x], 4), false]]
+  ];
+  if (!isPMF) lines.push([['binomial expected number: ' + fmt(T * P[x], 1), false]]);
+
+  ctx.font = '15px ' + FONT;
+  let bw = 0;
+  lines.forEach(l => {
+    let w = 0;
+    l.forEach(([s, it]) => { ctx.font = (it ? 'italic ' : '') + '15px ' + FONT; w += ctx.measureText(s).width; });
+    bw = Math.max(bw, w);
+  });
+  bw += 16;
+  const lh = 19, bh = lines.length * lh + 10;
+  let bx = px + 14, by = PAD.top + 8;
+  if (bx + bw > W - PAD.right - 4) bx = px - 14 - bw;
+  if (bx < PAD.left + 4) bx = PAD.left + 4;
+  ctx.fillStyle = 'rgba(255,255,255,0.95)';
+  ctx.strokeStyle = '#888888';
+  ctx.lineWidth = 1;
+  ctx.fillRect(bx, by, bw, bh);
+  ctx.strokeRect(bx + 0.5, by + 0.5, bw - 1, bh - 1);
+  lines.forEach((l, i) => {
+    let cx = bx + 8;
+    const cy = by + 5 + lh * i + lh / 2;
+    l.forEach(([s, it]) => {
+      ctx.font = (it ? 'italic ' : '') + '15px ' + FONT;
+      ctx.fillStyle = '#000000';
+      ctx.textAlign = 'left';
+      ctx.textBaseline = 'middle';
+      ctx.fillText(s, cx, cy);
+      cx += ctx.measureText(s).width;
+    });
+  });
+}
+
+/* ---------------- view 3: coin sequences ---------------- */
+function drawCoins() {
+  const N = state.flips, T = state.trials;
+  const rows = Math.min(T, 10);
+  const first = T - rows;
+
+  ctx.font = '17px ' + FONT;
+  ctx.fillStyle = '#000000';
   ctx.textAlign = 'center';
-  ctx.textBaseline = 'bottom';
-  for (let x = 0; x <= n; x++) {
-    if (data2[x] === 0) continue;
-    const px = xPix(x + 1, xmin, xmax);
-    const py = yPix(data2[x], ymin, ymax) - 2;
-    const label = data2[x].toLocaleString('en-US');
-    const w = ctx.measureText(label).width;
-    ctx.fillStyle = '#ffffff';
-    ctx.fillRect(px - w / 2 - 2, py - 16, w + 4, 17);
+  ctx.textBaseline = 'middle';
+  const title = (rows === T)
+    ? (T === 1 ? 'experiment 1' : 'experiments 1 to ' + T)
+    : 'last 10 of ' + T.toLocaleString('en-US') + ' experiments';
+  ctx.fillText(title, W / 2, 22);
+
+  const top = 48, bottom = H - 14;
+  const rowH = Math.min(34, (bottom - top) / rows);
+  const xLeft = 92, xRight = W - 78;
+  const d = Math.min(rowH - 4, 28, (xRight - xLeft) / N);
+  const gap = (xRight - xLeft) / N;
+  const blockW = gap * N;
+  const startX = xLeft + (xRight - xLeft - blockW) / 2;
+
+  for (let r = 0; r < rows; r++) {
+    const t = first + r;
+    const cy = top + rowH * (r + 0.5);
+    ctx.font = '16px ' + FONT;
     ctx.fillStyle = '#000000';
-    ctx.fillText(label, px, py);
+    ctx.textAlign = 'right';
+    ctx.textBaseline = 'middle';
+    ctx.fillText((t + 1).toLocaleString('en-US'), xLeft - 12, cy);
+
+    for (let f = 0; f < N; f++) {
+      const h = flipsArr[t * MAXN + f];
+      const cx = startX + gap * (f + 0.5);
+      ctx.beginPath();
+      ctx.arc(cx, cy, d / 2, 0, 2 * Math.PI);
+      ctx.fillStyle = h ? BAR_COLOR : '#e2e2e2';
+      ctx.fill();
+      if (d >= 8) {
+        ctx.strokeStyle = h ? BAR_EDGE : '#9a9a9a';
+        ctx.lineWidth = 1;
+        ctx.stroke();
+      }
+      if (d >= 15) {
+        ctx.font = Math.round(d * 0.55) + 'px ' + FONT;
+        ctx.fillStyle = h ? '#ffffff' : '#000000';
+        ctx.textAlign = 'center';
+        ctx.textBaseline = 'middle';
+        ctx.fillText(h ? 'H' : 'T', cx, cy + 0.5);
+      }
+    }
+    drawParts([['x', true], [' = ' + heads[t], false]], xRight + 12, cy, 16, false, 'left');
   }
-
-  drawFrame();
-
-  // y ticks (left labels, ticks both sides)
-  const step = niceStep(ymax, 6);
-  const tickW = drawYTicks(ymin, ymax, step, PAD.left, W - PAD.right);
-  const yLabelX = PAD.left - 6 - tickW - LABEL_FONT / 2 - 6;
-
-  // x tick numbers and small marks along the bottom (Epilog in the CDF)
-  const tickStep = (n === 5) ? 1 : (n === 10) ? 2 : 5;
-  ctx.font = TICK_FONT + 'px Helvetica, Arial, sans-serif';
-  ctx.fillStyle = '#000000';
-  ctx.strokeStyle = '#000000';
-  ctx.textAlign = 'center';
-  ctx.textBaseline = 'top';
-  for (let x = 0; x <= n; x += tickStep) {
-    const px = xPix(x + 1, xmin, xmax);
-    const py0 = yPix(0, ymin, ymax);
-    ctx.beginPath();
-    ctx.moveTo(px, py0);
-    ctx.lineTo(px, py0 - 6);
-    ctx.stroke();
-    ctx.fillText(String(x), px, py0 + 6);
-  }
-
-  // axis labels (size 17)
-  drawMixedLabel('x', ' number of heads per trial', PAD.left + (W - PAD.left - PAD.right) / 2, H - 13, LABEL_FONT, false);
-  drawYLabelTrials(yLabelX);
-}
-
-function drawYLabelTrials(cx) {
-  // "number of trials with x heads" rotated, with italic x
-  const size = LABEL_FONT;
-  const cy = PAD.top + (H - PAD.top - PAD.bottom) / 2;
-  ctx.save();
-  ctx.translate(cx, cy);
-  ctx.rotate(-Math.PI / 2);
-  const p1 = 'number of trials with ', p2 = 'x', p3 = ' heads';
-  ctx.font = size + 'px Helvetica, Arial, sans-serif';
-  const w1 = ctx.measureText(p1).width;
-  const w3 = ctx.measureText(p3).width;
-  ctx.font = 'italic ' + size + 'px Helvetica, Arial, sans-serif';
-  const w2 = ctx.measureText(p2).width;
-  const total = w1 + w2 + w3;
+  ctx.font = '15px ' + FONT;
+  ctx.fillStyle = '#555555';
   ctx.textAlign = 'left';
   ctx.textBaseline = 'middle';
-  ctx.fillStyle = '#000000';
-  ctx.font = size + 'px Helvetica, Arial, sans-serif';
-  ctx.fillText(p1, -total / 2, 0);
-  ctx.font = 'italic ' + size + 'px Helvetica, Arial, sans-serif';
-  ctx.fillText(p2, -total / 2 + w1, 0);
-  ctx.font = size + 'px Helvetica, Arial, sans-serif';
-  ctx.fillText(p3, -total / 2 + w1 + w2, 0);
-  ctx.restore();
+  ctx.fillText('experiment', 8, 22);
 }
 
-/* ---- view 2: probability mass function ---- */
-function drawPMF() {
-  const n = state.flips;
-  const xmin = -0.02 * n - 0.5, xmax = n + 0.02 * n + 0.5;
-  let maxP = 0;
-  for (let x = 0; x <= n; x++) maxP = Math.max(maxP, data2[x] / state.trials);
-  if (maxP === 0) maxP = 1;
-  const ymin = 0, ymax = maxP * 1.05;
-
-  // green filling lines from axis to point, then points
-  for (let x = 0; x <= n; x++) {
-    const p = data2[x] / state.trials;
-    const px = xPix(x, xmin, xmax);
-    ctx.strokeStyle = 'rgb(0, 200, 0)';
-    ctx.lineWidth = 1.5;
-    ctx.beginPath();
-    ctx.moveTo(px, yPix(0, ymin, ymax));
-    ctx.lineTo(px, yPix(p, ymin, ymax));
-    ctx.stroke();
+/* ---------------- statistics readout ---------------- */
+function updateStats() {
+  const N = state.flips, T = state.trials, p = state.pheads / 100;
+  const P = binomialPMF(N, p);
+  const mean = sumX / T;
+  const sd = (T > 1) ? Math.sqrt(Math.max(0, (sumX2 - T * mean * mean) / (T - 1))) : NaN;
+  const mu = N * p, sigma = Math.sqrt(N * p * (1 - p));
+  const rows = [];
+  rows.push('mean: measured ' + fmt(mean, 2) +
+            ', binomial ' + fmt(mu, 2) +
+            ' &nbsp;&nbsp;|&nbsp;&nbsp; standard deviation: measured ' +
+            (isNaN(sd) ? '&#8212;' : fmt(sd, 2)) + ', binomial ' + fmt(sigma, 2));
+  if (state.shade) {
+    let meas = 0, th = 0;
+    for (let x = 0; x <= N; x++) if (inShade(x)) { meas += counts[x]; th += P[x]; }
+    const sym = (state.shadeMode === 'ge') ? '&#8805;' : '&#8804;';
+    rows.push('<i>P</i>(<i>x</i> ' + sym + ' ' + state.k + '): measured ' +
+              fmt(meas / T, 3) + ', binomial ' + fmt(th, 3));
   }
-  for (let x = 0; x <= n; x++) {
-    const p = data2[x] / state.trials;
-    const px = xPix(x, xmin, xmax);
-    ctx.fillStyle = 'rgb(0, 178, 0)';   // RGBColor[0, 0.7, 0]
-    ctx.beginPath();
-    ctx.arc(px, yPix(p, ymin, ymax), 5.4, 0, 2 * Math.PI);  // PointSize[0.018]*600/2
-    ctx.fill();
+  if (state.normal) {
+    const a = N * p, b = N * (1 - p);
+    const ok = a >= 5 && b >= 5;
+    rows.push('<i>Np</i> = ' + fmt(a, 1) + ', <i>N</i>(1 &#8722; <i>p</i>) = ' + fmt(b, 1) +
+              (ok ? ': both &#8805; 5, so the normal approximation should be good'
+                  : ': not both &#8805; 5, so expect the normal approximation to be poor'));
   }
-
-  drawFrame();
-
-  const stepY = niceStep(ymax, 6);
-  drawYTicks(ymin, ymax, stepY, PAD.left, W - PAD.right);
-
-  // x ticks
-  const tickStep = (n === 5) ? 1 : (n === 10) ? 2 : 5;
-  ctx.font = TICK_FONT + 'px Helvetica, Arial, sans-serif';
-  ctx.fillStyle = '#000000';
-  ctx.strokeStyle = '#000000';
-  ctx.textAlign = 'center';
-  ctx.textBaseline = 'top';
-  for (let x = 0; x <= n; x += tickStep) {
-    const px = xPix(x, xmin, xmax);
-    const py0 = H - PAD.bottom;
-    ctx.beginPath();
-    ctx.moveTo(px, py0); ctx.lineTo(px, py0 - 6);
-    ctx.moveTo(px, PAD.top); ctx.lineTo(px, PAD.top + 6);
-    ctx.stroke();
-    ctx.fillText(String(x), px, py0 + 6);
-  }
-
-  drawMixedLabel('x', ' number of heads per trial', PAD.left + (W - PAD.left - PAD.right) / 2, H - 13, LABEL_FONT, false);
-  // y label: "probability of x heads per trial"
-  const size = LABEL_FONT;
-  ctx.save();
-  ctx.translate(YLABEL_X, PAD.top + (H - PAD.top - PAD.bottom) / 2);
-  ctx.rotate(-Math.PI / 2);
-  const p1 = 'probability of ', p2 = 'x', p3 = ' heads per trial';
-  ctx.font = size + 'px Helvetica, Arial, sans-serif';
-  const w1 = ctx.measureText(p1).width, w3 = ctx.measureText(p3).width;
-  ctx.font = 'italic ' + size + 'px Helvetica, Arial, sans-serif';
-  const w2 = ctx.measureText(p2).width;
-  const total = w1 + w2 + w3;
-  ctx.textAlign = 'left';
-  ctx.textBaseline = 'middle';
-  ctx.fillStyle = '#000000';
-  ctx.font = size + 'px Helvetica, Arial, sans-serif';
-  ctx.fillText(p1, -total / 2, 0);
-  ctx.font = 'italic ' + size + 'px Helvetica, Arial, sans-serif';
-  ctx.fillText(p2, -total / 2 + w1, 0);
-  ctx.font = size + 'px Helvetica, Arial, sans-serif';
-  ctx.fillText(p3, -total / 2 + w1 + w2, 0);
-  ctx.restore();
+  if (state.tab === 3) rows.length = 1;
+  document.getElementById('stats').innerHTML =
+    rows.map(r => '<span class="row">' + r + '</span>').join('');
 }
 
-/* ---- view 3: binomial distribution ---- */
-function drawBinomial() {
-  const n = state.trials;
-  const p = state.pheads / 100;
-  const xmin = 0, xmax = n;
-
-  // sample the curve
-  const N = 600;
-  const ys = new Array(N + 1);
-  let maxY = 0;
-  for (let i = 0; i <= N; i++) {
-    const x = xmin + (xmax - xmin) * i / N;
-    ys[i] = binomialCurve(x, n, p);
-    if (isFinite(ys[i])) maxY = Math.max(maxY, ys[i]);
-  }
-  if (maxY === 0) maxY = 1;
-  const ymin = 0, ymax = maxY * 1.05;
-
-  // curve (thick, black)
-  ctx.strokeStyle = '#000000';
-  ctx.lineWidth = 2.5;
-  ctx.beginPath();
-  let started = false;
-  for (let i = 0; i <= N; i++) {
-    const x = xmin + (xmax - xmin) * i / N;
-    const y = ys[i];
-    if (!isFinite(y)) { started = false; continue; }
-    const px = xPix(x, xmin, xmax), py = yPix(Math.min(y, ymax), ymin, ymax);
-    if (!started) { ctx.moveTo(px, py); started = true; }
-    else ctx.lineTo(px, py);
-  }
-  ctx.stroke();
-
-  drawFrame();
-
-  const stepY = niceStep(ymax, 6);
-  const tickW = drawYTicks(ymin, ymax, stepY, PAD.left, W - PAD.right);
-  const yLabelX = PAD.left - 6 - tickW - LABEL_FONT / 2 - 6;
-
-  // x ticks
-  const stepX = niceStep(xmax - xmin, 6);
-  ctx.font = TICK_FONT + 'px Helvetica, Arial, sans-serif';
-  ctx.fillStyle = '#000000';
-  ctx.strokeStyle = '#000000';
-  ctx.textAlign = 'center';
-  ctx.textBaseline = 'top';
-  for (let x = 0; x <= xmax + 1e-9; x += stepX) {
-    const px = xPix(x, xmin, xmax);
-    const py0 = H - PAD.bottom;
-    ctx.beginPath();
-    ctx.moveTo(px, py0); ctx.lineTo(px, py0 - 6);
-    ctx.moveTo(px, PAD.top); ctx.lineTo(px, PAD.top + 6);
-    ctx.stroke();
-    const lbl = formatTick(x, stepX);
-    const halfW = ctx.measureText(lbl).width / 2;
-    let lx = px;
-    if (px + halfW > W - 2) lx = W - 2 - halfW;
-    if (px - halfW < 2) lx = 2 + halfW;
-    ctx.fillText(lbl, lx, py0 + 6);
-  }
-
-  // axis labels
-  ctx.font = LABEL_FONT + 'px Helvetica, Arial, sans-serif';
-  ctx.fillStyle = '#000000';
-  ctx.textAlign = 'center';
-  ctx.textBaseline = 'middle';
-  ctx.fillText('number of trials', PAD.left + (W - PAD.left - PAD.right) / 2, H - 13);
-  ctx.save();
-  ctx.translate(yLabelX, PAD.top + (H - PAD.top - PAD.bottom) / 2);
-  ctx.rotate(-Math.PI / 2);
-  ctx.fillText('binomial distribution', 0, 0);
-  ctx.restore();
-}
-
+/* ---------------- redraw ---------------- */
 function redraw() {
   ctx.clearRect(0, 0, W, H);
   ctx.fillStyle = '#ffffff';
   ctx.fillRect(0, 0, W, H);
-  if (state.tab === 1) drawBarChart();
-  else if (state.tab === 2) drawPMF();
-  else drawBinomial();
+  if (state.tab === 1) drawDistribution(false);
+  else if (state.tab === 2) drawDistribution(true);
+  else drawCoins();
+  updateStats();
+  syncControls();
 }
 
 function update() {
-  runSimulation();
+  regenerate();
   redraw();
 }
 
+function syncControls() {
+  document.querySelectorAll('#trialsGroup button').forEach(b => {
+    b.classList.toggle('selected', parseInt(b.dataset.val, 10) === state.trials);
+  });
+  document.getElementById('addBtn').disabled = state.trials >= MAXT;
+  const shadeOn = state.shade && state.tab !== 3;
+  document.getElementById('shadeSel').disabled = !shadeOn;
+  document.getElementById('kSlider').disabled = !shadeOn;
+}
+
+document.getElementById('addBtn').addEventListener('click', () => {
+  addExperiments(10);
+  redraw();
+});
+
 /* ---------------- controls wiring ---------------- */
-function wireSetter(groupId, key, cb) {
+function wireSetter(groupId, cb) {
   const group = document.getElementById(groupId);
   group.querySelectorAll('button').forEach(btn => {
     btn.addEventListener('click', () => {
       group.querySelectorAll('button').forEach(b => b.classList.remove('selected'));
       btn.classList.add('selected');
-      state[key] = parseInt(btn.dataset.val, 10);
-      cb();
+      cb(parseInt(btn.dataset.val, 10));
     });
   });
 }
-wireSetter('tabGroup', 'tab', redraw);
-wireSetter('flipsGroup', 'flips', update);
-wireSetter('trialsGroup', 'trials', update);
+wireSetter('tabGroup', v => { state.tab = v; redraw(); });
+wireSetter('flipsGroup', v => {
+  const oldN = state.flips;
+  state.flips = v;
+  state.k = Math.min(v, Math.round(state.k / oldN * v));
+  const ks = document.getElementById('kSlider');
+  ks.max = v; ks.value = state.k;
+  document.getElementById('kVal').textContent = state.k;
+  update();
+});
+wireSetter('trialsGroup', v => { state.trials = v; update(); });
 
 const phSlider = document.getElementById('phSlider');
 phSlider.addEventListener('input', () => {
@@ -714,24 +1006,64 @@ phSlider.addEventListener('input', () => {
 });
 
 document.getElementById('flipBtn').addEventListener('click', () => {
-  state.seed = (state.seed < 1000) ? state.seed + 1 : state.seed - 1;
+  state.seed++;
   update();
 });
 
+document.getElementById('binomChk').addEventListener('change', e => { state.binom = e.target.checked; redraw(); });
+document.getElementById('normalChk').addEventListener('change', e => { state.normal = e.target.checked; redraw(); });
+document.getElementById('shadeChk').addEventListener('change', e => { state.shade = e.target.checked; redraw(); });
+document.getElementById('shadeSel').addEventListener('change', e => { state.shadeMode = e.target.value; redraw(); });
+const kSlider = document.getElementById('kSlider');
+kSlider.addEventListener('input', () => {
+  state.k = parseInt(kSlider.value, 10);
+  document.getElementById('kVal').textContent = state.k;
+  redraw();
+});
+
+// hover / tap readout on the plot
+function pointerPos(e) {
+  const rect = canvas.getBoundingClientRect();
+  return { x: (e.clientX - rect.left) / cssScale, y: (e.clientY - rect.top) / cssScale };
+}
+canvas.addEventListener('pointermove', e => { state.hover = pointerPos(e); redraw(); });
+canvas.addEventListener('pointerdown', e => { state.hover = pointerPos(e); redraw(); });
+canvas.addEventListener('pointerleave', e => {
+  if (e.pointerType === 'mouse') { state.hover = null; redraw(); }
+});
+
 /* ---------------- panels ---------------- */
-function togglePanel(id) {
-  ['directions', 'details', 'about'].forEach(pid => {
-    const el = document.getElementById(pid);
-    if (pid === id) {
-      el.style.display = (el.style.display !== 'block') ? 'block' : 'none';
-    } else {
-      el.style.display = 'none';
-    }
+const PANELS = ['directions', 'details', 'about'];
+let detailsTypeset = false;
+function typesetDetails() {
+  if (detailsTypeset || !window.MathJax || !MathJax.typesetPromise) return;
+  detailsTypeset = true;
+  MathJax.typesetPromise([document.getElementById('details')]);
+}
+function showPanel(id) {
+  PANELS.forEach(pid => {
+    const open = (pid === id) && document.getElementById(pid).style.display !== 'block';
+    document.getElementById(pid).style.display = open ? 'block' : 'none';
+    document.querySelector('#panelButtons [data-panel="' + pid + '"]').classList.toggle('active', open);
+    if (open && pid === 'details') typesetDetails();
   });
 }
+function closePanels() { showPanel(null); }
+document.querySelectorAll('#panelButtons button').forEach(b => {
+  b.addEventListener('click', () => showPanel(b.dataset.panel));
+});
+document.querySelectorAll('.panel-close').forEach(x => {
+  x.addEventListener('click', closePanels);
+});
+document.addEventListener('click', e => {
+  if (!e.target.closest('.panel') && !e.target.closest('#panelButtons')) closePanels();
+});
+document.addEventListener('keydown', e => { if (e.key === 'Escape') closePanels(); });
 
 /* ---------------- init ---------------- */
-setupHiDPI();
+setupCanvas();
+alignPanelButtons();
+watchDPR();
 update();
 </script>
 

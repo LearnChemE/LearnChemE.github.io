@@ -2,7 +2,16 @@
 <html lang="en">
 <head>
 <meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Osmotic Pressure</title>
+<script>
+window.MathJax = {
+  tex: { inlineMath: [['\\(', '\\)']], displayMath: [['\\[', '\\]']] },
+  chtml: { displayAlign: 'left', displayIndent: '2em' },
+  startup: { typeset: false }
+};
+</script>
+<script async src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-chtml.js"></script>
 <style>
   * { box-sizing: border-box; }
   body {
@@ -13,30 +22,33 @@
     color: #000000;
   }
   #sim-wrapper {
-    max-width: 860px;
+    max-width: 1100px;
     margin: 0 auto;
-  }
-  h2.title {
-    text-align: center;
-    font-family: Helvetica, Arial, sans-serif;
-    font-weight: bold;
-    font-size: 22px;
-    margin: 0 0 14px 0;
   }
   .main-layout {
     display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
     align-items: flex-start;
-    gap: 24px;
+    gap: 16px;
   }
   .controls-col {
-    flex: 0 0 320px;
+    flex: 0 0 385px;
+  }
+  .fig-col {
+    flex: 0 0 391px;
+    min-width: 0;
+    max-width: 100%;
+  }
+  .right-col {
+    flex: 1 1 455px;
     min-width: 280px;
   }
   .setter-row {
     display: flex;
     justify-content: flex-start;
     align-items: center;
-    gap: 8px;
+    gap: 6px;
     margin-bottom: 14px;
     flex-wrap: wrap;
   }
@@ -44,20 +56,27 @@
     font-size: 18px;
     margin-right: 4px;
   }
-  .setter-btn {
+  .setter-btn, .small-btn {
     font-family: Helvetica, Arial, sans-serif;
     font-size: 16.1px;
-    padding: 5px 12px;
+    padding: 5px 9px;
     border: 1px solid #98000D;
     background: #ffffff;
-    color: #98000D;
+    color: #000000;
     border-radius: 3px;
     cursor: pointer;
-    outline: none;
   }
   .setter-btn.active {
     background: #98000D;
     color: #ffffff;
+  }
+  .small-btn:hover, .setter-btn:hover:not(.active) {
+    background: #f6e5e7;
+  }
+  button:focus { outline: none; }
+  button:focus-visible, input:focus-visible {
+    outline: 2px solid #98000D;
+    outline-offset: 2px;
   }
   .slider-row {
     display: flex;
@@ -66,8 +85,9 @@
     margin-bottom: 14px;
   }
   .slider-group {
-    width: 100%;
+    width: 80%;
   }
+  .hidden { display: none !important; }
   .slider-label-line {
     display: flex;
     justify-content: space-between;
@@ -87,27 +107,87 @@
     align-items: center;
     gap: 6px;
     font-size: 18.5px;
-    margin-bottom: 12px;
+    margin-bottom: 10px;
   }
   input[type="checkbox"] {
     width: 15px;
     height: 15px;
     accent-color: #98000D;
   }
+  .unknown-box {
+    font-size: 17px;
+    margin-bottom: 14px;
+    padding: 10px;
+    border: 1px solid #dddddd;
+    border-radius: 4px;
+  }
+  .unknown-box .line {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    flex-wrap: wrap;
+    margin-bottom: 8px;
+  }
+  .unknown-box input[type="number"] {
+    width: 90px;
+    font-size: 17px;
+    font-family: Helvetica, Arial, sans-serif;
+    padding: 3px 5px;
+    border: 1px solid #999999;
+    border-radius: 3px;
+  }
+  #feedback { min-height: 1.3em; }
+  #feedback.good { color: #006400; }
+  #feedback.bad { color: #98000D; }
   #canvasHolder {
     display: flex;
     justify-content: center;
-    margin: 0 0 10px 0;
+    margin: 0;
   }
   canvas {
     display: block;
+    max-width: 100%;
+    height: auto;
+  }
+  .readouts {
+    margin-top: 14px;
+    font-size: 18.5px;
+    line-height: 1.55;
+    margin-bottom: 10px;
+  }
+  .slider-note {
+    width: 125%;
+    font-size: 17px;
+    line-height: 1.35;
+    margin-top: 4px;
+  }
+  .symbol-key {
+    font-size: 17px;
+    line-height: 1.45;
+    margin-bottom: 12px;
+  }
+  .calc {
+    font-size: 16px;
+    line-height: 1.55;
+    background: #f5f5f5;
+    border: 1px solid #dddddd;
+    border-radius: 4px;
+    padding: 8px 10px;
+    margin: 8px 0 12px 0;
+    width: max-content;
+    white-space: nowrap;
+  }
+  @media (max-width: 760px) {
+    .controls-col { flex: 1 1 100%; }
+    .fig-col { flex: 1 1 100%; }
+    .calc { width: auto; white-space: normal; }
   }
   .bottom-row {
     display: flex;
     align-items: center;
     justify-content: flex-start;
     gap: 12px;
-    margin-top: 4px;
+    margin: 28px 0 16px 0;
     flex-wrap: wrap;
     position: relative;
   }
@@ -123,33 +203,36 @@
     color: #ffffff;
     border-radius: 3px;
     cursor: pointer;
-    outline: none;
   }
   .panel-btn:hover {
     background: #7a000a;
+  }
+  .panel-btn.active {
+    background: #4d0007;
   }
   .panel {
     display: none;
     position: absolute;
     top: calc(100% + 6px);
     left: 0;
-    right: auto;
-    width: 320px;
+    width: max-content;
+    max-width: min(560px, 92vw);
     z-index: 20;
     font-size: 14px;
     line-height: 1.5;
     border: 1px solid #cccccc;
     border-radius: 4px;
-    padding: 12px 14px;
+    padding: 12px 30px 12px 14px;
     background: #fafafa;
     box-shadow: 0 3px 10px rgba(0,0,0,0.25);
   }
   .panel.open {
     display: block;
   }
-  #panelDirections {
-    width: 45vw;
-    min-width: 260px;
+  .panel-body {
+    max-height: 65vh;
+    overflow-y: auto;
+    padding-right: 6px;
   }
   .panel-close {
     position: absolute;
@@ -169,176 +252,430 @@
   .panel h3 {
     margin: 0 0 8px 0;
     font-size: 15px;
+    color: #000000;
   }
+  .panel p { margin: 0 0 8px 0; }
+  .panel mjx-container[display="true"] { margin: 2px 0 6px 0 !important; }
   .panel a {
     color: #98000D;
   }
+  .symbols { margin: 0; padding-left: 18px; }
+  .pi { font-family: "Times New Roman", Times, serif; font-size: 1.12em; }
+  .symbols li { margin-bottom: 2px; }
 </style>
 </head>
 <body>
 <div id="sim-wrapper">
-  <!-- <h2 class="title">Osmotic Pressure</h2> -->
 
   <div class="main-layout">
   <div class="controls-col">
-  <div class="setter-row" id="soluteRow">
-    <span class="setter-label">solute:</span>
-    <button class="setter-btn active" data-s="1">sucrose</button>
-    <button class="setter-btn" data-s="2">NaCl</button>
-    <button class="setter-btn" data-s="3">unknown</button>
-  </div>
-
-  <div class="slider-row">
-    <div class="slider-group">
-      <div class="slider-label-line">
-        <span>concentration (mg/L)</span>
-        <span class="slider-value" id="mgVal">20</span>
+    <div class="bottom-row">
+      <div class="btn-wrap">
+        <button class="panel-btn" id="btnDirections">Directions</button>
+        <div class="panel" id="panelDirections">
+          <button class="panel-close" aria-label="Close">&times;</button>
+          <div class="panel-body">
+            <h3>Directions</h3>
+            <p>This simulation shows how osmotic pressure develops in a U-tube when a semipermeable membrane separates pure water (left) from an aqueous solution (right), and how osmotic pressure measurements are used to determine molecular weights.</p>
+            <p>The membrane at the bottom of the U-tube is permeable to water but impermeable to the solute. Water flows through the membrane into the solution until the height difference &Delta;h between the two liquid levels balances the osmotic pressure <span class='pi'>&pi;</span>. Osmotic pressure measurements provide a sensitive method for determining molecular weights M, particularly for polymers and proteins. An osmotic pressure of 10<sup>&minus;3</sup> atm corresponds to a height difference of 1.033 cm between the two liquid levels. The ruler shows true liquid heights; the bulb at the bottom is not drawn to scale.</p>
+            <p>Select a solute and use the sliders to set its concentration (mg/L, or g/L for the protein) and the temperature. Use the applied-pressure slider to push a piston down on the solution; when the applied pressure exceeds <span class='pi'>&pi;</span>, water flows out of the solution into the pure water (reverse osmosis). Check "dilution of solution" to account for the solution being diluted as water enters it. For NaCl, check "osmotic coefficient" to include nonideal ion behavior. Check "show calculation" to see the numbers substituted into the equations.</p>
+            <p>For the unknown solute, use <span class='pi'>&pi;</span>, the concentration and the temperature to calculate M, enter your value and click "check"; the molecular weight is revealed once your answer is within 2%. Click "new unknown" for a different solute. For the protein, vary the second virial coefficient A<sub>2</sub> to see how nonideality increases <span class='pi'>&pi;</span>.</p>
+          </div>
+        </div>
       </div>
-      <input type="range" id="mgSlider" min="0" max="50" step="1" value="20">
-    </div>
-    <div class="slider-group">
-      <div class="slider-label-line">
-        <span>temperature (&deg;C)</span>
-        <span class="slider-value" id="tVal">25.0</span>
-      </div>
-      <input type="range" id="tSlider" min="10" max="50" step="0.1" value="25">
-    </div>
-  </div>
 
-  <div class="checkbox-row">
+      <div class="btn-wrap">
+        <button class="panel-btn" id="btnDetails">Details</button>
+        <div class="panel" id="panelDetails">
+          <button class="panel-close" aria-label="Close">&times;</button>
+          <div class="panel-body">
+            <h3>Details</h3>
+            <p>For dilute solutions, the osmotic pressure is well approximated by the van 't Hoff equation:</p>
+            \[ \pi = i\,[X]\,R\,T \]
+            <p>where the molar concentration of solute is:</p>
+            \[ [X] = \frac{c_X}{1000\,M} \]
+            <p>for c<sub>X</sub> in mg/L (for the protein, c<sub>X</sub> is in g/L, and [X] = c<sub>X</sub>/M). The van 't Hoff factor i represents the number of ions per molecule for a dissociated solute. For NaCl, i = 2. The other solutes in this simulation are undissociated with i = 1. When the osmotic coefficient is selected for NaCl, <span class='pi'>&pi;</span> = &phi;i[X]RT with &phi; = 0.93, which accounts for interactions between ions.</p>
+            <p>For a polymer or protein, the second virial coefficient A<sub>2</sub> accounts for nonideality:</p>
+            \[ \frac{\pi}{c_X} = R\,T\left(\frac{1}{M} + A_2\,c_X\right) \]
+            <p>A plot of <span class='pi'>&pi;</span>/c<sub>X</sub> versus c<sub>X</sub> is a straight line with intercept iRT/M at c<sub>X</sub> = 0, so M is found by extrapolation.</p>
+            <p>At equilibrium, the hydrostatic pressure of the height difference plus the pressure P applied by the piston balance the osmotic pressure:</p>
+            \[ \rho\,g\,\Delta h = \pi - P \]
+            <p>An osmotic pressure of 10<sup>&minus;3</sup> atm corresponds to &Delta;h = 1.033 cm. When P &gt; <span class='pi'>&pi;</span>, &Delta;h is negative and water flows out of the solution (reverse osmosis).</p>
+            <p>Because the two legs have equal cross sections, each liquid level moves by &Delta;h/2. When dilution is selected, the water that enters the solution dilutes it:</p>
+            \[ c_X = c_{X,0}\,\frac{L}{L + \Delta h/2} \]
+            <p>where L = 40 cm is the initial solution volume divided by the cross-sectional area of a leg.</p>
+            <p>For comparison, the freezing-point depression of the same solution is:</p>
+            \[ \Delta T_f = \varphi\, i\, K_f\, m \approx \varphi\, i\, K_f\, [X] \]
+            <p>where molality m is approximately equal to molarity for dilute aqueous solutions.</p>
+            <p>Symbols:</p>
+            <ul class="symbols">
+              <li>A<sub>2</sub> = second virial coefficient (mol mL/g<sup>2</sup>)</li>
+              <li>c<sub>X</sub> = solute mass concentration (mg/L or g/L)</li>
+              <li>c<sub>X,0</sub> = initial solute mass concentration</li>
+              <li>g = gravitational acceleration</li>
+              <li>i = van 't Hoff factor</li>
+              <li>K<sub>f</sub> = 1.86 K kg/mol, freezing-point depression constant of water</li>
+              <li>L = initial solution volume per leg cross-sectional area (cm)</li>
+              <li>m = molality (mol/kg)</li>
+              <li>M = molecular weight (g/mol)</li>
+              <li>P = pressure applied by the piston (atm)</li>
+              <li>R = 0.08206 (L atm)/(K mol), ideal gas constant</li>
+              <li>T = temperature (K)</li>
+              <li>[X] = molar solute concentration (mol/L)</li>
+              <li>&Delta;h = solution level minus water level (cm)</li>
+              <li>&Delta;T<sub>f</sub> = freezing-point depression (K)</li>
+              <li><span class='pi'>&pi;</span> = osmotic pressure (atm)</li>
+              <li>&rho; = density of water</li>
+              <li>&phi; = osmotic coefficient</li>
+            </ul>
+          </div>
+        </div>
+      </div>
+
+      <div class="btn-wrap">
+        <button class="panel-btn" id="btnAbout">About</button>
+        <div class="panel" id="panelAbout">
+          <button class="panel-close" aria-label="Close">&times;</button>
+          <div class="panel-body">
+            <h3>About</h3>
+            <p>This simulation was created in the <a href="https://www.colorado.edu/chbe" target="_blank">Department of Chemical and Biological Engineering</a> at University of Colorado Boulder for <a href="http://www.learncheme.com" target="_blank">LearnChemE.com</a> by John L. Falconer using Claude AI. It is a JavaScript/HTML5 implementation of a <a href="https://demonstrations.wolfram.com/OsmoticPressure/" target="_blank">Mathematica simulation</a> by S.M. Blinder. It was prepared with financial support from the National Science Foundation (DUE 2336987 and 2336988). Address any questions or comments to LearnChemE@gmail.com.</p>
+          </div>
+        </div>
+      </div>
+    </div>
+    <div class="setter-row" id="soluteRow">
+      <span class="setter-label">solute:</span>
+      <button class="setter-btn active" data-s="1">sucrose</button>
+      <button class="setter-btn" data-s="2">NaCl</button>
+      <button class="setter-btn" data-s="3">unknown</button>
+      <button class="setter-btn" data-s="4">protein</button>
+    </div>
+
+    <div class="slider-row">
+      <div class="slider-group">
+        <div class="slider-label-line">
+          <span id="cLabel">concentration (mg/L)</span>
+          <span class="slider-value" id="cVal">20</span>
+        </div>
+        <input type="range" id="cSlider" min="0" max="50" step="1" value="20">
+      </div>
+      <div class="slider-group">
+        <div class="slider-label-line">
+          <span>temperature (&deg;C)</span>
+          <span class="slider-value" id="tVal">25.0</span>
+        </div>
+        <input type="range" id="tSlider" min="10" max="50" step="0.1" value="25">
+      </div>
+      <div class="slider-group">
+        <div class="slider-label-line">
+          <span>applied pressure on piston (torr)</span>
+          <span class="slider-value" id="pVal">0.0</span>
+        </div>
+        <input type="range" id="pSlider" min="0" max="30" step="0.1" value="0">
+      </div>
+      <div class="slider-group hidden" id="a2Group">
+        <div class="slider-label-line">
+          <span>A<sub>2</sub> (10<sup>&minus;4</sup> mol mL/g<sup>2</sup>)</span>
+          <span class="slider-value" id="a2Val">2.0</span>
+        </div>
+        <input type="range" id="a2Slider" min="0" max="5" step="0.1" value="2">
+        <div class="slider-note">A<sub>2</sub> = second virial coefficient, which accounts for nonideal interactions between protein molecules</div>
+      </div>
+    </div>
+
+    <div class="checkbox-row">
       <input type="checkbox" id="mwCheck">
       <label for="mwCheck">molecular weight</label>
-  </div>
-
-  <div class="bottom-row">
-    <div class="btn-wrap">
-      <button class="panel-btn" id="btnDirections">Directions</button>
-      <div class="panel" id="panelDirections">
-        <button class="panel-close" aria-label="Close">&times;</button>
-        <h3>Directions</h3>
-        <p>Osmosis involves the selective passage of certain components of a solution through a semipermeable membrane, with exclusion of other components. This membrane is permeable to water, but impermeable to the solute. The membrane at the bottom of the U-tube separates the pure water on the left from the aqueous solution on the right. Water will flow through the membrane into the solution, in an attempt to equalize the concentrations on the two sides. This gives rise to an osmotic pressure &Pi;. Osmotic pressure measurements provide a sensitive method for determining molecular weights M, particularly for polymers. For a solute concentration of c<sub>X</sub> (g/L), the molar concentration [X] is c<sub>X</sub>/M. An osmotic pressure of 10<sup>-3</sup> atm would cause a rise of 1.033 cm for the solution in the tube.</p>
-      </div>
+      <input type="checkbox" id="dilCheck" style="margin-left: 22px;">
+      <label for="dilCheck">dilution of solution</label>
+    </div>
+    <div class="checkbox-row hidden" id="phiRow">
+      <input type="checkbox" id="phiCheck">
+      <label for="phiCheck">osmotic coefficient (&phi; = 0.93)</label>
+    </div>
+    <div class="checkbox-row">
+      <input type="checkbox" id="calcCheck">
+      <label for="calcCheck">show calculation</label>
     </div>
 
-    <div class="btn-wrap">
-      <button class="panel-btn" id="btnDetails">Details</button>
-      <div class="panel" id="panelDetails">
-        <button class="panel-close" aria-label="Close">&times;</button>
-        <h3>Details</h3>
-        <p>For dilute solutions, the osmotic pressure, in atm, is well approximated by the van 't Hoff equation &Pi; = i[X]RT, where [X] is the solute concentration (mol/L), R = 0.8206 (L atm)/(K mol), T = temperature (K). The van 't Hoff factor i represents the number of ions per molecule for a dissociated solute. For NaCl, i = 2. The other solutes in this simulation are undissociated with i = 1.</p>
+
+    <div class="readouts" id="readouts"></div>
+    <div class="symbol-key" id="symbolKey"></div>
+
+    <div class="unknown-box hidden" id="unknownBox">
+      <div class="line">
+        <label for="mGuess">your M (g/mol):</label>
+        <input type="number" id="mGuess" min="0" step="any">
+        <button class="small-btn" id="checkBtn">check</button>
       </div>
+      <div class="line">
+        <button class="small-btn" id="newUnkBtn">new unknown</button>
+      </div>
+      <div id="feedback"></div>
     </div>
 
-    <div class="btn-wrap">
-      <button class="panel-btn" id="btnAbout">About</button>
-      <div class="panel" id="panelAbout">
-        <button class="panel-close" aria-label="Close">&times;</button>
-        <h3>About</h3>
-        <p>This simulation was created in the <a href="https://www.colorado.edu/chbe" target="_blank">Department of Chemical and Biological Engineering</a> at University of Colorado Boulder for <a href="http://www.learncheme.com" target="_blank">LearnChemE.com</a> by John L. Falconer using Claude AI. It is a JavaScript/HTML5 implementation of a <a href="https://demonstrations.wolfram.com/OsmoticPressure/" target="_blank">Mathematica simulation</a> by S.M. Blinder. It was prepared with financial support from the National Science Foundation (DUE 2336987 and 2336988). Address any questions or comments to LearnChemE@gmail.com.</p>
-      </div>
+  </div>
+
+  <div class="fig-col">
+    <div id="canvasHolder">
+      <canvas id="sim" width="391" height="489"></canvas>
     </div>
+    <div class="calc hidden" id="calc"></div>
   </div>
 
-  </div>
-
-  <div id="canvasHolder">
-    <canvas id="sim" width="440" height="545"></canvas>
-  </div>
   </div>
 
 </div>
 
 <script>
 (function() {
-  // ---- Model parameters ----
-  var M = {
-    1: 342.3,   // sucrose
-    2: 58.44,   // NaCl
-    3: [180.16, 131.13, 146.19, 62.07, 151.16, 285.34][Math.floor(Math.random() * 6)] // unknown, fixed for this session
+  // ---------------- constants ----------------
+  var R = 0.082057;            // L atm/(K mol)
+  var CM_PER_ATM = 1033.26;    // cm of water per atm
+  var TORR_PER_CM = 0.73554;   // torr per cm of water
+  var TORR_PER_ATM = 760;
+  var KPA_PER_ATM = 101.325;
+  var KF = 1.86;               // K kg/mol
+  var LS = 40;                 // cm, initial solution volume / leg area
+  var PHI_NACL = 0.93;
+  var XMAX = 24;               // cm, max displacement of each level
+  var M_PROTEIN = 66400;
+  var UNKNOWNS = [180.16, 131.13, 146.19, 62.07, 151.16, 285.34];
+  var OSM_MAX = 2 * 0.05 / 58.44;   // largest osmolarity (NaCl, 50 mg/L)
+
+  var state = {
+    s: 1, cSmall: 20, cProt: 10, t: 25.0, P: 0, A2: 2.0,
+    showMW: false, dilution: false, phi: false, showCalc: false,
+    x: 0,
+    unk: Math.floor(Math.random() * UNKNOWNS.length), solved: false
   };
-  var names = { 1: "sucrose", 2: "NaCl", 3: "unknown" };
 
-  var state = { s: 1, mg: 20, t: 25.0, showMW: false };
+  // ---------------- physics ----------------
+  function isProt() { return state.s === 4; }
+  function molW() {
+    return state.s === 1 ? 342.3 : state.s === 2 ? 58.44 : state.s === 3 ? UNKNOWNS[state.unk] : M_PROTEIN;
+  }
+  function iFac() { return state.s === 2 ? 2 : 1; }
+  function phiFac() { return (state.s === 2 && state.phi) ? PHI_NACL : 1; }
+  function a2() { return isProt() ? state.A2 * 1e-7 : 0; }   // mol L/g^2
+  function TK() { return state.t + 273.15; }
+  function c0gL() { return isProt() ? state.cProt : state.cSmall / 1000; }
+  function cAt(x) { return c0gL() * (state.dilution ? LS / (LS + x) : 1); }
+  function piAtm(c) { return phiFac() * iFac() * R * TK() * (c / molW() + a2() * c * c); }
+  function pAtm() { return state.P / TORR_PER_ATM; }
+  // net driving pressure (cm of water) when each level has moved x cm
+  function drive(x) { return (piAtm(cAt(x)) - pAtm()) * CM_PER_ATM - 2 * x; }
+  function xEq() {
+    var lo = -XMAX, hi = XMAX;
+    if (drive(lo) <= 0) return lo;
+    if (drive(hi) >= 0) return hi;
+    for (var k = 0; k < 60; k++) {
+      var m = 0.5 * (lo + hi);
+      if (drive(m) > 0) lo = m; else hi = m;
+    }
+    return 0.5 * (lo + hi);
+  }
+  function unknownHidden() { return state.s === 3 && !state.solved; }
 
-  // ---- DOM references ----
-  var mgSlider = document.getElementById('mgSlider');
+  // ---------------- formatting ----------------
+  function sci(v) {
+    if (!isFinite(v) || Math.abs(v) < 1e-300) return "0";
+    var a = Math.abs(v), str;
+    if (a >= 0.01 && a < 1000) {
+      str = v.toPrecision(3);
+    } else {
+      var e = Math.floor(Math.log10(a));
+      var m = v / Math.pow(10, e);
+      if (Math.abs(m) >= 9.995) { m /= 10; e += 1; }
+      str = m.toFixed(2) + " &times; 10<sup>" + (e < 0 ? "&minus;" + (-e) : e) + "</sup>";
+    }
+    return str.replace(/^-/, "&minus;");
+  }
+  function fmtCanvas(v) {
+    if (Math.abs(v) < 5e-4) return "0";
+    return v.toPrecision(3);
+  }
+
+  // ---------------- DOM ----------------
+  var cSlider = document.getElementById('cSlider');
   var tSlider = document.getElementById('tSlider');
-  var mgVal = document.getElementById('mgVal');
+  var pSlider = document.getElementById('pSlider');
+  var a2Slider = document.getElementById('a2Slider');
+  var cVal = document.getElementById('cVal');
   var tVal = document.getElementById('tVal');
+  var pVal = document.getElementById('pVal');
+  var a2Val = document.getElementById('a2Val');
+  var cLabel = document.getElementById('cLabel');
+  var a2Group = document.getElementById('a2Group');
+  var phiRow = document.getElementById('phiRow');
+  var unknownBox = document.getElementById('unknownBox');
   var mwCheck = document.getElementById('mwCheck');
+  var dilCheck = document.getElementById('dilCheck');
+  var phiCheck = document.getElementById('phiCheck');
+  var calcCheck = document.getElementById('calcCheck');
+  var mGuess = document.getElementById('mGuess');
+  var checkBtn = document.getElementById('checkBtn');
+  var newUnkBtn = document.getElementById('newUnkBtn');
+  var feedback = document.getElementById('feedback');
+  var readouts = document.getElementById('readouts');
+  var calcBox = document.getElementById('calc');
+  var symbolKey = document.getElementById('symbolKey');
   var soluteBtns = document.querySelectorAll('.setter-btn');
-  var canvas = document.getElementById('sim');
-  var ctx = canvas.getContext('2d');
 
-  // ---- Panels ----
+  // ---------------- panels ----------------
+  var panelBtns = [];
+  var mathTypeset = false;
+  function closeAllPanels() {
+    document.querySelectorAll('.panel').forEach(function(p) { p.classList.remove('open'); });
+    panelBtns.forEach(function(b) { b.classList.remove('active'); });
+  }
+  function clampPanel(panel) {
+    panel.style.left = "0px";
+    var r = panel.getBoundingClientRect();
+    var vw = document.documentElement.clientWidth;
+    var shift = 0;
+    if (r.right > vw - 8) shift = (vw - 8) - r.right;
+    if (r.left + shift < 8) shift = 8 - r.left;
+    panel.style.left = shift + "px";
+  }
   function setupPanel(btnId, panelId) {
     var btn = document.getElementById(btnId);
     var panel = document.getElementById(panelId);
-    btn.addEventListener('click', function() {
+    panelBtns.push(btn);
+    btn.addEventListener('click', function(e) {
+      e.stopPropagation();
       var isOpen = panel.classList.contains('open');
-      document.querySelectorAll('.panel').forEach(function(p) { p.classList.remove('open'); });
-      if (!isOpen) panel.classList.add('open');
+      closeAllPanels();
+      if (!isOpen) {
+        panel.classList.add('open');
+        btn.classList.add('active');
+        clampPanel(panel);
+        if (panelId === 'panelDetails' && !mathTypeset && window.MathJax && MathJax.typesetPromise) {
+          mathTypeset = true;
+          MathJax.startup.promise.then(function() {
+            return MathJax.typesetPromise([panel]);
+          }).then(function() { clampPanel(panel); }).catch(function() { mathTypeset = false; });
+        }
+      }
     });
+    panel.addEventListener('click', function(e) { e.stopPropagation(); });
   }
   setupPanel('btnDirections', 'panelDirections');
   setupPanel('btnDetails', 'panelDetails');
   setupPanel('btnAbout', 'panelAbout');
-
   document.querySelectorAll('.panel-close').forEach(function(cb) {
     cb.addEventListener('click', function(e) {
       e.stopPropagation();
-      cb.closest('.panel').classList.remove('open');
+      closeAllPanels();
     });
   });
+  document.addEventListener('click', closeAllPanels);
+  document.addEventListener('keydown', function(e) { if (e.key === 'Escape') closeAllPanels(); });
 
-  // ---- Controls ----
+  // ---------------- controls ----------------
+  function setSolute(s) {
+    state.s = s;
+    soluteBtns.forEach(function(x) {
+      x.classList.toggle('active', parseInt(x.getAttribute('data-s'), 10) === s);
+    });
+    if (isProt()) {
+      cSlider.max = 40; cSlider.step = 0.5; cSlider.value = state.cProt;
+      cLabel.textContent = "concentration (g/L)";
+    } else {
+      cSlider.max = 50; cSlider.step = 1; cSlider.value = state.cSmall;
+      cLabel.textContent = "concentration (mg/L)";
+    }
+    showC();
+    a2Group.classList.toggle('hidden', !isProt());
+    phiRow.classList.toggle('hidden', s !== 2);
+    unknownBox.classList.toggle('hidden', s !== 3);
+    update();
+  }
+  function showC() {
+    cVal.textContent = isProt() ? state.cProt.toFixed(1) : state.cSmall.toFixed(0);
+  }
   soluteBtns.forEach(function(b) {
-    b.addEventListener('click', function() {
-      soluteBtns.forEach(function(x) { x.classList.remove('active'); });
-      b.classList.add('active');
-      state.s = parseInt(b.getAttribute('data-s'), 10);
-      draw();
-    });
+    b.addEventListener('click', function() { setSolute(parseInt(b.getAttribute('data-s'), 10)); });
   });
-
-  mgSlider.addEventListener('input', function() {
-    state.mg = parseFloat(mgSlider.value);
-    mgVal.textContent = state.mg.toFixed(0);
-    draw();
+  cSlider.addEventListener('input', function() {
+    var v = parseFloat(cSlider.value);
+    if (isProt()) state.cProt = v; else state.cSmall = v;
+    showC();
+    update();
   });
-
   tSlider.addEventListener('input', function() {
     state.t = parseFloat(tSlider.value);
     tVal.textContent = state.t.toFixed(1);
-    draw();
+    update();
+  });
+  pSlider.addEventListener('input', function() {
+    state.P = parseFloat(pSlider.value);
+    pVal.textContent = state.P.toFixed(1);
+    update();
+  });
+  a2Slider.addEventListener('input', function() {
+    state.A2 = parseFloat(a2Slider.value);
+    a2Val.textContent = state.A2.toFixed(1);
+    update();
+  });
+  mwCheck.addEventListener('change', function() { state.showMW = mwCheck.checked; render(); });
+  dilCheck.addEventListener('change', function() { state.dilution = dilCheck.checked; update(); });
+  phiCheck.addEventListener('change', function() { state.phi = phiCheck.checked; update(); });
+  calcCheck.addEventListener('change', function() { state.showCalc = calcCheck.checked; render(); });
+
+  function checkGuess() {
+    var g = parseFloat(mGuess.value);
+    if (!isFinite(g) || g <= 0) {
+      feedback.className = "bad";
+      feedback.textContent = "Enter a positive number.";
+      return;
+    }
+    var M = molW();
+    if (Math.abs(g - M) / M <= 0.02) {
+      state.solved = true;
+      feedback.className = "good";
+      feedback.textContent = "Correct: M = " + M.toPrecision(3) + " g/mol.";
+    } else {
+      feedback.className = "bad";
+      feedback.textContent = "Not within 2%. Try again.";
+    }
+    render();
+  }
+  checkBtn.addEventListener('click', checkGuess);
+  mGuess.addEventListener('keydown', function(e) { if (e.key === 'Enter') checkGuess(); });
+  newUnkBtn.addEventListener('click', function() {
+    var k;
+    do { k = Math.floor(Math.random() * UNKNOWNS.length); } while (k === state.unk);
+    state.unk = k;
+    state.solved = false;
+    mGuess.value = "";
+    feedback.textContent = "";
+    update();
   });
 
-  mwCheck.addEventListener('change', function() {
-    state.showMW = mwCheck.checked;
-    draw();
-  });
-
-  // ---- Physics ----
-  var R = 0.082057;
-  function heightDiffCm(mg, s, t) {
-    var i = (s === 2) ? 2 : 1;
-    var m = M[s];
-    return i * 1033.26 * R * (273.15 + t) * 0.001 * (mg / m);
+  // ---------------- animation ----------------
+  function update() {
+    state.x = xEq();
+    render();
   }
 
-  // ---- Hi-DPI canvas setup ----
-  var W = 440, H = 545;
+  // ---------------- hi-DPI canvases ----------------
   var dpr = window.devicePixelRatio || 1;
-  canvas.width = W * dpr;
-  canvas.height = H * dpr;
-  canvas.style.width = W + "px";
-  canvas.style.height = H + "px";
-  ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+  function setupCanvas(cv, w, h) {
+    cv.width = w * dpr;
+    cv.height = h * dpr;
+    cv.style.width = w + "px";
+    var c = cv.getContext('2d');
+    c.setTransform(dpr, 0, 0, dpr, 0, 0);
+    return c;
+  }
+  var W = 391, H = 489;
+  var ctx = setupCanvas(document.getElementById('sim'), W, H);
 
-  // world -> pixel mapping
-  var scale = 34;
+  // world -> pixel mapping for the U-tube
+  var scale = 28.9;
   var originX = W / 2;
-  var originYWorld = 10.4; // world y that maps to pixel y = topPad
+  var originYWorld = 10.4;
   var topPad = 5;
   function px(x) { return originX + scale * x; }
   function py(y) { return topPad + scale * (originYWorld - y); }
@@ -353,103 +690,89 @@
   var LIGHTBLUE = [176, 224, 230];
   var BLUE = [0, 0, 255];
 
-  function arcWorldPoints(r, a1, a2, steps) {
+  function arcWorldPoints(r, a1, a2v, steps) {
     var pts = [];
     for (var i = 0; i <= steps; i++) {
-      var a = a1 + (a2 - a1) * (i / steps);
+      var a = a1 + (a2v - a1) * (i / steps);
       pts.push([r * Math.cos(a), r * Math.sin(a)]);
     }
     return pts;
   }
-
   function pathFromWorldPoints(pts) {
     ctx.moveTo(px(pts[0][0]), py(pts[0][1]));
-    for (var i = 1; i < pts.length; i++) {
-      ctx.lineTo(px(pts[i][0]), py(pts[i][1]));
-    }
+    for (var i = 1; i < pts.length; i++) ctx.lineTo(px(pts[i][0]), py(pts[i][1]));
+  }
+  function drawArrow(x0, y0, x1, y1, lw, ah) {
+    lw = lw || 1.5; ah = ah || 6;
+    ctx.beginPath();
+    ctx.moveTo(px(x0), py(y0));
+    ctx.lineTo(px(x1), py(y1));
+    ctx.strokeStyle = "#000000";
+    ctx.lineWidth = lw;
+    ctx.stroke();
+    var angle = Math.atan2(py(y1) - py(y0), px(x1) - px(x0));
+    ctx.beginPath();
+    ctx.moveTo(px(x1), py(y1));
+    ctx.lineTo(px(x1) - ah * Math.cos(angle - Math.PI / 6), py(y1) - ah * Math.sin(angle - Math.PI / 6));
+    ctx.lineTo(px(x1) - ah * Math.cos(angle + Math.PI / 6), py(y1) - ah * Math.sin(angle + Math.PI / 6));
+    ctx.closePath();
+    ctx.fillStyle = "#000000";
+    ctx.fill();
   }
 
-  function draw() {
+  // ---------------- U-tube drawing ----------------
+  function drawTube() {
     ctx.clearRect(0, 0, W, H);
+    var dh = 2 * state.x;                       // true height difference (cm)
+    var c = cAt(state.x);
+    var PiA = piAtm(c);
+    var PiTorr = PiA * TORR_PER_ATM;
+    var h = 4 - 0.08 * dh;                      // schematic water level (world units)
+    var hR = 4 + 0.08 * dh;                     // schematic solution level
+    var osm = phiFac() * iFac() * c / molW();
+    var concentColor = lerpColor(LIGHTBLUE, BLUE, 0.6 * Math.sqrt(Math.min(1, osm / OSM_MAX)));
 
-    var mg = state.mg, s = state.s, t = state.t;
-    var cm = heightDiffCm(mg, s, t);          // true physical height difference (cm)
-    var torr = 0.73554 * cm;                   // osmotic pressure (torr)
-    var h = 0.08 * (50 - cm);                  // schematic (compressed) left liquid level
-    var hRight = 8 - h;                        // schematic right liquid level
-
-    var concentColor = lerpColor(LIGHTBLUE, BLUE, mg / 120);
-
-    // ----- rounded bottom bulb: left quarter (water side), right quarter (solution side) -----
+    // bulb fills
     ctx.lineWidth = 1;
-
-    // left-bottom quarter annulus (angles -180 to -90), light blue (water wall)
     ctx.beginPath();
-    var outerLeft = arcWorldPoints(5, -Math.PI, -Math.PI / 2, 40);
-    var innerLeftRev = arcWorldPoints(2.5, -Math.PI / 2, -Math.PI, 40);
-    pathFromWorldPoints(outerLeft.concat(innerLeftRev));
+    pathFromWorldPoints(arcWorldPoints(5, -Math.PI, -Math.PI / 2, 40).concat(arcWorldPoints(2.5, -Math.PI / 2, -Math.PI, 40)));
     ctx.closePath();
     ctx.fillStyle = "#b0e0e6";
     ctx.fill();
-
-    // right-bottom quarter annulus (angles -90 to 0), concentration color (solution wall)
     ctx.beginPath();
-    var outerRight = arcWorldPoints(5, -Math.PI / 2, 0, 40);
-    var innerRightRev = arcWorldPoints(2.5, 0, -Math.PI / 2, 40);
-    pathFromWorldPoints(outerRight.concat(innerRightRev));
+    pathFromWorldPoints(arcWorldPoints(5, -Math.PI / 2, 0, 40).concat(arcWorldPoints(2.5, 0, -Math.PI / 2, 40)));
     ctx.closePath();
     ctx.fillStyle = concentColor;
     ctx.fill();
-
-    // white hollow center circle (radius 2.5) to punch out the middle bulb area
     ctx.beginPath();
     ctx.arc(px(0), py(0), 2.5 * scale, 0, Math.PI * 2);
     ctx.fillStyle = "#ffffff";
     ctx.fill();
 
-    // ----- vertical tube legs -----
-    // left leg (water): x from -5 to -2.5, y from 0 to h
+    // legs
     ctx.fillStyle = "#b0e0e6";
-    ctx.fillRect(px(-5), py(Math.max(h, 0)), (2.5) * scale, py(0) - py(Math.max(h, 0)));
-    // fill white above liquid up to top of tube (air gap) - leave as background (white)
-
-    // right leg (solution): x from 2.5 to 5, y from 0 to hRight
+    ctx.fillRect(px(-5), py(Math.max(h, 0)), 2.5 * scale, py(0) - py(Math.max(h, 0)) + 1);
     ctx.fillStyle = concentColor;
-    ctx.fillRect(px(2.5), py(Math.max(hRight, 0)), (2.5) * scale, py(0) - py(Math.max(hRight, 0)));
+    ctx.fillRect(px(2.5), py(Math.max(hR, 0)), 2.5 * scale, py(0) - py(Math.max(hR, 0)) + 1);
 
-    // ----- outlines -----
+    // outlines
     ctx.strokeStyle = "#000000";
     ctx.lineWidth = 2;
-
-    // outer bottom arc (radius 5, -180 to 0)
-    ctx.beginPath();
-    pathFromWorldPoints(arcWorldPoints(5, -Math.PI, 0, 60));
-    ctx.stroke();
-
-    // inner bottom arc (radius 2.5, -180 to 0)
-    ctx.beginPath();
-    pathFromWorldPoints(arcWorldPoints(2.5, -Math.PI, 0, 60));
-    ctx.stroke();
-
-    // vertical wall lines
-    function vline(x) {
+    ctx.beginPath(); pathFromWorldPoints(arcWorldPoints(5, -Math.PI, 0, 60)); ctx.stroke();
+    ctx.beginPath(); pathFromWorldPoints(arcWorldPoints(2.5, -Math.PI, 0, 60)); ctx.stroke();
+    [-5, -2.5, 2.5, 5].forEach(function(x) {
       ctx.beginPath();
       ctx.moveTo(px(x), py(0));
       ctx.lineTo(px(x), py(10));
       ctx.stroke();
-    }
-    vline(-5); vline(-2.5); vline(2.5); vline(5);
-
-    // top rim ellipses
-    function topEllipse(cx) {
+    });
+    [-3.75, 3.75].forEach(function(cx) {
       ctx.beginPath();
       ctx.ellipse(px(cx), py(10), 1.25 * scale, 0.25 * scale, 0, 0, Math.PI * 2);
       ctx.stroke();
-    }
-    topEllipse(-3.75);
-    topEllipse(3.75);
+    });
 
-    // ----- membrane (blue oval at bottom center) -----
+    // membrane
     ctx.beginPath();
     ctx.ellipse(px(0), py(-3.75), 0.25 * scale, 1.25 * scale, 0, 0, Math.PI * 2);
     ctx.fillStyle = "#0000ff";
@@ -458,99 +781,220 @@
     ctx.strokeStyle = "#000000";
     ctx.stroke();
 
-    // membrane label
-    ctx.font = "15.6px Helvetica, Arial, sans-serif";
-    ctx.fillStyle = "#ffffff";
-    ctx.textAlign = "left";
-    ctx.textBaseline = "middle";
-    var labelX = px(0.6), labelY = py(-3.75);
-    ctx.beginPath();
-    ctx.moveTo(px(0.25), py(-3.75));
-    ctx.lineTo(labelX - 3, labelY);
+    // membrane label (below the tube, black)
     ctx.lineWidth = 1;
+    ctx.beginPath();
+    ctx.moveTo(px(0), py(-5.0));
+    ctx.lineTo(px(0), py(-5.35));
     ctx.stroke();
-    ctx.fillText("membrane", labelX, labelY);
+    ctx.font = "17.6px Helvetica, Arial, sans-serif";
+    ctx.fillStyle = "#000000";
+    ctx.textAlign = "center";
+    ctx.textBaseline = "middle";
+    ctx.fillText("membrane", px(0), py(-5.7));
 
-    // ----- meniscus ellipses -----
+    // menisci
+    ctx.lineWidth = 1;
+    ctx.strokeStyle = "#000000";
     ctx.beginPath();
     ctx.ellipse(px(-3.75), py(h), 1.25 * scale, 0.25 * scale, 0, 0, Math.PI * 2);
     ctx.fillStyle = "#b0e0e6";
     ctx.fill();
-    ctx.strokeStyle = "#000000";
-    ctx.lineWidth = 1;
     ctx.stroke();
+    if (state.P <= 0) {
+      ctx.beginPath();
+      ctx.ellipse(px(3.75), py(hR), 1.25 * scale, 0.25 * scale, 0, 0, Math.PI * 2);
+      ctx.fillStyle = concentColor;
+      ctx.fill();
+      ctx.stroke();
+    }
 
-    ctx.beginPath();
-    ctx.ellipse(px(3.75), py(hRight), 1.25 * scale, 0.25 * scale, 0, 0, Math.PI * 2);
-    ctx.fillStyle = concentColor;
-    ctx.fill();
-    ctx.stroke();
+    // piston on solution side
+    if (state.P > 0) {
+      var pb = hR, pt = hR + 0.45;
+      var erx = 1.25 * scale, ery = 0.25 * scale;
+      // piston body: its curved bottom face sits on the liquid surface
+      ctx.beginPath();
+      ctx.moveTo(px(2.5), py(pt));
+      ctx.lineTo(px(2.5), py(pb));
+      ctx.ellipse(px(3.75), py(pb), erx, ery, 0, Math.PI, 0, true);
+      ctx.lineTo(px(5), py(pt));
+      ctx.ellipse(px(3.75), py(pt), erx, ery, 0, 0, Math.PI, true);
+      ctx.closePath();
+      ctx.fillStyle = "#a6a6a6";
+      ctx.fill();
+      ctx.strokeStyle = "#000000";
+      ctx.lineWidth = 1;
+      ctx.stroke();
+      // top face of piston
+      ctx.beginPath();
+      ctx.ellipse(px(3.75), py(pt), erx, ery, 0, 0, Math.PI * 2);
+      ctx.fillStyle = "#c4c4c4";
+      ctx.fill();
+      ctx.stroke();
+      // rod
+      ctx.fillStyle = "#a6a6a6";
+      ctx.fillRect(px(3.6), py(10.3), 0.3 * scale, py(pt) - py(10.3));
+      ctx.strokeRect(px(3.6), py(10.3), 0.3 * scale, py(pt) - py(10.3));
+      var aTop = Math.min(pt + 1.4, 10.2);
+      drawArrow(4.45, aTop, 4.45, pt + 0.08, 1.5, 7);
+      ctx.fillStyle = "#000000";
+      ctx.font = "17px Helvetica, Arial, sans-serif";
+      ctx.textAlign = "center";
+      ctx.fillText("P", px(3.05), py(pt + 0.75));
+    }
 
-    // ----- red reference lines at center -----
+    // dashed level lines
+    ctx.save();
+    ctx.setLineDash([6, 4]);
     ctx.strokeStyle = "#ff0000";
-    ctx.lineWidth = 2;
+    ctx.lineWidth = 1.5;
     ctx.beginPath();
-    ctx.moveTo(px(-0.5), py(h));
-    ctx.lineTo(px(0.5), py(h));
+    ctx.moveTo(px(-2.5), py(h));
+    ctx.lineTo(px(0.8), py(h));
     ctx.stroke();
     ctx.beginPath();
-    ctx.moveTo(px(-0.5), py(hRight));
-    ctx.lineTo(px(0.5), py(hRight));
+    ctx.moveTo(px(2.5), py(hR));
+    ctx.lineTo(px(-0.8), py(hR));
     ctx.stroke();
+    ctx.restore();
 
-    // ----- arrows + cm labels -----
-    ctx.fillStyle = "#000000";
+    // height-difference arrows and label
     ctx.font = "17.6px Helvetica, Arial, sans-serif";
     ctx.textAlign = "center";
     ctx.textBaseline = "middle";
-
-    function drawArrow(x0, y0, x1, y1) {
-      ctx.beginPath();
-      ctx.moveTo(px(x0), py(y0));
-      ctx.lineTo(px(x1), py(y1));
-      ctx.strokeStyle = "#000000";
-      ctx.lineWidth = 1.5;
-      ctx.stroke();
-      var angle = Math.atan2(py(y1) - py(y0), px(x1) - px(x0));
-      var ah = 6;
-      ctx.beginPath();
-      ctx.moveTo(px(x1), py(y1));
-      ctx.lineTo(px(x1) - ah * Math.cos(angle - Math.PI / 6), py(y1) - ah * Math.sin(angle - Math.PI / 6));
-      ctx.lineTo(px(x1) - ah * Math.cos(angle + Math.PI / 6), py(y1) - ah * Math.sin(angle + Math.PI / 6));
-      ctx.closePath();
+    var yHi = Math.max(h, hR), yLo = Math.min(h, hR), gap = yHi - yLo;
+    var lab = fmtCanvas(Math.abs(dh)) + " cm";
+    if (gap >= 1.3) {
+      var mid = 0.5 * (yHi + yLo);
+      drawArrow(0, mid + 0.35, 0, yHi);
+      drawArrow(0, mid - 0.35, 0, yLo);
       ctx.fillStyle = "#000000";
-      ctx.fill();
-    }
-
-    var cmLabel = Number(cm.toPrecision(3)) + " cm";
-    if (h <= 3.125) {
-      // arrows span outward from the center gap toward the (distant) menisci -
-      // the untouched space is the small gap between the arrow tails, so the
-      // label sits between the arrows.
-      drawArrow(0, 3.6, 0, h);
-      drawArrow(0, 4.4, 0, hRight);
-      ctx.fillText(cmLabel, px(0), py(4));
+      ctx.fillText(lab, px(0), py(mid));
     } else {
-      // arrows are short and sit right at the outer edge of each meniscus -
-      // the label is placed outside that arrow pair, above the top arrow.
-      drawArrow(0, h - 1, 0, h);
-      drawArrow(0, 9 - h, 0, hRight);
-      ctx.fillText(cmLabel, px(0), py(9 - h + 0.6));
+      drawArrow(0, yHi + 0.9, 0, yHi);
+      drawArrow(0, yLo - 0.9, 0, yLo);
+      ctx.fillStyle = "#000000";
+      ctx.fillText(lab, px(0), py(yHi + 1.3));
     }
 
-    // ----- Pi = ... torr -----
-    ctx.font = "18px Helvetica, Arial, sans-serif";
-    ctx.fillText("\u03A0 = " + Number(torr.toPrecision(3)) + " torr", px(0), py(-0.3));
+    // ruler (true heights) beside the solution leg
+    ctx.strokeStyle = "#000000";
+    ctx.lineWidth = 1;
+    var rx = 5.3;
+    ctx.beginPath();
+    ctx.moveTo(px(rx), py(0));
+    ctx.lineTo(px(rx), py(9.6));
+    ctx.stroke();
+    ctx.font = "14px Helvetica, Arial, sans-serif";
+    ctx.textAlign = "left";
+    ctx.fillStyle = "#000000";
+    for (var cm = 0; cm <= 60; cm += 5) {
+      var yw = cm * 0.16;
+      var major = (cm % 10 === 0);
+      ctx.beginPath();
+      ctx.moveTo(px(rx), py(yw));
+      ctx.lineTo(px(rx) + (major ? 9 : 5), py(yw));
+      ctx.stroke();
+      if (major) ctx.fillText(String(cm), px(rx) + 12, py(yw));
+    }
+    ctx.fillText("cm", px(rx) + 6, py(10.05));
 
-    // ----- M = ... Da (toggle) -----
+    // Pi and M text
+    ctx.fillStyle = "#000000";
+    ctx.textAlign = "center";
+    // serif lowercase pi followed by the value in Helvetica, centered together
+    var piFont = "21px 'Times New Roman', Times, serif";
+    var valFont = "18px Helvetica, Arial, sans-serif";
+    var valText = " = " + fmtCanvas(PiTorr) + " torr";
+    ctx.font = piFont;
+    var wPi = ctx.measureText("\u03C0").width;
+    ctx.font = valFont;
+    var wVal = ctx.measureText(valText).width;
+    var x0 = px(0) - (wPi + wVal) / 2;
+    ctx.textAlign = "left";
+    ctx.font = piFont;
+    ctx.fillText("\u03C0", x0, py(-0.2));
+    ctx.font = valFont;
+    ctx.fillText(valText, x0 + wPi, py(-0.2));
+    ctx.textAlign = "center";
     if (state.showMW) {
-      ctx.font = "19.6px Helvetica, Arial, sans-serif";
-      var mwDisplay = (s === 3) ? Number(M[s]).toPrecision(3) : M[s];
-      ctx.fillText("M = " + mwDisplay + " Da", px(0), py(-1.3));
+      ctx.font = "17px Helvetica, Arial, sans-serif";
+      var mw;
+      if (unknownHidden()) mw = "?";
+      else if (state.s === 3) mw = molW().toPrecision(3);
+      else if (isProt()) mw = M_PROTEIN.toLocaleString("en-US");
+      else mw = String(molW());
+      ctx.fillText("M = " + mw + " Da", px(0), py(-1.0));
     }
   }
 
-  draw();
+  // ---------------- readouts ----------------
+  function updateReadouts() {
+    var dh = 2 * state.x;
+    var c = cAt(state.x);
+    var PiA = piAtm(c);
+    var X = c / molW();
+    var hide = unknownHidden();
+    var cUnits = isProt() ? "g/L" : "mg/L";
+    var cShow = isProt() ? c : c * 1000;
+    var lines = [];
+    var ph = phiFac() !== 1;
+    lines.push("&Delta;h = " + sci(dh) + " cm" + (state.P > 0 ? ", P = " + sci(state.P) + " torr" : ""));
+    lines.push("<span class='pi'>&pi;</span> = " + sci(PiA * TORR_PER_ATM) + " torr = " + sci(PiA) + " atm = " + sci(PiA * KPA_PER_ATM) + " kPa");
+    if (state.dilution) lines.push("c<sub>X</sub> = " + sci(cShow) + " " + cUnits + " after dilution");
+    lines.push("[X] = " + (hide ? "?" : sci(X)) + " mol/L, i = " + iFac());
+    lines.push((ph ? "&phi;" : "") + "i[X] = " + (hide ? "?" : sci(phiFac() * iFac() * X)) + " mol/L");
+    lines.push("&Delta;T<sub>f</sub> = " + (hide ? "?" : sci(phiFac() * iFac() * KF * X)) + " K");
+    readouts.innerHTML = lines.join("<br>");
+
+    var key = ["&Delta;h = solution level minus water level"];
+    if (state.P > 0) key.push("P = pressure applied by the piston");
+    key.push("<span class='pi'>&pi;</span> = osmotic pressure");
+    if (state.dilution) key.push("c<sub>X</sub> = solute concentration after dilution");
+    key.push("[X] = molar solute concentration");
+    key.push("i = van 't Hoff factor (ions per molecule)");
+    key.push((ph ? "&phi;i[X] = osmolarity, &phi; = osmotic coefficient" : "i[X] = osmolarity"));
+    key.push("&Delta;T<sub>f</sub> = freezing-point depression");
+    symbolKey.innerHTML = key.join("<br>");
+
+    calcBox.classList.toggle('hidden', !state.showCalc);
+    if (!state.showCalc) return;
+    var T = TK().toFixed(1) + " K";
+    var Rs = "(0.08206 L atm/(K mol))";
+    var html;
+    if (hide) {
+      html = "<span class='pi'>&pi;</span> = i[X]RT with [X] = c<sub>X</sub>/(1000 M), so<br>" +
+             "M = c<sub>X</sub>RT/(1000 <span class='pi'>&pi;</span>) for c<sub>X</sub> in mg/L and <span class='pi'>&pi;</span> in atm.<br>" +
+             "<span class='pi'>&pi;</span> can also be found from &Delta;h: <span class='pi'>&pi;</span> = &Delta;h/(1033 cm/atm) when P = 0.";
+    } else if (isProt()) {
+      html = "<span class='pi'>&pi;</span> = RT(c<sub>X</sub>/M + A<sub>2</sub>c<sub>X</sub><sup>2</sup>)<br>" +
+             "= " + Rs + "(" + T + ") &times;<br>[(" + sci(c) + " g/L)/(66,400 g/mol) + (" + sci(a2()) +
+             " mol L/g<sup>2</sup>)(" + sci(c) + " g/L)<sup>2</sup>]<br>= " + sci(PiA) + " atm";
+    } else {
+      var ph = phiFac() !== 1;
+      html = "[X] = c<sub>X</sub>/(1000 M) = (" + sci(c * 1000) + " mg/L)/(1000 &times; " + molW().toPrecision(state.s === 3 ? 3 : 4) +
+             " g/mol) = " + sci(X) + " mol/L<br>" +
+             "<span class='pi'>&pi;</span> = " + (ph ? "&phi;" : "") + "i[X]RT = " + (ph ? "(" + PHI_NACL + ")" : "") + "(" + iFac() + ")(" + sci(X) +
+             " mol/L)" + Rs + "(" + T + ")<br>= " + sci(PiA) + " atm";
+    }
+    if (!hide) {
+      if (state.P > 0) {
+        html += "<br>&Delta;h = (<span class='pi'>&pi;</span> &minus; P)(1033 cm/atm)<br>= (" + sci(PiA) + " atm &minus; " + sci(pAtm()) +
+                " atm)(1033 cm/atm) = " + sci(dh) + " cm";
+      } else {
+        html += "<br>&Delta;h = <span class='pi'>&pi;</span>(1033 cm/atm) = " + sci(dh) + " cm";
+      }
+    }
+    calcBox.innerHTML = html;
+  }
+
+  function render() {
+    drawTube();
+    updateReadouts();
+  }
+
+  setSolute(1);
 })();
 </script>
 </body>

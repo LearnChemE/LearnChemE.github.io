@@ -7,7 +7,7 @@
 <style>
 :root{color-scheme:light}
 *{box-sizing:border-box;color:#000}
-body{margin:0;background:#fff;font-family:Helvetica,Arial,sans-serif;font-size:17px;line-height:1.45;padding-inline:16px;padding-block:20px 40px}
+body{margin:0;background:#fff;font-family:Helvetica,Arial,sans-serif;font-size:17px;line-height:1.45;padding-inline:16px;padding-block:32px 40px}
 h1,h2,h3,p,li,label,output,button,select,dt,dd,th,td,span,div{font-size:17px}
 sub,sup{font-size:.72em;line-height:0}
 [hidden]{display:none!important}
@@ -43,7 +43,7 @@ var{font-style:italic}
 .info h3{margin-bottom:2px}
 .info ol{margin:0;padding-left:1.4em;display:flex;flex-direction:column;gap:4px}
 .info p,.info li{max-width:80ch}
-.eqn{text-align:left;overflow-x:auto;overflow-y:hidden}
+.eqn{text-align:left;overflow-x:auto;overflow-y:hidden;padding-left:1.6em}
 .eqn mjx-container{margin:4px 0!important;text-align:left!important}
 .tblwrap{overflow-x:auto}
 table{border-collapse:collapse;width:max-content}
@@ -52,17 +52,19 @@ th{font-weight:700;border-bottom:1px solid #777}
 
 /* controls */
 .controls{margin-top:16px;padding-top:14px;border-top:1px solid #ccc;display:grid;gap:12px 22px;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));align-items:end}
-@media (min-width:900px){.controls{grid-template-columns:repeat(4,1fr)}.btns{grid-column:3/5!important;flex-wrap:nowrap!important}}
+@media (min-width:900px){.controls{grid-template-columns:repeat(4,1fr)}.btns{grid-column:3/5!important;flex-wrap:wrap!important}}
 .field{display:flex;flex-direction:column;gap:4px;min-width:0}
 .field label{display:block}
 .sl{display:flex;align-items:center;gap:8px;margin-bottom:.5rem}
 .sl input[type="range"]{flex:0 0 auto;width:80%;margin-bottom:0}
 .sl output{white-space:nowrap}
-select{width:100%;font-family:inherit;border:1px solid #999;border-radius:4px;background:#fff;padding:5px 6px}
+select{width:auto;max-width:100%;align-self:flex-start;font-family:inherit;border:1px solid #999;border-radius:4px;background:#fff;padding:5px 6px}
 .btns{grid-column:1/-1;display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-bottom:.5rem}
 .act{font-family:inherit;border:1px solid #999;border-radius:4px;background:#f2f2f2;padding:6px 10px;cursor:pointer;white-space:nowrap}
 .act:hover{background:#e4e4e4}
 .act.selected,.act.selected:hover{background:#98000D;border-color:#98000D;color:#fff}
+.chk{display:inline-flex;align-items:center;gap:6px;margin-left:4px;white-space:nowrap;cursor:pointer}
+.chk input{width:17px;height:17px;margin:0;accent-color:#98000D;cursor:pointer}
 
 input[type="range"]{--accent:#98000D;--grey:#999;--fill:50%;-webkit-appearance:none;appearance:none;width:80%;height:5px;border-radius:3px;outline:none;opacity:.95;margin-bottom:.5rem;-webkit-transition:.2s;transition:opacity .2s;background:var(--grey)}input[type="range"]::-webkit-slider-thumb{-webkit-appearance:none;appearance:none;width:15px;height:15px;border:2px solid #fff;border-radius:50%;background:var(--accent);cursor:pointer;box-shadow:0 1px 2px rgba(0,0,0,.35)}input[type="range"]::-moz-range-thumb{width:15px;height:15px;border:2px solid #fff;border-radius:50%;background:var(--accent);cursor:pointer;box-shadow:0 1px 2px rgba(0,0,0,.35)}
 input[type="range"]:focus-visible{outline:2px solid #1B5FD1;outline-offset:4px}
@@ -106,8 +108,8 @@ a{color:#000;text-decoration:underline}
               <li>Pick a gas from the menu and set the temperature with the slider.</li>
               <li>Set a speed window with the lower and upper limit sliders. Molecules whose speed is inside the window turn orange in the box, and those molecules have orange bars in the speed distribution histogram. Molecules outside the speed window are blue in the box and have blue bars in the histogram.</li>
               <li>Press “Restart from one speed.” All molecules start with exactly the same speed, <var>v</var><sub>rms</sub>, and the motion is held for about a second and a half. During this pause the histogram is a single bar and every molecule in the box is the same color (orange if <var>v</var><sub>rms</sub> is inside your speed window, blue if it is outside). Then the collisions begin: watch the bars spread into the blue curve as the number of collisions per molecule grows.</li>
-              <li>Press “Jump to equilibrium” to start from the equilibrium distribution and “Pause” to freeze the motion. Use the animation speed and number of molecules sliders to slow the collisions or to reduce the noise in the histogram.</li>
-              <li>Compare the fraction of molecules in the window from the analytic curve with the fraction measured in the simulation. Move the cursor over the figure to read <var>f</var>(<var>v</var>) and the simulated value at any speed.</li>
+              <li>Press “Jump to equilibrium” to start from the equilibrium distribution and “Pause” to freeze the motion. Use the animation speed and number of molecules sliders to slow the collisions or to reduce the noise in the histogram. Check “time-average histogram” to average the bars over the last few seconds, which smooths the noise once the gas is at equilibrium.</li>
+              <li>Compare the fraction of molecules in the window from the analytic curve with the fraction measured in the simulation. Move the cursor over the figure to read <var>f</var>(<var>v</var>) and the simulated value at any speed. The short grey lines mark the most probable speed, the mean speed and the root-mean-square speed.</li>
             </ol>
           </div>
           <div>
@@ -124,7 +126,7 @@ a{color:#000;text-decoration:underline}
           </div>
           <div>
             <h3>Model notes</h3>
-            <p>Molecules are hard spheres with 3-D velocities in a 2-D slice; collisions conserve momentum and energy, with the out-of-plane direction chosen at random. Speeds plotted are full 3-D speeds. Animation time is scaled so every gas moves at a watchable pace. With few molecules the histogram is noisy; the noise value in parentheses after “Distance from equilibrium” is the distance expected for a single snapshot of a gas at equilibrium.</p>
+            <p>Molecules are hard spheres with 3-D velocities in a 2-D slice. A collision happens when two molecules touch in the slice. It conserves momentum and energy: the relative velocity of the pair keeps its magnitude and gets a new random 3-D direction, chosen so that the gas stays the same in all three directions and the speeds relax to the Maxwell–Boltzmann distribution. Speeds plotted are full 3-D speeds. Animation time is scaled so every gas moves at a watchable pace. With few molecules the histogram is noisy; the noise value in parentheses after “Distance from equilibrium” is the distance expected for a single snapshot of a gas at equilibrium.</p>
           </div>
         </div>
       </div>
@@ -245,6 +247,7 @@ a{color:#000;text-decoration:underline}
         <button class="act selected" id="restart" aria-pressed="true">Restart from one speed</button>
         <button class="act" id="equil" aria-pressed="false">Jump to equilibrium</button>
         <button class="act" id="pause" aria-pressed="false">Pause</button>
+        <label class="chk"><input type="checkbox" id="avg">time-average histogram</label>
       </div>
     </div>
   </section>
@@ -290,7 +293,7 @@ a{color:#000;text-decoration:underline}
 </div>
 
 <script>
-window.MathJax={tex:{inlineMath:[['\\(','\\)']],displayMath:[['\\[','\\]']]},svg:{fontCache:'global',displayAlign:'left',displayIndent:'0'},startup:{typeset:false}};
+window.MathJax={tex:{inlineMath:[['\\(','\\)']],displayMath:[['\\[','\\]']]},svg:{fontCache:'global',displayAlign:'left',displayIndent:'0'},startup:{typeset:false,ready(){MathJax.startup.defaultReady();MathJax.startup.promise.then(()=>window.dispatchEvent(new Event('mathjax-ready')));}}};
 </script>
 <script src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-svg.js" id="MathJax-script" async></script>
 
@@ -299,7 +302,7 @@ window.MathJax={tex:{inlineMath:[['\\(','\\)']],displayMath:[['\\[','\\]']]},svg
 "use strict";
 const KB=1.380649e-23, NA=6.02214076e23;
 const GASES=[["hydrogen (H₂)",2.016],["helium (He)",4.0026],["methane (CH₄)",16.043],["nitrogen (N₂)",28.014],["oxygen (O₂)",31.998],["argon (Ar)",39.948],["carbon dioxide (CO₂)",44.009],["xenon (Xe)",131.293]];
-const S={gas:3,T:300,lo:300,hi:600,N:400,speed:1,paused:false,hold:0};
+const S={gas:3,T:300,lo:300,hi:600,N:400,speed:1,paused:false,hold:0,mode:"same",avg:false};
 const R=0.01375, AR=1.25, NB=32, GX=Math.floor(AR/(2*R)), GY=Math.floor(1/(2*R));
 const $=id=>document.getElementById(id);
 const aOf=()=>Math.sqrt(2*KB*S.T/(GASES[S.gas][1]*1e-3/NA));
@@ -307,15 +310,17 @@ const XMAX=()=>Math.ceil(4.2*aOf()/100)*100;
 
 const COL={ink:"#000",grid:"#d4d4d4",axis:"#999",curve:"#1B5FD1",win:"#C9650E",hist:"#6F97CC",particle:"#A9C1E0"};
 const FONT="17px Helvetica, Arial, sans-serif";
-const AXFONT="19.5px Helvetica, Arial, sans-serif";
+const LBLFONT="16px Helvetica, Arial, sans-serif";
+const TICKFONT="16px Helvetica, Arial, sans-serif";
+const AXFONT="17px Helvetica, Arial, sans-serif";
 const PM={l:76,r:30,t:12,b:68};
 
 /* ---- info panels ---- */
 const PANELS=[["b-dir","p-dir"],["b-det","p-det"],["b-abt","p-abt"]];
 const typeset={};
 function typesetOnce(pid){
-  if(typeset[pid]||!window.MathJax||!MathJax.startup)return;typeset[pid]=true;
-  MathJax.startup.promise.then(()=>MathJax.typesetPromise([$(pid)])).catch(()=>{typeset[pid]=false;});
+  if(typeset[pid]||!window.MathJax||!MathJax.typesetPromise)return;typeset[pid]=true;
+  MathJax.typesetPromise([$(pid)]).catch(()=>{typeset[pid]=false;});
 }
 function openPanel(pid){
   PANELS.forEach(([b,p])=>{
@@ -325,10 +330,11 @@ function openPanel(pid){
   });
 }
 PANELS.forEach(([b,p])=>$(b).addEventListener("click",()=>openPanel(p)));
-document.querySelectorAll("[data-close]").forEach(x=>x.addEventListener("click",()=>{
-  const p=x.getAttribute("data-close");$(p).hidden=true;
-  const btn=PANELS.find(a=>a[1]===p)[0];$(btn).setAttribute("aria-expanded","false");$(btn).focus();
-}));
+function closePanel(p,refocus){$(p).hidden=true;const btn=PANELS.find(a=>a[1]===p)[0];$(btn).setAttribute("aria-expanded","false");if(refocus)$(btn).focus();}
+document.querySelectorAll("[data-close]").forEach(x=>x.addEventListener("click",()=>closePanel(x.getAttribute("data-close"),true)));
+document.addEventListener("keydown",e=>{if(e.key==="Escape")PANELS.forEach(([b,p])=>{if(!$(p).hidden)closePanel(p,true);});});
+document.addEventListener("pointerdown",e=>{if(e.target.closest(".info,.tabbtn"))return;PANELS.forEach(([b,p])=>{if(!$(p).hidden)closePanel(p,false);});});
+window.addEventListener("mathjax-ready",()=>PANELS.forEach(([b,p])=>{if(!$(p).hidden)typesetOnce(p);}));
 
 /* ---- math ---- */
 function erf(x){const s=x<0?-1:1;x=Math.abs(x);const t=1/(1+0.3275911*x);
@@ -340,8 +346,8 @@ function niceStep(r){const p=Math.pow(10,Math.floor(Math.log10(r)));const m=r/p;
 
 /* ---- simulation ---- */
 let x,y,vx,vy,vz,spd,head=new Int32Array(GX*GY),nxt,coll=0;
-let dens=new Float64Array(NB), counts=new Int32Array(NB);
-let hist=[], floorTV=0, tvNow=1, ymaxD=null, hoverV=null, winEma=null, aPrev=aOf(), frameNo=0;
+let dens=new Float64Array(NB), densAvg=new Float64Array(NB), avgN=0, counts=new Int32Array(NB);
+let floorTV=0, tvNow=1, ymaxD=null, hoverV=null, winEma=null, aPrev=aOf(), frameNo=0;
 
 function reset(mode){
   const n=S.N;
@@ -366,7 +372,11 @@ function reset(mode){
       vx[i]=v*s*Math.cos(ph);vy[i]=v*s*Math.sin(ph);vz[i]=v*z;
     }else{vx[i]=gauss()*sig;vy[i]=gauss()*sig;vz[i]=gauss()*sig;}
   }
-  coll=0;hist=[];winEma=null;aPrev=a;S.hold=(mode==="same")?1.5:0;
+  if(mode!=="same"){ // make the kinetic temperature exactly T: sum of v^2 = N*vrms^2
+    let s2=0;for(let i=0;i<n;i++)s2+=vx[i]*vx[i]+vy[i]*vy[i]+vz[i]*vz[i];
+    const f=Math.sqrt(n*1.5*a*a/s2);for(let i=0;i<n;i++){vx[i]*=f;vy[i]*=f;vz[i]*=f;}
+  }
+  S.mode=mode;coll=0;winEma=null;aPrev=a;S.hold=(mode==="same")?1.5:0;avgN=0;ymaxD=null;
 }
 
 function step(dt){
@@ -389,15 +399,18 @@ function step(dt){
           if(d2>=D2||d2<1e-14)continue;
           const d=Math.sqrt(d2),nx=dx/d,ny=dy/d,ov=(2*R-d)/2;
           x[i]-=nx*ov;y[i]-=ny*ov;x[j]+=nx*ov;y[j]+=ny*ov;
-          const gx=vx[i]-vx[j],gy=vy[i]-vy[j],gz=vz[i]-vz[j],gp=gx*nx+gy*ny;
-          if(gp<=0)continue;
-          for(let k=0;k<4;k++){
-            const nz=2*Math.random()-1,sn=Math.sqrt(1-nz*nz),gn=sn*gp+gz*nz;
-            if(gn>0){
-              const ax=gn*sn*nx,ay=gn*sn*ny,az=gn*nz;
-              vx[i]-=ax;vy[i]-=ay;vz[i]-=az;vx[j]+=ax;vy[j]+=ay;vz[j]+=az;coll++;break;
-            }
-          }
+          const gx=vx[i]-vx[j],gy=vy[i]-vy[j],gz=vz[i]-vz[j];
+          if(gx*nx+gy*ny<=0)continue; // separating already
+          // new relative velocity: same magnitude, random 3-D direction with density ∝ sinθ
+          // (θ from the z axis); this balances the in-plane collision rate so the gas stays isotropic
+          const gm=Math.sqrt(gx*gx+gy*gy+gz*gz);let cz;
+          do{cz=2*Math.random()-1;}while(Math.random()>Math.sqrt(1-cz*cz));
+          const ph=2*Math.PI*Math.random(),sz=Math.sqrt(1-cz*cz);
+          let qx=gm*sz*Math.cos(ph),qy=gm*sz*Math.sin(ph),qz=gm*cz;
+          const qn=qx*nx+qy*ny;if(qn>0){qx-=2*qn*nx;qy-=2*qn*ny;} // make the pair separate
+          const mx=(vx[i]+vx[j])/2,my=(vy[i]+vy[j])/2,mz=(vz[i]+vz[j])/2;
+          vx[i]=mx+qx/2;vy[i]=my+qy/2;vz[i]=mz+qz/2;
+          vx[j]=mx-qx/2;vy[j]=my-qy/2;vz[j]=mz-qz/2;coll++;
         }
       }
     }
@@ -416,11 +429,12 @@ function analyze(){
   let tv=0,fl=0;
   for(let k=0;k<NB;k++){
     dens[k]=counts[k]/(n*bw);
+    if(!S.paused){const w=Math.max(0.01,1/(avgN+1));densAvg[k]=avgN===0?dens[k]:densAvg[k]+(dens[k]-densAvg[k])*w;}
     const p=F((k+1)*bw,a)-F(k*bw,a);
     tv+=Math.abs(counts[k]/n-p);fl+=Math.sqrt(2*p*(1-p)/(Math.PI*n));
   }
   const tail=1-F(xmax,a);tv+=Math.abs((n-inside)/n-tail);
-  tvNow=tv/2;floorTV=fl/2;
+  tvNow=tv/2;floorTV=fl/2;if(!S.paused)avgN++;
   const frac=inw/n;winEma=winEma===null?frac:winEma+(frac-winEma)*0.04;
   const m=GASES[S.gas][1]*1e-3/NA;
   stats={mean:sv/n,T:m*(sv2/n)/(3*KB),inw:winEma,pAn:F(S.hi,a)-F(S.lo,a)};
@@ -446,12 +460,22 @@ function drawBox(){
   ctx.stroke();ctx.globalAlpha=1;
 }
 
-function maskText(ctx,text,tx,ty,align,color){
-  ctx.font=FONT;ctx.textAlign=align;ctx.textBaseline="middle";
+function maskText(ctx,text,tx,ty,align,color,font){
+  ctx.font=font||LBLFONT;ctx.textAlign=align;ctx.textBaseline="middle";
   const tw=ctx.measureText(text).width,x0=align==="right"?tx-tw:align==="center"?tx-tw/2:tx;
   ctx.fillStyle="rgba(255,255,255,0.88)";ctx.fillRect(x0-3,ty-11,tw+6,22);
   ctx.fillStyle=color||COL.ink;ctx.fillText(text,tx,ty);
   return tw;
+}
+// italic base letter with an upright subscript, on a white mask; align: "left"|"right"|"center"
+function subLabel(ctx,base,sub,tx,ty,align,color){
+  const fb="italic 16px Helvetica, Arial, sans-serif",fs="12px Helvetica, Arial, sans-serif";
+  ctx.font=fb;const wb=ctx.measureText(base).width;ctx.font=fs;const ws=sub?ctx.measureText(sub).width+1:0;
+  const tw=wb+ws,x0=align==="right"?tx-tw:align==="center"?tx-tw/2:tx;
+  ctx.fillStyle="rgba(255,255,255,0.88)";ctx.fillRect(x0-3,ty-11,tw+6,24);
+  ctx.fillStyle=color||COL.ink;ctx.textAlign="left";ctx.textBaseline="middle";
+  ctx.font=fb;ctx.fillText(base,x0,ty);
+  if(sub){ctx.font=fs;ctx.fillText(sub,x0+wb+1,ty+5);}
 }
 
 function drawPlot(){
@@ -459,27 +483,39 @@ function drawPlot(){
   ctx.clearRect(0,0,w,h);
   const m=PM,pw=w-m.l-m.r,ph=h-m.t-m.b;
   const a=aOf(),xmax=XMAX(),bw=xmax/NB,peak=fMB(a,a);
-  let maxD=0;for(let k=0;k<NB;k++)if(dens[k]>maxD)maxD=dens[k];
+  const H=S.avg?densAvg:dens;
+  let maxD=0;for(let k=0;k<NB;k++)if(H[k]>maxD)maxD=H[k];
   const target=Math.max(peak*1.3,Math.min(maxD*1.12,peak*2.4));
   ymaxD=ymaxD===null?target:ymaxD+(target-ymaxD)*0.15;
   const X=v=>m.l+v/xmax*pw,Y=f=>m.t+ph-f/ymaxD*ph;
-  ctx.font=AXFONT;
+  // y ticks
+  ctx.font=TICKFONT;
   const ys=ymaxD*1e3,st=niceStep(ys/Math.max(3,Math.floor(ph/70))),dec=Math.max(0,-Math.floor(Math.log10(st)+1e-9));
-  ctx.lineWidth=1;ctx.textAlign="right";ctx.textBaseline="middle";
+  ctx.lineWidth=1;ctx.textAlign="right";ctx.textBaseline="middle";let tickW=0;
   for(let t=0;t<=ys+1e-9;t+=st){const yy=Y(t/1e3);ctx.strokeStyle=t===0?COL.axis:COL.grid;
     ctx.beginPath();ctx.moveTo(m.l,yy);ctx.lineTo(m.l+pw,yy);ctx.stroke();
-    ctx.fillStyle=COL.ink;ctx.fillText(t.toFixed(dec),m.l-7,yy);}
+    const lab=t.toFixed(dec);tickW=Math.max(tickW,ctx.measureText(lab).width);
+    ctx.fillStyle=COL.ink;ctx.fillText(lab,m.l-7,yy);}
+  // x ticks
   const xs=niceStep(xmax/Math.max(3,Math.floor(pw/95)));ctx.textAlign="center";ctx.textBaseline="top";
   for(let t=0;t<=xmax+1e-9;t+=xs){const xx=X(t);ctx.strokeStyle=COL.axis;ctx.beginPath();ctx.moveTo(xx,m.t+ph);ctx.lineTo(xx,m.t+ph+5);ctx.stroke();
     ctx.fillStyle=COL.ink;ctx.fillText(String(Math.round(t)),xx,m.t+ph+8);}
-  ctx.fillStyle=COL.ink;ctx.textAlign="center";ctx.textBaseline="bottom";ctx.fillText("speed v (m/s)",m.l+pw/2,h-2);
-  ctx.save();ctx.translate(20,m.t+ph/2);ctx.rotate(-Math.PI/2);ctx.textAlign="center";ctx.textBaseline="middle";ctx.fillText("f(v)  (10⁻³ s/m)",0,0);ctx.restore();
+  // axis labels
+  ctx.font=AXFONT;ctx.fillStyle=COL.ink;ctx.textAlign="center";ctx.textBaseline="bottom";ctx.fillText("speed v (m/s)",m.l+pw/2,h-6);
+  let ylab="probability density f(v) (10⁻³ s/m)";if(ctx.measureText(ylab).width>ph-8)ylab="f(v) (10⁻³ s/m)";
+  ctx.save();ctx.translate(Math.max(11,m.l-7-tickW-14),m.t+ph/2);ctx.rotate(-Math.PI/2);ctx.textAlign="center";ctx.textBaseline="middle";ctx.fillText(ylab,0,0);ctx.restore();
 
   ctx.save();ctx.beginPath();ctx.rect(m.l,m.t-2,pw,ph+2);ctx.clip();
+  // histogram: bars that straddle a window edge are split at the edge
   for(let k=0;k<NB;k++){
-    const v0=k*bw,v1=v0+bw,mid=(v0+v1)/2,inWin=mid>=S.lo&&mid<S.hi;
-    ctx.fillStyle=inWin?COL.win:COL.hist;ctx.globalAlpha=0.6;
-    const y0=Y(dens[k]);ctx.fillRect(X(v0)+0.5,y0,X(v1)-X(v0)-1,m.t+ph-y0);
+    const v0=k*bw,v1=v0+bw,y0=Y(H[k]);
+    const cuts=[v0];[S.lo,S.hi].forEach(e=>{if(e>v0&&e<v1)cuts.push(e);});cuts.push(v1);
+    for(let c=0;c<cuts.length-1;c++){
+      const u0=cuts[c],u1=cuts[c+1],mid=(u0+u1)/2,inWin=mid>=S.lo&&mid<S.hi;
+      ctx.fillStyle=inWin?COL.win:COL.hist;ctx.globalAlpha=0.6;
+      const xl=X(u0)+(c===0?0.5:0),xr=X(u1)-(c===cuts.length-2?0.5:0);
+      ctx.fillRect(xl,y0,Math.max(0,xr-xl),m.t+ph-y0);
+    }
   }
   ctx.globalAlpha=0.22;ctx.fillStyle=COL.win;ctx.beginPath();ctx.moveTo(X(S.lo),Y(0));
   for(let i=0;i<=40;i++){const v=S.lo+(S.hi-S.lo)*i/40;ctx.lineTo(X(v),Y(fMB(v,a)));}
@@ -487,17 +523,23 @@ function drawPlot(){
   ctx.strokeStyle=COL.win;ctx.lineWidth=1.5;ctx.setLineDash([4,3]);
   [S.lo,S.hi].forEach(v=>{ctx.beginPath();ctx.moveTo(X(v),m.t);ctx.lineTo(X(v),m.t+ph);ctx.stroke();});
   ctx.setLineDash([]);
+  // characteristic speeds: short grey lines from the axis to just above the curve
+  const vmp=a,vmean=2*a/Math.sqrt(Math.PI),vrms=Math.sqrt(1.5)*a,yPk=Y(peak);
+  const marks=[[vmp,yPk-12],[vmean,Math.max(yPk-34,m.t+42)],[vrms,Y(fMB(vrms,a))-12]];
+  ctx.strokeStyle="#555";ctx.lineWidth=1.2;
+  marks.forEach(([v,yt])=>{ctx.beginPath();ctx.moveTo(X(v),m.t+ph);ctx.lineTo(X(v),yt+12);ctx.stroke();});
   ctx.strokeStyle=COL.curve;ctx.lineWidth=2.5;ctx.lineJoin="round";ctx.beginPath();
   for(let i=0;i<=160;i++){const v=xmax*i/160;const px=X(v),py=Y(fMB(v,a));i?ctx.lineTo(px,py):ctx.moveTo(px,py);}
   ctx.stroke();
+  subLabel(ctx,"v","mp",X(vmp)-3,marks[0][1],"right","#333");
+  if(X(vrms)-X(vmp)>=30)maskText(ctx,"⟨v⟩",X(vmean),marks[1][1],"center","#333","italic 16px Helvetica, Arial, sans-serif");
+  subLabel(ctx,"v","rms",X(vrms)+3,marks[2][1],"left","#333");
   // direct labels (replace the legend)
   const mid=Math.min(xmax,(S.lo+S.hi)/2);
-  ctx.font=FONT;
-  // speed window: centered between the window edges at the top
+  ctx.font=LBLFONT;
   {const tw=ctx.measureText("speed window").width;let cx=X(mid);cx=Math.max(m.l+tw/2+6,Math.min(m.l+pw-tw/2-6,cx));maskText(ctx,"speed window",cx,m.t+16,"center",COL.win);}
-  // Maxwell–Boltzmann: beside the falling side of the curve
-  {const vc=Math.min(1.55*a,xmax*0.75),tx=X(vc),ty=Y(fMB(vc,a)),tw=ctx.measureText("Maxwell–Boltzmann").width;
-   let lx=tx+16,ly=ty-30;if(lx+tw>m.l+pw-4)lx=m.l+pw-4-tw;ly=Math.max(m.t+44,ly);
+  {const vc=Math.min(1.75*a,xmax*0.75),tx=X(vc),ty=Y(fMB(vc,a)),tw=ctx.measureText("Maxwell–Boltzmann").width;
+   let lx=tx+16,ly=ty-26;if(lx+tw>m.l+pw-4)lx=m.l+pw-4-tw;ly=Math.max(m.t+44,ly);
    ctx.strokeStyle=COL.curve;ctx.lineWidth=1.5;ctx.beginPath();ctx.moveTo(lx-2,ly+2);ctx.lineTo(tx,ty);ctx.stroke();
    ctx.fillStyle=COL.curve;ctx.beginPath();ctx.arc(tx,ty,3,0,6.2832);ctx.fill();
    maskText(ctx,"Maxwell–Boltzmann",lx,ly,"left",COL.curve);}
@@ -506,9 +548,9 @@ function drawPlot(){
   if(hoverV!==null&&hoverV>=0&&hoverV<=xmax){
     const xx=X(hoverV);ctx.strokeStyle="#555";ctx.lineWidth=1;ctx.beginPath();ctx.moveTo(xx,m.t);ctx.lineTo(xx,m.t+ph);ctx.stroke();
     const k=Math.min(NB-1,(hoverV/bw)|0);
-    const lines=["v = "+Math.round(hoverV)+" m/s","f(v) = "+(fMB(hoverV,a)*1e3).toFixed(3)+"e-3","sim = "+(dens[k]*1e3).toFixed(3)+"e-3"];
+    const lines=["v = "+Math.round(hoverV)+" m/s","f(v) = "+(fMB(hoverV,a)*1e3).toFixed(3)+" × 10⁻³ s/m","simulation = "+(H[k]*1e3).toFixed(3)+" × 10⁻³ s/m"];
     ctx.font=FONT;const tw=Math.max(...lines.map(s=>ctx.measureText(s).width))+16,th=lines.length*22+8;
-    let bx=xx+10;if(bx+tw>w-4)bx=xx-10-tw;const by=m.t+ph*0.5;
+    let bx=xx+10;if(bx+tw>w-4)bx=xx-10-tw;bx=Math.max(4,bx);const by=m.t+ph*0.5;
     ctx.fillStyle="#fff";ctx.strokeStyle="#999";ctx.lineWidth=1;ctx.beginPath();ctx.rect(bx,by,tw,th);ctx.fill();ctx.stroke();
     ctx.textAlign="left";ctx.textBaseline="middle";ctx.fillStyle=COL.ink;
     lines.forEach((s,i)=>ctx.fillText(s,bx+8,by+15+i*22));
@@ -552,19 +594,20 @@ function syncWindow(){
 function rescale(){
   const a=aOf(),f=a/aPrev;
   for(let i=0;i<S.N;i++){vx[i]*=f;vy[i]*=f;vz[i]*=f;}
-  aPrev=a;ymaxD=null;winEma=null;syncWindow();
+  aPrev=a;ymaxD=null;winEma=null;avgN=0;syncWindow();
 }
 gasSel.addEventListener("change",()=>{S.gas=+gasSel.value;rescale();});
 $("T").addEventListener("input",e=>{S.T=+e.target.value;$("Tout").textContent=S.T;rescale();});
 $("lo").addEventListener("input",e=>{S.lo=Math.min(+e.target.value,S.hi-10);e.target.value=S.lo;$("loOut").textContent=S.lo;winEma=null;});
 $("hi").addEventListener("input",e=>{S.hi=Math.max(+e.target.value,S.lo+10);e.target.value=S.hi;$("hiOut").textContent=S.hi;winEma=null;});
-$("N").addEventListener("input",e=>{S.N=+e.target.value;$("Nout").textContent=S.N;reset("same");setStart("restart");});
+$("N").addEventListener("input",e=>{S.N=+e.target.value;$("Nout").textContent=S.N;reset(S.mode);setStart(S.mode==="same"?"restart":"equil");});
 $("spd").addEventListener("input",e=>{S.speed=+e.target.value;$("spdOut").textContent=S.speed+"×";});
 function mark(id,on){$(id).classList.toggle("selected",on);$(id).setAttribute("aria-pressed",on?"true":"false");}
 function setStart(id){mark("restart",id==="restart");mark("equil",id==="equil");}
 function setPaused(p){S.paused=p;$("pause").textContent=p?"Resume":"Pause";mark("pause",p);}
-$("restart").addEventListener("click",()=>{reset("same");ymaxD=null;setStart("restart");setPaused(false);});
-$("equil").addEventListener("click",()=>{reset("mb");hist=[];setStart("equil");});
+$("restart").addEventListener("click",()=>{reset("same");setStart("restart");setPaused(false);});
+$("equil").addEventListener("click",()=>{reset("mb");setStart("equil");setPaused(false);});
+$("avg").addEventListener("change",e=>{S.avg=e.target.checked;avgN=0;});
 $("pause").addEventListener("click",()=>setPaused(!S.paused));
 const plot=$("plot");
 plot.addEventListener("pointermove",e=>{const r=plot.getBoundingClientRect();hoverV=(e.clientX-r.left-PM.l)/(r.width-PM.l-PM.r)*XMAX();});

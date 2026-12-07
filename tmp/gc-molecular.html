@@ -1,0 +1,779 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Gas Chromatography on the Molecular Level</title>
+<script>
+window.MathJax = { tex: { inlineMath: [['\\(', '\\)']], displayMath: [['\\[', '\\]']] },
+  svg: { displayAlign: 'left', fontCache: 'global' } };
+</script>
+<script async src="https://cdnjs.cloudflare.com/ajax/libs/mathjax/3.2.2/es5/tex-svg.min.js"></script>
+<style>
+  * { box-sizing: border-box; }
+  body { margin: 0; font-family: Helvetica, Arial, sans-serif; font-size: 17px; color: #000; background: #fff; }
+  #app { max-width: 1016px; width: 100%; margin: 0 auto; padding: 10px 8px 16px; position: relative; }
+  #title { font-size: 20px; font-weight: bold; text-align: center; min-height: 38px; line-height: 26px; padding-bottom: 8px; }
+  #panelBtns { margin-right: 90px; }
+  #mainBtns { margin-left: 90px; }
+  #sliderRow, #sliderRow2 { padding-left: 90px; }
+  #pauseBtn { width: 98px; }
+  .row { display: flex; align-items: center; gap: 12px; flex-wrap: wrap; }
+  #buttonRow { justify-content: space-between; position: relative; }
+  .group { display: flex; gap: 10px; align-items: center; }
+  button { font-family: Helvetica, Arial, sans-serif; font-size: 17px; font-weight: normal; color: #fff; background: #98000D;
+    border: none; border-radius: 5px; padding: 6px 14px; cursor: pointer; }
+  button:hover { background: #b3101e; }
+  button:disabled { background: #c9a0a4; cursor: default; }
+  #sliderRow { margin-top: 14px; gap: 10px; flex-wrap: nowrap; min-height: 30px; }
+  #sliderRow2 { margin-top: 10px; gap: 6px; flex-wrap: nowrap; min-height: 30px; }
+  .slider { display: flex; align-items: center; gap: 4px; white-space: nowrap; font-size: 18.7px; }
+  .slider .val { min-width: 32px; }
+  input[type=range] { -webkit-appearance: none; appearance: none; width: 110px; height: 5px; background: #bbb; border-radius: 3px; margin: 8px 4px; }
+  input[type=range]::-webkit-slider-thumb { -webkit-appearance: none; appearance: none; width: 16px; height: 16px; border-radius: 50%; background: #98000D; cursor: pointer; border: none; }
+  input[type=range]::-moz-range-thumb { width: 16px; height: 16px; border-radius: 50%; background: #98000D; cursor: pointer; border: none; }
+  input[type=range]::-moz-range-track { height: 5px; background: #bbb; border-radius: 3px; }
+  input[type=range]:disabled { opacity: 0.4; }
+  input[type=range]:disabled::-webkit-slider-thumb { cursor: default; }
+  canvas { display: block; }
+  /* visible keyboard focus */
+  input[type=range]:focus { outline: none; }
+  input[type=range]:focus-visible { outline: 3px solid #1f5fbf; outline-offset: 2px; border-radius: 4px; }
+  button:focus-visible, input[type=checkbox]:focus-visible, .panel a:focus-visible { outline: 3px solid #1f5fbf; outline-offset: 2px; }
+  button.active { background: #5e0008; }
+  #statsBox { margin-top: 2px; font-size: 18.7px; line-height: 1.45; }
+  #smoothRow { display: flex; align-items: center; gap: 8px; }
+  #smoothChk { width: 18px; height: 18px; accent-color: #98000D; margin: 0; }
+  #smoothRow label { color: #000; }
+  #smoothChk:disabled + label { color: #999; }
+  /* narrow windows and phones: controls wrap and lose the column-edge indents */
+  @media (max-width: 1015px) {
+    #mainBtns { margin-left: 0; } #panelBtns { margin-right: 0; }
+    #sliderRow, #sliderRow2 { padding-left: 0; flex-wrap: wrap; row-gap: 6px; }
+    #buttonRow { row-gap: 8px; }
+  }
+  @media (max-width: 600px) {
+    .slider { font-size: 17px; }
+    #statsBox { font-size: 16px; }
+    .group { flex-wrap: wrap; }
+  }
+  .panel { display: none; position: absolute; z-index: 10; background: #fff; border: 1px solid #888; border-radius: 6px;
+    box-shadow: 0 4px 16px rgba(0,0,0,0.25); padding: 14px 18px; width: max-content; max-width: 760px; line-height: 1.4; }
+  .panel.open { display: block; }
+  .panel h3 { margin: 0 30px 8px 0; font-size: 17px; font-weight: bold; color: #000; }
+  .panel p { margin: 0 0 9px 0; }
+  .panel .close { position: absolute; top: 6px; right: 10px; background: none; color: #000; font-size: 22px; padding: 0 4px; line-height: 1; }
+  .panel .close:hover { background: none; color: #98000D; }
+  #detailsPanel, #directionsPanel { padding-right: 6px; }
+  #detailsPanel .scroll, #directionsPanel .scroll { max-height: min(520px, 70vh); overflow-y: auto; padding-right: 14px; }
+  .panel a { color: #98000D; }
+  mjx-container[display="true"] { text-align: left !important; margin: 6px 0 6px 20px !important; }
+</style>
+</head>
+<body>
+<div id="app">
+  <div id="title">Gas chromatography on the molecular level</div>
+  <div class="row" id="buttonRow">
+    <div class="group" id="mainBtns">
+      <button id="injectBtn">Inject pulse</button>
+      <button id="pauseBtn">Pause</button>
+      <button id="resetBtn">Reset</button>
+    </div>
+    <div class="group" id="panelBtns">
+      <button id="directionsBtn" data-panel="directionsPanel" aria-expanded="false" aria-controls="directionsPanel">Directions</button>
+      <button id="detailsBtn" data-panel="detailsPanel" aria-expanded="false" aria-controls="detailsPanel">Details</button>
+      <button id="aboutBtn" data-panel="aboutPanel" aria-expanded="false" aria-controls="aboutPanel">About</button>
+    </div>
+
+    <div class="panel" id="directionsPanel">
+      <button class="close" aria-label="close">&times;</button>
+      <div class="scroll">
+      <h3>Directions</h3>
+      <p>This simulation shows, on the molecular level, how a gas chromatograph separates two kinds of molecules.
+        A pulse containing small (blue) and large (orange) molecules is injected into a carrier gas that flows through the column from left to right.
+        The column wall is coated with a thin film that adsorbs both kinds of molecules, but it holds the large molecules more strongly, so each large molecule stays adsorbed longer.
+        Molecules that leave the right end of the column reach the detector, and the plot below the column shows the detector signal versus time.</p>
+      <p>Press "Inject pulse" to start. Molecules move with the carrier gas and also diffuse rapidly back and forth across the column.
+        A molecule that comes close to the coating can adsorb; an adsorbed molecule is drawn on the coating with a black outline and does not move until it desorbs back into the gas.
+        Because the large molecules spend a larger fraction of their time adsorbed, they move through the column more slowly and reach the detector later.</p>
+      <p>Use the sliders to set the average carrier gas velocity, the column temperature, and the mean adsorption time of each kind of molecule at 100 °C.
+        Raising the temperature shortens the adsorption times, so the molecules leave sooner.
+        The gas velocity, temperature, and adsorption-time sliders are locked while a pulse is in the column, so each chromatogram is measured at one set of conditions; to change conditions, wait for the run to finish or press "Reset".
+        Moving one of these sliders after a run has finished clears that chromatogram.
+        The axis scales of the plot are chosen for the slider settings before a pulse is injected and do not change during the run.
+        The "playback speed" slider only changes how fast the animation runs and can be moved at any time. Press "Pause" to stop the motion and "Resume" to continue.</p>
+      <p>Start by setting both adsorption times to 0 ms: neither kind of molecule adsorbs, and the two kinds leave the column together (they coelute) at the hold-up time.
+        Then increase one or both adsorption times to separate them.
+        Equal adsorption-time settings do not give exactly the same retention, for two reasons.
+        First, a large molecule cannot get as close to the coating as a small one, so the gas space its center can move through is narrower and a larger fraction of that space is next to the coating; with both sliders at 40 ms and 100 °C, the large molecules leave about 1 s after the small ones.
+        Second, the sliders set the adsorption times at 100 °C only: the large molecules have a higher adsorption energy, so at any other temperature their adsorption time differs from that of the small molecules, and at 50 °C with both sliders at 40 ms the large molecules take almost twice as long to leave.</p>
+      <p>The plot shows the detector signal as it is recorded: the number of molecules that reach the detector in each 0.5 s interval, divided by 0.5 s.
+        The dashed line is the hold-up time, the mean time an unretained tracer, injected the same way as the pulse, takes to reach the detector.
+        When the last molecule has reached the detector, a smoothed signal is drawn over the counts (uncheck "show smoothed signal" to see only the counts),
+        and the results below the plot give for each kind the mean exit time (the average over all molecules) and the retention time (the time of the maximum of the smoothed signal),
+        and an estimate of the resolution calculated from the exit-time statistics.</p>
+      <p>Press Esc or click outside a panel to close it.</p>
+      </div>
+    </div>
+
+    <div class="panel" id="detailsPanel">
+      <button class="close" aria-label="close">&times;</button>
+      <div class="scroll">
+      <h3>Details</h3>
+      <p>Each molecule in the gas moves with the carrier gas and diffuses (Brownian motion). During a time \(\Delta t\) in the gas, a molecule moves</p>
+      \[ \Delta x = \bar{u}\,\Delta t + \sqrt{2D_x\,\Delta t}\;\xi_x, \qquad \Delta y = \sqrt{2D\,\Delta t}\;\xi_y \]
+      <p>where \(\xi_x\) and \(\xi_y\) are random numbers drawn from a standard normal distribution, and a molecule that reaches a coating surface is reflected back into the gas.
+        To keep the peaks sharp in such a short column, the simulation uses plug flow (every molecule in the gas moves at the average velocity) and a small diffusivity along the column, \(D_x\).
+        In a real capillary column the flow is laminar, and the spread in gas velocities across the column also broadens the peaks.</p>
+      <p>The diffusivity across the column is inversely proportional to molecular radius (Stokes&ndash;Einstein), so small molecules diffuse faster:</p>
+      \[ D \propto \frac{1}{r} \]
+      <p>Adsorption is described by a wall-exchange model. A molecule whose center is within a distance \(\delta\) of its closest approach to the coating adsorbs at a rate \(k_a\), which is the same for both kinds of molecules, so the probability that it adsorbs during a short time \(\Delta t\) is</p>
+      \[ P_{ads} = 1 - e^{-k_a \Delta t} \]
+      <p>An adsorbed molecule desorbs after a time drawn from an exponential distribution with mean \(\tau_a\):</p>
+      \[ P(t_{ads} &gt; t) = e^{-t/\tau_a} \]
+      <p>Adsorption and desorption can occur at any time within a step, and a molecule returns to the gas at the position it left, so the results do not depend on the size of the time step.
+        The simulation uses \(\Delta t\) = 1/480 s; reducing the step to 1/960 s or 1/1920 s changes the mean exit times by 0.5% or less and the peak widths by less than the run-to-run scatter.</p>
+      <p>Because the molecules spend equal times at every position across the gas space that their centers can reach, the fraction of time a molecule spends within \(\delta\) of the coating is \(2\delta/(h - 2r)\), and the retention factor is</p>
+      \[ k = \frac{2\,\delta\,k_a\,\tau_a}{h - 2r} \]
+      <p>A large molecule cannot get as close to the coating, so \(h - 2r\) is smaller for it, and it is retained slightly more than a small molecule with the same \(\tau_a\).
+        The simulation uses \(h\) = 70, \(\delta\) = 10, \(r\) = 4.5 (small) and 6.5 (large) in length units of the drawing, and \(k_a\) = 75 s\(^{-1}\).</p>
+      <p>Larger molecules have stronger dispersion (van der Waals) interactions with the coating, so their adsorption energy is higher and their mean adsorption time is longer.
+        The mean adsorption time decreases as the column temperature increases:</p>
+      \[ \tau_a = \tau_0 \, e^{E_a/RT} \]
+      <p>The sliders set the mean adsorption times at \(T_{ref}\) = 100 °C, and the adsorption time at another temperature is</p>
+      \[ \tau_a(T) = \tau_a(T_{ref}) \exp\left[\frac{E_a}{R}\left(\frac{1}{T} - \frac{1}{T_{ref}}\right)\right] \]
+      <p>with \(E_a\) = 20 kJ/mol for the small molecules and 35 kJ/mol for the large molecules. Because the large molecules have the higher adsorption energy, their adsorption time changes more with temperature,
+        so lowering the temperature increases both retention and the separation of the peaks, whereas raising the temperature makes both kinds of molecules leave sooner and closer together.</p>
+      <p>Because each molecule adsorbs and desorbs many times as it moves through the column, the total time it spends adsorbed is nearly the same for every molecule of the same kind, so each kind leaves the column as a single peak.</p>
+      <p>The hold-up time \(t_M\) is the mean time an unretained tracer, injected over the same band as the pulse, takes to reach the detector at \(x = L\). With plug flow it is</p>
+      \[ t_M = \frac{L - \bar{x}_0}{\bar{u}} \]
+      <p>where \(\bar{x}_0\) is the mean starting position of the injected molecules. For each kind of molecule, the plot reports the mean exit time \(\bar{t}\) (the average time at which the molecules leave the column) and the retention time \(t_R\), the time of the maximum of the smoothed detector signal.
+        The retention factor and the resolution of two peaks are</p>
+      \[ k = \frac{t_R - t_M}{t_M} \]
+      \[ R_s = \frac{2\,(t_{R,2} - t_{R,1})}{w_{b,1} + w_{b,2}} \]
+      <p>The resolution reported on the plot is an estimate from the exit-time statistics: it uses the mean exit times in place of \(t_R\) and \(w_b = 4\sigma\), where \(\sigma\) is the standard deviation of the exit times of each kind of molecule.
+        The detector counts the molecules that leave the column in each 0.5 s sampling interval, and the live trace shows each count divided by 0.5 s (molecules/s) as soon as that interval is complete, so no signal appears before a molecule arrives.
+        When the run is complete, a smoothed signal can be shown over the counts. It is the sum of a Gaussian of standard deviation 0.5 s centered at each exit time; the width is the same for every run and every axis range, so changing the conditions does not change the apparent peak width.
+        Because the Gaussian is symmetric, the smoothed signal starts slightly before the first molecule arrives, which is why it is shown only after the run.
+        The simulation is schematic: lengths and times are in arbitrary units, and the column is much shorter than a real one.</p>
+      <p>Buttons: "Inject pulse" puts a new pulse of 60 small and 60 large molecules at the column inlet and starts the clock.
+        "Pause" stops the motion of all molecules and the detector clock so you can look at where the molecules are (for example, how many of each kind are adsorbed); the button then reads "Resume", and pressing it continues the run from the same point.
+        The gas velocity, temperature, and adsorption-time sliders are locked from injection until the last molecule reaches the detector, so the settings cannot change during a run; the playback speed can be changed at any time.
+        "Reset" empties the column and clears the detector plot.</p>
+      <p>Symbols:<br>
+        \(D\) = diffusivity across the column<br>
+        \(D_x\) = diffusivity along the column<br>
+        \(\delta\) = thickness of the adsorption layer<br>
+        \(E_a\) = adsorption energy<br>
+        \(h\) = distance between the coating surfaces<br>
+        \(k\) = retention factor<br>
+        \(k_a\) = adsorption rate constant<br>
+        \(L\) = column length<br>
+        \(P_{ads}\) = probability of adsorbing during \(\Delta t\)<br>
+        \(r\) = molecular radius<br>
+        \(R\) = ideal gas constant<br>
+        \(R_s\) = resolution<br>
+        \(t\) = time<br>
+        \(\bar{t}\) = mean exit time<br>
+        \(t_{ads}\) = time a molecule stays adsorbed<br>
+        \(t_M\) = hold-up time (mean exit time of an unretained tracer)<br>
+        \(t_R\) = retention time (time of the maximum of the smoothed signal)<br>
+        \(T\) = absolute temperature<br>
+        \(T_{ref}\) = reference temperature (100 °C)<br>
+        \(\bar{u}\) = average carrier gas velocity<br>
+        \(w_b\) = peak width at the base<br>
+        \(x\) = position along the column<br>
+        \(\bar{x}_0\) = mean starting position of the injected molecules<br>
+        \(y\) = position across the column<br>
+        \(\Delta t\) = time step<br>
+        \(\xi\) = standard normal random number<br>
+        \(\sigma\) = standard deviation of exit times<br>
+        \(\tau_a\) = mean adsorption time<br>
+        \(\tau_0\) = pre-exponential factor for adsorption time</p>
+      </div>
+    </div>
+
+    <div class="panel" id="aboutPanel">
+      <button class="close" aria-label="close">&times;</button>
+      <h3>About</h3>
+      <p>This simulation was created in the <a href="https://www.colorado.edu/chbe/" target="_blank" rel="noopener">Department of Chemical and Biological Engineering</a>
+        at University of Colorado Boulder for <a href="https://learncheme.com/" target="_blank" rel="noopener">LearnChemE.com</a>
+        by John L. Falconer using Claude AI. It was prepared with financial support from the National Science Foundation (DUE 2336987 and 2336988).
+        Address any questions or comments to LearnChemE@gmail.com.</p>
+    </div>
+  </div>
+
+  <div class="row" id="sliderRow">
+    <div class="slider"><label for="velSlider">gas velocity</label><input type="range" id="velSlider" min="1" max="4" step="0.1" value="2"><span class="val" id="velVal" aria-hidden="true">2.0</span></div>
+    <div class="slider"><label for="tempSlider">temperature (&deg;C)</label><input type="range" id="tempSlider" min="50" max="150" step="5" value="100"><span class="val" id="tempVal" aria-hidden="true">100</span></div>
+    <div class="slider"><label for="speedSlider">playback speed</label><input type="range" id="speedSlider" min="1" max="6" step="1" value="2"><span class="val" id="speedVal" aria-hidden="true">2</span></div>
+  </div>
+  <div class="row" id="sliderRow2">
+    <span id="adsHead" class="slider">mean adsorption time at 100 &deg;C (ms):</span>
+    <div class="slider"><label for="adsSSlider" id="adsSLbl">small</label><input type="range" id="adsSSlider" min="0" max="60" step="1" value="10" aria-labelledby="adsHead adsSLbl"><span class="val" id="adsSVal" aria-hidden="true">10</span></div>
+    <div class="slider"><label for="adsLSlider" id="adsLLbl">large</label><input type="range" id="adsLSlider" min="0" max="60" step="1" value="40" aria-labelledby="adsHead adsLLbl"><span class="val" id="adsLVal" aria-hidden="true">40</span></div>
+  </div>
+
+  <canvas id="colCanvas" style="margin-top:10px" role="img" aria-label="molecules moving through the coated column"></canvas>
+  <canvas id="plotCanvas" style="margin-top:4px" role="img" aria-label="detector signal versus time"></canvas>
+  <div id="statsBox">
+    <div id="smoothRow"><input type="checkbox" id="smoothChk" checked disabled><label for="smoothChk">show smoothed signal (available when the run is complete)</label></div>
+    <div id="statsText" aria-live="polite"></div>
+  </div>
+</div>
+
+<script>
+(function () {
+  'use strict';
+  // ---------------- geometry (CSS px) ----------------
+  const X0 = 90, X1 = 910;
+  const WALL = 12, COAT = 14;
+  const yWallTop = 30;
+  const yT = yWallTop + WALL + COAT;   // top coating surface
+  const hCh = 70;
+  const yB = yT + hCh;                 // bottom coating surface
+  const yc = (yT + yB) / 2;
+  const RS = 4.5, RL = 6.5;            // molecule radii
+  let DS = 3000;                       // diffusivity of small molecules across the column (px^2/s)
+  let DX = 20;                         // diffusivity along the column (px^2/s), kept small so peaks stay sharp
+  let N_EACH = 60;
+  // wall-exchange model: a molecule whose center is within DELTA of its closest approach to the
+  // coating adsorbs at rate KA; it desorbs after an exponential time with mean tau
+  const DELTA = 10;                    // thickness of the adsorption layer (px)
+  const KA = 75;                       // adsorption rate constant in the layer (1/s), same for both kinds
+  let DT = 1 / 480;                    // integration time step (s); results are converged to about 0.5% (see Details)
+  const INJW = 25;                     // length of the injected band (px)
+  // hold-up time of an unretained tracer injected the same way: plug flow from the mean injection position
+  const X_INJ = X0 + 2 + INJW / 2 + (RS + RL) / 2;
+  const tMfor = u => (X1 - X_INJ) / u;
+  let rng = Math.random;
+  const VEL_SCALE = 25;
+  const L = X1 - X0;
+
+  let mols = [], exits = { s: [], L: [] };
+  let t = 0, running = false, injected = false, finished = false;
+  let run = null;                      // settings frozen at injection
+  let ubar = 50, speed = 2;
+  // adsorption times follow tau = tau_ref*exp[(E/R)(1/T - 1/T_ref)]; large molecules adsorb more strongly
+  let tauSref = 0.010, tauLref = 0.040, TC = 100, tauS = 0.010, tauL = 0.040;
+  const ES = 20000, EL = 35000, RG = 8.314, TREF = 373.15;
+  function updateTau() {
+    const f = 1 / (TC + 273.15) - 1 / TREF;
+    tauS = tauSref * Math.exp(ES / RG * f); tauL = tauLref * Math.exp(EL / RG * f);
+  }
+  const DL = () => DS * RS / RL;
+
+  function setupCanvas(cv, w, h) {
+    const dpr = window.devicePixelRatio || 1;
+    cv.width = Math.round(w * dpr); cv.height = Math.round(h * dpr);
+    cv.style.width = w + 'px'; cv.style.height = h + 'px';
+    const c = cv.getContext('2d'); c.setTransform(dpr, 0, 0, dpr, 0, 0); return c;
+  }
+
+  let spare = null;
+  function gauss() {
+    if (spare !== null) { const v = spare; spare = null; return v; }
+    let u, v, s;
+    do { u = rng() * 2 - 1; v = rng() * 2 - 1; s = u * u + v * v; } while (s >= 1 || s === 0);
+    const m = Math.sqrt(-2 * Math.log(s) / s); spare = v * m; return u * m;
+  }
+
+  // ---------------- physics ----------------
+
+  // free motion for a time h: plug flow + diffusion, reflecting at the coating surfaces
+  function moveFree(m, h) {
+    const s = Math.sqrt(2 * (m.big ? DL() : DS) * h);
+    let nx = m.x + ubar * h + Math.sqrt(2 * DX * h) * gauss();
+    let ny = m.y + s * gauss();
+    if (nx < X0 + m.r) nx = 2 * (X0 + m.r) - nx;
+    const lo = yT + m.r, hi = yB - m.r;
+    for (let k = 0; k < 4 && (ny < lo || ny > hi); k++) ny = ny < lo ? 2 * lo - ny : 2 * hi - ny;
+    m.x = nx; m.y = Math.min(hi, Math.max(lo, ny));
+  }
+  function inLayer(m) { return m.y < yT + m.r + DELTA || m.y > yB - m.r - DELTA; }
+  // One time step, with adsorption and desorption allowed to occur part way through the step.
+  // The molecule keeps its gas-phase position while adsorbed (it is only drawn at the wall),
+  // so the gas-phase distribution across the column is not distorted by adsorption.
+  function stepMol(m, dt) {
+    let rem = dt;
+    for (let g = 0; g < 64 && rem > 1e-12; g++) {
+      if (m.stuck > 0) {
+        if (m.stuck >= rem) { m.stuck -= rem; return; }
+        rem -= m.stuck; m.stuck = 0; continue;
+      }
+      const tau = m.big ? tauL : tauS;
+      let h = rem, ads = false;
+      if (tau > 0 && inLayer(m)) {
+        const u = -Math.log(1 - rng()) / KA;
+        if (u < rem) { h = u; ads = true; }
+      }
+      moveFree(m, h); rem -= h;
+      if (ads) m.stuck = -tau * Math.log(1 - rng());
+    }
+  }
+
+  function advance(dtTotal) {
+    const n = Math.max(1, Math.round(dtTotal / DT));
+    for (let i = 0; i < n; i++) {
+      t += DT;
+      for (let j = mols.length - 1; j >= 0; j--) {
+        const m = mols[j];
+        stepMol(m, DT);
+        if (m.x > X1) { (m.big ? exits.L : exits.s).push(t); mols.splice(j, 1); }
+      }
+      if (mols.length === 0) { finished = true; running = false; break; }
+    }
+  }
+
+  function inject(n) {
+    n = n || N_EACH;
+    mols = []; exits = { s: [], L: [] }; t = 0; finished = false;
+    for (let i = 0; i < 2 * n; i++) {
+      const big = i >= n, r = big ? RL : RS;
+      mols.push({ x: X0 + r + 2 + rng() * INJW, y: yT + r + rng() * (hCh - 2 * r), r, big, stuck: 0 });
+    }
+    for (let i = mols.length - 1; i > 0; i--) { const j = Math.floor(rng() * (i + 1)); [mols[i], mols[j]] = [mols[j], mols[i]]; }
+    injected = true; running = true;
+  }
+  function resetSim() { mols = []; exits = { s: [], L: [] }; t = 0; injected = false; running = false; finished = false; run = null; smoothCache = null; scheduleScale(); }
+
+  // ---------------- axis scales chosen before injection ----------------
+  // A hidden pre-run with the current slider settings sets the time range and the
+  // detector-signal range; they are then held fixed while a pulse moves through the column.
+  const NPRE = 120;
+  let scaleDirty = true;
+  let scale = { tmax: 40, yTop: 20 };
+  function computeScale() {
+    const saved = { mols, exits, t, injected, running, finished, DT };
+    DT = 1 / 240;                       // a coarser step is adequate for choosing axis ranges
+    inject(NPRE); running = false;
+    let g = 0; while (!finished && g++ < 100000) advance(DT * 10);
+    const tEnd = t, eS = exits.s, eL = exits.L;
+    mols = saved.mols; exits = saved.exits; t = saved.t;
+    injected = saved.injected; running = saved.running; finished = saved.finished; DT = saved.DT;
+    scaleDirty = false;
+    let tmax = Math.max(20, 1.1 * tMfor(ubar), tEnd * 1.1);
+    const xs = niceStep(tmax, 8); tmax = Math.ceil(tmax / xs) * xs;
+    // expected peak count in one detector interval, plus three standard deviations of counting noise
+    const f = N_EACH / NPRE;
+    let peak = 0;
+    for (let i = 0; i <= 2000; i++) { const tt = tmax * i / 2000; peak = Math.max(peak, f * kde(eS, tt, SMOOTH), f * kde(eL, tt, SMOOTH)); }
+    const lam = peak * BIN;
+    const want = Math.max(2, (lam + 3 * Math.sqrt(lam) + 1) / BIN);
+    const ys = niceStep(want, 5);
+    scale = { tmax, yTop: Math.ceil(want / ys) * ys };
+  }
+  let scaleTimer = null;
+  function scheduleScale() {
+    if (injected) return;
+    clearTimeout(scaleTimer); scaleTimer = setTimeout(computeScale, 120);
+  }
+
+  // ---------------- drawing: column ----------------
+  const COL_S = '#1f5fbf', COL_L = '#e07b00', COAT_COL = '#c8b27a';
+  // fixed speckle pattern so the coating reads as a film
+  const speckles = [];
+  (function () { let seed = 7; const rnd = () => (seed = (seed * 16807) % 2147483647) / 2147483647;
+    for (let i = 0; i < 700; i++) speckles.push([X0 + rnd() * L, rnd() * COAT, rnd() < 0.5]); })();
+
+  function arrow(c, x1, y1, x2, y2) {
+    c.beginPath(); c.moveTo(x1, y1); c.lineTo(x2, y2); c.stroke();
+    const a = Math.atan2(y2 - y1, x2 - x1), hl = 10;
+    c.beginPath(); c.moveTo(x2, y2);
+    c.lineTo(x2 - hl * Math.cos(a - 0.4), y2 - hl * Math.sin(a - 0.4));
+    c.lineTo(x2 - hl * Math.cos(a + 0.4), y2 - hl * Math.sin(a + 0.4)); c.closePath(); c.fill();
+  }
+  function drawMol(c, x, y, r, big, stuck) {
+    c.beginPath(); c.arc(x, y, r, 0, 2 * Math.PI);
+    c.fillStyle = big ? COL_L : COL_S; c.fill();
+    if (stuck) { c.lineWidth = 2; c.strokeStyle = '#000'; c.stroke(); }
+  }
+
+  // ---------------- layout: fit the drawings to the available width ----------------
+  const FONT = 'Helvetica, Arial, sans-serif';
+  let CW = 1000, CH = 215, PW = 1000, PH = 300, CL = { wide: true, k: 1 }, PL = { ml: 90, mr: 25 };
+  let cctx, pctx;
+  const appEl = document.getElementById('app');
+  function layout() {
+    const W = Math.max(280, Math.min(1000, Math.floor(appEl.clientWidth - 16)));
+    CW = W; PW = W;
+    if (W >= 900) {
+      CL = { wide: true, k: W / 1000 };
+      CH = Math.round(215 * CL.k);
+    } else {
+      // compact layout: column spans the width; labels go above it and the key wraps below it
+      const m = 12, k = (W - 2 * m) / L, oy = 52;
+      const colH = (yB + COAT + WALL - yWallTop) * k;
+      const tmp = document.createElement('canvas').getContext('2d'); tmp.font = '15px ' + FONT;
+      const items = [
+        { mols: [[false, false]], txt: 'small molecules' },
+        { mols: [[true, false]], txt: 'large molecules' },
+        { mols: [[false, true], [true, true]], txt: 'adsorbed on the coating' }];
+      let kx = m, ky = oy + colH + 20; const key = [];
+      for (const it of items) {
+        const wItem = it.mols.length * 16 + 4 + tmp.measureText(it.txt).width;
+        if (kx > m && kx + wItem > W - m) { kx = m; ky += 22; }
+        key.push({ x: kx, y: ky, it }); kx += wItem + 22;
+      }
+      CL = { wide: false, k, m, oy, colH, key };
+      CH = Math.round(ky + 16);
+    }
+    PL = W >= 700 ? { ml: 90, mr: 25 } : { ml: 76, mr: 12 };
+    PH = W >= 700 ? 300 : 280;
+    cctx = setupCanvas(document.getElementById('colCanvas'), CW, CH);
+    pctx = setupCanvas(document.getElementById('plotCanvas'), PW, PH);
+    document.getElementById('statsBox').style.paddingLeft = (W >= 700 ? PL.ml : 0) + 'px';
+  }
+
+  // ---------------- drawing: column ----------------
+  function drawGeometry(c) {            // in model coordinates
+    c.fillStyle = '#eef4fb'; c.fillRect(X0, yT, L, hCh);
+    c.fillStyle = COAT_COL; c.fillRect(X0, yT - COAT, L, COAT); c.fillRect(X0, yB, L, COAT);
+    c.fillStyle = '#a8925c';
+    for (const [x, d, top] of speckles) c.fillRect(x, top ? yT - COAT + d : yB + d, 1.6, 1.6);
+    c.fillStyle = '#7d7d7d'; c.fillRect(X0, yWallTop, L, WALL); c.fillRect(X0, yB + COAT, L, WALL);
+    // free molecules first, then adsorbed ones (drawn on the coating) on top
+    for (const m of mols) if (!(m.stuck > 0)) drawMol(c, m.x, m.y, m.r, m.big, false);
+    for (const m of mols) if (m.stuck > 0) drawMol(c, m.x, m.y < yc ? yT + m.r : yB - m.r, m.r, m.big, true);
+  }
+  function drawColumn() {
+    const c = cctx;
+    c.clearRect(0, 0, CW, CH);
+    if (CL.wide) {
+      c.save(); c.scale(CL.k, CL.k);
+      drawGeometry(c);
+      c.font = '19px ' + FONT; c.textBaseline = 'middle';
+      c.fillStyle = '#000'; c.strokeStyle = '#000'; c.lineWidth = 2; c.textAlign = 'center';
+      c.fillText('carrier', 42, yc - 26); c.fillText('gas', 42, yc - 4);
+      arrow(c, 18, yc + 18, 78, yc + 18);
+      c.fillText('to', 955, yc - 26); c.fillText('detector', 955, yc - 4);
+      arrow(c, 922, yc + 18, 985, yc + 18);
+      c.textAlign = 'left';
+      c.fillText('adsorbent coating', X0, 12);
+      c.fillText('wall', X0 + 215, 12);
+      c.lineWidth = 1;
+      c.beginPath(); c.moveTo(X0 + 75, 22); c.lineTo(X0 + 85, yT - COAT / 2); c.stroke();
+      c.beginPath(); c.moveTo(X0 + 232, 22); c.lineTo(X0 + 237, yWallTop + WALL / 2); c.stroke();
+      const ky = yB + COAT + WALL + 26;
+      let kx = X0 + 8;
+      drawMol(c, kx, ky, RS, false, false); kx += 14;
+      c.fillStyle = '#000'; c.fillText('small molecules', kx, ky); kx += c.measureText('small molecules').width + 34;
+      drawMol(c, kx, ky, RL, true, false); kx += 16;
+      c.fillStyle = '#000'; c.fillText('large molecules', kx, ky); kx += c.measureText('large molecules').width + 34;
+      drawMol(c, kx, ky, RS, false, true); drawMol(c, kx + 18, ky, RL, true, true); kx += 34;
+      c.fillStyle = '#000'; c.fillText('adsorbed on the coating', kx, ky);
+      if (!injected) {
+        c.textAlign = 'center'; c.fillStyle = '#555';
+        c.fillText('press "Inject pulse" to inject small and large molecules', (X0 + X1) / 2, yc);
+      }
+      c.restore();
+      return;
+    }
+    // compact layout
+    const { k, m, oy } = CL;
+    const sx = x => m + (x - X0) * k, sy = y => oy + (y - yWallTop) * k;
+    c.save(); c.translate(m, oy); c.scale(k, k); c.translate(-X0, -yWallTop); drawGeometry(c); c.restore();
+    c.font = '15px ' + FONT; c.textBaseline = 'middle'; c.fillStyle = '#000'; c.strokeStyle = '#000'; c.lineWidth = 2;
+    c.textAlign = 'left';
+    const cg = c.measureText('carrier gas').width;
+    c.fillText('carrier gas', m, 10); arrow(c, m + cg + 6, 10, m + cg + 36, 10);
+    c.textAlign = 'right';
+    const td = c.measureText('to detector').width;
+    arrow(c, CW - m - td - 38, 10, CW - m - td - 8, 10); c.fillText('to detector', CW - m, 10);
+    c.textAlign = 'left'; c.lineWidth = 1;
+    const ac = c.measureText('adsorbent coating').width;
+    c.fillText('adsorbent coating', m, 32);
+    c.beginPath(); c.moveTo(m + ac * 0.5, 40); c.lineTo(m + ac * 0.5 + 6, sy(yT - COAT / 2)); c.stroke();
+    const wx = m + ac + 26;
+    c.fillText('wall', wx, 32);
+    c.beginPath(); c.moveTo(wx + 14, 40); c.lineTo(wx + 18, sy(yWallTop + WALL / 2)); c.stroke();
+    for (const e of CL.key) {
+      let x = e.x;
+      for (const [big, stuck] of e.it.mols) { drawMol(c, x + 6, e.y, (big ? RL : RS) * 0.8, big, stuck); x += 16; }
+      c.fillStyle = '#000'; c.fillText(e.it.txt, x + 2, e.y);
+    }
+    if (!injected) {
+      c.textAlign = 'center'; c.fillStyle = '#555';
+      c.fillText('press "Inject pulse" to start', CW / 2, sy(yc));
+    }
+  }
+
+  // ---------------- drawing: detector plot ----------------
+  // The live trace is a real detector: counts of molecules arriving in each completed 0.5 s
+  // interval, divided by the interval. A smoothed signal (Gaussian kernel with a fixed width,
+  // the same for every run and axis range) is offered as an overlay once the run is complete.
+  const BIN = 0.5;                      // detector sampling interval (s)
+  const SMOOTH = 0.5;                   // standard deviation of the smoothing kernel (s)
+  function niceStep(range, target) {
+    const raw = range / target, p = Math.pow(10, Math.floor(Math.log10(raw))), f = raw / p;
+    return (f < 1.5 ? 1 : f < 3 ? 2 : f < 7 ? 5 : 10) * p;
+  }
+  function decimalsOf(step) { return step >= 1 ? 0 : Math.ceil(-Math.log10(step) - 1e-9); }
+  function kde(times, tt, sig) {
+    let s = 0; const k = 1 / (sig * Math.sqrt(2 * Math.PI));
+    for (const ti of times) { const z = (tt - ti) / sig; if (z > -5 && z < 5) s += Math.exp(-0.5 * z * z); }
+    return s * k;
+  }
+  function binRates(times, nb) {
+    const r = new Float64Array(nb);
+    for (const ti of times) { const i = Math.floor(ti / BIN); if (i >= 0 && i < nb) r[i] += 1 / BIN; }
+    return r;
+  }
+  function smoothCurve(times, tmax) {
+    const pts = [], n = Math.ceil(tmax / 0.05);
+    for (let i = 0; i <= n; i++) { const tt = tmax * i / n; pts.push([tt, kde(times, tt, SMOOTH)]); }
+    return pts;
+  }
+  const mean = a => a.reduce((s, v) => s + v, 0) / a.length;
+  const sd = a => { const m = mean(a); return Math.sqrt(a.reduce((s, v) => s + (v - m) * (v - m), 0) / (a.length - 1)); };
+  function peakOf(pts) { let best = null; for (const p of pts) if (!best || p[1] > best[1]) best = p; return best; }
+
+  const smoothChk = document.getElementById('smoothChk');
+  let smoothCache = null;               // smoothed curves for the completed run
+  function drawPlot() {
+    const c = pctx;
+    c.clearRect(0, 0, PW, PH);
+    const { ml, mr } = PL, mt = 15, mb = 60;
+    const w = PW - ml - mr, h = PH - mt - mb;
+    const tM = run ? run.tM : tMfor(ubar);
+    const tmax = scale.tmax;
+    const xs = niceStep(tmax, Math.max(4, Math.min(8, Math.round(w / 100))));
+    const yTop = scale.yTop, ys = niceStep(yTop, 5);
+    const X = v => ml + w * v / tmax, Y = v => mt + h * (1 - v / yTop);
+
+    // axes
+    c.strokeStyle = '#000'; c.lineWidth = 1; c.strokeRect(ml, mt, w, h);
+    c.font = '16px ' + FONT; c.fillStyle = '#000';
+    c.textAlign = 'center'; c.textBaseline = 'top';
+    const xd = decimalsOf(xs);
+    for (let v = 0; v <= tmax + 1e-9; v += xs) {
+      const px = X(v); c.beginPath(); c.moveTo(px, mt + h); c.lineTo(px, mt + h - 6); c.stroke();
+      c.fillText(v.toFixed(xd), px, mt + h + 6);
+    }
+    c.textAlign = 'right'; c.textBaseline = 'middle';
+    const yd = decimalsOf(ys);
+    let tickW = 0;
+    for (let v = 0; v <= yTop + 1e-9; v += ys) {
+      const py = Y(v); c.beginPath(); c.moveTo(ml, py); c.lineTo(ml + 6, py); c.stroke();
+      c.fillText(v.toFixed(yd), ml - 6, py);
+      tickW = Math.max(tickW, c.measureText(v.toFixed(yd)).width);
+    }
+    c.font = '20px ' + FONT;
+    c.textAlign = 'center'; c.textBaseline = 'top';
+    c.fillText('time (s)', ml + w / 2, mt + h + 30);
+    c.save(); c.translate(ml - 6 - tickW - 8 - 10, mt + h / 2); c.rotate(-Math.PI / 2);
+    c.textBaseline = 'middle'; c.fillText(PW >= 560 ? 'detector signal (molecules/s)' : 'signal (molecules/s)', 0, 0); c.restore();
+
+    // hold-up time marker
+    const xm = X(tM);
+    c.font = '17.6px ' + FONT;
+    const noW = c.measureText('no adsorption').width;
+    const holdFlip = xm - 6 - noW < ml + 6;
+    if (tM <= tmax) {
+      c.save(); c.setLineDash([6, 5]); c.strokeStyle = '#666'; c.beginPath();
+      c.moveTo(xm, mt); c.lineTo(xm, mt + h); c.stroke(); c.restore();
+      c.fillStyle = '#666'; c.textBaseline = 'top';
+      c.save(); c.font = 'italic 18.7px "Times New Roman", serif'; c.textAlign = 'left';
+      c.fillText('t', xm + 6, mt + 4);
+      const tw = c.measureText('t').width; c.font = 'italic 13.2px "Times New Roman", serif';
+      c.fillText('M', xm + 6 + tw, mt + 13); c.restore();
+      if (holdFlip) { c.textAlign = 'left'; c.fillText('no adsorption', xm + 34, mt + 5); }
+      else { c.textAlign = 'right'; c.fillText('no adsorption', xm - 6, mt + 5); }
+    }
+
+    // live detector trace: completed sampling intervals only
+    const nb = Math.ceil(tmax / BIN - 1e-9);
+    const nDone = finished ? nb : Math.min(nb, Math.floor(t / BIN));
+    const rS = binRates(exits.s, nb), rL = binRates(exits.L, nb);
+    const showSmooth = finished && smoothChk.checked;
+    if (finished && !smoothCache) smoothCache = { S: smoothCurve(exits.s, tmax), L: smoothCurve(exits.L, tmax) };
+    c.save(); c.beginPath(); c.rect(ml, mt, w, h + 1); c.clip();
+    function steps(r, col) {
+      if (nDone < 1) return;
+      c.strokeStyle = col; c.lineWidth = showSmooth ? 1.5 : 2; c.globalAlpha = showSmooth ? 0.4 : 1;
+      c.beginPath(); c.moveTo(X(0), Y(r[0]));
+      for (let i = 0; i < nDone; i++) { c.lineTo(X(i * BIN), Y(r[i])); c.lineTo(X((i + 1) * BIN), Y(r[i])); }
+      c.stroke(); c.globalAlpha = 1;
+    }
+    function line(pts, col) {
+      c.strokeStyle = col; c.lineWidth = 2.5; c.beginPath();
+      pts.forEach((p, i) => { const px = X(p[0]), py = Y(p[1]); if (i) c.lineTo(px, py); else c.moveTo(px, py); });
+      c.stroke();
+    }
+    steps(rS, COL_S); steps(rL, COL_L);
+    if (showSmooth) { line(smoothCache.S, COL_S); line(smoothCache.L, COL_L); }
+    c.restore();
+
+    // on-curve labels at the peaks, kept clear of the hold-up line and its text
+    function binPeak(r) { let bi = -1; for (let i = 0; i < nDone; i++) if (bi < 0 || r[i] > r[bi]) bi = i; return bi < 0 ? null : [(bi + 0.5) * BIN, r[bi]]; }
+    // label sits above the higher of the counts and the smoothed curve near the peak
+    function labelPeak(r, sm) {
+      const bp = binPeak(r); if (!bp) return null;
+      if (!sm) return bp;
+      const p = peakOf(sm); return [p[0], Math.max(p[1], bp[1])];
+    }
+    const pS = labelPeak(rS, showSmooth ? smoothCache.S : null);
+    const pL = labelPeak(rL, showSmooth ? smoothCache.L : null);
+    c.font = '17.6px ' + FONT; c.textBaseline = 'bottom'; c.textAlign = 'center';
+    const labels = [];
+    const enough = p => p && p[1] > yTop * 0.08;
+    if (enough(pS)) labels.push({ x: X(pS[0]), y: Y(pS[1]) - 8, px: X(pS[0]), py: Y(pS[1]), txt: 'small molecules', col: COL_S });
+    if (enough(pL)) labels.push({ x: X(pL[0]), y: Y(pL[1]) - 8, px: X(pL[0]), py: Y(pL[1]), txt: 'large molecules', col: COL_L });
+    for (const lb of labels) {
+      lb.hw = c.measureText(lb.txt).width / 2;
+      lb.y = Math.max(mt + 24, lb.y);
+      if (tM <= tmax) {
+        const nearTop = lb.y - 20 < mt + 28;
+        const left = nearTop ? (holdFlip ? xm - 4 : xm - noW - 10) : xm - 4;
+        const right = nearTop ? (holdFlip ? xm + 38 + noW : xm + 30) : xm + 4;
+        if (lb.x + lb.hw > left && lb.x - lb.hw < right) { lb.x = lb.px + 12 + lb.hw; lb.y = Math.max(mt + 48, lb.py + 10); }
+      }
+      lb.x = Math.min(ml + w - lb.hw - 4, Math.max(ml + lb.hw + 4, lb.x));
+    }
+    // keep the two labels from overlapping each other
+    if (labels.length === 2) {
+      const [a, b] = labels[0].x <= labels[1].x ? labels : [labels[1], labels[0]];
+      const gap = (a.x + a.hw + 8) - (b.x - b.hw);
+      if (gap > 0 && Math.abs(a.y - b.y) < 24) {
+        if (b.x + gap <= ml + w - b.hw - 4) b.x += gap; else a.y = Math.min(a.y, b.y) - 24;
+      }
+    }
+    for (const lb of labels) { c.fillStyle = lb.col; c.fillText(lb.txt, lb.x, lb.y); }
+    updateStats();
+  }
+
+  // results are HTML below the plot so they wrap on narrow screens and never overlap the curves
+  let statsKey = '';
+  function updateStats() {
+    let html = '';
+    if (finished && smoothCache) {
+      const tRS = peakOf(smoothCache.S)[0], tRL = peakOf(smoothCache.L)[0];
+      const rs = 2 * Math.abs(mean(exits.L) - mean(exits.s)) / (4 * sd(exits.s) + 4 * sd(exits.L));
+      html = '<div style="color:' + COL_S + '">small molecules: mean exit time = ' + mean(exits.s).toFixed(1) + ' s, retention time = ' + tRS.toFixed(1) + ' s</div>' +
+             '<div style="color:' + COL_L + '">large molecules: mean exit time = ' + mean(exits.L).toFixed(1) + ' s, retention time = ' + tRL.toFixed(1) + ' s</div>' +
+             '<div>resolution (estimated from exit-time statistics) = ' + rs.toFixed(2) + '</div>';
+    }
+    const key = html + '|' + finished;
+    if (key === statsKey) return;
+    statsKey = key;
+    document.getElementById('statsText').innerHTML = html;
+    smoothChk.disabled = !finished;
+  }
+
+  let last = null;
+  function frame(ts) {
+    if (last === null) last = ts;
+    const dtReal = Math.min(0.05, (ts - last) / 1000); last = ts;
+    if (running) advance(dtReal * speed);
+    drawColumn(); drawPlot(); syncButtons();
+    requestAnimationFrame(frame);
+  }
+
+  const pauseBtn = document.getElementById('pauseBtn');
+  function syncButtons() {
+    const want = (injected && !finished && !running) ? 'Resume' : 'Pause';
+    const lock = injected && !finished;
+    for (const id of EXP_SLIDERS) { const el = document.getElementById(id); if (el.disabled !== lock) el.disabled = lock; }
+    if (pauseBtn.textContent !== want) pauseBtn.textContent = want;
+  }
+  document.getElementById('injectBtn').addEventListener('click', () => { clearTimeout(scaleTimer); if (scaleDirty) computeScaleNow(); inject(); run = { tM: tMfor(ubar) }; smoothCache = null; });
+  pauseBtn.addEventListener('click', () => { if (injected && !finished) running = !running; });
+  document.getElementById('resetBtn').addEventListener('click', resetSim);
+
+  function bindSlider(id, outId, dec, fn, unit) {
+    const s = document.getElementById(id), o = document.getElementById(outId);
+    const upd = () => { const v = parseFloat(s.value); o.textContent = v.toFixed(dec); s.setAttribute('aria-valuetext', v.toFixed(dec) + (unit || '')); fn(v); };
+    s.addEventListener('input', upd); upd();
+  }
+  // experimental settings are frozen while a pulse is in the column; changing one after a run
+  // has finished clears that chromatogram so the plot never mixes two sets of conditions
+  const EXP_SLIDERS = ['velSlider', 'tempSlider', 'adsSSlider', 'adsLSlider'];
+  function settingsChanged() { scaleDirty = true; if (injected) resetSim(); else scheduleScale(); }
+  bindSlider('velSlider', 'velVal', 1, v => { ubar = v * VEL_SCALE; settingsChanged(); });
+  bindSlider('tempSlider', 'tempVal', 0, v => { TC = v; updateTau(); settingsChanged(); }, ' degrees Celsius');
+  bindSlider('adsSSlider', 'adsSVal', 0, v => { tauSref = v / 1000; updateTau(); settingsChanged(); }, ' milliseconds');
+  bindSlider('adsLSlider', 'adsLVal', 0, v => { tauLref = v / 1000; updateTau(); settingsChanged(); }, ' milliseconds');
+  function computeScaleNow() { const was = injected; injected = false; mols = []; computeScale(); injected = was; }
+  computeScale();
+  bindSlider('speedSlider', 'speedVal', 0, v => { speed = v; }, ' times');
+
+  // ---------------- panels ----------------
+  const panels = Array.from(document.querySelectorAll('.panel'));
+  const buttonRow = document.getElementById('buttonRow');
+  const panelBtns = Array.from(document.querySelectorAll('button[data-panel]'));
+  function closeAll() {
+    panels.forEach(p => p.classList.remove('open'));
+    panelBtns.forEach(b => { b.classList.remove('active'); b.setAttribute('aria-expanded', 'false'); });
+  }
+  function placePanel(p, btn) {
+    const rowR = buttonRow.getBoundingClientRect(), bR = btn.getBoundingClientRect();
+    p.style.top = (bR.bottom - rowR.top + 6) + 'px';
+    p.style.left = '0px';
+    p.style.maxWidth = Math.min(760, window.innerWidth - 16) + 'px';
+    const pw = p.offsetWidth;
+    let left = bR.right - rowR.left - pw;
+    left = Math.max(0, Math.min(left, rowR.width - pw));
+    p.style.left = left + 'px';
+  }
+  document.querySelectorAll('button[data-panel]').forEach(btn => {
+    btn.addEventListener('click', () => {
+      const p = document.getElementById(btn.dataset.panel);
+      const wasOpen = p.classList.contains('open');
+      closeAll();
+      if (!wasOpen) {
+        p.classList.add('open'); btn.classList.add('active'); btn.setAttribute('aria-expanded', 'true'); placePanel(p, btn);
+        if (window.MathJax && MathJax.typesetPromise && !p.dataset.typeset) {
+          MathJax.typesetPromise([p]).then(() => { p.dataset.typeset = '1'; placePanel(p, btn); });
+        }
+      }
+    });
+  });
+  panels.forEach(p => p.querySelector('.close').addEventListener('click', closeAll));
+  // close on Esc or on a click/tap outside the open panel
+  document.addEventListener('keydown', e => {
+    if (e.key === 'Escape' && panels.some(p => p.classList.contains('open'))) {
+      const btn = panelBtns.find(b => b.classList.contains('active'));
+      closeAll(); if (btn) btn.focus();
+    }
+  });
+  document.addEventListener('pointerdown', e => {
+    if (!panels.some(p => p.classList.contains('open'))) return;
+    if (e.target.closest('.panel') || e.target.closest('button[data-panel]')) return;
+    closeAll();
+  });
+  smoothChk.addEventListener('change', () => { statsKey = ''; });
+  // redraw at the available width (phones, narrow windows, rotation)
+  let resizeTimer = null;
+  window.addEventListener('resize', () => {
+    clearTimeout(resizeTimer);
+    resizeTimer = setTimeout(() => {
+      layout();
+      const p = panels.find(q => q.classList.contains('open')), b = panelBtns.find(q => q.classList.contains('active'));
+      if (p && b) placePanel(p, b);
+    }, 100);
+  });
+  layout();
+
+  // test hook (verification only): run the model without animation and report exit-time statistics
+  window.__gcTest = function (o) {
+    const keep = { ubar, tauSref, tauLref, TC, N_EACH, DT, rng };
+    if (o.vel !== undefined) ubar = o.vel * VEL_SCALE;
+    if (o.tS !== undefined) tauSref = o.tS;
+    if (o.tL !== undefined) tauLref = o.tL;
+    if (o.T !== undefined) TC = o.T;
+    if (o.N !== undefined) N_EACH = o.N;
+    if (o.dt !== undefined) DT = o.dt;
+    if (o.seed !== undefined) { let a = o.seed >>> 0; rng = () => { a = (a + 0x6D2B79F5) >>> 0; let q = a; q = Math.imul(q ^ (q >>> 15), q | 1); q ^= q + Math.imul(q ^ (q >>> 7), q | 61); return ((q ^ (q >>> 14)) >>> 0) / 4294967296; }; }
+    updateTau(); spare = null;
+    inject(); running = false;
+    let g = 0; while (!finished && g++ < 5000000) advance(DT * 10);
+    const r = { tM: tMfor(ubar), mS: mean(exits.s), sS: sd(exits.s), mL: mean(exits.L), sL: sd(exits.L) };
+    ({ ubar, tauSref, tauLref, TC, N_EACH, DT, rng } = keep); updateTau(); spare = null;
+    resetSim(); return r;
+  };
+
+  requestAnimationFrame(frame);
+})();
+</script>
+</body>
+</html>

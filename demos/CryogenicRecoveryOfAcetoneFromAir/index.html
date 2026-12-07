@@ -5,22 +5,12 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Cryogenic Recovery of Acetone from Air</title>
 
-<!-- MathJax v3 -->
-<script>
-  window.MathJax = {
-    tex: { inlineMath: [['\\(','\\)']], displayMath: [['$$','$$']] },
-    chtml: { displayAlign: 'left' },
-    startup: { typeset: false }
-  };
-</script>
-<script async src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-mml-chtml.js"></script>
-
 <style>
   :root{
     --lce-red:#98000D;      /* LearnChemE house red (UI accents) */
-    --cond:#7D0000;         /* condenser (RGBColor[0.49,0,0]) */
-    --flash:#4021D1;        /* flash drum (RGBColor[0.25,0.13,0.82]) */
-    --vapor:#7D004D;        /* vapor stream (RGBColor[0.49,0,0.3]) */
+    --cond:#7D0000;         /* condenser */
+    --flash:#4021D1;        /* flash drum */
+    --vapor:#7D004D;        /* vapor stream */
     --liquid:#FF0000;       /* liquid stream */
     --green:#1a9e1a;        /* coolant */
     --ink:#1a1a1a;
@@ -36,87 +26,49 @@
   }
   .sim{max-width:640px;margin:0 auto;padding:6px 10px 4px 10px;}
 
-  .title{
-    font-size:20px;
-    font-weight:600;
-    text-align:center;
-    margin:2px 0 8px 0;
-    color:var(--ink);
-  }
-
-  /* ---- slider (font increased 25%) ---- */
-  .slider-row{
-    display:flex;
+  /* ---- sliders: label | slider (80% of free space) | value | spacer (20%) ---- */
+  .sliders{
+    display:grid;
+    grid-template-columns:max-content 4fr 72px 1fr;
     align-items:center;
-    flex-wrap:wrap;
-    gap:10px;
-    font-size:1.15em;            /* +25%, then -8% */
+    column-gap:10px;
+    row-gap:2px;
+    font-size:1.035em;
     margin:2px 0 6px 0;
   }
-  .slider-row label{white-space:nowrap;}
-  /* slider gets 80% of the free row space; the ::after spacer takes the other 20% */
-  .slider-row input[type=range]{flex:4 1 0;min-width:144px;}
-  .slider-row::after{content:"";flex:1 1 0;}
-  input[type="range"]{--accent:#98000D;--grey:#999;--fill:50%;-webkit-appearance:none;appearance:none;width:100%;height:5px;border-radius:3px;outline:none;opacity:.95;margin-bottom:.5rem;-webkit-transition:.2s;transition:opacity .2s;background:var(--grey)}
-  input[type="range"]::-webkit-slider-thumb{-webkit-appearance:none;appearance:none;width:15px;height:15px;border:2px solid #fff;border-radius:50%;background:var(--accent);cursor:pointer;box-shadow:0 1px 2px rgba(0,0,0,.35)}
-  input[type="range"]::-moz-range-thumb{width:15px;height:15px;border:2px solid #fff;border-radius:50%;background:var(--accent);cursor:pointer;box-shadow:0 1px 2px rgba(0,0,0,.35)}
-  .slider-val{
-    min-width:64px;
-    text-align:left;
-    font-variant-numeric:tabular-nums;
-  }
+  .srow{display:contents;}
+  .sliders label{white-space:nowrap;}
+  .sliders input[type=range]{min-width:120px;margin:0;}
+  .slider-val{text-align:left;font-variant-numeric:tabular-nums;white-space:nowrap;}
+  input[type="range"]{-webkit-appearance:none;appearance:none;width:100%;height:5px;border-radius:3px;outline:none;opacity:.95;background:#999;}
+  input[type="range"]::-webkit-slider-thumb{-webkit-appearance:none;appearance:none;width:15px;height:15px;border:2px solid #fff;border-radius:50%;background:var(--lce-red);cursor:pointer;box-shadow:0 1px 2px rgba(0,0,0,.35)}
+  input[type="range"]::-moz-range-thumb{width:15px;height:15px;border:2px solid #fff;border-radius:50%;background:var(--lce-red);cursor:pointer;box-shadow:0 1px 2px rgba(0,0,0,.35)}
+  input[type="range"]:focus-visible::-webkit-slider-thumb{outline:2px solid #333;outline-offset:1px;}
 
-  /* ---- buttons: just below slider, left side ---- */
-  .btn-row{
-    display:flex;
-    gap:8px;
-    justify-content:flex-start;
-    margin:2px 0 0 0;
-  }
+  /* ---- buttons ---- */
+  .btn-row{display:flex;gap:8px;justify-content:flex-start;margin:2px 0 8px 0;}
   .btn{
-    font-family:inherit;
-    font-size:15.4px;
-    padding:5.5px 13.2px;
-    color:#fff;
-    background:var(--lce-red);
-    border:none;
-    border-radius:4px;
-    cursor:pointer;
+    font-family:inherit;font-size:15.4px;padding:5.5px 13.2px;
+    color:#fff;background:var(--lce-red);border:none;border-radius:4px;cursor:pointer;
   }
   .btn:hover{background:#b3141f;}
   .btn.active{background:#6f000a;}
 
-  /* ---- flyout panels: overlay the figure, open below the buttons ---- */
+  /* ---- flyout panels ---- */
   .panels{position:relative;}
   .panel{
-    display:none;
-    position:absolute;
-    top:6px; left:0; right:0;
-    z-index:20;
-    margin:0;
-    padding:12px 16px 14px 16px;
-    background:var(--panelbg);
-    border:1px solid var(--border);
-    border-radius:6px;
-    font-size:14px;
-    line-height:1.5;
-    box-shadow:0 5px 16px rgba(0,0,0,0.20);
+    display:none;position:absolute;
+    top:6px;left:0;right:auto;width:90%;box-sizing:border-box;
+    z-index:20;margin:0;padding:12px 16px 14px 16px;
+    background:var(--panelbg);border:1px solid var(--border);border-radius:6px;
+    font-size:14px;line-height:1.5;box-shadow:0 5px 16px rgba(0,0,0,0.20);
   }
   .panel.open{display:block;}
   .panel .close{
-    position:absolute;
-    top:8px;
-    right:10px;
-    z-index:30;
-    width:22px;height:22px;
-    line-height:20px;
-    text-align:center;
-    border:1px solid var(--border);
-    border-radius:4px;
-    background:#fff;
-    cursor:pointer;
-    font-size:15px;
-    color:#444;
+    position:absolute;top:8px;right:10px;z-index:30;
+    width:22px;height:22px;line-height:20px;text-align:center;
+    border:1px solid var(--border);border-radius:4px;background:#fff;
+    cursor:pointer;font-size:15px;color:#444;
   }
   .panel .close:hover{background:#eee;color:#000;}
   .panel h3{margin:0 0 2px 0;font-size:15px;color:var(--lce-red);}
@@ -125,30 +77,50 @@
   .panel a{color:var(--lce-red);}
   .panel table{border-collapse:collapse;margin:6px 0;font-size:13px;}
   .panel td,.panel th{border:1px solid var(--border);padding:3px 8px;text-align:center;}
+  #p-det .det-body{max-height:min(70vh,460px);overflow-y:auto;overflow-x:hidden;padding-right:8px;}
+  #p-det .det-body p{margin:0.3em 0;}
 
-  /* Details: no scroll bars on the equations, one scroll bar on the panel body */
-  .panel .eq{overflow:visible;}
-  .panel mjx-container{overflow:visible !important;}
-  .panel .eq{margin:0;}
-  .panel .eq mjx-container[display="true"]{margin:0.25em 0 !important;}
-  #p-det .det-body p{margin:0.25em 0;}
+  /* ---- hand-set equations (no MathJax, works offline) ---- */
+  .eq{
+    margin:0.1em 0;padding-left:0.85em;           /* ~3 spaces */
+    font-family:"Times New Roman",Times,serif;font-size:17px;line-height:1.4;
+    white-space:nowrap;
+  }
+  .eq.roomy{margin:0.35em 0;line-height:1.9;}
+  .m{font-family:"Times New Roman",Times,serif;font-size:1.1em;}
+  .eq i,.m i{font-style:italic;}
+  .frac{display:inline-block;vertical-align:middle;text-align:center;margin:0 2px;line-height:1.15;}
+  .frac > span{display:block;padding:0 2px;}
+  .frac > span:first-child{border-bottom:1px solid currentColor;}
   .panel .symbols{border-collapse:collapse;margin:4px 0 0 0;}
   .panel .symbols td{border:none;padding:1px 10px 1px 0;text-align:left;vertical-align:top;}
-  #p-det .det-body{overflow-y:auto;overflow-x:hidden;padding-right:8px;}
 
-  /* ---- figure: no extra whitespace above/below ---- */
+  /* ---- figures ---- */
   .figure{margin:2px 0 0 0;line-height:0;}
-  canvas{display:block;width:600px;max-width:100%;height:auto;margin:0;}
+  canvas{display:block;max-width:100%;margin:0;}
+  #plot{margin-top:4px;}
+
+  .sr-only{position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;border:0;}
+
+  /* ---- small screens ---- */
+  @media (max-width:520px){
+    .sliders{display:block;font-size:0.9em;}
+    .srow{display:grid;grid-template-columns:1fr auto;grid-template-areas:"lab val" "rng rng";column-gap:8px;}
+    .srow label{grid-area:lab;}
+    .srow .slider-val{grid-area:val;min-width:0;text-align:right;}
+    .srow input[type=range]{grid-area:rng;margin:4px 0 9px 0;}
+    .srow .spacer{display:none;}
+    .btn{font-size:14px;padding:5px 10px;}
+    .panel{width:94%;padding:10px 10px 12px 12px;font-size:13px;}
+    .panel table{font-size:11px;}
+    .panel td,.panel th{padding:2px 4px;}
+    #p-det .det-body{overflow-x:auto;}
+    .eq{font-size:15px;}
+  }
 </style>
 </head>
 <body>
 <div class="sim">
-  
-  <div class="slider-row">
-    <label for="theta">coolant temperature in&nbsp;&deg;C</label>
-    <input type="range" id="theta" min="-100" max="-20" step="2" value="-50">
-    <span class="slider-val" id="thetaVal">-50</span>
-  </div>
 
   <div class="btn-row">
     <button class="btn" data-target="p-dir">Directions</button>
@@ -161,14 +133,23 @@
     <div class="panel" id="p-dir">
       <div class="close" data-close="p-dir" title="close">&times;</div>
       <h3>Directions</h3>
-      <p>A 5&nbsp;mol% acetone/95&nbsp;mole% air stream flows into a condenser at a rate
-      of 1000&nbsp;kmol/h. The acetone is recovered from air using a cryogenic process with
-      temperatures between &minus;100&nbsp;&deg;C and &minus;20&nbsp;&deg;C. The liquid phase
-      that exits the process is pure acetone. A 10&nbsp;&deg;C approach temperature is chosen,
-      which allows the determination of the isothermal flash temperature from the user-set
-      value of the coolant temperature. The simulation displays the flow rates and their mole
-      fractions. At sufficiently low condenser temperatures, almost 100% of the acetone can
-      be recovered.</p>
+      <p>A 1000&nbsp;kmol/h stream of air containing acetone vapor is cooled in a condenser,
+      and the resulting liquid and vapor are separated in an isothermal flash drum. Set the
+      coolant temperature, the operating pressure of the condenser and flash drum, and the
+      acetone mole fraction in the feed. A 10&nbsp;&deg;C approach temperature is used, so
+      the flash drum is 10&nbsp;&deg;C warmer than the coolant. The liquid product is pure
+      acetone because air is essentially insoluble in it, and the vapor leaving the drum is
+      saturated with acetone.</p>
+      <p>The diagram shows the stream flow rates, the acetone concentration in the vented
+      air (in ppm), and the percentage of the acetone that is recovered as liquid. The plot
+      shows how recovery depends on coolant temperature at the current pressure and feed
+      composition; the dashed line marks the dew point, above which no liquid forms. Lower
+      temperatures and higher pressures both increase recovery. Only the drum temperature
+      and pressure determine the results, so the feed temperature is not needed.</p>
+      <p>The lowest drum temperature (&minus;90&nbsp;&deg;C) is just above the freezing
+      point of acetone (&minus;94.7&nbsp;&deg;C). In practice, water vapor in the air
+      freezes on cold condenser surfaces, so industrial units either dry the air first or
+      periodically defrost the condenser.</p>
     </div>
 
     <!-- Details -->
@@ -176,73 +157,48 @@
       <div class="close" data-close="p-det" title="close">&times;</div>
       <div class="det-body">
       <h3>Details</h3>
-      <p>The feed (component&nbsp;1 = acetone, component&nbsp;2 = air) is flashed at the drum
-      temperature \(T\), which is set by a 10&nbsp;&deg;C approach to the coolant temperature
-      \(\theta\):</p>
-      <div class="eq">$$T = \theta + 10 + 273.15\;\text{K}$$</div>
+      <p>The flash drum temperature <span class="m"><i>T</i></span> is set by a
+      10&nbsp;&deg;C approach to the coolant temperature <span class="m">&theta;</span>:</p>
+      <div class="eq"><i>T</i> = &theta; + 10&nbsp;&deg;C</div>
 
-      <p>The overall and acetone mole balances on the flash drum are</p>
-      <div class="eq">$$F = L + V, \qquad F\,z = L\,x + V\,y,$$</div>
-      <p>with feed rate \(F = 1000\ \text{kmol/h}\) and feed acetone fraction \(z = 0.05\).
-      Here \(x\) and \(y\) are the acetone mole fractions in the liquid and vapor,
-      \(L\) and \(V\) are the liquid and vapor molar flow rates.</p>
+      <p>Air is assumed insoluble in liquid acetone, so the liquid is pure acetone
+      (<span class="m"><i>x</i> = 1</span>). With an ideal-gas vapor, Raoult's law then
+      gives the acetone mole fraction in the vapor leaving the drum:</p>
+      <div class="eq"><i>y</i> = <span class="frac"><span><i>P</i><sup>sat</sup>(<i>T</i>)</span><span><i>P</i></span></span></div>
 
-      <p>Vapor&ndash;liquid equilibrium uses a modified Raoult's law with Wilson activity
-      coefficients \(\gamma_i\):</p>
-      <div class="eq">$$y = \frac{\gamma_1\,P_1^{\,\text{sat}}\,x}{P}, \qquad
-                        1 - y = \frac{\gamma_2\,P_2^{\,\text{sat}}\,(1-x)}{P},$$</div>
-      <p>with total pressure \(P = 101.325\ \text{kPa}\).</p>
-
-      <p>The saturation pressures (kPa) are given by the extended (DIPPR) Antoine form:</p>
-      <div class="eq">$$\ln P_i^{\,\text{sat}} = A_i + \frac{B_i}{C_i + T}
-                        + D_i \ln T + E_i\,T^{\,F_i}$$</div>
-
-      <p>The Wilson model gives</p>
-      <div class="eq">$$\Lambda_{12} = \frac{V_2}{V_1}\,
-        \exp\!\left(-\frac{\lambda_{12} + b_{12}\,T}{R\,T}\right),$$</div>
-      <div class="eq">$$\Lambda_{21} = \frac{V_1}{V_2}\,
-        \exp\!\left(-\frac{\lambda_{21} + b_{21}\,T}{R\,T}\right),$$</div>
-      <div class="eq">$$\ln\gamma_1 = -\ln\!\left(x_1 + x_2\Lambda_{12}\right) + 1
-        - \left[\frac{x_1}{x_1 + x_2\Lambda_{12}}
-        + \frac{x_2\,\Lambda_{21}}{x_1\Lambda_{21} + x_2}\right],$$</div>
-      <div class="eq">$$\ln\gamma_2 = -\ln\!\left(x_1\Lambda_{21} + x_2\right) + 1
-        - \left[\frac{x_1\,\Lambda_{12}}{x_1 + x_2\Lambda_{12}}
-        + \frac{x_2}{x_1\Lambda_{21} + x_2}\right],$$</div>
-      <p>where \(x_1 = x\), \(x_2 = 1 - x\), and \(R = 1.987\ \text{cal/(mol·K)}\).
-      The four VLE and balance equations are solved for \(x,\,y,\,L,\,V\) at each temperature.</p>
-
-      <p><strong>Antoine (DIPPR) coefficients</strong></p>
+      <p>The acetone vapor pressure (kPa, <span class="m"><i>T</i></span> in K) is from the
+      DIPPR correlation:</p>
+      <div class="eq roomy">ln <i>P</i><sup>sat</sup> = <i>A</i> + <span class="frac"><span><i>B</i></span><span><i>T</i></span></span> + <i>D</i> ln <i>T</i> + <i>E</i>&thinsp;<i>T</i><sup>&thinsp;2</sup></div>
       <table>
-        <tr><th></th><th>\(A\)</th><th>\(B\)</th><th>\(C\)</th><th>\(D\)</th><th>\(E\)</th><th>\(F\)</th></tr>
-        <tr><td>acetone (1)</td><td>71.13031</td><td>&minus;5952</td><td>0</td><td>&minus;8.53128</td><td>7.82393&times;10<sup>&minus;6</sup></td><td>2</td></tr>
-        <tr><td>air (2)</td><td>21.662</td><td>&minus;692.39</td><td>0</td><td>&minus;0.39208</td><td>4.7574&times;10<sup>&minus;3</sup></td><td>1</td></tr>
+        <tr><th><i>A</i></th><th><i>B</i></th><th><i>D</i></th><th><i>E</i></th></tr>
+        <tr><td>62.098</td><td>&minus;5599.6</td><td>&minus;7.0985</td><td>6.2237&times;10<sup>&minus;6</sup></td></tr>
       </table>
 
-      <p><strong>Wilson parameters</strong> (cal/mol):
-      \(\lambda_{12} = 906.5\), \(\lambda_{21} = -1.805\),
-      \(b_{12} = -0.002\), \(b_{21} = 1.916\),
-      \(V_1 = 7.44767\), \(V_2 = 3.29136\).</p>
+      <p>The overall and acetone mole balances on the flash drum are</p>
+      <div class="eq"><i>F</i> = <i>L</i> + <i>V</i>,&emsp;&emsp;<i>F</i>&thinsp;<i>z</i> = <i>L</i> + <i>V</i>&thinsp;<i>y</i></div>
+      <p>which give</p>
+      <div class="eq"><i>L</i> = <i>F</i>&thinsp;<span class="frac"><span><i>z</i> &minus; <i>y</i></span><span>1 &minus; <i>y</i></span></span>,&emsp;&emsp;<i>V</i> = <i>F</i> &minus; <i>L</i></div>
+      <p>The fraction of the acetone recovered as liquid is</p>
+      <div class="eq">recovery = <span class="frac"><span><i>L</i></span><span><i>F</i>&thinsp;<i>z</i></span></span> &times; 100%</div>
+
+      <p>Liquid forms only if <span class="m"><i>y</i> &lt; <i>z</i></span>, that is, if
+      <span class="m"><i>P</i><sup>sat</sup>(<i>T</i>) &lt; <i>z P</i></span>. The
+      temperature where <span class="m"><i>P</i><sup>sat</sup> = <i>z P</i></span> is the dew
+      point of the feed; above it the outlet is all vapor and nothing is recovered.</p>
 
       <p><strong>Symbols</strong></p>
       <table class="symbols">
-        <tr><td>\(A_i\)&ndash;\(F_i\)</td><td>Antoine (DIPPR) coefficients for component \(i\)</td></tr>
-        <tr><td>\(b_{12},\,b_{21}\)</td><td>temperature coefficients in the Wilson parameters (cal/(mol&middot;K))</td></tr>
-        <tr><td>\(F\)</td><td>feed molar flow rate (kmol/h)</td></tr>
-        <tr><td>\(L\)</td><td>liquid molar flow rate (kmol/h)</td></tr>
-        <tr><td>\(P\)</td><td>total pressure (kPa)</td></tr>
-        <tr><td>\(P_i^{\,\text{sat}}\)</td><td>saturation pressure of component \(i\) (kPa)</td></tr>
-        <tr><td>\(R\)</td><td>ideal gas constant (cal/(mol&middot;K))</td></tr>
-        <tr><td>\(T\)</td><td>flash drum temperature (K)</td></tr>
-        <tr><td>\(V\)</td><td>vapor molar flow rate (kmol/h)</td></tr>
-        <tr><td>\(V_1,\,V_2\)</td><td>Wilson molar-volume parameters of acetone and air</td></tr>
-        <tr><td>\(x\)</td><td>acetone mole fraction in liquid</td></tr>
-        <tr><td>\(x_1,\,x_2\)</td><td>liquid mole fractions of acetone and air</td></tr>
-        <tr><td>\(y\)</td><td>acetone mole fraction in vapor</td></tr>
-        <tr><td>\(z\)</td><td>acetone mole fraction in feed</td></tr>
-        <tr><td>\(\gamma_i\)</td><td>activity coefficient of component \(i\)</td></tr>
-        <tr><td>\(\theta\)</td><td>coolant temperature (&deg;C)</td></tr>
-        <tr><td>\(\lambda_{12},\,\lambda_{21}\)</td><td>Wilson interaction energies (cal/mol)</td></tr>
-        <tr><td>\(\Lambda_{12},\,\Lambda_{21}\)</td><td>Wilson binary parameters</td></tr>
+        <tr><td class="m"><i>A</i>, <i>B</i>, <i>D</i>, <i>E</i></td><td>DIPPR vapor-pressure coefficients for acetone</td></tr>
+        <tr><td class="m"><i>F</i></td><td>feed molar flow rate (1000 kmol/h)</td></tr>
+        <tr><td class="m"><i>L</i></td><td>liquid (acetone) molar flow rate (kmol/h)</td></tr>
+        <tr><td class="m"><i>P</i></td><td>condenser and flash drum pressure (kPa)</td></tr>
+        <tr><td class="m"><i>P</i><sup>sat</sup></td><td>vapor pressure of acetone (kPa)</td></tr>
+        <tr><td class="m"><i>T</i></td><td>flash drum temperature</td></tr>
+        <tr><td class="m"><i>V</i></td><td>vapor molar flow rate (kmol/h)</td></tr>
+        <tr><td class="m"><i>x</i></td><td>acetone mole fraction in liquid</td></tr>
+        <tr><td class="m"><i>y</i></td><td>acetone mole fraction in vapor</td></tr>
+        <tr><td class="m"><i>z</i></td><td>acetone mole fraction in feed</td></tr>
+        <tr><td class="m">&theta;</td><td>coolant temperature (&deg;C)</td></tr>
       </table>
       </div>
     </div>
@@ -264,74 +220,107 @@
     </div>
   </div>
 
-  <div class="figure">
-    <canvas id="fig"></canvas>
+  <div class="sliders">
+    <div class="srow">
+    <label for="theta">coolant temperature in&nbsp;&deg;C</label>
+    <input type="range" id="theta" min="-100" max="-20" step="2" value="-50">
+    <span class="slider-val" id="thetaVal"></span>
+    <span class="spacer"></span>
+    </div>
+
+    <div class="srow">
+    <label for="press">pressure in atm</label>
+    <input type="range" id="press" min="1" max="10" step="0.5" value="1">
+    <span class="slider-val" id="pressVal"></span>
+    <span class="spacer"></span>
+    </div>
+
+    <div class="srow">
+    <label for="zfeed">feed acetone mole fraction</label>
+    <input type="range" id="zfeed" min="0.01" max="0.15" step="0.01" value="0.05">
+    <span class="slider-val" id="zfeedVal"></span>
+    <span class="spacer"></span>
+    </div>
   </div>
+
+  <div class="figure">
+    <canvas id="fig" role="img" aria-label="Process diagram: condenser and flash drum with stream flow rates"></canvas>
+    <canvas id="plot" role="img" aria-label="Plot of acetone recovery versus coolant temperature"></canvas>
+  </div>
+  <div id="summary" class="sr-only" aria-live="polite"></div>
 </div>
 
 <script>
 /* ============================ physics ============================ */
-const P = 101.325, R = 1.987, F = 1000, z = 0.05;
-// component 1 = acetone, component 2 = air
-const A1=71.13031, B1=-5952, C1=0, D1=-8.53128, E1=7.82393e-6, Fe1=2;
-const A2=21.662,   B2=-692.39, C2=0, D2=-0.39208, E2=4.7574e-3, Fe2=1;
-const l21=-1.805, l12=906.5, b12=-0.002, b21=1.916, V2c=3.29136, V1c=7.44767;
+const ATM = 101.325, F = 1000, APPROACH = 10;
+// DIPPR vapor pressure of acetone, kPa (T in K); valid 178.45–508.2 K
+const A1 = 69.006 - Math.log(1000), B1 = -5599.6, D1 = -7.0985, E1 = 6.2237e-6;
+const psat = T => Math.exp(A1 + B1/T + D1*Math.log(T) + E1*T*T);
 
-function solve(theta){
-  const T = 273.15 + theta + 10;
-  const Ps1 = Math.exp(A1 + B1/(C1+T) + D1*Math.log(T) + E1*Math.pow(T,Fe1));
-  const Ps2 = Math.exp(A2 + B2/(C2+T) + D2*Math.log(T) + E2*Math.pow(T,Fe2));
-  const A12 = (V2c/V1c)*Math.exp(-(l12 + b12*T)/(R*T));
-  const A21 = (V1c/V2c)*Math.exp(-(l21 + b21*T)/(R*T));
-  function Kvals(x){
-    const x1=x, x2=1-x;
-    const g1=Math.exp(-Math.log(x1+x2*A12)+1-(x1/(x1+x2*A12)+x2*(A21/(x1*A21+x2))));
-    const g2=Math.exp(-Math.log(x1*A21+x2)+1-(x1*(A12/(x1+x2*A12))+x2/(x1*A21+x2)));
-    return [Ps1*g1/P, Ps2*g2/P];
+function solve(theta, Patm, z){
+  const T = 273.15 + theta + APPROACH;            // K
+  const P = Patm*ATM;                             // kPa
+  const ys = psat(T)/P;                           // acetone in saturated vapor
+  if(!isFinite(ys) || ys >= z){                   // above dew point: all vapor
+    return {T, P, y:z, L:0, V:F, rec:0, twoPhase:false};
   }
-  const g = x => { const [K1,K2]=Kvals(x); return K1*x + K2*(1-x) - 1; };
-  let lo=1e-4, hi=0.999999, glo=g(lo);
-  for(let i=0;i<200;i++){
-    const mid=0.5*(lo+hi), gm=g(mid);
-    if((glo<0)===(gm<0)){ lo=mid; glo=gm; } else { hi=mid; }
-  }
-  const x=0.5*(lo+hi);
-  const y=Kvals(x)[0]*x;
-  const L=F*(z-y)/(x-y);
-  const V=F-L;
-  return {T, x, y, L, V};
+  const L = F*(z - ys)/(1 - ys);
+  return {T, P, y:ys, L, V:F-L, rec:100*L/(F*z), twoPhase:true};
 }
 
-/* ---- number formatting per spec ---- */
-const fmtV = v => v.toFixed(1);                          // vapor flow: 1 decimal
-const fmtL = L => (L > 10 ? L.toFixed(1) : L.toFixed(2)); // liquid: 1 dec if >10, else 2
-const fmt3 = v => v.toFixed(3);                          // compositions: 3 decimals
-const fmtT = th => (th + 10).toFixed(1);                 // flash temp: 1 decimal
+// coolant temperature (°C) at which the drum is at the feed dew point
+function dewTheta(Patm, z){
+  let lo = 150, hi = 450;                         // psat is monotonic in T
+  for(let i=0;i<80;i++){
+    const m = 0.5*(lo+hi);
+    if(psat(m) < z*Patm*ATM) lo = m; else hi = m;
+  }
+  return 0.5*(lo+hi) - 273.15 - APPROACH;
+}
 
-/* ============================ figure ============================ */
+/* ---- number formatting ---- */
+const MINUS = '−';
+const sgn = (v, d) => { const s = Math.abs(v).toFixed(d); return (v < 0 && +s !== 0 ? MINUS : '') + s; };
+const fmtV = v => v.toFixed(1);
+const fmtL = L => (L > 10 ? L.toFixed(1) : L.toFixed(2));
+const fmt3 = v => v.toFixed(3);
+const fmtPpm = y => {
+  const ppm = y*1e6;
+  const r = Number(ppm.toPrecision(3));
+  return (r >= 1000 ? Math.round(r).toLocaleString('en-US') : String(r)) + ' ppm';
+};
+
+/* ============================ canvases ============================ */
 const canvas = document.getElementById('fig');
 const ctx = canvas.getContext('2d');
+const pcan = document.getElementById('plot');
+const pctx = pcan.getContext('2d');
 
-// world -> css-pixel transform (tight bounds, no extra whitespace)
+// world -> logical-pixel transform for the diagram
 const WXMIN=-4.0, WXMAX=9.6, WYMIN=-3.2, WYMAX=6.0;
-const PAD=8;
-const CSSW=600;
+const PAD=8, CSSW=600;
 const scale=(CSSW-2*PAD)/(WXMAX-WXMIN);
 const CSSH=Math.round((WYMAX-WYMIN)*scale + 2*PAD);
 const X = wx => PAD + (wx-WXMIN)*scale;
 const Y = wy => PAD + (WYMAX-wy)*scale;
+const PLOTH = 300;
 
-// font tiers (non-bold) — Mathematica 12/14/16 pt scaled up for the larger canvas
 const FS = {sm:15, md:17, lg:19};
-const FSR = 15*1.1;   // flow rates & mole fractions, +10%
+const FSR = 15*1.1;
 
-function setupHiDPI(){
+// fit a canvas to the available width (max 600 logical px), crisp on HiDPI
+function setupHiDPI(cv, c, logicalH){
   const dpr = window.devicePixelRatio || 1;
-  canvas.style.width = CSSW+'px';
-  canvas.style.height = CSSH+'px';
-  canvas.width = Math.round(CSSW*dpr);
-  canvas.height = Math.round(CSSH*dpr);
-  ctx.setTransform(dpr,0,0,dpr,0,0);
+  const avail = cv.parentElement.clientWidth || CSSW;
+  const k = Math.min(1, avail/CSSW);
+  const w = CSSW*k, h = logicalH*k;
+  cv.style.width = w+'px';
+  cv.style.height = h+'px';
+  cv.width = Math.round(w*dpr);
+  cv.height = Math.round(h*dpr);
+  c.setTransform(dpr*k,0,0,dpr*k,0,0);
+  c.clearRect(0,0,CSSW,logicalH);
+  return k;
 }
 
 function arrow(pts, color, lw){
@@ -341,7 +330,6 @@ function arrow(pts, color, lw){
   ctx.moveTo(X(pts[0][0]), Y(pts[0][1]));
   for(let i=1;i<pts.length;i++) ctx.lineTo(X(pts[i][0]), Y(pts[i][1]));
   ctx.stroke();
-  // arrowhead on last segment
   const a=pts[pts.length-2], b=pts[pts.length-1];
   const ax=X(a[0]),ay=Y(a[1]),bx=X(b[0]),by=Y(b[1]);
   const ang=Math.atan2(by-ay,bx-ax), hl=11, hw=6;
@@ -361,24 +349,20 @@ function rect(x0,y0,x1,y1,color){
   ctx.strokeRect(px,py,w,h);
 }
 
-function label(text, wx, wy, color, size, align){
+function label(text, wx, wy, color, size, align, weight){
   ctx.fillStyle=color;
-  ctx.font = size+'px Helvetica, Arial, sans-serif';   // non-bold
-  ctx.textAlign = align;                               // 'center' or 'left'
+  ctx.font = (weight||'')+' '+size+'px Helvetica, Arial, sans-serif';
+  ctx.textAlign = align;
   ctx.textBaseline='middle';
   ctx.fillText(text, X(wx), Y(wy));
 }
 
-function draw(theta){
-  const s = solve(theta);
-  setupHiDPI();
-  ctx.clearRect(0,0,CSSW,CSSH);
+function drawDiagram(s, theta, Patm, z){
+  setupHiDPI(canvas, ctx, CSSH);
 
-  // vessels
   rect(0,0,2,2,'#7D0000');       // condenser
   rect(5,0,7,2,'#4021D1');       // flash drum
 
-  // streams
   arrow([[-3,1],[0,1]], '#000000', 3);              // feed
   arrow([[0.5,2],[0.5,3.5]], '#1a9e1a', 3);          // coolant in
   arrow([[1.5,3.5],[1.5,2]], '#1a9e1a', 3);          // coolant out
@@ -386,72 +370,148 @@ function draw(theta){
   arrow([[6,2],[6,3],[9,3]], '#7D004D', 3);          // vapor
   arrow([[6,0],[6,-1],[9,-1]], '#FF0000', 3);        // liquid
 
-  // vessel + coolant labels
   label('condenser', 1, 1, '#000', FS.sm, 'center');
   label('flash', 6, 1, '#000', FS.sm, 'center');
-  label(fmtT(theta)+' \u00B0C', 3.5, 1.25, '#4021D1', FS.md, 'center');
+  label('T = '+sgn(theta+APPROACH,1)+' °C', 3.5, 1.3, '#4021D1', FS.md, 'center');
+  label('P = '+Patm.toFixed(1)+' atm', 3.5, 0.6, '#4021D1', FS.md, 'center');
   label('coolant', 1, 4, '#1a9e1a', FS.lg, 'center');
+  label(sgn(theta,0)+' °C', 1, 4.6, '#1a9e1a', FS.sm, 'center');
 
-  // feed labels
+  // recovery (headline result)
+  label('acetone recovered', -2.1, 5.2, '#FF0000', FS.lg, 'center');
+  label(s.rec.toFixed(1)+'%', -2.1, 4.7, '#FF0000', FS.lg, 'center');
+
+  // feed
   label('feed', -2, 0.5, '#000', FS.lg, 'center');
-  label('50 kmol/h acetone', -3.2, -0.1, '#000', FSR, 'left');
-  label('950 kmol/h air',   -3.2, -0.7, '#000', FSR, 'left');
+  label((F*z).toFixed(0)+' kmol/h acetone', -3.31, -0.1, '#000', FSR, 'left');
+  label((F*(1-z)).toFixed(0)+' kmol/h air', -3.31, -0.7, '#000', FSR, 'left');
 
-  // vapor stream readouts
+  // vapor
   label('vapor', 7, 5.5, '#7D004D', FS.lg, 'center');
   label(fmtV(s.V)+' kmol/h', 6, 4.8, '#7D004D', FSR, 'left');
-  label(fmt3(1-s.y)+' air',  6, 4.2, '#7D004D', FSR, 'left');
-  label(fmt3(s.y)+' acetone',6, 3.6, '#7D004D', FSR, 'left');
+  label(fmt3(1-s.y)+' air', 6, 4.2, '#7D004D', FSR, 'left');
+  label(fmtPpm(s.y)+' acetone', 6, 3.6, '#7D004D', FSR, 'left');
 
-  // liquid stream readouts
+  // liquid
   label('liquid', 7, -1.5, '#FF0000', FS.lg, 'center');
-  label(fmtL(s.L)+' kmol/h', 6, -2.2, '#FF0000', FSR, 'left');
-  label(fmt3(s.x)+' acetone',6, -2.8, '#FF0000', FSR, 'left');
+  if(s.twoPhase){
+    label(fmtL(s.L)+' kmol/h', 6, -2.2, '#FF0000', FSR, 'left');
+    label('pure acetone', 6, -2.8, '#FF0000', FSR, 'left');
+  } else {
+    label('no condensation', 6, -2.2, '#FF0000', FSR, 'left');
+    label('(above dew point)', 6, -2.8, '#FF0000', FSR, 'left');
+  }
+}
+
+/* ---- recovery vs coolant temperature ---- */
+const TH0=-100, TH1=-20;
+const PM = {l:64, r:18, t:12, b:56};
+const px = th => PM.l + (th-TH0)/(TH1-TH0)*(CSSW-PM.l-PM.r);
+const py = r  => PM.t + (100-r)/100*(PLOTH-PM.t-PM.b);
+
+function drawPlot(theta, Patm, z, s){
+  const c = pctx;
+  const k = setupHiDPI(pcan, c, PLOTH);
+  const fb = 1.15*Math.min(1.35, 1/Math.sqrt(k));   // +15% base size       // larger text when the plot is shrunk
+  const font = n => Math.round(n*fb)+'px Helvetica, Arial, sans-serif';
+  c.font = font(14);
+  c.fillStyle='#000'; c.strokeStyle='#000';
+
+  // grid + ticks
+  c.lineWidth=1;
+  c.textBaseline='top'; c.textAlign='center';
+  for(let th=TH0; th<=TH1; th+=10){
+    c.strokeStyle='#e3e3e3'; c.beginPath(); c.moveTo(px(th),py(0)); c.lineTo(px(th),py(100)); c.stroke();
+    c.fillStyle='#000'; c.fillText(sgn(th,0), px(th), py(0)+6);
+  }
+  c.textBaseline='middle'; c.textAlign='right';
+  const tickW = c.measureText('100').width;        // widest y tick label
+  for(let r=0; r<=100; r+=20){
+    c.strokeStyle='#e3e3e3'; c.beginPath(); c.moveTo(px(TH0),py(r)); c.lineTo(px(TH1),py(r)); c.stroke();
+    c.fillStyle='#000'; c.fillText(String(r), px(TH0)-6, py(r));
+  }
+  c.strokeStyle='#000'; c.lineWidth=1.2;
+  c.strokeRect(px(TH0), py(100), px(TH1)-px(TH0), py(0)-py(100));
+
+  // axis titles (both use the same font)
+  const AXF = 16.5;                                // +10%
+  c.font=font(AXF); c.fillStyle='#000';
+  c.textAlign='center'; c.textBaseline='bottom';
+  c.fillText('coolant temperature (°C)', (px(TH0)+px(TH1))/2, PLOTH-4);
+  const half = Math.round(AXF*fb)/2;
+  const yTitleX = Math.max(half+1, px(TH0) - 6 - tickW - 5 - half);   // just left of the tick labels
+  let yTitle = 'acetone recovery (%)';
+  if(c.measureText(yTitle).width > py(0)-py(100)) yTitle = 'recovery (%)';   // small screens
+  c.save(); c.translate(yTitleX,(py(0)+py(100))/2); c.rotate(-Math.PI/2);
+  c.textBaseline='middle'; c.fillText(yTitle,0,0); c.restore();
+
+  // dew point line
+  const thd = dewTheta(Patm, z);
+  if(thd > TH0 && thd < TH1){
+    c.save(); c.setLineDash([6,4]); c.strokeStyle='#666'; c.lineWidth=1.2;
+    c.beginPath(); c.moveTo(px(thd),py(0)); c.lineTo(px(thd),py(100)); c.stroke(); c.restore();
+    c.fillStyle='#666'; c.font=font(14.3);
+    const right = px(thd) < px(TH1)-90*fb;
+    c.textAlign = right ? 'left' : 'right'; c.textBaseline='top';
+    c.fillText('dew point', px(thd)+(right?5:-5), py(100)+4);
+  }
+
+  // curve
+  c.strokeStyle='#4021D1'; c.lineWidth=2.5; c.lineJoin='round';
+  c.beginPath();
+  for(let th=TH0, first=true; th<=TH1+1e-9; th+=0.25, first=false){
+    const r = solve(th, Patm, z).rec;
+    first ? c.moveTo(px(th),py(r)) : c.lineTo(px(th),py(r));
+  }
+  c.stroke();
+
+  // current point
+  c.fillStyle='#98000D'; c.strokeStyle='#fff'; c.lineWidth=1.5;
+  c.beginPath(); c.arc(px(theta), py(s.rec), 6, 0, 2*Math.PI); c.fill(); c.stroke();
 }
 
 /* ============================ controls ============================ */
-const slider = document.getElementById('theta');
-const sval = document.getElementById('thetaVal');
+const sT = document.getElementById('theta');
+const sP = document.getElementById('press');
+const sZ = document.getElementById('zfeed');
+const summary = document.getElementById('summary');
+
 function update(){
-  sval.textContent = slider.value;
-  draw(parseFloat(slider.value));
+  const theta = parseFloat(sT.value), Patm = parseFloat(sP.value), z = parseFloat(sZ.value);
+  document.getElementById('thetaVal').textContent = sgn(theta,0);
+  document.getElementById('pressVal').textContent = Patm.toFixed(1);
+  document.getElementById('zfeedVal').textContent = z.toFixed(2);
+  const s = solve(theta, Patm, z);
+  drawDiagram(s, theta, Patm, z);
+  drawPlot(theta, Patm, z, s);
+  summary.textContent = s.twoPhase
+    ? `Flash drum ${sgn(theta+APPROACH,1)} degrees C at ${Patm.toFixed(1)} atm. `+
+      `Liquid acetone ${fmtL(s.L)} kmol per hour, ${s.rec.toFixed(1)} percent recovered. `+
+      `Vent gas ${fmtV(s.V)} kmol per hour containing ${fmtPpm(s.y)} acetone.`
+    : `Flash drum ${sgn(theta+APPROACH,1)} degrees C at ${Patm.toFixed(1)} atm is above the dew point; no liquid forms.`;
 }
-slider.addEventListener('input', update);
+[sT,sP,sZ].forEach(el => el.addEventListener('input', update));
 window.addEventListener('resize', update);
 
-/* panels: toggle open, close via x */
+/* panels: toggle open; close via x, Escape, or click outside */
 const buttons = document.querySelectorAll('.btn[data-target]');
+function closePanels(){
+  document.querySelectorAll('.panel').forEach(p=>p.classList.remove('open'));
+  buttons.forEach(x=>x.classList.remove('active'));
+}
 buttons.forEach(b=>{
   b.addEventListener('click', ()=>{
-    const id=b.dataset.target;
-    const panel=document.getElementById(id);
+    const panel=document.getElementById(b.dataset.target);
     const isOpen=panel.classList.contains('open');
-    document.querySelectorAll('.panel').forEach(p=>p.classList.remove('open'));
-    buttons.forEach(x=>x.classList.remove('active'));
-    if(!isOpen){
-      panel.classList.add('open');
-      b.classList.add('active');
-      const sizeDetails=()=>{
-        if(id!=='p-det') return;
-        const body=panel.querySelector('.det-body');
-        if(!body) return;
-        body.style.height='auto';
-        const full=body.scrollHeight;
-        body.style.height=Math.round(full/2)+'px';
-      };
-      if(window.MathJax && MathJax.typesetPromise){
-        MathJax.typesetPromise([panel]).then(sizeDetails);
-      } else {
-        sizeDetails();
-      }
-    }
+    closePanels();
+    if(!isOpen){ panel.classList.add('open'); b.classList.add('active'); }
   });
 });
-document.querySelectorAll('.panel .close').forEach(c=>{
-  c.addEventListener('click', ()=>{
-    document.getElementById(c.dataset.close).classList.remove('open');
-    buttons.forEach(x=>x.classList.remove('active'));
-  });
+document.querySelectorAll('.panel .close').forEach(c=> c.addEventListener('click', closePanels));
+document.addEventListener('keydown', e=>{ if(e.key==='Escape' || e.key==='Esc') closePanels(); });
+document.addEventListener('click', e=>{
+  if(e.target.closest('.panel') || e.target.closest('.btn[data-target]')) return;
+  closePanels();
 });
 
 update();
