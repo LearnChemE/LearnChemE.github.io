@@ -125,7 +125,9 @@ function draw_distances() {
   );
   fill(250);
   noStroke();
-  const water_length_text = g.select_value == "SI" ? `${Math.min(2.44, Number(Math.sqrt(g.water_height**2 + (g.water_height * Math.tan(Math.PI / 2 - g.gate_angle_radians))**2).toFixed(2))).toFixed(2)} m` : `${Math.min(Number((2.44 / 0.3048).toFixed(2)), Number(Math.sqrt(g.water_height**2 + (g.water_height * Math.tan(Math.PI / 2 - g.gate_angle_radians))**2).toFixed(2))).toFixed(2)} ft`;
+  const water_length_text = g.select_value == "SI" ? 
+    `${Math.min(2.44,                               Number(Math.sqrt(g.water_height**2 + (g.water_height * Math.tan(Math.PI / 2 - g.gate_angle_radians))**2).toFixed(2))).toFixed(2)} m` : 
+    `${Math.min(Number((2.44 / 0.3048).toFixed(2)), Number(Math.sqrt(g.water_height**2 + (g.water_height * Math.tan(Math.PI / 2 - g.gate_angle_radians))**2).toFixed(2)) / 0.3048).toFixed(2)} ft`;
   const text_length = textWidth(water_length_text);
   const text_ascent = textAscent();
   fill(250);
