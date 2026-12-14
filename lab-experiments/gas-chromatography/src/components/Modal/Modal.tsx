@@ -13,7 +13,7 @@ export const Modal: Component<ModalProps> = ({ key, title, BodyHTML, show }) => 
 
     const hideIfClickedOut = (e: MouseEvent) => {
         if (!ref.contains(e.target as Node)) {
-            console.log("setting off")
+            console.log("hiding modal")
             setShow(false);
         }
     }
@@ -25,7 +25,9 @@ export const Modal: Component<ModalProps> = ({ key, title, BodyHTML, show }) => 
         (showing) => {    
             // If showing, attach an event listener to leave
             if (showing) {
-                document.addEventListener("click", hideIfClickedOut);
+                console.log("attaching click listener to hide modal")
+                // Delay the attachment to avoid immediately hiding the modal when it is opened
+                setTimeout(() => document.addEventListener("click", hideIfClickedOut), 10);
             }
             else {
                 document.removeEventListener("click", hideIfClickedOut);

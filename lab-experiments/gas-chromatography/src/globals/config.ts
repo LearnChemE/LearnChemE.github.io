@@ -47,3 +47,5 @@ export const stdConcStep = 0.01; // M
 
 export const minTemp = 50;
 export const maxTemp = 120;
+
+export const ReactionTimeScale = 5;

@@ -1,5 +1,6 @@
 import { integrate, sliceData, type Datum, type InteractionMode, type Region } from "compact-graph/solid";
-import { For, Show, type Component } from "solid-js";
+import { createSignal, For, onCleanup, Show, type Component } from "solid-js";
+import { copyToClipboard, toTSV, type SheetCell } from "../../globals";
 import "./Integration.css";
 
 type IntegrationProps = {
@@ -68,6 +69,31 @@ export const Integration: Component<IntegrationProps> = (props) => {
     const fidTotal = () => rows().reduce((sum, row) => sum + row.fid.area, 0);
     const tcdTotal = () => rows().reduce((sum, row) => sum + row.tcd.area, 0);
 
+    /** The table as spreadsheet rows; numbers stay unformatted so they paste as numbers. */
+    const sheetRows = (): SheetCell[][] => [
+        ["Name", "Start (s)", "End (s)", "FID area", "FID tmax (s)", "TCD area", "TCD tmax (s)"],
+        ...rows().map((row, i): SheetCell[] => [
+            props.peakNames[i] || `Peak ${i + 1}`,
+            +row.r.x0.toFixed(1),
+            +row.r.x1.toFixed(1),
+            row.fid.area,
+            row.fid.tMax === null ? null : +row.fid.tMax.toFixed(1),
+            row.tcd.area,
+            row.tcd.tMax === null ? null : +row.tcd.tMax.toFixed(1),
+        ]),
+        ["Total", null, null, fidTotal(), null, tcdTotal(), null],
+    ];
+
+    const [copyStatus, setCopyStatus] = createSignal<"idle" | "copied" | "failed">("idle");
+    let copyTimer: number | undefined;
+    onCleanup(() => window.clearTimeout(copyTimer));
+    const copyTable = async () => {
+        const ok = await copyToClipboard(toTSV(sheetRows()));
+        setCopyStatus(ok ? "copied" : "failed");
+        window.clearTimeout(copyTimer);
+        copyTimer = window.setTimeout(() => setCopyStatus("idle"), 2000);
+    };
+
     return (<div class="integration">
         <div class="integration-controls">
             <div class="integration-modes" role="radiogroup" aria-label="Chart drag mode">
@@ -88,6 +114,14 @@ export const Integration: Component<IntegrationProps> = (props) => {
             </button>
             <button type="button" onClick={() => props.onRegionsChange([])} disabled={!props.regions.length}>
                 Clear peaks
+            </button>
+            <button
+                type="button"
+                onClick={copyTable}
+                disabled={!props.regions.length}
+                title="Copy the table to paste into a spreadsheet"
+            >
+                {copyStatus() === "copied" ? "Copied!" : copyStatus() === "failed" ? "Copy failed" : "Copy table"}
             </button>
         </div>
         <p class="integration-hint">

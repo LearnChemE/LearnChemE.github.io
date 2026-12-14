@@ -26,6 +26,14 @@ export const Chart: Component<ChartProps> = (props) => {
         ];
     });
 
+    // CompactGraph draws nothing without points, so before any data is collected (a prepared sample
+    // waiting to be injected) plot value-less points at the window's edges: empty axes over 0-60 s.
+    const blank = [[0, null], [chartMinTimeWindow, null]] as const;
+    const plotted = createMemo(() => {
+        const s = series();
+        return s.every((x) => x.data.length === 0) ? s.map((x) => ({ ...x, data: blank })) : s;
+    });
+
     // x-axis max: show at least a 60 s window while running, then grow with run time.
     // Once a run ends early, fit the axis to the data that was collected.
     const xMax = createMemo(() => {
@@ -67,7 +75,7 @@ export const Chart: Component<ChartProps> = (props) => {
             multiSelect
             onZoom={setZoom}
             height={220}
-            series={series()}
+            series={plotted()}
             xMin={0}
             xMax={xMax()}
             formatX={(time) => `${time.toFixed(1)}`}

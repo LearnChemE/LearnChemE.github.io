@@ -1,7 +1,7 @@
 import { createSignal, markRaw, type Accessor } from "solid-js";
 
 import { AnimationTimer } from "./animate";
-import { deadTime, injectionErr, maxSampleInterval, N_GC } from "./config";
+import { deadTime, injectionErr, maxSampleInterval, N_GC, ReactionTimeScale } from "./config";
 import { gaussNoise, transpose } from "./helpers";
 import { createSolver, type Solver } from "rk45-worker";
 
@@ -149,7 +149,7 @@ export class RunInProgress {
         const injVol = actualInjectionVolume(inj.vol);
         const rxn = new Reaction(inj);
         rxn.after(inj.rxnTime).then(reacted => {
-            console.log(`reaction complete: ${JSON.stringify(reacted)}`);
+            // console.log(`reaction complete: ${JSON.stringify(reacted)}`);
             const components = [
                 {
                     data: ComponentData["Ethanol"],
@@ -329,7 +329,7 @@ class Reaction {
     private createParams() {
         const k1 = 4.860e-4 + 0.49600 * Math.exp(-310 / this.RxnTemp) + 0.20500 * this.H2SO4 ** 0.85;
         const k2 = 3.715e-4 + 0.01572 * Math.exp(-220 / this.RxnTemp) + 0.09785 * this.H2SO4 ** 1.38;
-        return [k1, k2, this.AcOH, this.EtOH, this.EtAc, this.water];
+        return [k1 / ReactionTimeScale, k2 / ReactionTimeScale, this.AcOH, this.EtOH, this.EtAc, this.water];
     }
 
 }
