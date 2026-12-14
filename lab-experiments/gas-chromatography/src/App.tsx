@@ -26,9 +26,10 @@ function App() {
     {/* Hamburger */}
     <HamburgerMenu left={0} top={0} path={worksheet} downloadName="gcWorksheet.pdf" Directions={DirectionsText} About={AboutText} />
 
-    <SpeedBar />
 
     <div class="sim-wrapper">
+      <div></div>
+      <SpeedBar />
       {/* Graphics canvas */}
       <SVGCanvas width={203} height={186} defs={Defs}>
         <GCFront />

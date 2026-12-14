@@ -1,6 +1,7 @@
 .speed-bar {
     box-sizing: border-box;
     width: 100%;
+    grid-column: 2;
     /* Leave room for the hamburger menu in the top left corner */
     min-height: 50px;
     padding-left: 60px;

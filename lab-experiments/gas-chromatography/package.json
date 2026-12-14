@@ -10,7 +10,8 @@
     "preview": "vite preview"
   },
   "dependencies": {
-    "compact-graph": "file:../../packages/compact-graph"
+    "compact-graph": "file:../../packages/compact-graph",
+    "rk45-worker": "file:../../packages/rk45-worker/rk45-worker-0.1.0.tgz"
   },
   "devDependencies": {
     "@solidjs/vite-plugin": "^3.0.1",

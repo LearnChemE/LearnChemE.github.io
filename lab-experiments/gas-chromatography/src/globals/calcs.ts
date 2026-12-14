@@ -3,6 +3,7 @@ import { createSignal, markRaw, type Accessor } from "solid-js";
 import { AnimationTimer } from "./animate";
 import { deadTime, injectionErr, maxSampleInterval, N_GC } from "./config";
 import { gaussNoise, transpose } from "./helpers";
+import { createSolver, type Solver } from "rk45-worker";
 
 /** A prepared sample: the form inputs at the time of preparation. */
 export type InjectionData = {
@@ -45,7 +46,7 @@ export type GCRuntimeComponent = {
     timeDependant: (t: number) => number;
 }
 
-export type ComponentName = "Ethanol" | "AceticAcid" | "EthylAcetate" | "Water" | "InStd";
+export type ComponentName = "Ethanol" | "AceticAcid" | "EthylAcetate" | "Water" | "InStd" | "SulfuricAcid";
 
 function createRuntimeComponent(component: GCInputComponent, temperature: number): GCRuntimeComponent {
     const { data, amount } = component;
@@ -55,9 +56,9 @@ function createRuntimeComponent(component: GCInputComponent, temperature: number
     const tr = deadTime * (1 + k);
     const sigma = tr / Math.sqrt(N_GC);
 
-    console.log(`creating time-dep: k=${k} tr=${tr} sig=${sigma}`)
+    // console.log(`creating time-dep: k=${k} tr=${tr} sig=${sigma}`)
     const timeDependant = (t: number) => 
-        Math.exp(- ((t - tr) ** 2) / 2 * sigma ** 2) / (sigma * Math.sqrt(2 * Math.PI));
+        Math.exp(- ((t - tr) ** 2) / 2 / sigma ** 2) / (sigma * Math.sqrt(2 * Math.PI));
     
 
     return {
@@ -68,11 +69,12 @@ function createRuntimeComponent(component: GCInputComponent, temperature: number
 }
 
 export const ComponentData: Record<ComponentName, GCComponentData> = {
-    EthylAcetate : { alpha: 1.331e-5 * 60, beta: 4104, fidRF: 1000, tcdRF: 4 },
-    Ethanol      : { alpha: 9.724e-6 * 60, beta: 4304, fidRF: 2000, tcdRF: 3 },
-    Water        : { alpha: 7.791e-6 * 60, beta: 4553, fidRF: 3000, tcdRF: 2 },
-    AceticAcid   : { alpha: 3.338e-6 * 60, beta: 4998, fidRF: 4000, tcdRF: 3 },
-    InStd        : { alpha: 2.300e-5 * 60, beta: 3900, fidRF: 1, tcdRF: 1 },
+    EthylAcetate : { alpha: 1.331e-5, beta: 4104, fidRF: 2.5 * 100, tcdRF: 111 * 1 },
+    Ethanol      : { alpha: 9.724e-6, beta: 4304, fidRF: 1.4 * 100, tcdRF:  72 * 1 },
+    Water        : { alpha: 7.791e-6, beta: 4553, fidRF: 0.0 * 100, tcdRF:  21 * 1 },
+    AceticAcid   : { alpha: 3.338e-6, beta: 4998, fidRF: 1.0 * 100, tcdRF:  50 * 1 },
+    InStd        : { alpha: 1.500e-5, beta: 3700, fidRF: 3.4 * 100, tcdRF:  95 * 1 },
+    SulfuricAcid : { alpha: 1.000e-5, beta: 5000, fidRF: 0.0 * 100, tcdRF:   0 * 1 },
 };
 
 function createResponseFunction(components: Array<GCInputComponent>, ovenTemp: number) {
@@ -120,8 +122,10 @@ type NoiseProfile = {
     tau: number;
 };
 
+// type ResponseFunction = (time: number) => { fid: number, tcd: number };
+
 export class RunInProgress {
-    private results: RunResults;
+    private results: RunResults | null = null;
     private time: number;
     private setEndReason: (reason: RunEndReason | null) => void;
     /** Reactive end state: null while the run is pending or in progress. */
@@ -130,10 +134,9 @@ export class RunInProgress {
     /** Reactive run time (s); updates every iteration so UI can derive from the results. */
     public readonly elapsed: Accessor<number>;
     private endCallbacks: Array<(reason: RunEndReason) => void> = [];
-    private readonly fidNoise: NoiseProfile = { value: 0, sigma: 0.002, tau: 0.5 };
-    private readonly tcdNoise: NoiseProfile = { value: 0, sigma: 0.005, tau: 0.5 };
+    private readonly fidNoise: NoiseProfile = { value: 0, sigma: 0.5, tau: 0.5 };
+    private readonly tcdNoise: NoiseProfile = { value: 0, sigma: 0.05, tau: 0.5 };
 
-    private response: (time: number) => { fid: number, tcd: number }
     public readonly duration = 60 * 20;
     public readonly timer: AnimationTimer;
 
@@ -142,28 +145,45 @@ export class RunInProgress {
      * @param speed run speed as a multiple of real time. Read every frame, so it can change during the run.
      */
     constructor(inj: InjectionData, speed: () => number = () => 1) {
-        const ovenTemp = inj.ovenTemp + 273;
+        const ovenTemp = inj.ovenTemp + 273.15; // K
         const injVol = actualInjectionVolume(inj.vol);
+        const rxn = new Reaction(inj);
+        rxn.after(inj.rxnTime).then(reacted => {
+            console.log(`reaction complete: ${JSON.stringify(reacted)}`);
+            const components = [
+                {
+                    data: ComponentData["Ethanol"],
+                    amount: injVol * reacted.etOH
+                },
+                {
+                    data: ComponentData["AceticAcid"],
+                    amount: injVol * reacted.achoo
+                },
+                {
+                    data: ComponentData["EthylAcetate"],
+                    amount: injVol * reacted.ethAc
+                },
+                {
+                    data: ComponentData["Water"],
+                    amount: injVol * reacted.water
+                },
+                {
+                    data: ComponentData["InStd"],
+                    amount: injVol * reacted.inert
+                }
+            ];
+            const response = createResponseFunction(components, ovenTemp);
 
-        const components = [
-            {
-                data: ComponentData["Ethanol"],
-                amount: injVol * inj.etOH
-            },
-            {
-                data: ComponentData["AceticAcid"],
-                amount: injVol * inj.achoo
-            },
-            {
-                data: ComponentData["EthylAcetate"],
-                amount: injVol * inj.ethAc
-            },
-            {
-                data: ComponentData["InStd"],
-                amount: injVol * inj.inert
-            },
-        ];
-        this.response = createResponseFunction(components, ovenTemp);
+            this.results = {
+                timeArr: [],
+                fidArr: [],
+                tcdArr: [],
+                response
+            }
+        }).catch(err => {
+            console.error("Reaction calculation failed; the run will have no data.", err);
+            this.stop();
+        });
 
         this.time = 0;
         const [elapsed, setElapsed] = createSignal(0);
@@ -172,12 +192,6 @@ export class RunInProgress {
         const [endReason, setEndReason] = createSignal<RunEndReason | null>(null);
         this.endReason = endReason;
         this.setEndReason = setEndReason;
-        this.results = {
-            timeArr: [],
-            fidArr: [],
-            tcdArr: [],
-            response: this.response,
-        }
 
         this.timer = new AnimationTimer();
         this.timer.subscribe(dt => {
@@ -206,6 +220,7 @@ export class RunInProgress {
     }
 
     private iterateRun(time: number, dt: number) {
+        if (this.results === null) return;
         const { fid, tcd } = this.results.response(time);
         this.results.timeArr.push(time);
         this.results.fidArr.push(fid + this.advanceNoise(this.fidNoise, dt));
@@ -269,4 +284,72 @@ export function calculateRun(concentrations: Record<ComponentName, number>, oven
         tcdArr: [],
         response: responseFunction
     }
+}
+
+class Reaction {
+    private RxnTemp = 90 + 273.15; // K
+    private H2SO4 = 0.1; // M
+
+    private EtOH;
+    private AcOH;
+    private EtAc;
+    private water;
+    private InStd;
+
+    constructor(inj: InjectionData) {
+        this.EtOH = inj.etOH;
+        this.AcOH = inj.achoo;
+        this.EtAc = inj.ethAc;
+        // Water is calculated from the other components and the sulfuric acid, assuming a total volume of 1 L
+        this.water = (1000 - 58.4 * inj.etOH - 57.2 * inj.achoo - 97.8 * inj.ethAc - 90 * inj.inert - 53 * this.H2SO4) / 18.015;
+        this.InStd = inj.inert;
+    }
+
+    public async after(time: number) {
+        const solver = await getReactionSolver();
+        const result = await solver.solve({ t0: 0, t1: time, y0: [0], params: this.createParams() });
+        if (result.status !== "ok") {
+            throw new Error(`Reaction solve failed (${result.status}) at t = ${result.tEnd} s`);
+        }
+        const y = result.yEnd[0];
+        const newEtOH = this.EtOH - y;
+        const newAcOH = this.AcOH - y;
+        const newEtAc = this.EtAc + y;
+        const newWater = this.water + y;
+        return {
+            etOH: newEtOH,
+            achoo: newAcOH,
+            ethAc: newEtAc,
+            water: newWater,
+            inert: this.InStd
+        };
+    }
+
+    /** The solver's params vector, in the order reactionRhs reads it. */
+    private createParams() {
+        const k1 = 4.860e-4 + 0.49600 * Math.exp(-310 / this.RxnTemp) + 0.20500 * this.H2SO4 ** 0.85;
+        const k2 = 3.715e-4 + 0.01572 * Math.exp(-220 / this.RxnTemp) + 0.09785 * this.H2SO4 ** 1.38;
+        return [k1, k2, this.AcOH, this.EtOH, this.EtAc, this.water];
+    }
+
+}
+
+/**
+ * dy/dt for the acetic acid conversion y. The solver posts this to its worker as source text,
+ * so it must not reference anything outside itself: all constants arrive through p.
+ * p = [k1, k2, ca0, ce0, cp0, cw0]
+ */
+function reactionRhs(_t: number, y: Float64Array, dydt: Float64Array, p: Float64Array) {
+    const k1 = p[0], k2 = p[1], ca0 = p[2], ce0 = p[3], cp0 = p[4], cw0 = p[5];
+    const x = y[0];
+    const forward = k1 * ((ca0 - x) * (ce0 - x)) ** 0.5;
+    const reverse = k2 * (cp0 + x) * (cw0 + x);
+    dydt[0] = forward - reverse;
+}
+
+// One worker serves every run; each solve passes its own params.
+let reactionSolver: Promise<Solver> | null = null;
+function getReactionSolver() {
+    reactionSolver ??= createSolver({ n: 1, rhs: { kind: "js", fn: reactionRhs } });
+    return reactionSolver;
 }

@@ -24,14 +24,14 @@ function createField(initial: number): NumberField {
 export class SamplePrepState {
     // Reactant concentrations (M)
     public readonly achoo = createField(1);
-    public readonly etOH = createField(1);
-    public readonly ethAc = createField(1);
+    public readonly etOH = createField(0.5);
+    public readonly ethAc = createField(0);
     public readonly inert = createField(0);
 
     // Preparation settings
-    public readonly rxnTime = createField(30); // s
+    public readonly rxnTime = createField(0); // s
     public readonly injVol = createField(1); // uL
-    public readonly ovenTemp = createField(100); // °C
+    public readonly ovenTemp = createField(60); // °C
 
     /** Copy the current inputs. Later changes to the form don't affect the copy. */
     public snapshot = (): InjectionData => ({
@@ -52,6 +52,8 @@ export type ResultStatus = "ready" | "running" | RunEndReason;
 
 export type ResultEntry = {
     id: number;
+    /** User-given name; empty to use the default "Result N". */
+    name: string;
     sample: InjectionData;
     run: RunInProgress;
     expanded: boolean;
@@ -81,7 +83,7 @@ export class ResultsState {
 
         this.store[1](s => {
             s.entries.forEach(e => { e.expanded = false; });
-            s.entries.push({ id, sample, run, expanded: true, status: "ready" });
+            s.entries.push({ id, name: "", sample, run, expanded: true, status: "ready" });
         });
         return id;
     };
@@ -94,6 +96,9 @@ export class ResultsState {
 
     /** End a run early, keeping the data collected so far. */
     public stop = (id: number) => this.find(id)?.run.stop();
+
+    /** Name an entry. An empty name restores the default. */
+    public rename = (id: number, name: string) => this.update(id, entry => { entry.name = name.trim(); });
 
     public toggle = (id: number) => this.update(id, entry => { entry.expanded = !entry.expanded; });
 
@@ -158,7 +163,8 @@ export class SimState {
     public canPrepare = () => this.mode() === "idle";
     public canInject = () => this.mode() === "ready";
     public canReset = () => this.mode() === "prepping" || this.mode() === "ready";
-    public showReaction = () => this.mode() === "idle" || this.mode() === "prepping";
+    public showReaction = () => this.mode() === "prepping";
+    public showSyringe = () => this.mode() !== "idle" && this.mode() !== "prepping";
 
     /** Start preparing a sample from the current form inputs. */
     public prepare = () => {

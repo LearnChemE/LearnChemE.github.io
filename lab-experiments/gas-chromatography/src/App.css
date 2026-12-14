@@ -129,7 +129,7 @@ p {
 .sim-wrapper {
   display: grid;
   grid-template-columns: 50% 50%;
-  grid-template-rows: max-content auto;
+  grid-template-rows: min-content max-content auto;
   grid-auto-flow: column;
   width: 100%;
   min-width: 320px;

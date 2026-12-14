@@ -5,7 +5,7 @@ export const Syringe = () => {
     const pHeight = 20;
 
     return (
-        <g transform="translate(65, 50)">
+        <g transform="translate(65, 50)" opacity={sim.showSyringe() ? 1 : 0}>
 
 {/* Tip */}
 <g id="tip" transform="translate(0, 0)">
