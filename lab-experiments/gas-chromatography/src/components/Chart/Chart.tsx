@@ -1,6 +1,6 @@
 import { CompactGraph, type Graph, type InteractionMode, type Region, type ZoomRange } from 'compact-graph/solid';
 import { createMemo, createSignal, type Component } from "solid-js";
-import { chartMinTimeWindow, type RunInProgress } from "../../globals";
+import { chartMinTimeWindow, type RunInProgress, type RunResults } from "../../globals";
 import { Integration } from "../Integration/Integration";
 import "./Chart.css";
 
@@ -8,21 +8,35 @@ type ChartProps = {
     run: RunInProgress;
 };
 
+type Point = readonly [number, number | null];
+
 export const Chart: Component<ChartProps> = (props) => {
+    // Points built so far. The results only grow, so each tick converts just the new samples.
+    let source: RunResults | null = null;
+    let fid: Point[] = [];
+    let tcd: Point[] = [];
+
     // Re-derive the series whenever the run advances (elapsed is the run's reactive progress signal)
     const series = createMemo(() => {
         props.run.elapsed();
         const r = props.run.getResults();
+        if (r !== source) {
+            source = r;
+            fid = [];
+            tcd = [];
+        }
+        if (r !== null) {
+            for (let i = fid.length; i < r.timeArr.length; i++) {
+                const time = r.timeArr[i]!;
+                fid.push([time, r.fidArr[i] ?? null]);
+                tcd.push([time, r.tcdArr[i] ?? null]);
+            }
+        }
 
-        if (r === null) return [
-            { name: "FID", data: [] },
-            { name: "TCD", data: [] },
-        ];
-        
-        // Map the results to the series format expected by CompactGraph
+        // CompactGraph redraws only for a new array, and a shallow copy is far cheaper than new points
         return [
-            { name: "FID", data: r.timeArr.map((time, i) => [time, r.fidArr[i] ?? null] as const) },
-            { name: "TCD", data: r.timeArr.map((time, i) => [time, r.tcdArr[i] ?? null] as const) },
+            { name: "FID", data: fid.slice() },
+            { name: "TCD", data: tcd.slice() },
         ];
     });
 
