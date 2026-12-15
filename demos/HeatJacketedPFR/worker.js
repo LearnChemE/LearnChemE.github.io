@@ -30,32 +30,22 @@ self.onmessage = (event) => {
 
     if (type === 'SOLVE') {
 
+        let calc = null;
         try {
-
-            // const ndot = 3600 * Vr * (Math.PI * payload.r ** 2) / 10000 * rhoA / MWa; // kmol / hr
-            // const vdot = ndot / Cao; // m3 / hr
-            // const tmax = Vmax / vdot;
-
             // Perform the calculation using the provided payload
-            const calc = new CoCurrentCalc(payload.r, payload.dH, payload.TTAin, 0.0, Vmax, 401);
-            // const calc = new CounterCurrentCalc(payload.r, payload.dH, payload.TTAin, Vmax, 1001);
+            calc = payload.counter
+                ? new CounterCurrentCalc(payload.r, payload.dH, payload.TTAin, Vmax, 401)
+                : new CoCurrentCalc(payload.r, payload.dH, payload.TTAin, 0.0, Vmax, 401);
             calc.solve();
 
-            const Tas= calc.getResultView(0).slice(); // Get the X values (conversion)
-            const Xs = calc.getResultView(1).slice(); // Get the X values (conversion)
-            const Ts = calc.getResultView(2).slice(); // Get the X values (conversion)
-            const Vs = calc.getTEval().slice(); // Get the time evaluation array
-            
+            // The views point into WASM memory owned by calc, so copy them before calc.delete()
             const result = {
-                Vs: Vs,
-                Tas: Tas,
-                Xs: Xs,
-                Ts: Ts
+                Vs: calc.getTEval().slice(),        // reactor volume (m^3)
+                Tas: calc.getResultView(0).slice(), // heat transfer fluid temperature (K)
+                Xs: calc.getResultView(1).slice(),  // conversion
+                Ts: calc.getResultView(2).slice()   // reactor temperature (K)
             };
 
-            // console.log(`[WORKER] Calculation complete. Result:`, result);
-            calc.delete();
-            
             // Send the result back to the main UI thread
             postMessage({ 
                 type: 'RESULT', 
@@ -67,6 +57,9 @@ self.onmessage = (event) => {
                 type: 'ERROR',
                 payload: { message: error.message }
             });
+        } finally {
+            // Free the C++ object (results, grid, solver) even if solve() threw
+            if (calc) calc.delete();
         }
     }
 };

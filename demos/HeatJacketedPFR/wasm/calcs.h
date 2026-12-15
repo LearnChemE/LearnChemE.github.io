@@ -21,6 +21,7 @@ double A1 = 1.0e6 / 3600;       // 1/hr
 double Vmax = 5.0;       // m^3, reactor volume span
 
 ODEFunc create_rhs_cocurrent(double r, double dH);
+ODEFunc create_rhs_countercurrent(double r, double dH);
 
 enum class TVDMethod {
     UPWIND = 0,
@@ -50,6 +51,7 @@ class CoCurrentCalc {
         
         // results storage for WebAssembly
         double* result[3]; // 0: Ta, 1: X, 2: T
+        double* tEval; // evaluation grid (reactor volume), freed in the destructor
         double tStep; // time step for results storage
         unsigned int nSteps; // number of steps for results storage
 };
@@ -70,11 +72,15 @@ class CounterCurrentCalc {
     #endif
         
     private:
+        double integrate(double Ta0); // one shooting pass; returns Ta at V = len
+
         ODEFunc rhs;
         RK45Solver* solver_;
-        
+        double TTAin; // coolant feed temperature, enforced at V = len
+
         // results storage for WebAssembly
         double* result[3]; // 0: Ta, 1: X, 2: T
+        double* tEval; // evaluation grid (reactor volume), freed in the destructor
         double dx; // space step for results storage
         unsigned int nSteps; // number of steps for results storage
 };

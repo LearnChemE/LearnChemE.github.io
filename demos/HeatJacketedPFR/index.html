@@ -70,6 +70,24 @@
   .setter-btn:hover:not(.active) {
     background: #ddd;
   }
+  .radio-group {
+    display: flex;
+    gap: 12px;
+    font-size: 17px;
+    color: #222;
+  }
+  .radio-group label {
+    display: flex;
+    align-items: center;
+    gap: 4px;
+    cursor: pointer;
+    white-space: nowrap;
+  }
+  .radio-group input[type=radio] {
+    accent-color: #98000D;
+    margin: 0;
+    cursor: pointer;
+  }
   .slider-block {
     display: flex;
     align-items: center;
@@ -179,7 +197,7 @@
 
     <div class="panel-content" id="panelDirections">
       <button class="panel-close" aria-label="Close">&times;</button>
-      <p>The temperature in a plug flow reactor and the temperature of the heat transfer fluid in the annular region around the reactor (a jacket) are plotted as functions of the cumulative reactor volume. Select &ldquo;conversion&rdquo; to plot fractional conversion of <i>A</i> (for the reaction <i>A</i>&nbsp;&rarr;&nbsp;<i>B</i>) versus reactor volume. The reactor contents and the heat transfer fluid flow co-currently. A cross-section representation of the reactor (green circle) and the annular region (blue circle, which has a 2 m radius) is shown on each plot. Use sliders to vary the heat transfer fluid feed temperature, reactor radius and heat of reaction. The reactant feed temperature is 305 K. The velocities of the heat transfer fluid and the reactant are fixed, so when the reactor radius increases, the inlet molar flow rate of <i>A</i> increases, and the volumetric flow rate of the heat transfer fluid decreases.</p>
+      <p>The temperature in a plug flow reactor and the temperature of the heat transfer fluid in the annular region around the reactor (a jacket) are plotted as functions of the cumulative reactor volume. Select &ldquo;conversion&rdquo; to plot fractional conversion of <i>A</i> (for the reaction <i>A</i>&nbsp;&rarr;&nbsp;<i>B</i>) versus reactor volume. Select &ldquo;co-current&rdquo; to have the reactor contents and the heat transfer fluid flow in the same direction (both enter at zero volume), or &ldquo;countercurrent&rdquo; to have the heat transfer fluid enter at the reactor outlet and flow in the opposite direction. A cross-section representation of the reactor (green circle) and the annular region (blue circle, which has a 2 m radius) is shown on each plot. Use sliders to vary the heat transfer fluid feed temperature, reactor radius and heat of reaction. The reactant feed temperature is 305 K. The velocities of the heat transfer fluid and the reactant are fixed, so when the reactor radius increases, the inlet molar flow rate of <i>A</i> increases, and the volumetric flow rate of the heat transfer fluid decreases.</p>
     </div>
 
     <div class="panel-content" id="panelDetails">
@@ -197,9 +215,9 @@
 
       <h3>Energy balances:</h3>
       <p class="eq">dT/dV = (r<sub>A</sub>&Delta;H &minus; U&middot;a&middot;(T&minus;T<sub>a</sub>)) / (F<sub>A,0</sub>Cp<sub>o</sub>),</p>
-      <p class="eq">dT<sub>a</sub>/dV = U&middot;a&middot;(T&minus;T<sub>a</sub>) / (m&middot;Cp<sub>C</sub>),</p>
+      <p class="eq">dT<sub>a</sub>/dV = &plusmn;U&middot;a&middot;(T&minus;T<sub>a</sub>) / (m&middot;Cp<sub>C</sub>),</p>
       <p class="eq">m = V<sub>C</sub>&nbsp;((4&pi; &minus; &pi;r&sup2;)/10000)&nbsp;&rho;<sub>C</sub>,</p>
-      <p>where <i>U</i> is the heat transfer coefficient (kJ/[m&sup2;&nbsp;hr&nbsp;K]), <i>a</i>&nbsp;=&nbsp;2/<i>r</i> is the heat exchange area per unit volume of reactor (1/m), T<sub>a</sub> is the temperature of the heat transfer fluid (K), Cp<sub>o</sub> is the average molar heat capacity of reacting mixture (kJ/[kmol&nbsp;K]), Cp<sub>C</sub> is the coolant heat capacity (kJ/[kg&nbsp;K]), <i>m</i> is the mass flow rate of coolant (kg/hr) which converts velocity of heat transfer fluid to mass flow rate, and V<sub>C</sub> is the coolant velocity (m/hr).</p>
+      <p>where <i>U</i> is the heat transfer coefficient (kJ/[m&sup2;&nbsp;hr&nbsp;K]), <i>a</i>&nbsp;=&nbsp;2/<i>r</i> is the heat exchange area per unit volume of reactor (1/m), T<sub>a</sub> is the temperature of the heat transfer fluid (K), Cp<sub>o</sub> is the average molar heat capacity of reacting mixture (kJ/[kmol&nbsp;K]), Cp<sub>C</sub> is the coolant heat capacity (kJ/[kg&nbsp;K]), <i>m</i> is the mass flow rate of coolant (kg/hr) which converts velocity of heat transfer fluid to mass flow rate, and V<sub>C</sub> is the coolant velocity (m/hr). The sign is + for co-current flow, where T<sub>a</sub>&nbsp;=&nbsp;T<sub>a,in</sub> at <i>V</i>&nbsp;=&nbsp;0, and &minus; for countercurrent flow, where the heat transfer fluid enters at the reactor outlet so T<sub>a</sub>&nbsp;=&nbsp;T<sub>a,in</sub> at <i>V</i>&nbsp;=&nbsp;5&nbsp;m&sup3;. The countercurrent boundary-value problem is solved by shooting on the outlet temperature of the heat transfer fluid.</p>
     </div>
 
     <div class="panel-content" id="panelAbout">
@@ -218,9 +236,13 @@
         <button class="setter-btn active" data-val="1"> temperature </button>
         <button class="setter-btn" data-val="2"> conversion </button>
       </div>
+      <div class="radio-group" id="flowRadios" role="radiogroup" aria-label="flow direction">
+        <label><input type="radio" name="flow" value="co" checked> co-current</label>
+        <label><input type="radio" name="flow" value="counter"> countercurrent</label>
+      </div>
       <div class="slider-block">
         <span class="slider-label">heat transfer fluid feed temperature (K)</span>
-        <input type="range" id="ttaSlider" min="250" max="300" step="1" value="290">
+        <input type="range" id="ttaSlider" min="250" max="400" step="1" value="290">
         <span class="slider-value" id="ttaVal">290</span>
       </div>
     </div>
@@ -306,6 +328,12 @@ worker.onmessage = (event) => {
     ready = true;
     attemptPostingRequest(); // If there is a pending request, send it now
     render(payload); // Call the render function with the payload from the worker
+  }
+  else if (type === 'ERROR') {
+    // Keep the last plot, but free the worker for the next request so the UI doesn't stall
+    console.error('[MAIN] Worker error:', payload.message);
+    ready = true;
+    attemptPostingRequest();
   }
 };
 
@@ -591,6 +619,13 @@ wSetter.addEventListener('click', (e) => {
   if (!btn) return;
   W = parseInt(btn.dataset.val, 10);
   [...wSetter.querySelectorAll('.setter-btn')].forEach(b => b.classList.toggle('active', b === btn));
+  makeRequest(createState());
+});
+
+const flowRadios = document.getElementById('flowRadios');
+flowRadios.addEventListener('change', (e) => {
+  if (e.target.name !== 'flow') return;
+  counterFlow = e.target.value === 'counter';
   makeRequest(createState());
 });
 
