@@ -2,7 +2,23 @@ import { createEffect, onCleanup, untrack, type Component } from 'solid-js';
 import { Graph } from './graph.js';
 import type { GraphOptions } from './types.js';
 
-export type { AnimateSpeeds, AxisTitle, Datum, GraphOptions, GraphTheme, HoverInfo, Series, SeriesType, TwinAxis } from './types.js';
+export { integrate, sliceData } from './analysis.js';
+export type { Graph } from './graph.js';
+export type {
+  AnimateSpeeds,
+  AxisTitle,
+  Corner,
+  Datum,
+  GraphOptions,
+  GraphTheme,
+  HoverInfo,
+  InteractionMode,
+  Region,
+  Series,
+  SeriesType,
+  TwinAxis,
+  ZoomRange,
+} from './types.js';
 
 export interface CompactGraphProps extends GraphOptions {
   class?: string | undefined;
@@ -18,7 +34,8 @@ export interface CompactGraphProps extends GraphOptions {
 const KEYS = [
   'series', 'labels', 'type', 'min', 'max', 'twinx', 'xTitle', 'yTitle', 'y2Title', 'xMin', 'xMax', 'xType', 'formatX', 'formatXHover', 'animate',
   'ticks', 'smooth', 'dots', 'grid', 'axes', 'legend', 'tooltip', 'padding', 'width', 'height',
-  'pixelRatio', 'theme', 'format', 'onHover',
+  'pixelRatio', 'theme', 'format', 'onHover', 'zoomControls', 'mode', 'selections', 'multiSelect',
+  'selectionStyle', 'onSelect', 'onZoom', 'onModeChange',
 ] as const satisfies readonly (keyof GraphOptions)[];
 
 function pick(props: CompactGraphProps): GraphOptions {

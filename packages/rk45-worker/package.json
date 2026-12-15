@@ -1,0 +1,26 @@
+{
+  "name": "rk45-worker",
+  "version": "0.1.0",
+  "description": "Adaptive Dormand-Prince RK45 ODE solver in WebAssembly, run in a Web Worker, with JavaScript or WebAssembly right-hand sides",
+  "type": "module",
+  "main": "./src/index.js",
+  "types": "./src/index.d.ts",
+  "exports": {
+    ".": { "types": "./src/index.d.ts", "default": "./src/index.js" },
+    "./worker": "./src/worker.js",
+    "./worker-node": "./src/worker-node.js",
+    "./core": "./dist/rk45-core.mjs",
+    "./include/*": "./include/*",
+    "./package.json": "./package.json"
+  },
+  "bin": { "rk45-build": "./bin/rk45-build.mjs" },
+  "files": ["src", "dist/rk45-core.mjs", "dist/rk45-core.wasm", "core", "include", "bin", "examples/*/*.c", "examples/*/*.js", "README.md"],
+  "sideEffects": false,
+  "engines": { "node": ">=18" },
+  "scripts": {
+    "build": "make wasm",
+    "test": "make test",
+    "bench": "node bench/bench.mjs",
+    "typecheck": "tsc --noEmit --strict src/index.d.ts"
+  }
+}

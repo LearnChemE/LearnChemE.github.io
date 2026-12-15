@@ -3,7 +3,7 @@
 A tiny canvas graph (line, area, bar, sparkline) with **no runtime dependencies**.
 Use it from vanilla JS/TS, from a `<script>` tag, or through a thin Solid wrapper.
 
-~4.5 kB gzipped as a standalone script.
+~11 kB gzipped as a standalone script.
 
 ## Install
 
@@ -87,6 +87,68 @@ values in place is not tracked.
 | `theme` | `'light'` | `'light' \| 'dark' \| 'auto'` or a partial `GraphTheme` override. |
 | `format` | `1.2k` style | `(value) => string` for axis and tooltip values. |
 | `onHover` | – | `(info: { index, label, values } \| null) => void` |
+| `zoomControls` | `'top-right'` (off without `axes`) | Zoom in / out / box zoom / reset buttons in a plot corner: `true`, `false` or `'top-left' \| 'top-right' \| 'bottom-left' \| 'bottom-right'`. They show while the pointer is on the graph (always on touch-only screens). |
+| `mode` | `'hover'` | What dragging does: `'hover'` (pans once zoomed), `'zoom'` (box zoom) or `'select'` (pick x ranges). Applied when the value changes. |
+| `selections` | `[]` | Selected regions `{ x0, x1 }[]`. Applied when a new array is passed, so it works as initial state or as a controlled value with `onSelect`. Overlapping regions merge. |
+| `multiSelect` | `false` | Each drag adds a region instead of replacing (Shift-drag always adds). |
+| `selectionStyle` | `'band'` | `'band'` shades the plot height; `'area'` fills under each line/area series. |
+| `onSelect` | – | `(regions: Region[]) => void`, after a drag/click changes the selection or a selection method is called. |
+| `onZoom` | – | `(zoom: { x0, x1, y0?, y1? } \| null) => void`; `null` when the view fits the data again. |
+| `onModeChange` | – | `(mode) => void` when the box-zoom button, Escape or `setMode` changes the mode. |
+
+## Zoom and selection
+
+Every graph with axes gets zoom buttons in a corner: **+** / **−** zoom about
+the center, the dashed box toggles box-zoom mode, and the house resets. Once
+zoomed, drag to pan and double-click to reset. A focused graph also takes the
+keys `+`, `-`, `0` and `Escape`. While zoomed in on x, the y-axis fits the
+visible data unless the zoom sets y too.
+
+```ts
+graph.zoomIn();                     // or zoomIn(factor = 1.5, aroundX?)
+graph.zoomOut();                    // stops at the full data range
+graph.zoomTo({ x0: 2, x1: 4 });     // y fits the visible data; add y0/y1 to fix it
+graph.resetZoom();
+graph.zoom;                         // { x0, x1, y0?, y1? } | null
+```
+
+Selection mode lets the user drag across x ranges, which the app then
+analyses. A click on a region removes it.
+
+```ts
+import { Graph, integrate, sliceData } from 'compact-graph';
+
+const graph = new Graph('#chart', {
+  series: [{ name: 'Signal', data }],
+  selectionStyle: 'area',
+  onSelect: (regions) => {
+    for (const { x0, x1 } of regions) console.log(x0, x1, integrate(data, x0, x1));
+  },
+});
+graph.setMode('select');            // 'hover' | 'zoom' | 'select'
+graph.selections;                   // [{ x0, x1 }, …], sorted
+graph.setSelections([{ x0: 1, x1: 2 }]);
+graph.clearSelections();
+```
+
+`integrate(data, x0, x1)` is the trapezoidal area under the straight-line
+polyline the graph draws, with the region's edges interpolated; gaps count as
+zero and values below zero subtract. `sliceData(data, x0, x1)` returns the
+`[x, y]` runs inside a range (edges interpolated, split at gaps) for any other
+calculation. Both accept the same `data` as a series, and both are also
+exported from `compact-graph/solid`.
+
+In Solid, pass `mode`/`selections` as props with `onModeChange`/`onSelect`
+to keep them in signals, and use `ref` for the zoom methods:
+
+```tsx
+let graph!: Graph;
+const [regions, setRegions] = createSignal<Region[]>([]);
+
+<CompactGraph ref={(g) => (graph = g)} series={series()} mode="select"
+  selections={regions()} onSelect={setRegions} />
+<button onClick={() => graph.zoomIn()}>Zoom in</button>
+```
 
 **Axes:** unless `min`/`max`/`xMin`/`xMax` are set, the axes follow the data's
 actual range (with a little y headroom), rather than snapping outward to round
@@ -137,6 +199,7 @@ src/
   scale.ts   nice ticks, number formatting, monotone spline tangents
   types.ts   public option types
   index.ts   core entry (also the minified build's entry)
+  analysis.ts  sliceData / integrate for selected regions
   solid.ts   Solid wrapper (no JSX, compiled by plain tsc)
 demo/        Vite dev demo
 ```

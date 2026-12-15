@@ -29,6 +29,10 @@ export interface GraphTheme {
   tooltipBackground: string;
   tooltipText: string;
   tooltipBorder: string;
+  /** Fill of selected regions and the box-zoom rectangle (use a translucent color). */
+  selection: string;
+  /** Edges of selected regions and the box-zoom rectangle. */
+  selectionBorder: string;
   /** Categorical colors, assigned to series in order. */
   palette: readonly string[];
   fontFamily: string;
@@ -67,6 +71,33 @@ export interface AxisTitle {
   /** Any canvas color. Default: the theme's text color, or the series color with `twinx`. */
   color?: string | undefined;
 }
+
+/**
+ * What dragging on the plot does:
+ * - `'hover'` (default): hover only; once zoomed in, dragging pans.
+ * - `'zoom'`: drag a box to zoom into it (a flat, wide drag zooms x only).
+ * - `'select'`: drag across x to select a region (see `onSelect`).
+ */
+export type InteractionMode = 'hover' | 'zoom' | 'select';
+
+/** An x range, in data units (an index for category data). `x0 <= x1`. */
+export interface Region {
+  x0: number;
+  x1: number;
+}
+
+/**
+ * A zoomed view, in data units. Unset y bounds fit the data visible in
+ * `x0..x1`. With `twinx`, `y0`/`y1` are left-axis values.
+ */
+export interface ZoomRange {
+  x0: number;
+  x1: number;
+  y0?: number | undefined;
+  y1?: number | undefined;
+}
+
+export type Corner = 'top-left' | 'top-right' | 'bottom-left' | 'bottom-right';
 
 /** Fixed bounds for the right-hand y-axis. Unset bounds follow the data range. */
 export interface TwinAxis {
@@ -146,4 +177,34 @@ export interface GraphOptions {
   /** Formats y values for the axis and tooltip. */
   format?: ((value: number) => string) | undefined;
   onHover?: ((info: HoverInfo | null) => void) | undefined;
+  /**
+   * Zoom buttons (in, out, box zoom, reset) drawn in a corner of the plot.
+   * `true` or a corner shows them; default `'top-right'` when `axes` is on,
+   * hidden otherwise. Hidden controls don't disable the zoom methods.
+   */
+  zoomControls?: boolean | Corner | undefined;
+  /**
+   * What dragging does: `'hover'`, `'zoom'` or `'select'`. Applied when the
+   * value changes, so the graph's own mode changes (the box-zoom button,
+   * `setMode`) aren't undone by later updates that repeat it. Default 'hover'.
+   */
+  mode?: InteractionMode | undefined;
+  /**
+   * Selected regions. Applied when a new array is passed (by reference), so
+   * it works as initial state or, with `onSelect`, as a controlled value.
+   */
+  selections?: readonly Region[] | undefined;
+  /** Each drag adds a region instead of replacing them (Shift-drag always adds). Default false. */
+  multiSelect?: boolean | undefined;
+  /**
+   * How selected regions are shown: `'band'` shades the full plot height;
+   * `'area'` fills under each line/area series instead. Default 'band'.
+   */
+  selectionStyle?: 'band' | 'area' | undefined;
+  /** Called when the user (or a method call) changes the selected regions. */
+  onSelect?: ((regions: Region[]) => void) | undefined;
+  /** Called when the zoom changes; `null` when it resets to fit the data. */
+  onZoom?: ((zoom: ZoomRange | null) => void) | undefined;
+  /** Called when the mode changes through the box-zoom button, a key or `setMode`. */
+  onModeChange?: ((mode: InteractionMode) => void) | undefined;
 }
