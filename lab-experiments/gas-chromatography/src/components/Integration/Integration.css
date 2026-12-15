@@ -1,0 +1,122 @@
+.integration {
+    margin-top: 0.75rem;
+}
+
+.integration-controls {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.5rem;
+}
+
+.integration-controls button {
+    padding: 0.25rem 0.75rem;
+    border: 1px solid #cbd5e1;
+    border-radius: 0.375rem;
+    background: #fff;
+    color: #1e293b;
+    font-size: 0.85rem;
+    cursor: pointer;
+}
+
+.integration-controls button:hover:not(:disabled) {
+    background: #e2e8f0;
+}
+
+.integration-controls button:disabled {
+    color: #94a3b8;
+    cursor: default;
+}
+
+.integration-controls button:focus-visible {
+    outline: 2px solid #2563eb;
+    outline-offset: 2px;
+}
+
+.integration-modes {
+    display: inline-flex;
+}
+
+.integration-modes button {
+    border-radius: 0;
+}
+
+.integration-modes button + button {
+    border-left: none;
+}
+
+.integration-modes button:first-child {
+    border-radius: 0.375rem 0 0 0.375rem;
+}
+
+.integration-modes button:last-child {
+    border-radius: 0 0.375rem 0.375rem 0;
+}
+
+.integration-modes button.on,
+.integration-modes button.on:hover {
+    background: #1e293b;
+    border-color: #1e293b;
+    color: #fff;
+}
+
+.integration-hint {
+    margin: 0.5rem 0 0;
+    color: #64748b;
+    font-size: 0.8rem;
+}
+
+.integration-table {
+    width: 100%;
+    margin-top: 0.5rem;
+    border-collapse: collapse;
+    font-size: 0.85rem;
+    font-variant-numeric: tabular-nums;
+}
+
+.integration-table th,
+.integration-table td {
+    padding: 0.3rem 0.5rem;
+    border-bottom: 1px solid #e2e8f0;
+    text-align: right;
+}
+
+.integration-table th:first-child,
+.integration-table td:first-child {
+    text-align: left;
+}
+
+.integration-peak-name {
+    width: 100%;
+    min-width: 5rem;
+    box-sizing: border-box;
+    padding: 0.15rem 0.3rem;
+    border: 1px solid transparent;
+    border-radius: 0.25rem;
+    background: transparent;
+    color: #1e293b;
+    font: inherit;
+}
+
+.integration-peak-name:hover {
+    border-color: #cbd5e1;
+}
+
+.integration-peak-name:focus {
+    border-color: #2563eb;
+    background: #fff;
+    outline: none;
+}
+
+.integration-table thead th {
+    color: #475569;
+    font-weight: 600;
+}
+
+.integration-table tfoot th,
+.integration-table tfoot td {
+    border-top: 2px solid #cbd5e1;
+    border-bottom: none;
+    color: #1e293b;
+    font-weight: 600;
+}

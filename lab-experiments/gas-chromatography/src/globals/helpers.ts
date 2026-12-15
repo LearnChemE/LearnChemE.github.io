@@ -569,6 +569,57 @@ export function getCanvasColorAt(svgElement: SVGElement, clickX: number, clickY:
   });
 }
 
+/** A spreadsheet cell: numbers paste as numbers, null as an empty cell. */
+export type SheetCell = string | number | null;
+
+/**
+ * Format a 2D table as tab-separated values, the format spreadsheet software
+ * (Excel, Google Sheets, LibreOffice) splits into cells on paste.
+ * Tabs and line breaks inside a cell are replaced with spaces so they cannot split it.
+ * @param rows Rows of cells, header row first
+ * @returns TSV text, rows separated by CRLF
+ */
+export function toTSV(rows: readonly (readonly SheetCell[])[]): string {
+    const cell = (c: SheetCell) => {
+        if (c === null) return "";
+        if (typeof c === "number") return Number.isFinite(c) ? String(c) : "";
+        return c.replace(/[\t\r\n]+/g, " ");
+    };
+    return rows.map(row => row.map(cell).join("\t")).join("\r\n");
+}
+
+/**
+ * Copy text to the clipboard. Uses the async Clipboard API where available
+ * (secure contexts), falling back to a hidden textarea and execCommand.
+ * @param text Text to copy
+ * @returns Resolves true if the copy succeeded
+ */
+export async function copyToClipboard(text: string): Promise<boolean> {
+    if (navigator.clipboard?.writeText) {
+        try {
+            await navigator.clipboard.writeText(text);
+            return true;
+        } catch {
+            // Fall through to the legacy method
+        }
+    }
+    const ta = document.createElement("textarea");
+    ta.value = text;
+    ta.setAttribute("readonly", "");
+    ta.style.position = "fixed";
+    ta.style.opacity = "0";
+    document.body.appendChild(ta);
+    ta.select();
+    let ok = false;
+    try {
+        ok = document.execCommand("copy");
+    } catch {
+        ok = false;
+    }
+    document.body.removeChild(ta);
+    return ok;
+}
+
 export function lerp(a: number, b: number, t: number) {
     return a + (b - a) + t;
 }

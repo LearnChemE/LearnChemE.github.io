@@ -2,13 +2,25 @@
     display: flex;
     flex-direction: column;
     /* border: 2px solid black; */
-    border-radius: 8px;
-    box-shadow: 0 4px 8px 0 rgba(0,0,0,.2),
-        0 6px 20px 0 rgba(0,0,0,.19);
+    /* border-radius: 8px; */
+    /* box-shadow: 0 4px 8px 0 rgba(0,0,0,.2),
+        0 6px 20px 0 rgba(0,0,0,.19); */
     padding: 1em ;
     text-align: left;
     min-width: 0;
     container-type: inline-size;
+
+    border: 1px solid #cbd5e1;
+    border-radius: 0.5rem;
+    background: #fff;
+    box-shadow: 0 1px 3px #0f172a1a;
+}
+
+.inj-form h2 {
+    margin: .5em;
+    color: #1e293b;
+    font-size: 1rem;
+    line-height: 1.4;
 }
 
 h5 {

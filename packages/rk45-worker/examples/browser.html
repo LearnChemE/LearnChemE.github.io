@@ -1,0 +1,38 @@
+<!DOCTYPE html>
+<html lang="en">
+<head><meta charset="UTF-8"><title>rk45-worker browser check</title></head>
+<body>
+<h1>rk45-worker: PFR model through each backend</h1>
+<pre id="out">running...</pre>
+<script type="module">
+import { createSolver } from '../src/index.js';
+
+const out = document.getElementById('out');
+const req = { y0: [290, 0, 305], t1: 5, tEval: Array.from({ length: 401 }, (_, i) => i * 5 / 400), params: [0.6, -10], rtol: 1e-6, atol: 1e-9 };
+req.tEval[400] = 5;
+const backends = {
+  'js module': { kind: 'js', module: new URL('./pfr/pfr.js', import.meta.url) },
+  'js fn': { kind: 'js', fn: (t, y, d, p) => { d[0] = 0; d[1] = 0; d[2] = -p[0] * (y[2] - 300); } },
+  linked: { kind: 'linked', module: new URL('./pfr/build/pfr-linked.mjs', import.meta.url) },
+  plugin: { kind: 'plugin', url: new URL('./pfr/build/pfr-plugin.wasm', import.meta.url) },
+};
+const lines = [];
+try {
+  for (const [name, rhs] of Object.entries(backends)) {
+    const s = await createSolver({ n: 3, rhs });
+    // slider-style burst: a request still queued or running when a newer one arrives resolves to null
+    // (these solves are fast enough that each finishes before the next message is read)
+    const rs = await Promise.all([0.5, 0.8, 0.6].map((r) => s.latest({ ...req, params: [r, -10] })));
+    const r = rs[2];
+    await s.dispose();
+    const last = Array.from(r.y.slice(-3)).map((v) => v.toFixed(4)).join(' ');
+    lines.push(`${name}: status=${r.status} superseded=${rs.filter((x) => x === null).length} nfev=${r.stats.nfev} y(5)=${last}`);
+  }
+  lines.push('DONE');
+} catch (e) {
+  lines.push('FAILED: ' + (e?.stack ?? e));
+}
+out.textContent = lines.join('\n');
+</script>
+</body>
+</html>

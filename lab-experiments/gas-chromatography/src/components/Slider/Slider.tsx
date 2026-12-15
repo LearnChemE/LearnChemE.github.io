@@ -60,7 +60,7 @@ export function Slider(props: SliderProps) {
           }}
         />
         <div class="slider-value">
-            {props.value().toFixed(fixed)}
+            {props.value().toFixed(fixed)}&nbsp;
             {props.unit ?? ""}
         </div>
       </div>

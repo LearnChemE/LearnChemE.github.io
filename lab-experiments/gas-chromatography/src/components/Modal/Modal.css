@@ -54,3 +54,7 @@
     line-height: 1.6;
     margin-top: .5em;
 }
+
+.modal-content ol {
+    list-style-type: disc;
+}

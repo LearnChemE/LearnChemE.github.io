@@ -111,3 +111,55 @@ button {
   align-items: center;
   gap: 4px;
 }
+#solid-root {
+  display: grid;
+  gap: 16px;
+}
+button:disabled {
+  opacity: 0.45;
+  cursor: default;
+}
+.segmented {
+  display: inline-flex;
+}
+.segmented button {
+  border-radius: 0;
+  margin-left: -1px;
+}
+.segmented button:first-child {
+  border-radius: 6px 0 0 6px;
+  margin-left: 0;
+}
+.segmented button:last-child {
+  border-radius: 0 6px 6px 0;
+}
+.segmented button.on {
+  background: var(--accent);
+  border-color: var(--accent);
+  color: #fff;
+  position: relative;
+}
+.regions {
+  width: 100%;
+  margin-top: 10px;
+  border-collapse: collapse;
+  font-size: 12px;
+  font-variant-numeric: tabular-nums;
+}
+.regions th,
+.regions td {
+  padding: 4px 8px;
+  border-bottom: 1px solid var(--border);
+  text-align: right;
+}
+.regions th:first-child,
+.regions td:first-child {
+  text-align: left;
+}
+.regions th {
+  color: var(--muted);
+  font-weight: 600;
+}
+.card {
+  overflow-x: auto;
+}
