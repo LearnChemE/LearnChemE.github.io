@@ -8,21 +8,8 @@ createJacketedPFRModule().then((module) => {
 const { CoCurrentCalc, CounterCurrentCalc } = module;
 postMessage({ type: 'READY' });
 
-// ---------- Physical constants (fixed) ----------
-const Cpc = 4.185;      // kJ/(kg K), coolant heat capacity
-const U = 300.0;        // kJ/(m^2 hr K)
-const Cao = 15.0;       // kmol/m^3
-const Cpo = 159.0;      // kJ/(kmol K)
-const rhoC = 1000.0;    // kg/m^3
-const Vc = 800.0;       // m/hr
-const Vr = 3.4;         // m/s (reactant velocity)
-const rhoA = 600.0;     // kg/m^3
-const MWa = 58.12;      // kg/kmol
-const Ef = 40000.0;     // J/mol
-const Rgas = 8.314;     // J/(mol K)
-const A1 = 1.0e6;       // 1/hr
-
-const Vmax = 5.0;       // m^3, reactor volume span
+// Physical constants live in wasm/calcs.h
+const Vmax = 5.0;       // m^3, reactor volume span (must match index.html)
 
 // Listen for commands from the main thread
 self.onmessage = (event) => {
@@ -30,32 +17,26 @@ self.onmessage = (event) => {
 
     if (type === 'SOLVE') {
 
+        let calc = null;
         try {
-
-            // const ndot = 3600 * Vr * (Math.PI * payload.r ** 2) / 10000 * rhoA / MWa; // kmol / hr
-            // const vdot = ndot / Cao; // m3 / hr
-            // const tmax = Vmax / vdot;
-
             // Perform the calculation using the provided payload
-            const calc = new CoCurrentCalc(payload.r, payload.dH, payload.TTAin, 0.0, Vmax, 401);
-            // const calc = new CounterCurrentCalc(payload.r, payload.dH, payload.TTAin, Vmax, 1001);
+            calc = payload.counter
+                ? new CounterCurrentCalc(payload.r, payload.dH, payload.TTAin, Vmax, 401)
+                : new CoCurrentCalc(payload.r, payload.dH, payload.TTAin, 0.0, Vmax, 401);
             calc.solve();
+            if (!calc.converged()) {
+                postMessage({ type: 'ERROR', payload: { message: 'no converged solution' } });
+                return; // finally still frees calc
+            }
 
-            const Tas= calc.getResultView(0).slice(); // Get the X values (conversion)
-            const Xs = calc.getResultView(1).slice(); // Get the X values (conversion)
-            const Ts = calc.getResultView(2).slice(); // Get the X values (conversion)
-            const Vs = calc.getTEval().slice(); // Get the time evaluation array
-            
+            // The views point into WASM memory owned by calc, so copy them before calc.delete()
             const result = {
-                Vs: Vs,
-                Tas: Tas,
-                Xs: Xs,
-                Ts: Ts
+                Vs: calc.getTEval().slice(),        // reactor volume (m^3)
+                Tas: calc.getResultView(0).slice(), // heat transfer fluid temperature (K)
+                Xs: calc.getResultView(1).slice(),  // conversion
+                Ts: calc.getResultView(2).slice()   // reactor temperature (K)
             };
 
-            // console.log(`[WORKER] Calculation complete. Result:`, result);
-            calc.delete();
-            
             // Send the result back to the main UI thread
             postMessage({ 
                 type: 'RESULT', 
@@ -67,6 +48,9 @@ self.onmessage = (event) => {
                 type: 'ERROR',
                 payload: { message: error.message }
             });
+        } finally {
+            // Free the C++ object (results, grid, solver) even if solve() threw
+            if (calc) calc.delete();
         }
     }
 };

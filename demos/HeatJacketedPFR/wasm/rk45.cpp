@@ -123,6 +123,14 @@ RK45Result RK45Solver::solve(
         }
 
         if (h < dtMin && err > 1.0) {
+            // Step size underflow: free every buffer and signal failure with y = nullptr
+            for (int i = 0; i < 7; ++i) {
+                delete[] K[i];
+            }
+            delete[] sol5;
+            delete[] sol4;
+            delete[] ys;
+            delete[] y;
             return RK45Result{ 0, t, nullptr };
             // throw std::runtime_error("Step size underflow — integration failed");
         }

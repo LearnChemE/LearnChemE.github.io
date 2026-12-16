@@ -2,7 +2,18 @@
 <html lang="en">
 <head>
 <meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Plug Flow Reactor with Heat Transfer Jacket</title>
+<script>
+  window.MathJax = {
+    tex: {
+      inlineMath: [['\\(', '\\)']],
+      displayMath: [['\\[', '\\]']]
+    },
+    svg: { fontCache: 'global', displayAlign: 'left', displayIndent: '0' }
+  };
+</script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/mathjax/3.2.2/es5/tex-svg.min.js" async></script>
 <style>
   * { box-sizing: border-box; }
   body {
@@ -32,6 +43,8 @@
   canvas#plot {
     border: 1px solid #222;
     background: #fff;
+    /* Size is set from script to the available width (max 600px), see setupHiDPI() */
+    max-width: 100%;
   }
   .controls {
     display: flex;
@@ -54,7 +67,7 @@
   }
   .setter-btn {
     font-family: Helvetica, Arial, sans-serif;
-    font-size: 14px;
+    font-size: 17px;
     padding: 5px 14px;
     background: #eeeeee;
     border: none;
@@ -70,29 +83,78 @@
   .setter-btn:hover:not(.active) {
     background: #ddd;
   }
-  .slider-block {
+  .radio-group {
+    display: flex;
+    gap: 12px;
+    font-size: 17px;
+    color: #222;
+  }
+  .radio-group label {
     display: flex;
     align-items: center;
-    flex: 1;
-    min-width: 260px;
+    gap: 4px;
+    cursor: pointer;
+    white-space: nowrap;
+  }
+  .radio-group input[type=radio] {
+    accent-color: #98000D;
+    width: 17px;
+    height: 17px;
+    margin: 0;
+    cursor: pointer;
+  }
+  /* Sliders: label | track | value, so the tracks line up */
+  .slider-grid {
+    display: grid;
+    grid-template-columns: max-content 1fr 3.5ch;
+    align-items: center;
+    gap: 8px 10px;
   }
   .slider-label {
     font-size: 17px;
     color: #222;
     white-space: nowrap;
-    margin-right: 8px;
   }
   .slider-value {
     font-size: 17px;
     color: #222;
-    min-width: unset;
-    margin-left: 0.4em;
-    text-align: left;
+    text-align: right;
     font-variant-numeric: tabular-nums;
   }
   input[type=range] {
-    flex: 1;
+    width: 100%;
+    margin: 0;
     accent-color: #98000D;
+  }
+  .readout {
+    display: flex;
+    justify-content: center;
+    flex-wrap: wrap;
+    gap: 4px 22px;
+    font-size: 16px;
+    color: #222;
+    margin: 0 0 4px 0;
+    min-height: 1.4em;
+    font-variant-numeric: tabular-nums;
+  }
+  .readout-error { color: #98000D; }
+  .readout .swatch {
+    display: inline-block;
+    width: 18px;
+    height: 3px;
+    vertical-align: middle;
+    margin-right: 5px;
+  }
+  .inset {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    margin: 0 0 0 4px;
+  }
+  .inset figcaption {
+    font-size: 13px;
+    line-height: 1.25;
+    color: #222;
   }
   .panels-wrap {
     position: relative;
@@ -119,6 +181,13 @@
   .panel-btn:hover {
     background: #7a000b;
   }
+  /* Selected (panel open): inverted colors so the open panel's button stands out */
+  .panel-btn.active,
+  .panel-btn.active:hover {
+    background: #fff;
+    color: #98000D;
+    box-shadow: inset 0 0 0 2px #98000D;
+  }
   .panel-content {
     display: none;
     position: absolute;
@@ -131,7 +200,7 @@
     border: 1px solid #98000D;
     border-radius: 4px;
     padding: 16px 40px 16px 20px;
-    font-size: 14px;
+    font-size: 16px;
     line-height: 1.55;
     color: #222;
     background: #fffafa;
@@ -154,87 +223,142 @@
   .panel-close:hover {
     color: #7a000b;
   }
+  /* Headings: same font as the panel text, bold, 7px below */
+  .panel-content h2,
   .panel-content h3 {
-    margin-top: 0;
-    color: #98000D;
-    font-size: 15px;
+    font: bold 16px Helvetica, Arial, sans-serif;
+    color: inherit;
+    margin: 14px 0 7px 0;
   }
-  .panel-content p { margin: 8px 0; }
+  .panel-content h2 { margin-top: 0; }
+  .panel-content p { margin: 7px 0; }
   .panel-content a { color: #98000D; }
-  .eq { font-style: italic; margin: 6px 0 6px 12px; }
+  /* Display equations: indented ~3 spaces (a Helvetica space is ~0.28em), 7px above and below */
+  .eq {
+    margin: 7px 0;
+    padding-left: 0.83em;
+    overflow-x: auto;
+  }
+  .panel-content mjx-container[display="true"] { margin: 0 !important; }
+  .symbols { list-style: none; margin: 7px 0; padding: 0; }
+  .symbols li { margin: 2px 0; }
   .about-links a { color: #98000D; text-decoration: underline; }
+
+  /* Small screens */
+  @media (max-width: 560px) {
+    body { padding: 8px; }
+    .panel-content { width: 100%; padding: 14px 32px 14px 14px; }
+    .slider-grid { grid-template-columns: 1fr 3.5ch; row-gap: 2px; }
+    .slider-label { grid-column: 1 / -1; white-space: normal; margin-top: 6px; }
+  }
 </style>
 </head>
 <body>
 <div id="app">
-  <h1 class="title">Plug Flow Reactor with Heat Transfer Jacket</h1>
-
   <div class="panels-wrap">
     <div class="panel-buttons">
-      <button class="panel-btn" id="btnDirections">Directions</button>
-      <button class="panel-btn" id="btnDetails">Details</button>
-      <button class="panel-btn" id="btnAbout">About</button>
-      <canvas id="insetPlot" width="60" height="60" style="margin-left: 4px;"></canvas>
+      <button class="panel-btn" id="btnDirections" aria-expanded="false" aria-controls="panelDirections">Directions</button>
+      <button class="panel-btn" id="btnDetails" aria-expanded="false" aria-controls="panelDetails">Details</button>
+      <button class="panel-btn" id="btnAbout" aria-expanded="false" aria-controls="panelAbout">About</button>
+      <figure class="inset">
+        <canvas id="insetPlot" width="60" height="60" role="img"></canvas>
+        <figcaption>cross section<br><span style="color:#009900">reactor</span><br><span style="color:#1414CC">jacket</span></figcaption>
+      </figure>
     </div>
 
     <div class="panel-content" id="panelDirections">
       <button class="panel-close" aria-label="Close">&times;</button>
-      <p>The temperature in a plug flow reactor and the temperature of the heat transfer fluid in the annular region around the reactor (a jacket) are plotted as functions of the cumulative reactor volume. Select &ldquo;conversion&rdquo; to plot fractional conversion of <i>A</i> (for the reaction <i>A</i>&nbsp;&rarr;&nbsp;<i>B</i>) versus reactor volume. The reactor contents and the heat transfer fluid flow co-currently. A cross-section representation of the reactor (green circle) and the annular region (blue circle, which has a 2 m radius) is shown on each plot. Use sliders to vary the heat transfer fluid feed temperature, reactor radius and heat of reaction. The reactant feed temperature is 305 K. The velocities of the heat transfer fluid and the reactant are fixed, so when the reactor radius increases, the inlet molar flow rate of <i>A</i> increases, and the volumetric flow rate of the heat transfer fluid decreases.</p>
+      <h2>Directions</h2>
+      <p>This simulation shows how temperature and conversion change along a plug flow reactor in which the reversible reaction <i>A</i>&nbsp;&rlarr;&nbsp;<i>B</i> takes place, while a heat transfer fluid flowing through a jacket (the annular region around the reactor) adds or removes heat. The reactor temperature and the heat transfer fluid temperature are plotted versus cumulative reactor volume. Select &ldquo;conversion&rdquo; to instead plot the fractional conversion of <i>A</i> and the equilibrium conversion (dashed) at the local reactor temperature.</p>
+      <p>Select &ldquo;co-current&rdquo; to have the reactor contents and the heat transfer fluid flow in the same direction (both enter at zero volume), or &ldquo;countercurrent&rdquo; to have the heat transfer fluid enter at the reactor outlet and flow in the opposite direction. Use the sliders to vary the heat transfer fluid feed temperature, reactor radius and heat of reaction. A cross section of the reactor (green circle) and the annular region (blue circle, which has a 2 m radius) is shown next to the About button.</p>
+      <p>The reactant feed temperature is 305 K. The velocities of the heat transfer fluid and the reactant are fixed, so when the reactor radius increases, the inlet molar flow rate of <i>A</i> increases, and the volumetric flow rate of the heat transfer fluid decreases.</p>
     </div>
 
     <div class="panel-content" id="panelDetails">
       <button class="panel-close" aria-label="Close">&times;</button>
-      <h3>Mass balance:</h3>
-      <p class="eq">dx/dV = r<sub>A</sub> / F<sub>A,0</sub>,</p>
-      <p class="eq">F<sub>A,0</sub> = 3600&nbsp;V<sub>A</sub>&nbsp;(&pi;r&sup2;/10000)&nbsp;(&rho;<sub>A</sub>/MW<sub>A</sub>),</p>
-      <p>where <i>x</i> is conversion, <i>V</i> is volume (m&sup3;), r<sub>A</sub> is the reaction rate (kmol/(m&sup3;&nbsp;hr)), F<sub>A,0</sub> is the molar flow rate of component <i>A</i> (kmol/hr) that converts velocity of feed to molar flow rate of feed, V<sub>A</sub> is the velocity of component <i>A</i> (m/s), <i>r</i> is the radius of the inner tube (cm), &rho;<sub>A</sub> and &rho;<sub>C</sub> are the densities of the reactant and coolant (kg/m&sup3;), and MW<sub>A</sub> is the molar mass of <i>A</i> (kg/kmol).</p>
+      <h2>Details</h2>
+      <h3>Mass balance</h3>
+      <div class="eq">\[ \frac{dx}{dV} = \frac{-r_A}{F_{A,0}} \]</div>
+      <div class="eq">\[ F_{A,0} = 3600\, V_A \left(\frac{\pi r^2}{10000}\right) \frac{\rho_A}{MW_A} \]</div>
 
-      <h3>Rate law:</h3>
-      <p class="eq">k<sub>f</sub> = A&nbsp;e<sup>&minus;E<sub>f</sub>/(RT)</sup>,</p>
-      <p class="eq">k<sub>r</sub> = A&nbsp;e<sup>&minus;(E<sub>r</sub>&minus;&Delta;H)/(RT)</sup>,</p>
-      <p class="eq">r<sub>A</sub> = &minus;C<sub>A,0</sub>&nbsp;(k<sub>f</sub>(1&minus;x) &minus; k<sub>r</sub>x),</p>
-      <p>where k<sub>f</sub> and k<sub>r</sub> are the forward and reverse rate constants (1/hr), <i>A</i> is a pre-exponential factor (1/hr), E<sub>f</sub> and E<sub>r</sub> are the activation energies for the forward and reverse reactions (J/mol), <i>R</i> is the ideal gas constant (J/[mol&nbsp;K]), <i>T</i> is temperature (K), &Delta;H is the heat of reaction (kJ/mol), and C<sub>A,0</sub> is the inlet concentration of <i>A</i> (kmol/m&sup3;).</p>
+      <h3>Rate law</h3>
+      <div class="eq">\[ k_f = A\, e^{-E_f/(RT)} \]</div>
+      <div class="eq">\[ k_r = A\, e^{-(E_f - \Delta H)/(RT)} \]</div>
+      <div class="eq">\[ r_A = -C_{A,0} \left[ k_f (1 - x) - k_r\, x \right] \]</div>
+      <div class="eq">\[ x_{eq} = \frac{K}{1 + K}, \qquad K = \frac{k_f}{k_r} = e^{-\Delta H/(RT)} \]</div>
 
-      <h3>Energy balances:</h3>
-      <p class="eq">dT/dV = (r<sub>A</sub>&Delta;H &minus; U&middot;a&middot;(T&minus;T<sub>a</sub>)) / (F<sub>A,0</sub>Cp<sub>o</sub>),</p>
-      <p class="eq">dT<sub>a</sub>/dV = U&middot;a&middot;(T&minus;T<sub>a</sub>) / (m&middot;Cp<sub>C</sub>),</p>
-      <p class="eq">m = V<sub>C</sub>&nbsp;((4&pi; &minus; &pi;r&sup2;)/10000)&nbsp;&rho;<sub>C</sub>,</p>
-      <p>where <i>U</i> is the heat transfer coefficient (kJ/[m&sup2;&nbsp;hr&nbsp;K]), <i>a</i>&nbsp;=&nbsp;2/<i>r</i> is the heat exchange area per unit volume of reactor (1/m), T<sub>a</sub> is the temperature of the heat transfer fluid (K), Cp<sub>o</sub> is the average molar heat capacity of reacting mixture (kJ/[kmol&nbsp;K]), Cp<sub>C</sub> is the coolant heat capacity (kJ/[kg&nbsp;K]), <i>m</i> is the mass flow rate of coolant (kg/hr) which converts velocity of heat transfer fluid to mass flow rate, and V<sub>C</sub> is the coolant velocity (m/hr).</p>
+      <h3>Energy balances</h3>
+      <div class="eq">\[ \frac{dT}{dV} = \frac{r_A\, \Delta H - U a \left(T - T_a\right)}{F_{A,0}\, Cp_o} \]</div>
+      <div class="eq">\[ \frac{dT_a}{dV} = \pm \frac{U a \left(T - T_a\right)}{\dot m\, Cp_C} \]</div>
+      <div class="eq">\[ \dot m = V_C \left(\frac{4\pi - \pi r^2}{10000}\right) \rho_C \]</div>
+      <div class="eq">\[ a = \frac{2}{r} \]</div>
+      <p>The sign is + for co-current flow, where \(T_a = T_{a,in}\) at \(V = 0\), and &minus; for countercurrent flow, where the heat transfer fluid enters at the reactor outlet, so \(T_a = T_{a,in}\) at \(V = 5\) m&sup3;. The countercurrent boundary-value problem is solved by shooting on the outlet temperature of the heat transfer fluid.</p>
+
+      <h3>Symbols</h3>
+      <ul class="symbols">
+        <li>\(a\) = heat exchange area per unit volume of reactor (1/m)</li>
+        <li>\(A\) = pre-exponential factor (1/hr)</li>
+        <li>\(C_{A,0}\) = inlet concentration of <i>A</i> (kmol/m&sup3;)</li>
+        <li>\(Cp_o\) = average molar heat capacity of the reacting mixture (kJ/[kmol&nbsp;K])</li>
+        <li>\(Cp_C\) = heat capacity of the heat transfer fluid (kJ/[kg&nbsp;K])</li>
+        <li>\(E_f\) = activation energy of the forward reaction (J/mol)</li>
+        <li>\(F_{A,0}\) = inlet molar flow rate of <i>A</i> (kmol/hr)</li>
+        <li>\(k_f,\ k_r\) = forward and reverse rate constants (1/hr)</li>
+        <li>\(K\) = equilibrium constant</li>
+        <li>\(\dot m\) = mass flow rate of the heat transfer fluid (kg/hr)</li>
+        <li>\(MW_A\) = molar mass of <i>A</i> (kg/kmol)</li>
+        <li>\(r\) = radius of the inner tube (cm)</li>
+        <li>\(r_A\) = reaction rate (kmol/[m&sup3;&nbsp;hr])</li>
+        <li>\(R\) = ideal gas constant (J/[mol&nbsp;K])</li>
+        <li>\(T\) = reactor temperature (K)</li>
+        <li>\(T_a\) = heat transfer fluid temperature (K)</li>
+        <li>\(T_{a,in}\) = heat transfer fluid feed temperature (K)</li>
+        <li>\(U\) = heat transfer coefficient (kJ/[m&sup2;&nbsp;hr&nbsp;K])</li>
+        <li>\(V\) = reactor volume (m&sup3;)</li>
+        <li>\(V_A\) = velocity of the reactant (m/s)</li>
+        <li>\(V_C\) = velocity of the heat transfer fluid (m/hr)</li>
+        <li>\(x\) = fractional conversion of <i>A</i></li>
+        <li>\(x_{eq}\) = equilibrium conversion of <i>A</i> at the local reactor temperature</li>
+        <li>\(\Delta H\) = heat of reaction (kJ/mol)</li>
+        <li>\(\rho_A,\ \rho_C\) = densities of the reactant and the heat transfer fluid (kg/m&sup3;)</li>
+      </ul>
     </div>
 
     <div class="panel-content" id="panelAbout">
       <button class="panel-close" aria-label="Close">&times;</button>
+      <h2>About</h2>
       <p class="about-links">This simulation was created in the <a href="https://www.colorado.edu/chbe" target="_blank" rel="noopener">Department of Chemical and Biological Engineering</a> at University of Colorado Boulder for <a href="http://www.learncheme.com" target="_blank" rel="noopener">LearnChemE.com</a> by John L. Falconer using Claude AI. It is a JavaScript/HTML5 implementation of a <a href="https://demonstrations.wolfram.com/PlugFlowReactorWithHeatTransferJacket/" target="_blank" rel="noopener">Mathematica simulation</a> by Simon M. Lane. It was prepared with financial support from the National Science Foundation (DUE 2336987 and 2336988) in collaboration with Washington State University. Address any questions or comments to LearnChemE@gmail.com.</p>
     </div>
   </div>
 
   <div class="plot-wrap">
-    <canvas id="plot" width="600" height="410"></canvas>
+    <canvas id="plot" width="600" height="410" role="img" aria-label="plot of the reactor profiles"></canvas>
   </div>
+  <div class="readout" id="readout" aria-live="polite"></div>
 
   <div class="controls">
     <div class="control-row">
-      <div class="setter-group" id="wSetter">
-        <button class="setter-btn active" data-val="1"> temperature </button>
-        <button class="setter-btn" data-val="2"> conversion </button>
+      <div class="setter-group" id="wSetter" role="group" aria-label="plot">
+        <button class="setter-btn active" data-val="1" aria-pressed="true">temperature</button>
+        <button class="setter-btn" data-val="2" aria-pressed="false">conversion</button>
       </div>
-      <div class="slider-block">
-        <span class="slider-label">heat transfer fluid feed temperature (K)</span>
-        <input type="range" id="ttaSlider" min="250" max="300" step="1" value="290">
-        <span class="slider-value" id="ttaVal">290</span>
+      <div class="radio-group" id="flowRadios" role="radiogroup" aria-label="flow direction">
+        <label><input type="radio" name="flow" value="co" checked> co-current</label>
+        <label><input type="radio" name="flow" value="counter"> countercurrent</label>
       </div>
     </div>
-    <div class="control-row">
-      <div class="slider-block">
-        <span class="slider-label">reactor radius (m)</span>
-        <input type="range" id="rSlider" min="0.4" max="1.3" step="0.1" value="0.6">
-        <span class="slider-value" id="rVal">0.6</span>
-      </div>
-      <div class="slider-block">
-        <span class="slider-label">heat of reaction (kJ/mol)</span>
-        <input type="range" id="dhSlider" min="-50" max="30" step="1" value="-10">
-        <span class="slider-value" id="dhVal">-10</span>
-      </div>
+    <div class="slider-grid">
+      <label class="slider-label" for="ttaSlider">heat transfer fluid feed temperature (K)</label>
+      <input type="range" id="ttaSlider" min="250" max="300" step="1" value="290">
+      <output class="slider-value" id="ttaVal" for="ttaSlider">290</output>
+
+      <label class="slider-label" for="rSlider">reactor radius (m)</label>
+      <input type="range" id="rSlider" min="0.4" max="1.3" step="0.1" value="0.6">
+      <output class="slider-value" id="rVal" for="rSlider">0.6</output>
+
+      <label class="slider-label" for="dhSlider">heat of reaction (kJ/mol)</label>
+      <input type="range" id="dhSlider" min="-50" max="30" step="1" value="-10">
+      <output class="slider-value" id="dhVal" for="dhSlider">&minus;10</output>
     </div>
   </div>
 </div>
@@ -242,8 +366,16 @@
 
 <script>
 
-// 1. Spawn the Web Worker
-const worker = new Worker('worker.js', { type: 'module' });
+// 1. Spawn the Web Worker. Module workers can't load from file://, so creation can throw:
+// catch it and show a message on the plot instead of leaving the page on "loading...".
+let worker = null;
+try {
+  worker = new Worker('worker.js', { type: 'module' });
+} catch (err) {
+  console.error('[MAIN] Could not create the solver worker:', err);
+}
+let solverFailed = false;
+const WORKER_READY_TIMEOUT_MS = 10000;
 
 /**
  * @typedef {Object} WorkerRequest
@@ -268,6 +400,8 @@ const worker = new Worker('worker.js', { type: 'module' });
 
 let ready = false;
 let pendingRequest = null;
+let inFlightState = null; // inputs of the request the worker is solving now
+let lastSolution = null;  // most recent result, kept so view switches and resizes redraw without re-solving
 
 /**
  * Make a request to the worker with the given data. If the worker is not ready, store the request for later.
@@ -290,24 +424,71 @@ function makeRequest(state) {
 function attemptPostingRequest() {
   if (pendingRequest && ready) {
     worker.postMessage(pendingRequest);
+    inFlightState = pendingRequest.payload;
     pendingRequest = null;
     ready = false; // Reset ready state until the worker responds
   }
 }
 
-worker.onmessage = (event) => {
-  const { type, payload } = event.data;
+function showSolverError() {
+  solverFailed = true;
+  drawMessage('Could not start the solver. Open this page from a web server.');
+}
 
-  if (type === 'READY') {
-    ready = true;
-    attemptPostingRequest(); // If there is a pending request, send it now
-  } 
-  else if (type === 'RESULT') {
-    ready = true;
-    attemptPostingRequest(); // If there is a pending request, send it now
-    render(payload); // Call the render function with the payload from the worker
-  }
-};
+// A single solve failed: keep the last good plot, but say that it is stale
+let solveError = false;
+function showSolveError() {
+  solveError = true;
+  redraw();
+}
+
+if (worker) {
+  // If the worker never reports READY (e.g. the WASM fails to load), say so instead of hanging
+  const readyTimer = setTimeout(showSolverError, WORKER_READY_TIMEOUT_MS);
+
+  let workerStarted = false;
+
+  worker.onerror = (event) => {
+    console.error('[MAIN] Solver worker error:', event.message);
+    if (!workerStarted) {
+      // Failed while loading: the solver will never run
+      clearTimeout(readyTimer);
+      showSolverError();
+    } else {
+      // Failed on one request: keep the last plot, flag it, and let the next request through
+      showSolveError();
+      ready = true;
+      attemptPostingRequest();
+    }
+  };
+
+  worker.onmessage = (event) => {
+    const { type, payload } = event.data;
+
+    if (type === 'READY') {
+      workerStarted = true;
+      clearTimeout(readyTimer);
+      ready = true;
+      attemptPostingRequest(); // If there is a pending request, send it now
+    }
+    else if (type === 'RESULT') {
+      // Tag the result with the inputs it was solved for (sliders may have moved since)
+      lastSolution = { ...payload, dH: inFlightState.dH, counter: inFlightState.counter };
+      solverFailed = false; // a slow load can still succeed after the timeout message
+      solveError = false;
+      ready = true;
+      attemptPostingRequest(); // If there is a pending request, send it now
+      render(lastSolution, true);
+    }
+    else if (type === 'ERROR') {
+      // Keep the last plot, but free the worker for the next request so the UI doesn't stall
+      console.error('[MAIN] Worker error:', payload.message);
+      showSolveError();
+      ready = true;
+      attemptPostingRequest();
+    }
+  };
+}
 
 const Vmax = 5.0;       // m^3, reactor volume span
 
@@ -318,33 +499,41 @@ let rRad = 0.6;
 let deltaH = -10;
 let counterFlow = false;
 
-// ---------- Sampling for plotting (subsample solved arrays to ~400 pts) ----------
-function subsample(arr, n, targetPts) {
-  const step = Math.max(1, Math.floor(n / targetPts));
-  const out = [];
-  for (let i = 0; i <= n; i += step) out.push(arr[i]);
-  if ((n) % step !== 0) out.push(arr[n]);
-  return out;
-}
-
 // ---------- Canvas setup (hi-DPI) ----------
 const canvas = document.getElementById('plot');
 const ctx = canvas.getContext('2d');
-const CSS_W = 600, CSS_H = 410;
-function setupHiDPI() {
-  const dpr = window.devicePixelRatio || 1;
-  canvas.width = CSS_W * dpr;
-  canvas.height = CSS_H * dpr;
-  canvas.style.width = CSS_W + 'px';
-  canvas.style.height = CSS_H + 'px';
-  ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
-}
-setupHiDPI();
+// Plot size in CSS px. Full size is 600x410; on narrow screens the canvas is redrawn at the
+// width it is actually shown, so text keeps its true px size instead of being scaled down.
+const MAX_W = 600, ASPECT = 410 / 600, BORDER = 1;
+let CSS_W = MAX_W, CSS_H = Math.round(MAX_W * ASPECT);
 
 // Plot margins (in CSS px)
 const M = { left: 76, right: 24, top: 18, bottom: 64 };
-const plotW = CSS_W - M.left - M.right;
-const plotH = CSS_H - M.top - M.bottom;
+let plotW = CSS_W - M.left - M.right;
+let plotH = CSS_H - M.top - M.bottom;
+
+function setupHiDPI() {
+  const dpr = window.devicePixelRatio || 1;
+  canvas.width = Math.round(CSS_W * dpr);
+  canvas.height = Math.round(CSS_H * dpr);
+  canvas.style.width = (CSS_W + 2 * BORDER) + 'px';  // box-sizing: border-box includes the border
+  canvas.style.height = (CSS_H + 2 * BORDER) + 'px';
+  ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+  plotW = CSS_W - M.left - M.right;
+  plotH = CSS_H - M.top - M.bottom;
+}
+setupHiDPI();
+
+// Match the drawing size to the space available, then redraw
+new ResizeObserver((entries) => {
+  const avail = Math.floor(entries[0].contentRect.width) - 2 * BORDER;
+  const w = Math.max(240, Math.min(MAX_W, avail));
+  if (w === CSS_W) return;
+  CSS_W = w;
+  CSS_H = Math.round(w * ASPECT);
+  setupHiDPI();
+  redraw();
+}).observe(document.querySelector('.plot-wrap'));
 
 function niceTicks(min, max, count) {
   if (min === max) { min -= 1; max += 1; }
@@ -414,56 +603,189 @@ function drawFrame(xmin, xmax, xticks, ymin, ymax, yticks, xStep, yStep, xLabel,
   });
 
   // axis labels
-  ctx.font = '19px Helvetica, Arial, sans-serif';
+  ctx.font = AXIS_LABEL_FONT;
   ctx.textAlign = 'center';
   ctx.textBaseline = 'alphabetic';
   ctx.fillText(xLabel, M.left + plotW / 2, CSS_H - 10);
 
+  // y label: rendered horizontally exactly like the x label, then the image is turned 90 degrees
+  const yImg = horizontalLabelImage(yLabel);
   ctx.save();
   ctx.translate(18, M.top + plotH / 2);
   ctx.rotate(-Math.PI / 2);
-  ctx.textAlign = 'center';
-  ctx.fillText(yLabel, 0, 0);
+  ctx.drawImage(yImg.canvas, -yImg.w / 2, -yImg.h / 2, yImg.w, yImg.h);
   ctx.restore();
 
   ctx.restore();
 }
 
-function plotCurve(xs, ys, xmin, xmax, ymin, ymax, color, lw) {
+const AXIS_LABEL_FONT = '18px Helvetica, Arial, sans-serif';
+const labelImageCache = new Map();
+
+/**
+ * Draw an axis label horizontally (same font, color and baseline as the x label) on an
+ * offscreen canvas at device resolution, so it can be placed rotated on the plot.
+ */
+function horizontalLabelImage(text) {
+  const dpr = window.devicePixelRatio || 1;
+  const key = text + '|' + dpr;
+  if (labelImageCache.has(key)) return labelImageCache.get(key);
+
+  const off = document.createElement('canvas');
+  const octx = off.getContext('2d');
+  octx.font = AXIS_LABEL_FONT;
+  const w = Math.ceil(octx.measureText(text).width) + 4;
+  const h = 26; // 18px text plus room for descenders
+  off.width = w * dpr;
+  off.height = h * dpr;
+  octx.setTransform(dpr, 0, 0, dpr, 0, 0);
+  octx.font = AXIS_LABEL_FONT; // resizing the canvas resets its state
+  octx.fillStyle = '#000';
+  octx.textAlign = 'center';
+  octx.textBaseline = 'middle';
+  octx.fillText(text, w / 2, h / 2);
+
+  const img = { canvas: off, w, h };
+  labelImageCache.set(key, img);
+  return img;
+}
+
+function plotCurve(xs, ys, xmin, xmax, ymin, ymax, color, lw, dash = []) {
   ctx.save();
+  // Clip to the plot box: during an axis animation the data can briefly exceed the shown range
+  ctx.beginPath();
+  ctx.rect(M.left, M.top, plotW, plotH);
+  ctx.clip();
   ctx.strokeStyle = color;
   ctx.lineWidth = lw;
   ctx.lineJoin = 'round';
+  ctx.setLineDash(dash);
   ctx.beginPath();
+  let penDown = false;
   for (let i = 0; i < xs.length; i++) {
+    if (!isFinite(ys[i])) { penDown = false; continue; } // leave a gap where the solution is missing
     const px = xToPx(xs[i], xmin, xmax);
-    const py = yToPx(clampFinite(ys[i], ymin, ymax), ymin, ymax);
-    if (i === 0) ctx.moveTo(px, py); else ctx.lineTo(px, py);
+    const py = yToPx(ys[i], ymin, ymax);
+    if (penDown) ctx.lineTo(px, py); else ctx.moveTo(px, py);
+    penDown = true;
   }
   ctx.stroke();
   ctx.restore();
 }
 
-function clampFinite(v, lo, hi) {
-  if (!isFinite(v)) return lo;
-  return v;
-}
+const LABEL_FONT = '16px Helvetica, Arial, sans-serif';
+const LABEL_H = 20;      // height of a label's white box (px)
+const LABEL_GAP = 4;     // clearance between a label box and the nearest curve (px)
 
-function drawLabel(text, xData, yData, xmin, xmax, ymin, ymax, color) {
-  const px = xToPx(xData, xmin, xmax);
-  const py = yToPx(yData, ymin, ymax);
+/** Draw text centered at (px, py) on a white box, so it stays readable over grid and curves. */
+function drawLabel(text, px, py, color) {
   ctx.save();
-  ctx.font = '18px Helvetica, Arial, sans-serif';
+  ctx.font = LABEL_FONT;
   ctx.textAlign = 'center';
   ctx.textBaseline = 'middle';
-  const padding = 3;
-  const w = ctx.measureText(text).width + padding * 2;
+  const w = ctx.measureText(text).width + 6;
   ctx.fillStyle = '#fff';
-  ctx.fillRect(px - w / 2, py - 11, w, 22);
+  ctx.fillRect(px - w / 2, py - LABEL_H / 2, w, LABEL_H);
   ctx.fillStyle = color;
   ctx.fillText(text, px, py);
   ctx.restore();
 }
+
+/**
+ * Label two curves without covering either one: the upper curve's label above both curves and
+ * the lower curve's label below both. Among positions in the middle 70% of the plot where both
+ * labels fit that way, take the one where the curves are farthest apart. If no position fits
+ * (a curve runs along the plot edge), both labels stack on the side that has room.
+ * Each series is { ys, text, color }.
+ */
+function labelCurvePair(xs, a, b, xmin, xmax, ymin, ymax) {
+  const n = xs.length;
+  const pyOf = (ys, i) => yToPx(ys[i], ymin, ymax);
+  const step = LABEL_H / 2 + LABEL_GAP;
+  const boxTop = M.top + LABEL_H / 2 + 2, boxBottom = M.top + plotH - LABEL_H / 2 - 2;
+
+  // Horizontal extent shared by both labels: wide enough for the longer text, kept in the plot
+  ctx.save();
+  ctx.font = LABEL_FONT;
+  const halfW = Math.max(ctx.measureText(a.text).width, ctx.measureText(b.text).width) / 2 + 3;
+  ctx.restore();
+
+  /** Layout centered near sample i: label x and the highest/lowest curve point beneath it. */
+  function layoutAt(i) {
+    if (!isFinite(a.ys[i]) || !isFinite(b.ys[i])) return null;
+    const cx = Math.min(Math.max(xToPx(xs[i], xmin, xmax), M.left + halfW + 2), M.left + plotW - halfW - 2);
+    let top = Infinity, bottom = -Infinity;
+    for (let j = 0; j < n; j++) {
+      const px = xToPx(xs[j], xmin, xmax);
+      if (px < cx - halfW || px > cx + halfW) continue;
+      for (const ys of [a.ys, b.ys]) {
+        if (!isFinite(ys[j])) continue;
+        const py = pyOf(ys, j);
+        top = Math.min(top, py);
+        bottom = Math.max(bottom, py);
+      }
+    }
+    if (!isFinite(top)) return null;
+    const gap = Math.abs(pyOf(a.ys, i) - pyOf(b.ys, i));
+    const fits = top - step >= boxTop && bottom + step <= boxBottom;
+    const upperIsA = pyOf(a.ys, i) <= pyOf(b.ys, i);
+    return { cx, top, bottom, gap, fits, upperIsA };
+  }
+
+  let best = null;
+  for (let f = 0.15; f <= 0.85 + 1e-9; f += 0.05) {
+    const L = layoutAt(Math.round(f * (n - 1)));
+    if (!L) continue;
+    // A layout that fits always beats one that doesn't; then the wider gap wins
+    if (!best || (L.fits && !best.fits) || (L.fits === best.fits && L.gap > best.gap)) best = L;
+  }
+  if (!best) return;
+
+  const { cx, top, bottom } = best;
+  const [upper, lower] = best.upperIsA ? [a, b] : [b, a];
+  let yUpper = top - step, yLower = bottom + step;
+  if (yUpper < boxTop) {
+    // No room above: stack both labels below the curves, upper curve's label first
+    yUpper = bottom + step; yLower = yUpper + LABEL_H + 2;
+  } else if (yLower > boxBottom) {
+    // No room below: stack both labels above the curves, lower curve's label nearer the curves
+    yLower = top - step; yUpper = yLower - LABEL_H - 2;
+  }
+  const clampY = (y) => Math.min(Math.max(y, boxTop), boxBottom);
+  drawLabel(upper.text, cx, clampY(yUpper), upper.color);
+  drawLabel(lower.text, cx, clampY(yLower), lower.color);
+}
+
+/** Small filled arrowheads along a curve, pointing in the direction its fluid flows. */
+function drawFlowArrows(xs, ys, xmin, xmax, ymin, ymax, color, reverse) {
+  const n = xs.length;
+  ctx.save();
+  ctx.beginPath();
+  ctx.rect(M.left, M.top, plotW, plotH);
+  ctx.clip();
+  ctx.fillStyle = color;
+  for (const f of [0.25, 0.5, 0.75]) {
+    const i = Math.round(f * (n - 1));
+    const i0 = Math.max(0, i - 3), i1 = Math.min(n - 1, i + 3);
+    if (![ys[i], ys[i0], ys[i1]].every(isFinite)) continue;
+    const x = xToPx(xs[i], xmin, xmax), y = yToPx(ys[i], ymin, ymax);
+    let ang = Math.atan2(yToPx(ys[i1], ymin, ymax) - yToPx(ys[i0], ymin, ymax),
+                         xToPx(xs[i1], xmin, xmax) - xToPx(xs[i0], xmin, xmax));
+    if (reverse) ang += Math.PI;
+    ctx.save();
+    ctx.translate(x, y);
+    ctx.rotate(ang);
+    ctx.beginPath();
+    ctx.moveTo(7, 0);
+    ctx.lineTo(-5, -5.5);
+    ctx.lineTo(-5, 5.5);
+    ctx.closePath();
+    ctx.fill();
+    ctx.restore();
+  }
+  ctx.restore();
+}
+
 
 // ---------- Inset cross-section canvas (beside About button) ----------
 const insetCanvas = document.getElementById('insetPlot');
@@ -482,11 +804,12 @@ setupInsetHiDPI();
 function renderInset() {
   insetCtx.clearRect(0, 0, INSET_CSS, INSET_CSS);
   drawInset(insetCtx, INSET_CSS / 2, INSET_CSS / 2, 13, rRad);
+  insetCanvas.setAttribute('aria-label',
+    `reactor cross section: reactor radius ${rRad.toFixed(1)} inside a jacket of radius 2`);
 }
 
 // Cross-section inset: blue disk radius 2 (fixed), green disk radius r inside
 function drawInset(targetCtx, cx, cy, scalePxPerM, r) {
-  console.log(targetCtx);
   targetCtx.save();
   const R_outer = 2 * scalePxPerM;
   const R_inner = r * scalePxPerM;
@@ -501,77 +824,171 @@ function drawInset(targetCtx, cx, cy, scalePxPerM, r) {
   targetCtx.restore();
 }
 
-function interpAt(Vs, Ys, vTarget) {
-  // Vs assumed uniformly spaced ascending
-  const n = Vs.length - 1;
-  const h = Vs[n] / n;
-  let idx = Math.floor(vTarget / h);
-  if (idx >= n) idx = n - 1;
-  if (idx < 0) idx = 0;
-  const v0 = Vs[idx], v1 = Vs[idx + 1];
-  const y0 = Ys[idx], y1 = Ys[idx + 1];
-  const frac = (vTarget - v0) / (v1 - v0);
-  return y0 + frac * (y1 - y0);
+const R_GAS = 8.314;          // J/(mol K)
+const COLOR_FLUID = '#1414CC';   // heat transfer fluid (blue, as in the cross section)
+const COLOR_REACTOR = '#009900'; // reactor contents (green, as in the cross section)
+const COLOR_EQ = '#555555';      // equilibrium conversion
+const AXIS_ANIM_MS = 150;     // duration of the temperature-axis rescale animation
+const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
+
+let tempAxis = null;          // { lo, hi } currently shown on the temperature axis
+let axisAnim = null;          // { fromLo, fromHi, to: { lo, hi, step }, t0, sol }
+let axisAnimFrame = null;
+
+function drawMessage(text) {
+  ctx.clearRect(0, 0, CSS_W, CSS_H);
+  ctx.save();
+  ctx.fillStyle = '#000';
+  ctx.font = '16px Helvetica, Arial, sans-serif';
+  ctx.textAlign = 'center';
+  ctx.textBaseline = 'middle';
+  ctx.fillText(text, CSS_W / 2, CSS_H / 2, CSS_W - 20);
+  ctx.restore();
 }
 
-let cachedSolution = null;
-let cachedKey = null;
+/** Redraw whatever should be on screen now, without re-solving or animating. */
+function redraw() {
+  if (solverFailed) showSolverError();
+  else if (lastSolution) render(lastSolution, false);
+  else drawMessage('loading...');
+}
 
-function render(sol) {
-  if (!sol) {
-    ctx.clearRect(0, 0, CSS_W, CSS_H);
-    ctx.fillStyle = '#000';
-    ctx.font = '14px Helvetica';
-    ctx.fillText('loading...', 40, 200);
-    return;
+function yTickCount() {
+  return plotH < 250 ? 5 : 6;
+}
+
+/** Target temperature axis for a solution: the data range plus 8% padding, rounded to nice ticks. */
+function temperatureAxisTarget(sol) {
+  let ymin = Infinity, ymax = -Infinity;
+  for (let i = 0; i < sol.Vs.length; i++) {
+    if (isFinite(sol.Tas[i])) { ymin = Math.min(ymin, sol.Tas[i]); ymax = Math.max(ymax, sol.Tas[i]); }
+    if (isFinite(sol.Ts[i])) { ymin = Math.min(ymin, sol.Ts[i]); ymax = Math.max(ymax, sol.Ts[i]); }
   }
-  const n = sol.Vs.length - 1;
-  const targetPts = 500;
-  const Vs = subsample(sol.Vs, n, targetPts);
-  const Tas= subsample(sol.Tas, n, targetPts);
-  const Xs = subsample(sol.Xs, n, targetPts);
-  const Ts = subsample(sol.Ts, n, targetPts);
+  if (!isFinite(ymin) || !isFinite(ymax) || ymin === ymax) { ymin = 290; ymax = 320; }
+  const pad = (ymax - ymin) * 0.08 || 5;
+  const yt = niceTicks(ymin - pad, ymax + pad, yTickCount());
+  return { lo: yt.niceMin, hi: yt.niceMax, step: yt.step };
+}
 
-  const xmin = 0, xmax = Vmax;
-  const xt = niceTicks(xmin, xmax, 5);
+/** Ticks every `step` that fall inside [lo, hi]; used so tick spacing stays fixed while the axis moves. */
+function ticksInRange(lo, hi, step) {
+  const ticks = [];
+  for (let t = Math.ceil(lo / step - 1e-9) * step; t <= hi + step * 1e-9; t += step) {
+    ticks.push(Math.round(t / step) * step);
+  }
+  return ticks;
+}
+
+/**
+ * Draw a solution in the current view. With animate = true (a new result on the temperature
+ * plot), the curves update at once and the y-axis limits glide to their new values.
+ */
+function render(sol, animate = false) {
+  if (!sol) { drawMessage('loading...'); return; }
 
   if (W === 1) {
-    // Temperature plot: Ta (blue) and T (green)
-    let ymin = Infinity, ymax = -Infinity;
-    for (let i = 0; i < Vs.length; i++) {
-      if (isFinite(Tas[i])) { ymin = Math.min(ymin, Tas[i]); ymax = Math.max(ymax, Tas[i]); }
-      if (isFinite(Ts[i])) { ymin = Math.min(ymin, Ts[i]); ymax = Math.max(ymax, Ts[i]); }
+    const target = temperatureAxisTarget(sol);
+    if (!animate || !tempAxis || reduceMotion.matches) {
+      stopAxisAnimation();
+      tempAxis = { lo: target.lo, hi: target.hi };
+      drawTemperaturePlot(sol, tempAxis.lo, tempAxis.hi, target.step);
+    } else {
+      // Start (or restart, if a result arrives mid-animation) from the limits shown right now
+      axisAnim = { fromLo: tempAxis.lo, fromHi: tempAxis.hi, to: target, t0: performance.now(), sol };
+      if (axisAnimFrame === null) axisAnimFrame = requestAnimationFrame(stepAxisAnimation);
     }
-    if (!isFinite(ymin) || !isFinite(ymax) || ymin === ymax) { ymin = 290; ymax = 320; }
-    const pad = (ymax - ymin) * 0.08 || 5;
-    ymin -= pad; ymax += pad;
-    const yt = niceTicks(ymin, ymax, 6);
-
-    drawFrame(xmin, xmax, xt.ticks, yt.niceMin, yt.niceMax, yt.ticks, xt.step, yt.step,
-      'volume (m\u00B3)', 'temperature (K)');
-
-    plotCurve(Vs, Tas, xmin, xmax, yt.niceMin, yt.niceMax, '#1414CC', 2.5);
-    plotCurve(Vs, Ts, xmin, xmax, yt.niceMin, yt.niceMax, '#009900', 2.5);
-
-    // direct curve labels
-    const TaAt3 = interpAt(sol.Vs, sol.Tas, 3);
-    const TAt1p2 = interpAt(sol.Vs, sol.Ts, 1.2);
-    if (isFinite(TaAt3)) drawLabel('heat transfer', 3, Math.min(Math.max(TaAt3, yt.niceMin), yt.niceMax), xmin, xmax, yt.niceMin, yt.niceMax, '#1414CC');
-    if (isFinite(TAt1p2)) drawLabel('reactor', 1.2, Math.min(Math.max(TAt1p2, yt.niceMin), yt.niceMax), xmin, xmax, yt.niceMin, yt.niceMax, '#009900');
-
-    // inset near upper-right (Scaled 0.75,0.75)
-    renderInset();
   } else {
-    // Conversion plot
-    const ymin = 0, ymax = 1.1;
-    const yt = niceTicks(ymin, ymax, 6);
-    drawFrame(xmin, xmax, xt.ticks, ymin, ymax, yt.ticks, xt.step, yt.step,
-      'volume (m\u00B3)', 'conversion');
-    plotCurve(Vs, Xs, xmin, xmax, ymin, ymax, '#1414CC', 2.5);
-
-    // inset near (0.75, 0.3)
-    renderInset();
+    stopAxisAnimation();
+    drawConversionPlot(sol);
   }
+  renderInset();
+  updateReadout(sol);
+}
+
+function stepAxisAnimation(now) {
+  const a = axisAnim;
+  const u = Math.min(1, (now - a.t0) / AXIS_ANIM_MS);
+  const e = 1 - Math.pow(1 - u, 3); // ease-out cubic
+  tempAxis = { lo: a.fromLo + (a.to.lo - a.fromLo) * e, hi: a.fromHi + (a.to.hi - a.fromHi) * e };
+  drawTemperaturePlot(a.sol, tempAxis.lo, tempAxis.hi, a.to.step);
+  if (u < 1) {
+    axisAnimFrame = requestAnimationFrame(stepAxisAnimation);
+  } else {
+    axisAnimFrame = null;
+    axisAnim = null;
+  }
+}
+
+function stopAxisAnimation() {
+  if (axisAnimFrame !== null) cancelAnimationFrame(axisAnimFrame);
+  axisAnimFrame = null;
+  if (axisAnim) tempAxis = { lo: axisAnim.to.lo, hi: axisAnim.to.hi };
+  axisAnim = null;
+}
+
+function drawTemperaturePlot(sol, lo, hi, step) {
+  const xmin = 0, xmax = Vmax;
+  const xt = niceTicks(xmin, xmax, 5);
+  drawFrame(xmin, xmax, xt.ticks, lo, hi, ticksInRange(lo, hi, step), xt.step, step,
+    'volume (m\u00B3)', 'temperature (K)');
+
+  plotCurve(sol.Vs, sol.Tas, xmin, xmax, lo, hi, COLOR_FLUID, 2.5);
+  plotCurve(sol.Vs, sol.Ts, xmin, xmax, lo, hi, COLOR_REACTOR, 2.5);
+  drawFlowArrows(sol.Vs, sol.Tas, xmin, xmax, lo, hi, COLOR_FLUID, sol.counter);
+
+  labelCurvePair(sol.Vs,
+    { ys: sol.Tas, text: 'heat transfer fluid', color: COLOR_FLUID },
+    { ys: sol.Ts, text: 'reactor', color: COLOR_REACTOR },
+    xmin, xmax, lo, hi);
+}
+
+/** Equilibrium conversion at each reactor temperature: K = kf/kr = exp(-dH/(RT)), x_eq = K/(1+K). */
+function equilibriumConversion(Ts, dH) {
+  return Array.from(Ts, (T) => {
+    const K = Math.exp(-dH * 1000 / (R_GAS * T));
+    return K / (1 + K);
+  });
+}
+
+function drawConversionPlot(sol) {
+  const xmin = 0, xmax = Vmax;
+  const xt = niceTicks(xmin, xmax, 5);
+  // A little headroom above 1 keeps an equilibrium curve at x_eq = 1 off the frame line;
+  // the ticks stop at 1 because niceTicks steps by 0.2.
+  const ymin = 0, ymax = 1.05;
+  const yt = niceTicks(ymin, ymax, yTickCount());
+  drawFrame(xmin, xmax, xt.ticks, ymin, ymax, yt.ticks, xt.step, yt.step,
+    'volume (m\u00B3)', 'conversion');
+
+  const Xeq = equilibriumConversion(sol.Ts, sol.dH);
+  plotCurve(sol.Vs, Xeq, xmin, xmax, ymin, ymax, COLOR_EQ, 2, [7, 5]);
+  plotCurve(sol.Vs, sol.Xs, xmin, xmax, ymin, ymax, COLOR_REACTOR, 2.5);
+
+  labelCurvePair(sol.Vs,
+    { ys: Xeq, text: 'equilibrium', color: COLOR_EQ },
+    { ys: sol.Xs, text: 'conversion', color: COLOR_REACTOR },
+    xmin, xmax, ymin, ymax);
+}
+
+/**
+ * Outlet values under the plot (the fluid leaves at V = 0 in countercurrent flow), or a notice
+ * when the newest settings could not be solved and the plot still shows the previous result.
+ */
+const readoutEl = document.getElementById('readout');
+function updateReadout(sol) {
+  if (solveError) {
+    readoutEl.innerHTML = '<span class="readout-error">No solution for these settings; ' +
+      'the plot shows the previous result.</span>';
+    return;
+  }
+  if (!sol) { readoutEl.textContent = ''; return; }
+  const last = sol.Vs.length - 1;
+  const taOut = sol.counter ? sol.Tas[0] : sol.Tas[last];
+  readoutEl.innerHTML =
+    `<span><span class="swatch" style="background:${COLOR_REACTOR}"></span>reactor outlet: ` +
+    `<i>x</i> = ${sol.Xs[last].toFixed(2)}, <i>T</i> = ${sol.Ts[last].toFixed(1)} K</span>` +
+    `<span><span class="swatch" style="background:${COLOR_FLUID}"></span>heat transfer fluid outlet: ` +
+    `<i>T</i><sub>a</sub> = ${taOut.toFixed(1)} K</span>`;
 }
 
 // Helper function to create a state object for the worker request
@@ -590,7 +1007,18 @@ wSetter.addEventListener('click', (e) => {
   const btn = e.target.closest('.setter-btn');
   if (!btn) return;
   W = parseInt(btn.dataset.val, 10);
-  [...wSetter.querySelectorAll('.setter-btn')].forEach(b => b.classList.toggle('active', b === btn));
+  [...wSetter.querySelectorAll('.setter-btn')].forEach(b => {
+    b.classList.toggle('active', b === btn);
+    b.setAttribute('aria-pressed', String(b === btn));
+  });
+  // Both views come from the same solution, so switching just redraws it
+  redraw();
+});
+
+const flowRadios = document.getElementById('flowRadios');
+flowRadios.addEventListener('change', (e) => {
+  if (e.target.name !== 'flow') return;
+  counterFlow = e.target.value === 'counter';
   makeRequest(createState());
 });
 
@@ -610,22 +1038,39 @@ rSlider.addEventListener('input', () => {
   makeRequest(createState());
 });
 
+/** Number as text with a true minus sign (U+2212) instead of a hyphen. */
+function signed(v) {
+  return v < 0 ? '−' + Math.abs(v) : String(v);
+}
+
 const dhSlider = document.getElementById('dhSlider');
 const dhVal = document.getElementById('dhVal');
 dhSlider.addEventListener('input', () => {
   deltaH = parseFloat(dhSlider.value);
-  dhVal.textContent = Math.round(deltaH).toString();
+  dhVal.textContent = signed(Math.round(deltaH));
   makeRequest(createState());
 });
 
 // ---------- Panels ----------
+function closeAllPanels() {
+  document.querySelectorAll('.panel-content').forEach(p => p.classList.remove('open'));
+  document.querySelectorAll('.panel-btn').forEach(b => {
+    b.classList.remove('active');
+    b.setAttribute('aria-expanded', 'false');
+  });
+}
+
 function wirePanel(btnId, panelId) {
   const btn = document.getElementById(btnId);
   const panel = document.getElementById(panelId);
   btn.addEventListener('click', () => {
     const isOpen = panel.classList.contains('open');
-    document.querySelectorAll('.panel-content').forEach(p => p.classList.remove('open'));
-    if (!isOpen) panel.classList.add('open');
+    closeAllPanels();
+    if (!isOpen) {
+      panel.classList.add('open');
+      btn.classList.add('active'); // show which panel is open
+      btn.setAttribute('aria-expanded', 'true');
+    }
   });
 }
 wirePanel('btnDirections', 'panelDirections');
@@ -633,14 +1078,23 @@ wirePanel('btnDetails', 'panelDetails');
 wirePanel('btnAbout', 'panelAbout');
 
 document.querySelectorAll('.panel-close').forEach(btn => {
-  btn.addEventListener('click', () => {
-    btn.closest('.panel-content').classList.remove('open');
-  });
+  btn.addEventListener('click', closeAllPanels);
+});
+
+// Close on ESC, or on a click anywhere outside the open panel and the panel buttons
+document.addEventListener('keydown', (e) => {
+  if (e.key === 'Escape') closeAllPanels();
+});
+document.addEventListener('click', (e) => {
+  if (!document.querySelector('.panel-content.open')) return;
+  if (e.target.closest('.panel-content, .panel-btn')) return;
+  closeAllPanels();
 });
 
 // ---------- Initial render ----------
-render();
-makeRequest(createState()); // Request initial solution from worker
+render(null);
+if (worker) makeRequest(createState()); // Request initial solution from worker
+else showSolverError();
 </script>
 </body>
 </html>
