@@ -120,10 +120,21 @@ void CoCurrentCalc::solve() {
         this->result[2][0]
     }; // Initial conditions: Ta = TTAin, X = 0, T = 305
 
+    this->converged_ = false;
     for (unsigned int i = 0; i < nSteps - 1; ++i) {
-        
+
         RK45Result res = this->solver_->solve(this->rhs, y0, 3, 0.0, tStep, 0.02, 1e-8, 4, 1e-6, 1e-3, 0.9);
-        
+        if (res.y == nullptr || !std::isfinite(res.y[0]) || !std::isfinite(res.y[2])) {
+            // Integration failed: mark the rest of the profile as missing
+            for (unsigned int j = i + 1; j < nSteps; ++j) {
+                this->result[0][j] = NAN;
+                this->result[1][j] = NAN;
+                this->result[2][j] = NAN;
+            }
+            delete[] res.y;
+            return;
+        }
+
         // Store results
         this->result[0][i+1] = res.y[0]; // Ta
         this->result[1][i+1] = res.y[1]; // X
@@ -136,6 +147,7 @@ void CoCurrentCalc::solve() {
 
         delete[] res.y; // Free the result array
     }
+    this->converged_ = true;
 }
 
 double* CoCurrentCalc::getResultArray(int index) {
@@ -188,6 +200,7 @@ double CounterCurrentCalc::integrate(double Ta0) {
     // jitter by ~0.05 K as Ta0 changes, which stalls the root finder below.
     for (unsigned int i = 0; i < nSteps - 1; ++i) {
         RK45Result res = this->solver_->solve(this->rhs, y, 3, 0.0, dx, dx, 1e-8, 4, 1e-8, 1e-7, 0.9);
+        if (res.y == nullptr) return NAN; // step size underflow
         y[0] = res.y[0]; y[1] = res.y[1]; y[2] = res.y[2];
         delete[] res.y;
 
@@ -208,8 +221,9 @@ void CounterCurrentCalc::solve() {
 
     // Bracket the root. The coolant outlet temperature starts at TTAin and steps outward,
     // in the direction the residual points, with a growing step.
+    this->converged_ = false;
     double a = TTAin, fa = residual(a);
-    if (fa == 0.0) return;
+    if (fa == 0.0) { this->converged_ = true; return; }
     double dir = (fa < 0.0) ? 1.0 : -1.0;
     double step = 5.0;
     double b = a + dir * step, fb = residual(b);
@@ -220,7 +234,7 @@ void CounterCurrentCalc::solve() {
         fb = residual(b);
     }
     if (!std::isfinite(fb) || fa * fb > 0.0) {
-        // No bracket found: leave the last profile in result[] rather than a garbage root.
+        // No bracket found: converged_ stays false, so the caller discards result[].
         return;
     }
 
@@ -244,6 +258,8 @@ void CounterCurrentCalc::solve() {
     }
 
     // The last residual() call was at c, so result[] already holds the converged profile.
+    // Accept it if the coolant feed temperature is matched to within 0.01 K.
+    this->converged_ = std::isfinite(fc) && std::fabs(fc) < 1e-2;
 }
 
 double* CounterCurrentCalc::getResultArray(int index) {
@@ -282,11 +298,13 @@ EMSCRIPTEN_BINDINGS(my_class_example) {
     class_<CoCurrentCalc>("CoCurrentCalc")
         .constructor<double, double, double, double, double, unsigned int>()
         .function("solve", &CoCurrentCalc::solve)
+        .function("converged", &CoCurrentCalc::converged)
         .function("getResultView", &CoCurrentCalc::getResultView)
         .function("getTEval", &CoCurrentCalc::getTEval);
     class_<CounterCurrentCalc>("CounterCurrentCalc")
         .constructor<double, double, double, double, unsigned int>()
         .function("solve", &CounterCurrentCalc::solve)
+        .function("converged", &CounterCurrentCalc::converged)
         .function("getResultView", &CounterCurrentCalc::getResultView)
         .function("getTEval", &CounterCurrentCalc::getTEval);
 }

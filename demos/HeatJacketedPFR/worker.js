@@ -8,21 +8,8 @@ createJacketedPFRModule().then((module) => {
 const { CoCurrentCalc, CounterCurrentCalc } = module;
 postMessage({ type: 'READY' });
 
-// ---------- Physical constants (fixed) ----------
-const Cpc = 4.185;      // kJ/(kg K), coolant heat capacity
-const U = 300.0;        // kJ/(m^2 hr K)
-const Cao = 15.0;       // kmol/m^3
-const Cpo = 159.0;      // kJ/(kmol K)
-const rhoC = 1000.0;    // kg/m^3
-const Vc = 800.0;       // m/hr
-const Vr = 3.4;         // m/s (reactant velocity)
-const rhoA = 600.0;     // kg/m^3
-const MWa = 58.12;      // kg/kmol
-const Ef = 40000.0;     // J/mol
-const Rgas = 8.314;     // J/(mol K)
-const A1 = 1.0e6;       // 1/hr
-
-const Vmax = 5.0;       // m^3, reactor volume span
+// Physical constants live in wasm/calcs.h
+const Vmax = 5.0;       // m^3, reactor volume span (must match index.html)
 
 // Listen for commands from the main thread
 self.onmessage = (event) => {
@@ -37,6 +24,10 @@ self.onmessage = (event) => {
                 ? new CounterCurrentCalc(payload.r, payload.dH, payload.TTAin, Vmax, 401)
                 : new CoCurrentCalc(payload.r, payload.dH, payload.TTAin, 0.0, Vmax, 401);
             calc.solve();
+            if (!calc.converged()) {
+                postMessage({ type: 'ERROR', payload: { message: 'no converged solution' } });
+                return; // finally still frees calc
+            }
 
             // The views point into WASM memory owned by calc, so copy them before calc.delete()
             const result = {

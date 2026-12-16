@@ -36,6 +36,7 @@ class CoCurrentCalc {
         ~CoCurrentCalc();
         
         void solve();
+        bool converged() const { return converged_; } // false if the integration failed or diverged
 
         // Native only
         double* getResultArray(int index); // 0: Ta, 1: X, 2: T
@@ -44,11 +45,12 @@ class CoCurrentCalc {
         emscripten::val getResultView(int idx) const;
         emscripten::val getTEval() const;
     #endif
-        
+
     private:
         ODEFunc rhs;
         RK45Solver* solver_;
-        
+        bool converged_ = false;
+
         // results storage for WebAssembly
         double* result[3]; // 0: Ta, 1: X, 2: T
         double* tEval; // evaluation grid (reactor volume), freed in the destructor
@@ -62,6 +64,7 @@ class CounterCurrentCalc {
         ~CounterCurrentCalc();
         
         void solve();
+        bool converged() const { return converged_; } // false if the shooting method found no root
 
         // Native only
         double* getResultArray(int index); // 0: Ta, 1: X, 2: T
@@ -70,12 +73,13 @@ class CounterCurrentCalc {
         emscripten::val getResultView(int idx) const;
         emscripten::val getTEval() const;
     #endif
-        
+
     private:
         double integrate(double Ta0); // one shooting pass; returns Ta at V = len
 
         ODEFunc rhs;
         RK45Solver* solver_;
+        bool converged_ = false;
         double TTAin; // coolant feed temperature, enforced at V = len
 
         // results storage for WebAssembly

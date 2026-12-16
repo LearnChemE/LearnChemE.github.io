@@ -103,29 +103,58 @@
     margin: 0;
     cursor: pointer;
   }
-  .slider-block {
-    display: flex;
+  /* Sliders: label | track | value, so the tracks line up */
+  .slider-grid {
+    display: grid;
+    grid-template-columns: max-content 1fr 3.5ch;
     align-items: center;
-    flex: 1;
-    min-width: 260px;
+    gap: 8px 10px;
   }
   .slider-label {
     font-size: 17px;
     color: #222;
     white-space: nowrap;
-    margin-right: 8px;
   }
   .slider-value {
     font-size: 17px;
     color: #222;
-    min-width: unset;
-    margin-left: 0.4em;
-    text-align: left;
+    text-align: right;
     font-variant-numeric: tabular-nums;
   }
   input[type=range] {
-    flex: 1;
+    width: 100%;
+    margin: 0;
     accent-color: #98000D;
+  }
+  .readout {
+    display: flex;
+    justify-content: center;
+    flex-wrap: wrap;
+    gap: 4px 22px;
+    font-size: 16px;
+    color: #222;
+    margin: 0 0 4px 0;
+    min-height: 1.4em;
+    font-variant-numeric: tabular-nums;
+  }
+  .readout-error { color: #98000D; }
+  .readout .swatch {
+    display: inline-block;
+    width: 18px;
+    height: 3px;
+    vertical-align: middle;
+    margin-right: 5px;
+  }
+  .inset {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    margin: 0 0 0 4px;
+  }
+  .inset figcaption {
+    font-size: 13px;
+    line-height: 1.25;
+    color: #222;
   }
   .panels-wrap {
     position: relative;
@@ -219,8 +248,8 @@
   @media (max-width: 560px) {
     body { padding: 8px; }
     .panel-content { width: 100%; padding: 14px 32px 14px 14px; }
-    .slider-block { flex-wrap: wrap; min-width: 0; flex-basis: 100%; }
-    .slider-label { white-space: normal; flex-basis: 100%; margin-bottom: 2px; }
+    .slider-grid { grid-template-columns: 1fr 3.5ch; row-gap: 2px; }
+    .slider-label { grid-column: 1 / -1; white-space: normal; margin-top: 6px; }
   }
 </style>
 </head>
@@ -228,10 +257,13 @@
 <div id="app">
   <div class="panels-wrap">
     <div class="panel-buttons">
-      <button class="panel-btn" id="btnDirections">Directions</button>
-      <button class="panel-btn" id="btnDetails">Details</button>
-      <button class="panel-btn" id="btnAbout">About</button>
-      <canvas id="insetPlot" width="60" height="60" style="margin-left: 4px;"></canvas>
+      <button class="panel-btn" id="btnDirections" aria-expanded="false" aria-controls="panelDirections">Directions</button>
+      <button class="panel-btn" id="btnDetails" aria-expanded="false" aria-controls="panelDetails">Details</button>
+      <button class="panel-btn" id="btnAbout" aria-expanded="false" aria-controls="panelAbout">About</button>
+      <figure class="inset">
+        <canvas id="insetPlot" width="60" height="60" role="img"></canvas>
+        <figcaption>cross section<br><span style="color:#009900">reactor</span><br><span style="color:#1414CC">jacket</span></figcaption>
+      </figure>
     </div>
 
     <div class="panel-content" id="panelDirections">
@@ -300,36 +332,33 @@
   </div>
 
   <div class="plot-wrap">
-    <canvas id="plot" width="600" height="410"></canvas>
+    <canvas id="plot" width="600" height="410" role="img" aria-label="plot of the reactor profiles"></canvas>
   </div>
+  <div class="readout" id="readout" aria-live="polite"></div>
 
   <div class="controls">
     <div class="control-row">
-      <div class="setter-group" id="wSetter">
-        <button class="setter-btn active" data-val="1"> temperature </button>
-        <button class="setter-btn" data-val="2"> conversion </button>
+      <div class="setter-group" id="wSetter" role="group" aria-label="plot">
+        <button class="setter-btn active" data-val="1" aria-pressed="true">temperature</button>
+        <button class="setter-btn" data-val="2" aria-pressed="false">conversion</button>
       </div>
       <div class="radio-group" id="flowRadios" role="radiogroup" aria-label="flow direction">
         <label><input type="radio" name="flow" value="co" checked> co-current</label>
         <label><input type="radio" name="flow" value="counter"> countercurrent</label>
       </div>
-      <div class="slider-block">
-        <span class="slider-label">heat transfer fluid feed temperature (K)</span>
-        <input type="range" id="ttaSlider" min="250" max="300" step="1" value="290">
-        <span class="slider-value" id="ttaVal">290</span>
-      </div>
     </div>
-    <div class="control-row">
-      <div class="slider-block">
-        <span class="slider-label">reactor radius (m)</span>
-        <input type="range" id="rSlider" min="0.4" max="1.3" step="0.1" value="0.6">
-        <span class="slider-value" id="rVal">0.6</span>
-      </div>
-      <div class="slider-block">
-        <span class="slider-label">heat of reaction (kJ/mol)</span>
-        <input type="range" id="dhSlider" min="-50" max="30" step="1" value="-10">
-        <span class="slider-value" id="dhVal">-10</span>
-      </div>
+    <div class="slider-grid">
+      <label class="slider-label" for="ttaSlider">heat transfer fluid feed temperature (K)</label>
+      <input type="range" id="ttaSlider" min="250" max="300" step="1" value="290">
+      <output class="slider-value" id="ttaVal" for="ttaSlider">290</output>
+
+      <label class="slider-label" for="rSlider">reactor radius (m)</label>
+      <input type="range" id="rSlider" min="0.4" max="1.3" step="0.1" value="0.6">
+      <output class="slider-value" id="rVal" for="rSlider">0.6</output>
+
+      <label class="slider-label" for="dhSlider">heat of reaction (kJ/mol)</label>
+      <input type="range" id="dhSlider" min="-50" max="30" step="1" value="-10">
+      <output class="slider-value" id="dhVal" for="dhSlider">&minus;10</output>
     </div>
   </div>
 </div>
@@ -406,6 +435,13 @@ function showSolverError() {
   drawMessage('Could not start the solver. Open this page from a web server.');
 }
 
+// A single solve failed: keep the last good plot, but say that it is stale
+let solveError = false;
+function showSolveError() {
+  solveError = true;
+  redraw();
+}
+
 if (worker) {
   // If the worker never reports READY (e.g. the WASM fails to load), say so instead of hanging
   const readyTimer = setTimeout(showSolverError, WORKER_READY_TIMEOUT_MS);
@@ -419,7 +455,8 @@ if (worker) {
       clearTimeout(readyTimer);
       showSolverError();
     } else {
-      // Failed on one request: keep the last plot and let the next request through
+      // Failed on one request: keep the last plot, flag it, and let the next request through
+      showSolveError();
       ready = true;
       attemptPostingRequest();
     }
@@ -435,9 +472,10 @@ if (worker) {
       attemptPostingRequest(); // If there is a pending request, send it now
     }
     else if (type === 'RESULT') {
-      // Tag the result with the heat of reaction it was solved for (sliders may have moved since)
-      lastSolution = { ...payload, dH: inFlightState.dH };
+      // Tag the result with the inputs it was solved for (sliders may have moved since)
+      lastSolution = { ...payload, dH: inFlightState.dH, counter: inFlightState.counter };
       solverFailed = false; // a slow load can still succeed after the timeout message
+      solveError = false;
       ready = true;
       attemptPostingRequest(); // If there is a pending request, send it now
       render(lastSolution, true);
@@ -445,6 +483,7 @@ if (worker) {
     else if (type === 'ERROR') {
       // Keep the last plot, but free the worker for the next request so the UI doesn't stall
       console.error('[MAIN] Worker error:', payload.message);
+      showSolveError();
       ready = true;
       attemptPostingRequest();
     }
@@ -622,35 +661,131 @@ function plotCurve(xs, ys, xmin, xmax, ymin, ymax, color, lw, dash = []) {
   ctx.lineJoin = 'round';
   ctx.setLineDash(dash);
   ctx.beginPath();
+  let penDown = false;
   for (let i = 0; i < xs.length; i++) {
+    if (!isFinite(ys[i])) { penDown = false; continue; } // leave a gap where the solution is missing
     const px = xToPx(xs[i], xmin, xmax);
-    const py = yToPx(clampFinite(ys[i], ymin, ymax), ymin, ymax);
-    if (i === 0) ctx.moveTo(px, py); else ctx.lineTo(px, py);
+    const py = yToPx(ys[i], ymin, ymax);
+    if (penDown) ctx.lineTo(px, py); else ctx.moveTo(px, py);
+    penDown = true;
   }
   ctx.stroke();
   ctx.restore();
 }
 
-function clampFinite(v, lo, hi) {
-  if (!isFinite(v)) return lo;
-  return v;
-}
+const LABEL_FONT = '16px Helvetica, Arial, sans-serif';
+const LABEL_H = 20;      // height of a label's white box (px)
+const LABEL_GAP = 4;     // clearance between a label box and the nearest curve (px)
 
-function drawLabel(text, xData, yData, xmin, xmax, ymin, ymax, color) {
-  const px = xToPx(xData, xmin, xmax);
-  const py = yToPx(yData, ymin, ymax);
+/** Draw text centered at (px, py) on a white box, so it stays readable over grid and curves. */
+function drawLabel(text, px, py, color) {
   ctx.save();
-  ctx.font = '16px Helvetica, Arial, sans-serif';
+  ctx.font = LABEL_FONT;
   ctx.textAlign = 'center';
   ctx.textBaseline = 'middle';
-  const padding = 3;
-  const w = ctx.measureText(text).width + padding * 2;
+  const w = ctx.measureText(text).width + 6;
   ctx.fillStyle = '#fff';
-  ctx.fillRect(px - w / 2, py - 10, w, 20);
+  ctx.fillRect(px - w / 2, py - LABEL_H / 2, w, LABEL_H);
   ctx.fillStyle = color;
   ctx.fillText(text, px, py);
   ctx.restore();
 }
+
+/**
+ * Label two curves without covering either one: the upper curve's label above both curves and
+ * the lower curve's label below both. Among positions in the middle 70% of the plot where both
+ * labels fit that way, take the one where the curves are farthest apart. If no position fits
+ * (a curve runs along the plot edge), both labels stack on the side that has room.
+ * Each series is { ys, text, color }.
+ */
+function labelCurvePair(xs, a, b, xmin, xmax, ymin, ymax) {
+  const n = xs.length;
+  const pyOf = (ys, i) => yToPx(ys[i], ymin, ymax);
+  const step = LABEL_H / 2 + LABEL_GAP;
+  const boxTop = M.top + LABEL_H / 2 + 2, boxBottom = M.top + plotH - LABEL_H / 2 - 2;
+
+  // Horizontal extent shared by both labels: wide enough for the longer text, kept in the plot
+  ctx.save();
+  ctx.font = LABEL_FONT;
+  const halfW = Math.max(ctx.measureText(a.text).width, ctx.measureText(b.text).width) / 2 + 3;
+  ctx.restore();
+
+  /** Layout centered near sample i: label x and the highest/lowest curve point beneath it. */
+  function layoutAt(i) {
+    if (!isFinite(a.ys[i]) || !isFinite(b.ys[i])) return null;
+    const cx = Math.min(Math.max(xToPx(xs[i], xmin, xmax), M.left + halfW + 2), M.left + plotW - halfW - 2);
+    let top = Infinity, bottom = -Infinity;
+    for (let j = 0; j < n; j++) {
+      const px = xToPx(xs[j], xmin, xmax);
+      if (px < cx - halfW || px > cx + halfW) continue;
+      for (const ys of [a.ys, b.ys]) {
+        if (!isFinite(ys[j])) continue;
+        const py = pyOf(ys, j);
+        top = Math.min(top, py);
+        bottom = Math.max(bottom, py);
+      }
+    }
+    if (!isFinite(top)) return null;
+    const gap = Math.abs(pyOf(a.ys, i) - pyOf(b.ys, i));
+    const fits = top - step >= boxTop && bottom + step <= boxBottom;
+    const upperIsA = pyOf(a.ys, i) <= pyOf(b.ys, i);
+    return { cx, top, bottom, gap, fits, upperIsA };
+  }
+
+  let best = null;
+  for (let f = 0.15; f <= 0.85 + 1e-9; f += 0.05) {
+    const L = layoutAt(Math.round(f * (n - 1)));
+    if (!L) continue;
+    // A layout that fits always beats one that doesn't; then the wider gap wins
+    if (!best || (L.fits && !best.fits) || (L.fits === best.fits && L.gap > best.gap)) best = L;
+  }
+  if (!best) return;
+
+  const { cx, top, bottom } = best;
+  const [upper, lower] = best.upperIsA ? [a, b] : [b, a];
+  let yUpper = top - step, yLower = bottom + step;
+  if (yUpper < boxTop) {
+    // No room above: stack both labels below the curves, upper curve's label first
+    yUpper = bottom + step; yLower = yUpper + LABEL_H + 2;
+  } else if (yLower > boxBottom) {
+    // No room below: stack both labels above the curves, lower curve's label nearer the curves
+    yLower = top - step; yUpper = yLower - LABEL_H - 2;
+  }
+  const clampY = (y) => Math.min(Math.max(y, boxTop), boxBottom);
+  drawLabel(upper.text, cx, clampY(yUpper), upper.color);
+  drawLabel(lower.text, cx, clampY(yLower), lower.color);
+}
+
+/** Small filled arrowheads along a curve, pointing in the direction its fluid flows. */
+function drawFlowArrows(xs, ys, xmin, xmax, ymin, ymax, color, reverse) {
+  const n = xs.length;
+  ctx.save();
+  ctx.beginPath();
+  ctx.rect(M.left, M.top, plotW, plotH);
+  ctx.clip();
+  ctx.fillStyle = color;
+  for (const f of [0.25, 0.5, 0.75]) {
+    const i = Math.round(f * (n - 1));
+    const i0 = Math.max(0, i - 3), i1 = Math.min(n - 1, i + 3);
+    if (![ys[i], ys[i0], ys[i1]].every(isFinite)) continue;
+    const x = xToPx(xs[i], xmin, xmax), y = yToPx(ys[i], ymin, ymax);
+    let ang = Math.atan2(yToPx(ys[i1], ymin, ymax) - yToPx(ys[i0], ymin, ymax),
+                         xToPx(xs[i1], xmin, xmax) - xToPx(xs[i0], xmin, xmax));
+    if (reverse) ang += Math.PI;
+    ctx.save();
+    ctx.translate(x, y);
+    ctx.rotate(ang);
+    ctx.beginPath();
+    ctx.moveTo(7, 0);
+    ctx.lineTo(-5, -5.5);
+    ctx.lineTo(-5, 5.5);
+    ctx.closePath();
+    ctx.fill();
+    ctx.restore();
+  }
+  ctx.restore();
+}
+
 
 // ---------- Inset cross-section canvas (beside About button) ----------
 const insetCanvas = document.getElementById('insetPlot');
@@ -669,6 +804,8 @@ setupInsetHiDPI();
 function renderInset() {
   insetCtx.clearRect(0, 0, INSET_CSS, INSET_CSS);
   drawInset(insetCtx, INSET_CSS / 2, INSET_CSS / 2, 13, rRad);
+  insetCanvas.setAttribute('aria-label',
+    `reactor cross section: reactor radius ${rRad.toFixed(1)} inside a jacket of radius 2`);
 }
 
 // Cross-section inset: blue disk radius 2 (fixed), green disk radius r inside
@@ -687,20 +824,10 @@ function drawInset(targetCtx, cx, cy, scalePxPerM, r) {
   targetCtx.restore();
 }
 
-function interpAt(Vs, Ys, vTarget) {
-  // Vs assumed uniformly spaced ascending
-  const n = Vs.length - 1;
-  const h = Vs[n] / n;
-  let idx = Math.floor(vTarget / h);
-  if (idx >= n) idx = n - 1;
-  if (idx < 0) idx = 0;
-  const v0 = Vs[idx], v1 = Vs[idx + 1];
-  const y0 = Ys[idx], y1 = Ys[idx + 1];
-  const frac = (vTarget - v0) / (v1 - v0);
-  return y0 + frac * (y1 - y0);
-}
-
 const R_GAS = 8.314;          // J/(mol K)
+const COLOR_FLUID = '#1414CC';   // heat transfer fluid (blue, as in the cross section)
+const COLOR_REACTOR = '#009900'; // reactor contents (green, as in the cross section)
+const COLOR_EQ = '#555555';      // equilibrium conversion
 const AXIS_ANIM_MS = 150;     // duration of the temperature-axis rescale animation
 const reduceMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
 
@@ -775,6 +902,7 @@ function render(sol, animate = false) {
     drawConversionPlot(sol);
   }
   renderInset();
+  updateReadout(sol);
 }
 
 function stepAxisAnimation(now) {
@@ -804,15 +932,14 @@ function drawTemperaturePlot(sol, lo, hi, step) {
   drawFrame(xmin, xmax, xt.ticks, lo, hi, ticksInRange(lo, hi, step), xt.step, step,
     'volume (m\u00B3)', 'temperature (K)');
 
-  plotCurve(sol.Vs, sol.Tas, xmin, xmax, lo, hi, '#1414CC', 2.5);
-  plotCurve(sol.Vs, sol.Ts, xmin, xmax, lo, hi, '#009900', 2.5);
+  plotCurve(sol.Vs, sol.Tas, xmin, xmax, lo, hi, COLOR_FLUID, 2.5);
+  plotCurve(sol.Vs, sol.Ts, xmin, xmax, lo, hi, COLOR_REACTOR, 2.5);
+  drawFlowArrows(sol.Vs, sol.Tas, xmin, xmax, lo, hi, COLOR_FLUID, sol.counter);
 
-  // direct curve labels
-  const clampY = (y) => Math.min(Math.max(y, lo), hi);
-  const TaAt3 = interpAt(sol.Vs, sol.Tas, 3);
-  const TAt1p2 = interpAt(sol.Vs, sol.Ts, 1.2);
-  if (isFinite(TaAt3)) drawLabel('heat transfer', 3, clampY(TaAt3), xmin, xmax, lo, hi, '#1414CC');
-  if (isFinite(TAt1p2)) drawLabel('reactor', 1.2, clampY(TAt1p2), xmin, xmax, lo, hi, '#009900');
+  labelCurvePair(sol.Vs,
+    { ys: sol.Tas, text: 'heat transfer fluid', color: COLOR_FLUID },
+    { ys: sol.Ts, text: 'reactor', color: COLOR_REACTOR },
+    xmin, xmax, lo, hi);
 }
 
 /** Equilibrium conversion at each reactor temperature: K = kf/kr = exp(-dH/(RT)), x_eq = K/(1+K). */
@@ -826,19 +953,42 @@ function equilibriumConversion(Ts, dH) {
 function drawConversionPlot(sol) {
   const xmin = 0, xmax = Vmax;
   const xt = niceTicks(xmin, xmax, 5);
-  const ymin = 0, ymax = 1.1;
+  // A little headroom above 1 keeps an equilibrium curve at x_eq = 1 off the frame line;
+  // the ticks stop at 1 because niceTicks steps by 0.2.
+  const ymin = 0, ymax = 1.05;
   const yt = niceTicks(ymin, ymax, yTickCount());
   drawFrame(xmin, xmax, xt.ticks, ymin, ymax, yt.ticks, xt.step, yt.step,
     'volume (m\u00B3)', 'conversion');
 
   const Xeq = equilibriumConversion(sol.Ts, sol.dH);
-  plotCurve(sol.Vs, Xeq, xmin, xmax, ymin, ymax, '#555555', 2, [7, 5]);
-  plotCurve(sol.Vs, sol.Xs, xmin, xmax, ymin, ymax, '#1414CC', 2.5);
+  plotCurve(sol.Vs, Xeq, xmin, xmax, ymin, ymax, COLOR_EQ, 2, [7, 5]);
+  plotCurve(sol.Vs, sol.Xs, xmin, xmax, ymin, ymax, COLOR_REACTOR, 2.5);
 
-  const XeqAt35 = interpAt(sol.Vs, Xeq, 3.5);
-  const XAt1p2 = interpAt(sol.Vs, sol.Xs, 1.2);
-  if (isFinite(XeqAt35)) drawLabel('equilibrium', 3.5, XeqAt35, xmin, xmax, ymin, ymax, '#555555');
-  if (isFinite(XAt1p2)) drawLabel('conversion', 1.2, XAt1p2, xmin, xmax, ymin, ymax, '#1414CC');
+  labelCurvePair(sol.Vs,
+    { ys: Xeq, text: 'equilibrium', color: COLOR_EQ },
+    { ys: sol.Xs, text: 'conversion', color: COLOR_REACTOR },
+    xmin, xmax, ymin, ymax);
+}
+
+/**
+ * Outlet values under the plot (the fluid leaves at V = 0 in countercurrent flow), or a notice
+ * when the newest settings could not be solved and the plot still shows the previous result.
+ */
+const readoutEl = document.getElementById('readout');
+function updateReadout(sol) {
+  if (solveError) {
+    readoutEl.innerHTML = '<span class="readout-error">No solution for these settings; ' +
+      'the plot shows the previous result.</span>';
+    return;
+  }
+  if (!sol) { readoutEl.textContent = ''; return; }
+  const last = sol.Vs.length - 1;
+  const taOut = sol.counter ? sol.Tas[0] : sol.Tas[last];
+  readoutEl.innerHTML =
+    `<span><span class="swatch" style="background:${COLOR_REACTOR}"></span>reactor outlet: ` +
+    `<i>x</i> = ${sol.Xs[last].toFixed(2)}, <i>T</i> = ${sol.Ts[last].toFixed(1)} K</span>` +
+    `<span><span class="swatch" style="background:${COLOR_FLUID}"></span>heat transfer fluid outlet: ` +
+    `<i>T</i><sub>a</sub> = ${taOut.toFixed(1)} K</span>`;
 }
 
 // Helper function to create a state object for the worker request
@@ -857,7 +1007,10 @@ wSetter.addEventListener('click', (e) => {
   const btn = e.target.closest('.setter-btn');
   if (!btn) return;
   W = parseInt(btn.dataset.val, 10);
-  [...wSetter.querySelectorAll('.setter-btn')].forEach(b => b.classList.toggle('active', b === btn));
+  [...wSetter.querySelectorAll('.setter-btn')].forEach(b => {
+    b.classList.toggle('active', b === btn);
+    b.setAttribute('aria-pressed', String(b === btn));
+  });
   // Both views come from the same solution, so switching just redraws it
   redraw();
 });
@@ -885,18 +1038,26 @@ rSlider.addEventListener('input', () => {
   makeRequest(createState());
 });
 
+/** Number as text with a true minus sign (U+2212) instead of a hyphen. */
+function signed(v) {
+  return v < 0 ? '−' + Math.abs(v) : String(v);
+}
+
 const dhSlider = document.getElementById('dhSlider');
 const dhVal = document.getElementById('dhVal');
 dhSlider.addEventListener('input', () => {
   deltaH = parseFloat(dhSlider.value);
-  dhVal.textContent = Math.round(deltaH).toString();
+  dhVal.textContent = signed(Math.round(deltaH));
   makeRequest(createState());
 });
 
 // ---------- Panels ----------
 function closeAllPanels() {
   document.querySelectorAll('.panel-content').forEach(p => p.classList.remove('open'));
-  document.querySelectorAll('.panel-btn').forEach(b => b.classList.remove('active'));
+  document.querySelectorAll('.panel-btn').forEach(b => {
+    b.classList.remove('active');
+    b.setAttribute('aria-expanded', 'false');
+  });
 }
 
 function wirePanel(btnId, panelId) {
@@ -908,6 +1069,7 @@ function wirePanel(btnId, panelId) {
     if (!isOpen) {
       panel.classList.add('open');
       btn.classList.add('active'); // show which panel is open
+      btn.setAttribute('aria-expanded', 'true');
     }
   });
 }
