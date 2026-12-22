@@ -2,11 +2,13 @@ import type { Accessor, Component } from "solid-js";
 
 type RulerProps = {
     showing: Accessor<boolean>;
+    /** Rotation (degrees) about the beaker center, to follow the arm */
+    rotation: Accessor<number>;
 };
 
 export const Ruler: Component<RulerProps> = (props) => {
 
-return (<g transform="translate(49, 85)" opacity={props.showing() ? 1 : 0} pointer-events={props.showing() ? "auto" : "none"} class="opacity-transition-fast">
+return (<g transform={`rotate(${props.rotation()}, 51, 106) translate(49, 85)`} opacity={props.showing() ? 1 : 0} pointer-events={props.showing() ? "auto" : "none"} class="opacity-transition-fast">
 
 <rect x="0.25" y="0.25" width="73.5" height="11.5" fill="#DF8225" stroke-width="0.5" stroke="black"/>
 <path d="M2 12V7" stroke-width="0.15" stroke="black"/>

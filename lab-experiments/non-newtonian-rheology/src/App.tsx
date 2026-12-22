@@ -10,7 +10,7 @@ import Defs from './components/Defs';
 import { AnimationSequence, createForceMemo, Fluids, resetSignal, transitionDescriptors, type MenuFluidType } from './globals';
 import { Cylindrical } from './components/Cylindrical/Cylindrical';
 import { Fade } from './components/Fade/Fade';
-import { Arm } from './components/Arm/Arm';
+import { Arm, armRotation } from './components/Arm/Arm';
 import { ControlPanel } from './components/ControlPanel/ControlPanel';
 import { createSignal, Match, Switch } from 'solid-js';
 import { Streamlines } from './components/Streamlines/Streamlines';
@@ -89,15 +89,15 @@ function App() {
     <MagnifierProvider>
       <SVGCanvas width={160} height={190} defs={Defs}>
         
-        <Arm transition={transitionTimer} force={force} scaleMax={() => fluid().scaleMax} />
+        <Arm transition={transitionTimer} force={force} scaleMax={() => fluid().scaleMax} showRadiusLabel={() => !rulerOn()} />
         <Cylindrical transition={transitionTimer} fillColor={() => (fluid() as MenuFluidType).color} />
         <Fade transition={transitionTimer} />
         <ControlPanel transition={transitionTimer} disabled={() => !aniDone()} rpm={rpm} setRpm={setRpm} />
         <Streamlines rate={rpm} showing={showStream} velocityRatio={velocityRatio} critRadius={critRadius} />
 
-        <ExtraLabels transition={transitionTimer} />
+        <ExtraLabels transition={transitionTimer} showRadii={() => !(rulerOn())} />
         {/* Only once the top-down view is in place, since the ruler is drawn for that view */}
-        <Ruler showing={() => rulerOn() && aniDone()} />
+        <Ruler showing={() => rulerOn() && aniDone()} rotation={() => armRotation(force(), fluid().scaleMax)} />
         
       </SVGCanvas>
 
