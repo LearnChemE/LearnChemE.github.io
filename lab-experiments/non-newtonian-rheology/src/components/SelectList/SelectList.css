@@ -6,22 +6,51 @@
     display: grid;
     justify-content: start;
     grid-template-areas: "overlay";
-    border: 1px solid black;
+    /* Outline drawn as a shadow: browsers round borders thinner than 1px back up to 1px */
+    box-shadow: 0 0 0 1px black;
     border-radius: 8px;
+    transition: box-shadow 300ms ease, left 300ms ease;
+}
+
+/* Not ".disabled": App.css darkens that class globally */
+.select-container.select-locked {
+    box-shadow: 0 0 0 0.5px #888;
 }
 
 .select-container select{
+    /* Hide the native arrow so the custom caret can fade out when disabled */
+    appearance: none;
     border: none;
     border-radius: 8px;
     background-color: white;
-    
+    color: black;
+
     width: 100%;
-    height: 3em;
+    height: 3.25em;
     padding: .5em;
     padding-top: 1.5em;
+    padding-right: 2em;
     grid-area: overlay;
     z-index: 1;
     font-size: 12pt;
+}
+
+.select-container select:disabled {
+    opacity: 1;
+}
+
+.select-caret {
+    grid-area: overlay;
+    z-index: 2;
+    justify-self: end;
+    align-self: center;
+    margin-right: 0.75em;
+    pointer-events: none;
+    transition: opacity 300ms ease;
+}
+
+.select-container.select-locked .select-caret {
+    opacity: 0;
 }
 
 .select-container label {

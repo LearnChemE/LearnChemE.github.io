@@ -53,11 +53,12 @@ export type MenuFluidType = {
 
 export const Fluids: Array<MenuFluidType> = [
     {
-        key: "water",
-        label: "water",
+        // Pure glycerol at 20 °C: Newtonian, 1.41 Pa s, 1.261 g/mL
+        key: "glycerol",
+        label: "glycerol",
         color: "#115fa899",
-        props: FluidProps(.997, 0.0089),
-        scaleMax: 20
+        props: FluidProps(1.261, 1.41),
+        scaleMax: 150
     },
     {
         key: "ketchup",

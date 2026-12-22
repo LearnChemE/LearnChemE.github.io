@@ -1,9 +1,11 @@
-import type { Component } from "solid-js";
+import type { Accessor, Component } from "solid-js";
 import type { AnimationSequence } from "../../globals";
 
 
 type ExtraLabelsProps = {
     transition: AnimationSequence;
+    /** Whether to show the inner/outer radius labels. Defaults to shown */
+    showRadii?: Accessor<boolean>;
 };
 
 export const ExtraLabels: Component<ExtraLabelsProps> = (props) => {
@@ -13,7 +15,7 @@ export const ExtraLabels: Component<ExtraLabelsProps> = (props) => {
             <text x="75" y="184" text-anchor="start" font-size="5" fill="black">hover over or tap scale to magnify</text>
             
             {/* Radius labels */}
-            <g transform="translate(51, 138)">
+            <g transform="translate(51, 138)" opacity={props.showRadii?.() ?? true ? 1 : 0} class="opacity-transition-fast">
                 <line x1="0.25" y1="1.75" x2="10.25" y2="1.75" stroke="black" stroke-width="0.5"/>
                 <path d="M0.25 2L0.25 0" stroke="black" stroke-width="0.5"/>
                 <path d="M0.25 21L0.25 19" stroke="black" stroke-width="0.5"/>

@@ -2,10 +2,15 @@ import { createMemo, createSignal, For, Match, Switch, type Accessor, type Compo
 import { AnimationSequence } from "../../globals";
 import { MagnifierEmitter } from "../Magnifier/MagnifierEmitter";
 
+/** Arm rotation (degrees) about the beaker center (51, 106) for a force (mN) on a scale reading up to scaleMax (mN) */
+export const armRotation = (force: number, scaleMax: number) => force / scaleMax * -20;
+
 type ArmProps = {
     transition: AnimationSequence;
     force: Accessor<number>;
     scaleMax: Accessor<number>;
+    /** Whether to show the arm radius label. Defaults to shown */
+    showRadiusLabel?: Accessor<boolean>;
 };
 
 export const Arm: Component<ArmProps> = (props) => {
@@ -16,11 +21,11 @@ export const Arm: Component<ArmProps> = (props) => {
     const trans_lerp = (a: number, b: number) => a + (b - a) * r();
 
     const SCALE_DISTANCE = 23;
-    const ROTATE_DISTANCE = -20;
 
     const force = createMemo(() => props.force() / props.scaleMax());
+    const angle = createMemo(() => armRotation(props.force(), props.scaleMax()));
 
-    return (<g transform={`rotate(${force() * ROTATE_DISTANCE}, 51, 106) translate(79, 103.5)`}>
+    return (<g transform={`rotate(${angle()}, 51, 106) translate(79, 103.5)`}>
     
 <Switch>
     {/* Arm shown before/during animation */}
@@ -77,8 +82,8 @@ export const Arm: Component<ArmProps> = (props) => {
                 offset={() => {return {
                     x: 0,
                     y: -103.5
-                        + force() * SCALE_DISTANCE * Math.cos(force() * ROTATE_DISTANCE * Math.PI / 180)
-                        + (42 - 51) * Math.sin(force() * ROTATE_DISTANCE * Math.PI / 180),
+                        + force() * SCALE_DISTANCE * Math.cos(angle() * Math.PI / 180)
+                        + (42 - 51) * Math.sin(angle() * Math.PI / 180),
                 }}}
             >
                 {/* Above spring */}
@@ -119,7 +124,7 @@ export const Arm: Component<ArmProps> = (props) => {
             </MagnifierEmitter>
 
             
-            <g transform="translate(-28, -31.5)">
+            <g transform="translate(-28, -31.5)" opacity={props.showRadiusLabel?.() ?? true ? 1 : 0} class="opacity-transition-fast">
 
                 <text x="35.75" y="-2" text-anchor="middle" font-size="6" fill="black">arm radius = 14.0 cm</text>
                 <path d="M0.25 2L0.25 0" stroke="black" stroke-width="0.5"/>
