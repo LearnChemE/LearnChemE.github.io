@@ -1,51 +1,51 @@
-import { createEffect, createSignal, Show, type Accessor, type Component } from "solid-js";
-import { animate } from "../../globals";
+import { createMemo, createSignal, Show, type Accessor, type Component } from "solid-js";
+import { animate, BEAKER_RADIUS, DIE_RADIUS } from "../../globals";
 import "./Streamlines.css";
 
 type StreamlineProps = {
     rate: Accessor<number>;
     showing: Accessor<boolean>;
-    shearRadius: Accessor<number>;
+    /** Fluid angular velocity at a radius (m), as a fraction of the die's */
+    velocityRatio: (radius: number) => number;
+    /** Radius (m) beyond which the fluid does not yield. Equals the beaker radius if all of it flows */
+    critRadius: Accessor<number>;
 };
 
+const SVG_UNITS_PER_M = 500; // The 6 cm beaker is drawn with a radius of 30
+
 export const Streamlines: Component<StreamlineProps> = (props) => {
-    const [innermostRot, setInnermostRot] = createSignal(0);
+    const numRings = 9;
+    const numPts = numRings + 1; // Including inner wall, which is known. Outer most never rotates
+
+    const ringRadii = Array.from({ length: numRings }, (_, i) =>
+        DIE_RADIUS + ((BEAKER_RADIUS - DIE_RADIUS) * (i + 1)) / numPts);
+
+    const rotationFactors = createMemo(() => ringRadii.map(r => props.velocityRatio(r)));
+    const rotationFactor = (ringIndex: number) => rotationFactors()[ringIndex];
+
+    // Each ring accumulates its own angle, so a change in the velocity profile only affects its speed
+    const [ringAngles, setRingAngles] = createSignal<number[]>(ringRadii.map(() => 0));
+    const ringRotation = (ringIndex: number) => ringAngles()[ringIndex];
+
+    // Only outline the critical radius when it falls between the die and the beaker wall
+    const showCritRadius = () => props.critRadius() > DIE_RADIUS && props.critRadius() < BEAKER_RADIUS;
 
     const slowdownFactor = 1//0.2
 
     const frame = (dt: number) => {
         const dth = -dt * props.rate() * 360 / 60 * slowdownFactor;
-        setInnermostRot(th => th + dth);
+        const factors = rotationFactors();
+        setRingAngles(angles => angles.map((th, i) => th + dth * factors[i]));
         return true;
     }
     animate(frame);
 
-    const numRings = 9;
-    const numPts = numRings + 1; // Including inner wall, which is known. Outer most never rotates
-
-    const innerWallRadius = 0.02;
-    const outerWallRadius = 0.06;
-
-    createEffect(() => console.log(props.shearRadius()));
-
-
-    const ringRadius = (ringIndex: number) =>
-        innerWallRadius + ((outerWallRadius - innerWallRadius) * (ringIndex + 1)) / numPts;
-
-    const rotationFactor = (idx: number) => {
-        const r = ringRadius(idx);
-        const ry = props.shearRadius();
-        if (r >= ry) return 0;
-        const rmax = Math.min(ry, outerWallRadius);
-        return (rmax - r) / (rmax - innerWallRadius);
-    }
-
-    const ringRotation = (ringIndex: number) => {
-        return innermostRot() * rotationFactor(ringIndex);
-    };
-
     return (<Show when={props.showing()}>
 <g transform="translate(15.5, 70.5)" opacity={props.showing() && props.rate() > 0 ? 1 : 0} class="opacity-transition">
+
+{/* Critical radius */}
+<circle id="critical-radius" cx="35.5" cy="35.5" r={Math.max(props.critRadius() * SVG_UNITS_PER_M, 10)}
+    fill="none" stroke="#000000aa" stroke-width="0.2" opacity={showCritRadius() ? 1 : 0} class="opacity-transition" />
 
 <g transform={`rotate(${ringRotation(0)}, 35.5, 35.5)`} opacity={rotationFactor(0) > 0 ? 1 : 0} class="opacity-transition">
     <path d="M47.6167 35.5167C47.55 35.5167 47.4833 35.5167 47.4167 35.5167C47.4183 36.1398 47.371 36.7631 47.2751 37.379C47.1314 38.3029 46.8782 39.2101 46.5224 40.0754C45.9301 41.518 45.0503 42.8426 43.9489 43.9489C42.8485 45.0562 41.5274 45.9443 40.0849 46.5455C38.6431 47.148 37.081 47.4632 35.5167 47.4667C33.9523 47.4716 32.3869 47.1647 30.9388 46.5686C29.4901 45.9738 28.16 45.0903 27.0491 43.9843C25.9371 42.8792 25.0454 41.5526 24.4417 40.1041C24.079 39.2352 23.8191 38.3232 23.6693 37.3931C23.5694 36.773 23.5183 36.145 23.5167 35.5167C23.515 36.145 23.5628 36.7736 23.6595 37.3947C23.8044 38.3263 24.0597 39.2411 24.4186 40.1136C25.0158 41.5684 25.903 42.9041 27.0137 44.0196C28.1233 45.1362 29.4555 46.0316 30.9101 46.6379C32.3641 47.2454 33.9392 47.5632 35.5167 47.5667C37.0941 47.5716 38.6726 47.2621 40.1328 46.661C41.5935 46.0612 42.9348 45.1703 44.055 44.055C45.1762 42.9407 46.0753 41.603 46.6841 40.1423C47.0498 39.2662 47.3118 38.3466 47.4628 37.4087C47.5635 36.7835 47.615 36.1502 47.6167 35.5167Z" fill="black"/>
