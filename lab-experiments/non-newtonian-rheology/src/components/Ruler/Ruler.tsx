@@ -1,4 +1,5 @@
-import type { Accessor, Component } from "solid-js";
+import { createEffect, createSignal, Show, type Accessor, type Component } from "solid-js";
+import { constrain } from "../../globals";
 
 type RulerProps = {
     showing: Accessor<boolean>;
@@ -6,7 +7,51 @@ type RulerProps = {
     rotation: Accessor<number>;
 };
 
+// Ruler-local geometry (SVG units)
+const UNITS_PER_CM = 5;
+const ZERO_X = 2;           // 0 cm tick, over the beaker center
+const MAX_CM = 14;
+const RULER_BOTTOM = 12;    // lower edge of the ruler
+const ZONE_BOTTOM = 51;     // far edge of the beaker (center at y = 21, radius 30)
+
+type Probe = { x: number; y: number };
+
 export const Ruler: Component<RulerProps> = (props) => {
+    // Pointer position in ruler-local units while measuring, clamped to the measuring zone
+    const [probe, setProbe] = createSignal<Probe | null>(null);
+    createEffect(() => { if (!props.showing()) setProbe(null); });
+
+    const updateProbe = (e: PointerEvent) => {
+        const zone = e.currentTarget as SVGRectElement;
+        // Undo zoom, pan and the arm rotation in one step
+        const pt = new DOMPoint(e.clientX, e.clientY).matrixTransform(zone.getScreenCTM()!.inverse());
+        setProbe({
+            x: constrain(pt.x, ZERO_X, ZERO_X + MAX_CM * UNITS_PER_CM),
+            y: constrain(pt.y, RULER_BOTTOM, ZONE_BOTTOM),
+        });
+    };
+
+    const onPointerMove = (e: PointerEvent) => {
+        const zone = e.currentTarget as SVGRectElement;
+        // Mouse measures on hover; touch and pen only while pressed
+        if (e.pointerType === "mouse" || e.buttons !== 0 || zone.hasPointerCapture(e.pointerId)) updateProbe(e);
+    };
+
+    const onPointerDown = (e: PointerEvent) => {
+        (e.currentTarget as SVGRectElement).setPointerCapture(e.pointerId);
+        updateProbe(e);
+    };
+
+    const onPointerUp = (e: PointerEvent) => {
+        if (e.pointerType !== "mouse") setProbe(null);
+    };
+
+    // Reading to the nearest 0.1 cm, and the x of that tick
+    const reading = () => {
+        const p = probe();
+        return p ? Math.round((p.x - ZERO_X) / UNITS_PER_CM * 10) / 10 : 0;
+    };
+    const tickX = () => ZERO_X + reading() * UNITS_PER_CM;
 
 return (<g transform={`rotate(${props.rotation()}, 51, 106) translate(49, 85)`} opacity={props.showing() ? 1 : 0} pointer-events={props.showing() ? "auto" : "none"} class="opacity-transition-fast">
 
@@ -50,6 +95,29 @@ return (<g transform={`rotate(${props.rotation()}, 51, 106) translate(49, 85)`} 
 <path d="M61.1181 3.01818V6H60.6668V3.46953H60.6493L59.9359 3.93544V3.50447L60.6799 3.01818H61.1181ZM61.9247 6V5.67386L62.9337 4.62848C63.0415 4.51491 63.1303 4.41542 63.2002 4.33001C63.271 4.24362 63.3239 4.1616 63.3589 4.08395C63.3938 4.0063 63.4113 3.92379 63.4113 3.83643C63.4113 3.73743 63.388 3.65201 63.3414 3.58018C63.2948 3.50739 63.2312 3.45157 63.1507 3.41275C63.0701 3.37295 62.9793 3.35305 62.8784 3.35305C62.7716 3.35305 62.6784 3.37489 62.5988 3.41857C62.5192 3.46225 62.4581 3.52389 62.4154 3.60348C62.3727 3.68307 62.3513 3.77625 62.3513 3.88303H61.9218C61.9218 3.70152 61.9636 3.54281 62.047 3.40692C62.1305 3.27103 62.245 3.16572 62.3906 3.09098C62.5362 3.01527 62.7017 2.97741 62.8871 2.97741C63.0745 2.97741 63.2395 3.01478 63.3821 3.08952C63.5258 3.16329 63.6379 3.26424 63.7185 3.39236C63.799 3.51952 63.8393 3.66317 63.8393 3.82333C63.8393 3.93398 63.8185 4.04221 63.7767 4.14801C63.7359 4.25381 63.6646 4.37174 63.5627 4.50181C63.4608 4.63091 63.3191 4.78767 63.1375 4.97209L62.545 5.59233V5.61417H63.8874V6H61.9247Z" fill="black"/>
 <path d="M69.4181 3.01818V6H68.9668V3.46953H68.9493L68.2359 3.93544V3.50447L68.9799 3.01818H69.4181ZM70.1621 5.41761V5.05362L71.4506 3.01818H71.7375V3.55398H71.5555L70.6338 5.01286V5.03615H72.3999V5.41761H70.1621ZM71.5759 6V5.30696L71.5788 5.14098V3.01818H72.0054V6H71.5759Z" fill="black"/>
 <path d="M4.93352 6.03413C4.76986 6.03413 4.62895 5.99706 4.5108 5.92294C4.39337 5.84808 4.3031 5.74497 4.23999 5.6136C4.17687 5.48223 4.14531 5.33178 4.14531 5.16225C4.14531 4.99052 4.1776 4.83897 4.24219 4.7076C4.30677 4.5755 4.39777 4.47238 4.5152 4.39826C4.63262 4.32414 4.77096 4.28707 4.93022 4.28707C5.05865 4.28707 5.17314 4.31093 5.27369 4.35863C5.37423 4.4056 5.45533 4.47165 5.51697 4.55678C5.57936 4.64192 5.61642 4.74136 5.62816 4.85511H5.30781C5.2902 4.77585 5.24983 4.7076 5.18672 4.65036C5.12434 4.59311 5.04067 4.56449 4.93572 4.56449C4.84399 4.56449 4.76362 4.58871 4.69464 4.63714C4.62638 4.68485 4.57318 4.7531 4.53501 4.8419C4.49685 4.92997 4.47777 5.03419 4.47777 5.15455C4.47777 5.27784 4.49648 5.38426 4.53391 5.47379C4.57134 5.56333 4.62418 5.63268 4.69244 5.68185C4.76142 5.73103 4.84252 5.75561 4.93572 5.75561C4.99811 5.75561 5.05462 5.74424 5.10526 5.72148C5.15663 5.698 5.19956 5.66461 5.23406 5.62131C5.26928 5.57801 5.29387 5.5259 5.30781 5.46499H5.62816C5.61642 5.57434 5.58082 5.67195 5.52138 5.75781C5.46193 5.84368 5.3823 5.9112 5.28249 5.96037C5.18342 6.00954 5.06709 6.03413 4.93352 6.03413ZM5.98016 6V4.30909H6.2961V4.5843H6.31702C6.35225 4.4911 6.40986 4.41844 6.48985 4.36634C6.56985 4.31349 6.66562 4.28707 6.77717 4.28707C6.8902 4.28707 6.98487 4.31349 7.06119 4.36634C7.13825 4.41918 7.19513 4.49183 7.23183 4.5843H7.24944C7.28981 4.49403 7.35402 4.42211 7.44209 4.36854C7.53016 4.31423 7.63511 4.28707 7.75693 4.28707C7.91032 4.28707 8.03545 4.33514 8.13232 4.43129C8.22993 4.52743 8.27874 4.67237 8.27874 4.86612V6H7.94958V4.89695C7.94958 4.78246 7.91839 4.69953 7.85601 4.64815C7.79363 4.59678 7.71914 4.57109 7.63254 4.57109C7.52539 4.57109 7.44209 4.60412 7.38264 4.67017C7.3232 4.73549 7.29347 4.81952 7.29347 4.92227V6H6.96542V4.87603C6.96542 4.78429 6.9368 4.71054 6.87955 4.65476C6.82231 4.59898 6.74782 4.57109 6.65608 4.57109C6.5937 4.57109 6.53609 4.58761 6.48325 4.62063C6.43114 4.65292 6.38894 4.69806 6.35665 4.75604C6.32509 4.81402 6.30931 4.88117 6.30931 4.95749V6H5.98016Z" fill="black"/>
+
+{/* Measuring guide: red line up to the matching tick, with a reading tooltip */}
+<Show when={probe()}>
+    {p => {
+        const flip = () => tickX() > 55; // keep the tooltip within the ruler's span
+        const TIP_W = 17, TIP_H = 6.5, GAP = 2;
+        const tipX = () => flip() ? tickX() - GAP - TIP_W : tickX() + GAP;
+        const tipY = () => p().y + GAP;
+        return <g id="ruler-probe" pointer-events="none">
+            <line x1={tickX()} y1={p().y} x2={tickX()} y2={RULER_BOTTOM} stroke="#D51F1F" stroke-width="0.3" />
+            <circle cx={tickX()} cy={p().y} r="0.6" fill="#D51F1F" />
+            <rect x={tipX()} y={tipY()} width={TIP_W} height={TIP_H} rx="1" fill="white" stroke="black" stroke-width="0.2" />
+            <text x={tipX() + TIP_W / 2} y={tipY() + TIP_H / 2} text-anchor="middle" dominant-baseline="central"
+                font-size="4" fill="black">{reading().toFixed(1)} cm</text>
+        </g>;
+    }}
+</Show>
+
+{/* Measuring zone: on top so it receives the pointer. Exempt from panning so dragging here measures */}
+<rect id="ruler-zone" class="drag-exempt-slippery" style={{ "touch-action": "none" }}
+    x={ZERO_X} y={RULER_BOTTOM} width={MAX_CM * UNITS_PER_CM} height={ZONE_BOTTOM - RULER_BOTTOM} fill="transparent"
+    onPointerMove={onPointerMove} onPointerDown={onPointerDown} onPointerUp={onPointerUp}
+    onPointerLeave={() => setProbe(null)} onPointerCancel={() => setProbe(null)} />
 
 </g>);
 
